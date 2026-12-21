@@ -297,3 +297,121 @@ def test_pipeline_finds_a_premium_that_can_be_predicted():
     shuffled = backtest.shuffle_test(book, RULES, n=200, seed=1)
     assert s["profit"] > 0 and s["hit_rate"] > 0.6
     assert shuffled["profitable"] and shuffled["percentile"] > 0.99
+
+
+# --- the study: everything a page reports ---------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def study():
+    """Two made-up markets and a signal that half knows the premium."""
+    preds, hourly = {}, {}
+    for market, seed in (("pjm", 3), ("ercot", 4)):
+        frame = synth.hourly(market, "2022-01-01", 150, seed=seed, premium=lambda f, rng: rng.normal(0, 9, len(f)))
+        frame["prem"] = frame["rt"] - frame["da"]
+        p = frame[frame["local_date"] >= "2022-03-15"][features.KEYS + ["da", "rt", "prem"]].copy()
+        p["prem_mean"] = 0.5 * p["prem"] + np.random.default_rng(seed).normal(0, 4, len(p))
+        preds[market], hourly[market] = p.reset_index(drop=True), frame
+    return preds, hourly, backtest.study(preds, hourly, RULES, shuffles=60, seed=5)
+
+
+def test_study_totals_add_up(study):
+    _, _, s = study
+    total = s["total"]
+    assert total["trades"] > 100 and total["profit"] > 0
+    assert s["by_market"]["profit"].sum() == pytest.approx(total["profit"])
+    assert s["by_market"]["trades"].sum() == total["trades"]
+    assert list(s["by_market"]["market"]) == ["ercot", "pjm"]         # the project's market order
+    daily = s["daily"]
+    assert daily["profit"].sum() == pytest.approx(total["profit"])
+    assert daily["cum"].iloc[-1] == pytest.approx(total["profit"])
+    assert daily["bankroll"].iloc[-1] == pytest.approx(RULES.bankroll + total["profit"])
+    assert (daily[["cum_pjm", "cum_ercot"]].iloc[-1].sum()) == pytest.approx(total["profit"])
+    assert s["by_year"]["profit"].sum() == pytest.approx(total["profit"])
+    assert total["end_bankroll"] == pytest.approx(RULES.bankroll + total["profit"])
+    assert total["gross_profit"] == pytest.approx(total["profit"] + RULES.cost * total["mwh"])
+    assert 0 < total["share_traded"] < 1
+
+
+def test_study_splits_trades_by_side(study):
+    _, _, s = study
+    long, short = s["sides"]["long"], s["sides"]["short"]
+    assert long["trades"] + short["trades"] == s["total"]["trades"]
+    assert long["profit"] + short["profit"] == pytest.approx(s["total"]["profit"])
+    assert long["mwh"] + short["mwh"] == pytest.approx(s["total"]["mwh"])
+    assert long["trades"] > 0 and short["trades"] > 0
+
+
+def test_study_says_what_the_model_expected_to_make(study):
+    _, _, s = study
+    book, res = s["book"], s["result"]
+    edge = np.abs(book.signal) - RULES.cost
+    placed = res.mwh[0] > 0
+    assert s["total"]["expected_per_mwh"] == pytest.approx((res.mwh[0][placed] * edge[placed]).sum() / res.mwh[0].sum())
+    assert s["total"]["expected_per_mwh"] >= RULES.min_edge
+
+
+def test_study_reruns_the_rules_at_both_other_costs(study):
+    preds, hourly, s = study
+    assert set(s["costs"]) == {0.50, 2.50}
+    assert s["costs"][0.50]["trades"] > s["total"]["trades"] > s["costs"][2.50]["trades"]
+    assert s["costs"][0.50]["profit"] > s["total"]["profit"] > s["costs"][2.50]["profit"]
+    cheap = Rules(cost=0.50)
+    direct = backtest.simulate(backtest.make_book(preds, hourly, cheap), cheap)
+    assert s["costs"][0.50]["profit"] == pytest.approx(float(direct.daily.sum()))
+
+
+def test_study_shuffle_band_brackets_the_shuffled_runs(study):
+    _, _, s = study
+    daily, shuffle = s["daily"], s["shuffle"]
+    assert len(shuffle["profits"]) == 60
+    assert (daily["lo"] <= daily["mid"]).all() and (daily["mid"] <= daily["hi"]).all()
+    assert daily["hi"].iloc[-1] == pytest.approx(shuffle["p95"])
+    assert daily["mid"].iloc[-1] == pytest.approx(shuffle["median"])
+    assert shuffle["profitable"] and shuffle["percentile"] == 1.0     # this signal does know something
+    assert shuffle["beaten_by"] == 0
+    assert len(shuffle["market_percentile"]) == 2
+
+
+def test_study_is_the_same_twice(study):
+    preds, hourly, s = study
+    again = backtest.study(preds, hourly, RULES, shuffles=60, seed=5)
+    assert again["total"] == s["total"]
+    assert np.array_equal(again["shuffle"]["profits"], s["shuffle"]["profits"])
+    pd.testing.assert_frame_equal(again["daily"], s["daily"])
+
+
+def test_register_writes_the_numbers_a_page_needs(study, tmp_path):
+    from ppf.results import Results
+    _, _, s = study
+    res = Results(tmp_path / "results.json")
+    backtest.register(res, s)
+    assert res.value("trading.total.profit") == pytest.approx(s["total"]["profit"])
+    assert res.text("trading.total.profit").startswith("$")
+    assert res.text("trading.shuffle.profitable") == "yes"
+    assert res.text("trading.rules.cost") == "$1.00" and res.text("trading.rules.bankroll") == "$100,000"
+    assert res.text("trading.rules.threshold") == "$3.00"
+    for key in ("total.trades", "total.mwh", "total.hit_rate", "total.profit_per_mwh", "total.expected_per_mwh",
+                "total.sharpe", "total.drawdown", "total.drawdown_pct", "total.return_pct", "total.days",
+                "total.days_traded", "total.first", "total.last", "total.share_traded", "total.cost_paid",
+                "total.gross_profit", "total.tripwire", "shuffle.percentile", "shuffle.p95", "shuffle.median",
+                "shuffle.beaten_by", "shuffle.runs", "cost_low.profit", "cost_low.trades", "cost_high.profit",
+                "cost_high.sharpe", "long.trades", "long.profit", "short.hit_rate", "pjm.profit", "pjm.trades",
+                "pjm.hit_rate", "pjm.shuffle_percentile", "ercot.profit_per_mwh", "year.2022.profit",
+                "summary.markets_positive", "rules.kelly", "rules.cap_location", "rules.cap_market",
+                "rules.var_days", "rules.shuffles", "rules.cost_low", "rules.cost_high"):
+        assert f"trading.{key}" in res.entries, key
+
+
+def test_register_copes_with_a_run_that_never_trades(tmp_path):
+    from ppf.results import Results
+    frame = synth.hourly("pjm", "2022-01-01", 120, premium=lambda f, rng: rng.normal(0, 9, len(f)))
+    frame["prem"] = frame["rt"] - frame["da"]
+    p = frame[frame["local_date"] >= "2022-03-15"][features.KEYS + ["da", "rt", "prem"]].copy()
+    p["prem_mean"] = 0.0
+    s = backtest.study({"pjm": p}, {"pjm": frame}, RULES, shuffles=20, seed=5)
+    assert s["total"]["trades"] == 0 and not s["shuffle"]["profitable"]
+    res = Results(tmp_path / "results.json")
+    backtest.register(res, s)
+    assert res.text("trading.total.trades") == "0"
+    assert res.text("trading.total.sharpe") == "none"
+    assert res.text("trading.total.hit_rate") == "none"
