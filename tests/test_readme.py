@@ -26,6 +26,13 @@ def test_render_puts_registered_text_in_place_of_keys(tmp_path, res):
     assert readme.render(res, path) == "We counted 1,234 spikes, 26% of them at night.\n"
 
 
+def test_render_drops_the_second_period_after_a_clock_time(tmp_path, res):
+    res.add("a.when", "2021-02-19T09:00", "February 19 at 9:00 a.m.", source="s")
+    path = template(tmp_path, "It ended on {{ r('a.when') }}. Load fell at {{ r('a.when') }} and again later.\n")
+    assert readme.render(res, path) == ("It ended on February 19 at 9:00 a.m. "
+                                        "Load fell at February 19 at 9:00 a.m. and again later.\n")
+
+
 def test_render_leaves_markdown_characters_alone(tmp_path, res):
     path = template(tmp_path, "Run `python -m ppf all` & read <RESULTS.md>.\n")
     assert readme.render(res, path) == "Run `python -m ppf all` & read <RESULTS.md>.\n"
@@ -82,3 +89,10 @@ def test_committed_readme_has_the_sections_a_reader_needs():
     for want in ("findings", "methods", "limitations", "run it yourself"):
         assert any(want in h for h in heads), want
     assert "docs/figures/hero.png" in text.split("## ")[0]          # hero image sits above the first section
+
+
+def test_committed_readme_shows_the_market_chart_and_the_storm_replay():
+    text = (config.ROOT / "README.md").read_text(encoding="utf-8")
+    for want in ("docs/figures/markets_spike_rate.png", "docs/figures/uri_replay.gif",
+                 "docs/figures/elliott_day_ahead_by_day.png"):
+        assert want in text, want

@@ -1,6 +1,6 @@
 # Power Price Forensics
 
-Day-ahead power prices in New York are right on average and miss most spikes. From 2021 through 2025 the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price averaged {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level.
+Day-ahead power prices are right on average and miss the worst hours. Across {{ r('markets.q6.markets') }} U.S. wholesale markets from 2021 to mid-2025, the average gap between the day-ahead price and the real-time price can be told apart from zero in {{ r('markets.q6.markets_with_gap') }} of them. In New York, the day-ahead price was below spike level in {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked.
 
 ![The highest 5-minute price in any New York zone, each day, 2021 to 2025](docs/figures/hero.png)
 
@@ -8,11 +8,61 @@ Day-ahead power prices in New York are right on average and miss most spikes. Fr
 
 This project studies U.S. wholesale electricity prices using free public data. It asks where and why prices spike, how well the day-ahead market predicts the real-time price, and whether a forecasting model can do better than the day-ahead price.
 
-The New York study is finished and is what this page reports. The other six U.S. markets, the Winter Storm Uri and Elliott case studies, the forecasting model and the trading test are specified in [docs/plan.md](docs/plan.md) and are not built yet.
+The New York study, the seven-market comparison and the replays of Winter Storm Uri and Winter Storm Elliott are finished, and this page reports them. The forecasting model, the paper trading test and the daily update are specified in [docs/plan.md](docs/plan.md) and are not built yet.
 
 If power markets are new to you, [docs/primer.md](docs/primer.md) explains the terms in one page.
 
-## Findings
+## Findings: seven markets on one footing
+
+The comparison covers {{ r('markets.data.locations') }} hubs and zones in NYISO, ERCOT, PJM, MISO, SPP, CAISO and ISO-NE, from {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}. A spike is an hourly real-time price at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days. The rule is the same in every market and was written in [docs/plan.md](docs/plan.md) before the data was examined.
+
+### Texas prices spike most often, and the Midwest's least
+
+ERCOT's locations averaged {{ r('markets.q6.ercot.spike_rate') }} spike hours per 1,000 hours, about {{ r('markets.q6.ercot.spike_hours_per_year') }} hours a year. MISO's averaged {{ r('markets.q6.miso.spike_rate') }}, about {{ r('markets.q6.miso.spike_hours_per_year') }} hours a year.
+
+One year carries most of each market's total. 2022 holds {{ r('markets.q6.isone.top_year_share') }} of ISO-NE's spike hours, {{ r('markets.q6.nyiso.top_year_share') }} of NYISO's and {{ r('markets.q6.caiso.top_year_share') }} of CAISO's. In ERCOT, {{ r('markets.q6.ercot.top_month') }} alone holds {{ r('markets.q6.ercot.top_month_share') }}.
+
+![Spike hours per 1,000 hours by market and by year](docs/figures/markets_spike_rate.png)
+
+### Five of the seven markets show no average gap
+
+Day-ahead prices averaged {{ r('markets.q6.caiso.test_all.mean') }} above real-time in CAISO and {{ r('markets.q6.isone.test_all.mean') }} above in ISO-NE. Those are the {{ r('markets.q6.markets_with_gap') }} markets where the gap can be told apart from zero. Of {{ r('markets.q6.tests') }} tests, two per market, {{ r('markets.q6.tests_significant') }} pass after correcting for the number of tests.
+
+SPP has the largest average gap, {{ r('markets.q6.spp.test_all.mean') }} by the daily test, and it cannot be told apart from zero. Nearly all of it is one month. SPP's hourly average is {{ r('markets.q6.spp.spread_mean') }}, and with {{ r('markets.q6.spp.top_month') }} left out it is {{ r('markets.q6.spp.spread_mean_ex_top_month') }}.
+
+In the median hour the day-ahead price is above real-time in all seven markets, by {{ r('markets.q6.nyiso.spread_median') }} in NYISO and by as much as {{ r('markets.q6.spp.spread_median') }} in SPP. Most hours the day-ahead buyer pays a little extra, and a small number of real-time spikes take it back.
+
+### What the data can and cannot support
+
+NYISO and ERCOT prices come from each operator's own files. The other five markets come from files EIA republished, which are missing between {{ r('markets.data.eia_missing_low') }} and {{ r('markets.data.eia_missing_high') }} of location-hours. Nothing is filled in. Every market number is also computed on the {{ r('markets.q6.common_days') }} days that all seven markets cover, and on those days ERCOT's rate is {{ r('markets.q6.ercot.common.spike_rate') }} and it still leads.
+
+EIA's copy holds the prices each operator published first. Checked against the operators' own files, EIA's New York day-ahead prices match to the cent in {{ r('markets.data.nyiso_day_ahead.share') }} of hours and its real-time prices in {{ r('markets.data.nyiso_real_time.share') }}. For ERCOT's hubs the figures are {{ r('markets.data.ercot_day_ahead.share') }} and {{ r('markets.data.ercot_real_time.share') }}.
+
+## Findings: two winter storms
+
+![Winter Storm Uri in ERCOT, hour by hour](docs/figures/uri_replay.gif)
+
+### Uri, Texas, February 2021
+
+From {{ r('cases.uri.start') }} to {{ r('cases.uri.end') }}, the real-time price at ERCOT's North Hub averaged {{ r('cases.uri.ercot.ref.rt_mean') }} per megawatt-hour. Its median over the month before was {{ r('cases.uri.ercot.ref.baseline') }}. The price held at or above {{ r('cases.uri.cap_level') }} for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours without a break, from {{ r('cases.uri.ercot.ref.cap_run_start') }} to {{ r('cases.uri.ercot.ref.cap_run_end') }}.
+
+Load peaked at {{ r('cases.uri.ercot.load_peak') }} megawatts on {{ r('cases.uri.ercot.load_peak_at') }}. The largest fall from one hour to the next, {{ r('cases.uri.ercot.load_drop') }} megawatts, came on {{ r('cases.uri.ercot.load_drop_at') }}. The load series is what was served. ERCOT ordered rolling blackouts to keep the grid from collapsing, according to the [joint FERC and NERC report](https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations).
+
+The day-ahead market priced most of it. In {{ r('cases.uri.ercot.ref.da_caught') }} of North Hub's real-time spike hours, the day-ahead price for that hour was at spike level too.
+
+![North Hub price and ERCOT load during Winter Storm Uri](docs/figures/uri_price_and_load.png)
+
+### Elliott, PJM and New York, December 2022
+
+All {{ r('cases.elliott.pjm.locations') }} PJM locations reached spike level within {{ r('cases.elliott.pjm.hit_spread_minutes') }} minutes of each other on the morning of December 23. New York was staggered. Long Island reached spike level on {{ r('cases.elliott.nyiso.first_hit') }} and the West zone on {{ r('cases.elliott.nyiso.last_hit') }}.
+
+The day-ahead price ran a day behind. At PJM's Western Hub it averaged {{ r('cases.elliott.pjm.ref.day_1223.da') }} for December 23 and the real-time price averaged {{ r('cases.elliott.pjm.ref.day_1223.rt') }}. For December 24 the two were {{ r('cases.elliott.pjm.ref.day_1224.da') }} and {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. For December 25 the day-ahead price had climbed to {{ r('cases.elliott.pjm.ref.day_1225.da') }} and real-time had fallen back to {{ r('cases.elliott.pjm.ref.day_1225.rt') }}. The day-ahead price was at spike level in {{ r('cases.elliott.pjm.ref.da_caught') }} of Western Hub's real-time spike hours, against {{ r('cases.uri.ercot.ref.da_caught') }} at North Hub during Uri.
+
+![Day-ahead and real-time price by day during Winter Storm Elliott](docs/figures/elliott_day_ahead_by_day.png)
+
+The site replays both storms hour by hour, with every location on a map. The reasons behind the prices come from the joint FERC and NERC reports on [Uri](https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations) and [Elliott](https://www.ferc.gov/news-events/news/ferc-nerc-release-final-report-lessons-winter-storm-elliott). The charts only describe what the prices did.
+
+## Findings: New York in detail
 
 Everything below covers New York's {{ r('plan.zones') }} load zones from 2021 through 2025. A spike is a 5-minute real-time price at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times the zone's median price over the prior {{ r('plan.baseline_days') }} days. That rule was written in [docs/plan.md](docs/plan.md) before the data was examined.
 
@@ -20,7 +70,7 @@ Everything below covers New York's {{ r('plan.zones') }} load zones from 2021 th
 
 The spike rule was met in {{ r('nyiso.q1.spike_share') }} of zone-intervals, {{ r('nyiso.q1.spike_intervals') }} out of {{ r('nyiso.q1.zone_intervals') }}. Joined into events, the median spike lasts {{ r('nyiso.q1.event_median_min') }} minutes, and {{ r('nyiso.q1.event_share_single') }} of events are a single 5-minute interval.
 
-The year 2022 alone had {{ r('nyiso.q1.year.2022.share') }} of the spike intervals. Natural gas prices were high that year, and it ended with Winter Storm Elliott. Across the five years, winter months held {{ r('nyiso.q1.winter_share') }} of the spikes, and {{ r('nyiso.q1.evening_share') }} came between 4 p.m. and 9 p.m.
+The year 2022 alone had {{ r('nyiso.q1.year.2022.share') }} of the spike intervals, and it ended with Winter Storm Elliott. Across the five years, winter months held {{ r('nyiso.q1.winter_share') }} of the spikes, and {{ r('nyiso.q1.evening_share') }} came between 4 p.m. and 9 p.m.
 
 ![Spike intervals by month and hour of day](docs/figures/spikes_by_month_and_hour.png)
 
@@ -64,24 +114,30 @@ These are associations in five years of data. Cold days are also high-load days 
 
 ## Methods
 
-- **Data.** NYISO's public CSV archives, which need no account: 5-minute real-time zonal prices, hourly day-ahead prices, NYISO's hourly real-time prices, hourly load, the day-ahead load forecast and the 5-minute fuel mix. Temperature comes from the ERA5 reanalysis through Open-Meteo, at each zone's largest city. That is {{ r('nyiso.data.rows_millions') }} million rows from {{ r('nyiso.data.raw_files') }} source files. Each file is cached with a checksum and never downloaded twice.
-- **Time.** Every timestamp is stored as the UTC start of its interval. The 23-hour and 25-hour days at the clock changes are kept as they are.
+- **New York data.** NYISO's public CSV archives, which need no account: 5-minute real-time zonal prices, hourly day-ahead prices, NYISO's hourly real-time prices, hourly load, the day-ahead load forecast and the 5-minute fuel mix. Temperature comes from the ERA5 reanalysis through Open-Meteo, at each zone's largest city. That is {{ r('nyiso.data.rows_millions') }} million rows from {{ r('nyiso.data.raw_files') }} source files. Each file is cached with a checksum and never downloaded twice.
+- **Data for the other markets.** ERCOT's yearly settlement point price files and hourly load archive. For PJM, MISO, SPP, CAISO and ISO-NE, the files EIA republished on its Wholesale Electricity Market Portal and stopped updating in June 2025. SPP reprices some intervals after the fact, and those values, from SPP's own portal, replace EIA's: {{ r('markets.data.spp_reprice.rt.replaced') }} real-time prices replaced and {{ r('markets.data.spp_reprice.rt.added') }} added. None of these sources needs an account.
+- **Time.** Every timestamp is stored as the UTC start of its interval. The 23-hour and 25-hour days at the clock changes are kept as they are. Each market's days and hours follow its own clock.
+- **Market numbers.** A market's number is the plain average across its hubs and zones, and one reference location per market is reported next to it. Missing hours are never filled.
 - **Price parts.** NYISO publishes a price as energy plus losses minus congestion. This project stores congestion with the sign flipped so the three parts add up to the price, and a test checks that they do.
 - **Spike types.** A spike is system-wide when the energy part alone is at the zone's spike level. It is local congestion when energy plus losses is below that level. Anything else is counted as tipped over by losses.
-- **Convergence tests.** Daily average gaps, Newey-West standard errors with {{ r('plan.hac_lags') }} lags, and Benjamini-Hochberg control of the false discovery rate at {{ r('plan.fdr') }} across the zone-and-hour cells.
-- **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was filled in, smoothed or clipped. The log is on the site's New York page.
+- **Tests of the average gap.** Daily average gaps, Newey-West standard errors with {{ r('plan.hac_lags') }} lags, and Benjamini-Hochberg control of the false discovery rate at {{ r('plan.fdr') }} across the New York zone-and-hour cells and across the {{ r('markets.q6.tests') }} market tests.
+- **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was filled in, smoothed or clipped. The logs are on the site's New York and seven-market pages.
+- **Changes after the plan.** The plan's amendment log lists every change and whether it was made before or after seeing results. Two were made after. The site's methods page describes each one.
 - **Numbers.** The analysis code writes every number in this README and on the site to a registry, and [RESULTS.md](RESULTS.md) lists each one with the function that produced it. The README and site builds fail if a page shows a number that is not in the registry.
 
 ## Limitations
 
-- **One market so far.** These results are for New York. The other six markets are not built.
-- **Zones, not nodes.** A zone's price averages many locations, so congestion inside a zone does not show up here.
+- **The comparison stops on {{ r('markets.q6.window_end') }}.** EIA's copy of PJM's prices ends there, and PJM's own data service needs a free account that is not set up yet. The New York study runs through the end of 2025.
+- **Five markets use first-published prices.** Operators correct some prices later and EIA's copy does not have the corrections, apart from SPP's repriced intervals.
+- **Hubs and zones, not nodes.** A zone's price averages many locations, so congestion inside a zone does not show up here.
+- **Markets have different numbers of locations.** PJM has {{ r('markets.q6.pjm.locations') }} locations and SPP has {{ r('markets.q6.spp.locations') }}. Each market's number weights its locations equally.
+- **Two storms are two events.** The storm pages describe them and do not generalize from them.
 - **One unusual year carries a lot of weight.** 2022 holds {{ r('nyiso.q1.year.2022.share') }} of the spike intervals, and results that pool the five years lean on it.
 - **Associations only.** Nothing here isolates a cause.
 - **Temperature is coarse.** One city per zone, from a weather model's reanalysis instead of station readings.
 - **Load forecast error needed an adjustment made after seeing results.** NYISO's published actual load runs {{ r('nyiso.q3.error_offset') }} above its day-ahead forecast in the typical hour, so forecast error is measured against that usual gap. The change is logged in the plan as made after the fact, and the as-published version is reported next to it on the site.
-- **No trading result.** The gaps between day-ahead and real-time are averages before any cost. The trading test belongs to a later phase and its rules are already fixed in the plan.
-- **The map draws zones as points.** No clean public file of NYISO zone boundaries was found.
+- **No model and no trading result.** The gaps between day-ahead and real-time are averages before any cost. The forecasting model and the trading test belong to a later phase, and their rules are already fixed in the plan.
+- **Maps draw zones and hubs as points.** No clean public file of NYISO zone boundaries was found, and a hub is a set of nodes with no single address.
 
 ## Run it yourself
 
@@ -123,10 +179,11 @@ The figures and the site are drawn from the JSON in `site/data/`, which is commi
 | `docs/plan.md` | Every question, threshold and trading rule, written before the analysis |
 | `docs/primer.md` | Power markets in one page |
 | `RESULTS.md` | Every number cited here and on the site, with its source function |
-| `src/ppf/` | Ingest, cleaning, spike rule, price parts, spreads, the study, site build |
+| `docs/figures/` | The charts on this page and the Uri replay |
+| `src/ppf/` | Ingest, cleaning, spike rule, price parts, spreads, the New York study, the market comparison, the storm studies, site build |
 | `site/` | Page templates, chart scripts and the pre-aggregated data |
 | `tests/` | The test suite |
 
 ## Sources
 
-Prices, load, forecasts and fuel mix: New York Independent System Operator, public market data. Temperature: [Open-Meteo](https://open-meteo.com/) historical weather API, ERA5 reanalysis, licensed CC BY 4.0. State outlines: U.S. Census Bureau, through us-atlas. Charts on the site use D3.
+New York prices, load, forecasts and fuel mix: New York Independent System Operator, public market data. Texas prices and load: Electric Reliability Council of Texas, public market data. PJM, MISO, SPP, CAISO and ISO-NE prices and PJM load: U.S. Energy Information Administration, Wholesale Electricity Market Portal. SPP repriced intervals: Southwest Power Pool, public market data. Temperature: [Open-Meteo](https://open-meteo.com/) historical weather API, ERA5 reanalysis, licensed CC BY 4.0. State outlines: U.S. Census Bureau, through us-atlas. Charts on the site use D3.
