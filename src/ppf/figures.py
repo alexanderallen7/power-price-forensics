@@ -43,8 +43,7 @@ SRC_BOTH = "Source: NYISO day-ahead and hourly real-time zonal prices (reports P
 SRC_DRIVERS = ("Source: NYISO prices, load and load forecast (reports P-4A, P-58C and P-7), 2021 to 2025. "
                "Temperature: ERA5 reanalysis via Open-Meteo.")
 
-SRC_MODEL = ("Source: day-ahead and real-time prices from NYISO, ERCOT and EIA's Wholesale Electricity Market Portal. "
-             "Forecasts use only data public before each market's day-ahead deadline.")
+SRC_MODEL = "Source: NYISO, ERCOT and EIA price files, and this project's walk-forward forecasts."
 
 BIN_NAMES = {
     "load_bin": {"0-50": "Bottom half", "50-80": "50th to 80th", "80-95": "80th to 95th",
@@ -532,12 +531,21 @@ def usd_cents(value: float, _pos=None) -> str:
     return f"-${abs(value):,.2f}" if value < 0 else f"${value:,.2f}"
 
 
+def usd_short(value: float, _pos=None) -> str:
+    size, sign = abs(value), "-" if value < 0 else ""
+    if size >= 1e6:
+        return f"{sign}${size / 1e6:g}M"
+    if size >= 1e3:
+        return f"{sign}${size / 1e3:g}k"
+    return f"{sign}${size:,.0f}"
+
+
 def pct_signed(value: float) -> str:
     return f"{value * 100:+.1f}%"
 
 
 def interval_panel(ax, rows: list[tuple[float, float, float, bool]], names: list[str] | None, label, tick) -> None:
-    """One row per market: a value, its interval and a zero line. Filled dots pass their test."""
+    """One row per market: a value, its interval and a zero line. Filled dots differ from zero."""
     for i, (value, low, high, passed) in enumerate(rows):
         color = BLUE if passed else INK2
         ax.plot([low, high], [i, i], color=color, linewidth=1.8, solid_capstyle="butt", zorder=2)
@@ -547,7 +555,7 @@ def interval_panel(ax, rows: list[tuple[float, float, float, bool]], names: list
     pad = (high - low) * 0.06
     ax.set_xlim(low - pad, high + pad * 4.5)
     for i, (value, _, top, _) in enumerate(rows):
-        ax.text(top + pad * 0.6, i, label(value), va="center", fontsize=9, color=INK)
+        ax.text(max(top, 0.0) + pad * 0.7, i, label(value), va="center", fontsize=9, color=INK)
     ax.axvline(0, color=INK, linewidth=0.9, zorder=1)
     ax.set_ylim(-0.6, len(rows) - 0.4)
     ax.set_yticks(range(len(rows)))
@@ -563,15 +571,16 @@ def draw_model(spec, data):
     rows = sorted(data["markets"], key=lambda r: r["dm_mean"])
     up = {e["key"]: e for e in data["events"] if e["event"] == "up"}
     names = [r["name"] for r in rows]
-    error = [(r["dm_mean"], r["dm_mean"] - 1.96 * r["dm_se"], r["dm_mean"] + 1.96 * r["dm_se"], bool(r.get("rule1"))) for r in rows]
-    skill = [(up[r["key"]]["bss"], up[r["key"]]["lo"], up[r["key"]]["hi"], up[r["key"]]["lo"] > 0) for r in rows]
+    error = [(r["dm_mean"], r["dm_mean"] - 1.96 * r["dm_se"], r["dm_mean"] + 1.96 * r["dm_se"],
+              bool(r.get("rule1") or r.get("worse"))) for r in rows]
+    skill = [(up[r["key"]]["bss"], up[r["key"]]["lo"], up[r["key"]]["hi"], up[r["key"]]["lo"] > 0 or up[r["key"]]["hi"] < 0) for r in rows]
     interval_panel(f.axes(0.85, 4.3, 1.38, 1.05), error, names, lambda v: usd_cents(v), usd_cents)
     interval_panel(f.axes(4.3, 0.3, 1.38, 1.05), skill, None, pct_signed, pct)
     f.note(0.85, f.h - 0.98, "Error removed by adding the model", va="center", color=INK)
-    f.note(4.3, f.h - 0.98, "Skill at calling which price ends higher", va="center", color=INK)
+    f.note(4.3, f.h - 0.98, "Skill at calling real-time above day-ahead", va="center", color=INK)
     f.note(0.85, 0.72, "$/MWh. Left of zero, the model added error.", fontsize=8.5)
-    f.note(4.3, 0.72, "Brier skill against the trailing-year rate", fontsize=8.5)
-    f.note(f.left, 0.42, "Lines are 95% intervals. A filled dot passes its test. A hollow one cannot be told apart from zero.", fontsize=8.5)
+    f.note(4.3, 0.72, "Brier skill against the trailing-year rate. Below zero is worse.", fontsize=8.5)
+    f.note(f.left, 0.42, "Lines are 95% intervals. A filled dot differs from zero. A hollow one cannot be told apart from it.", fontsize=8.5)
     return f.fig
 
 
@@ -586,14 +595,20 @@ def draw_trading(spec, data):
     ax.axhline(0, color=INK, linewidth=0.9, zorder=2)
     ax.plot(x, data["cum"], color=BLUE, linewidth=1.8, zorder=3)
     ax.plot([x[-1]], [data["cum"][-1]], marker="o", markersize=6.5, markerfacecolor=BLUE, markeredgecolor="white", markeredgewidth=1.4, zorder=4)
+    top = int(np.argmax(data["cum"]))
+    if data["cum"][top] > 0:
+        ax.plot([top], [data["cum"][top]], marker="o", markersize=6.5, markerfacecolor=BLUE, markeredgecolor="white", markeredgewidth=1.4, zorder=4)
+        ahead = top < len(x) * 0.6
+        ax.annotate(f"Peak {usd(data['cum'][top])}\n{days[top]:%b} {days[top].day}, {days[top].year}", xy=(top, data["cum"][top]),
+                    xytext=(10 if ahead else -10, 0), textcoords="offset points", ha="left" if ahead else "right", va="center",
+                    fontsize=8.5, color=INK)
     year_axis(ax, days[0], len(days) - 1)
-    ax.yaxis.set_major_formatter(FuncFormatter(usd))
+    ax.yaxis.set_major_formatter(FuncFormatter(usd_short))
     ax.spines["bottom"].set_visible(False)
     low, high = ax.get_ylim()
     runs = sum(data["shuffles"]["count"])
-    labels = [(data["cum"][-1], f"Model's signals\n{usd(data['cum'][-1])}", BLUE),
-              (band["mid"][-1], "Shuffled signals,\nmedian run", INK2),
-              (band["hi"][-1], "Top of the middle 90%\nof shuffled runs", INK2)]
+    labels = [(data["cum"][-1], f"Model's signals\n{usd(data['cum'][-1])}", INK),
+              (band["mid"][-1], "Shuffled signals,\nmiddle run", INK2)]
     gap = (high - low) * 0.13
     placed = []
     for value, text, color in sorted(labels, key=lambda item: item[0]):
@@ -601,8 +616,8 @@ def draw_trading(spec, data):
         placed.append(y)
         ax.annotate(text, xy=(x[-1], value), xytext=(x[-1] + len(x) * 0.025, y), fontsize=8.5, color=color, va="center",
                     annotation_clip=False)
-    f.note(f.left, f.h - 0.82, f"Cumulative profit after costs. The gray band holds the middle 90% of {runs:,} runs with each "
-                               "location's daily signals dealt to random days.", va="center", fontsize=8.5)
+    f.note(f.left, f.h - 0.82, f"Cumulative profit after costs. The gray band holds the middle 90% of {runs:,} runs with the "
+                               "signals shuffled across days.", va="center", fontsize=8.5)
     return f.fig
 
 
@@ -658,13 +673,13 @@ FIGURES: dict[str, dict] = {
         "source": SRC_ELLIOTT, "draw": draw_elliott, "data": "cases/elliott.json",
     },
     "model_vs_day_ahead.png": {
-        "title": "A model against the day-ahead price in seven markets",
-        "sub": "Walk-forward forecasts scored by market, test months from January 2022",
+        "title": "Adding the model's forecast raised the error in all seven markets",
+        "sub": "Walk-forward forecasts of the gap between real-time and day-ahead prices, scored from January 2022",
         "source": SRC_MODEL, "draw": draw_model, "data": "model/model.json",
     },
     "paper_trading.png": {
-        "title": "A paper trading rule against the same rule with its signals shuffled",
-        "sub": "One-hour virtual trades in seven markets, sized from the model's forecast, from January 2022",
+        "title": "The paper trading rule lost its whole bankroll in August 2023",
+        "sub": "Paper trades on the model's forecasts in seven markets, with every rule fixed in advance",
         "source": SRC_MODEL, "draw": draw_trading, "data": "model/trading.json",
     },
 }
