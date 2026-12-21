@@ -1,0 +1,170 @@
+"""The benchmark against the day-ahead price and the decision rule (docs/plan.md, Q9)."""
+import numpy as np
+import pandas as pd
+import pytest
+from scipy import stats
+
+import synth
+from ppf import benchmark, model
+from ppf.results import Results
+
+FIRST = "2022-08-01"
+Z = stats.norm.ppf(model.QUANTILES)
+
+
+def market_and_forecast(skill: float, days: int = 420, seed: int = 0, sd: float = 8.0):
+    """A made-up market and a forecast that knows `skill` of the premium's swing.
+
+    The premium is a slow daily swing plus noise. The forecast sees the swing scaled by `skill`,
+    so 1.0 is as good as a forecast can be here and 0.0 knows nothing.
+    """
+    def premium(f, rng):
+        day = (f["local_date"] - f["local_date"].min()).dt.days
+        return 6.0 * np.sin(day / 9.0) + rng.normal(0, sd, len(f))
+    frame = synth.hourly("pjm", "2021-08-01", days, seed=seed, premium=premium)
+    frame["prem"] = frame["rt"] - frame["da"]
+    day = (frame["local_date"] - frame["local_date"].min()).dt.days
+    known = skill * 6.0 * np.sin(day / 9.0)
+    preds = frame[["zone", "ts_utc", "local_date", "local_hour", "da", "rt", "prem"]].copy()
+    preds["prem_mean"] = known
+    preds["price_mean"] = preds["da"] * 0 + 30.0
+    preds["price_q50"] = 30.0
+    width = sd if skill else np.sqrt(sd ** 2 + 18.0)
+    for q, z in zip(model.QUANTILES, Z):
+        preds[model.qname(q)] = known + z * width
+    preds["p_up"] = stats.norm.cdf(known / width)
+    preds["p_up10"] = stats.norm.sf((10 - known) / width)
+    preds["p_down10"] = stats.norm.cdf((-10 - known) / width)
+    return frame, preds[preds["local_date"] >= FIRST].reset_index(drop=True)
+
+
+@pytest.fixture(scope="module")
+def skilled():
+    frame, preds = market_and_forecast(1.0)
+    return frame, preds, benchmark.evaluate("pjm", preds, frame)
+
+
+@pytest.fixture(scope="module")
+def clueless():
+    frame, preds = market_and_forecast(0.0)
+    return frame, preds, benchmark.evaluate("pjm", preds, frame)
+
+
+def test_point_errors_by_hand(skilled):
+    _, preds, ev = skilled
+    assert ev["n_hours"] == len(preds)
+    assert ev["n_days"] == preds["local_date"].nunique()
+    assert ev["first"] == pd.Timestamp(FIRST) and ev["last"] == preds["local_date"].max()
+    assert ev["mae_da"] == pytest.approx(preds["prem"].abs().mean())
+    assert ev["mae_model"] == pytest.approx((preds["prem"] - preds["prem_mean"]).abs().mean())
+    assert ev["mae_median"] == pytest.approx((preds["prem"] - preds["prem_q50"]).abs().mean())
+    assert ev["mae_price_mean"] == pytest.approx((preds["rt"] - 30.0).abs().mean())
+    assert ev["rmse_da"] == pytest.approx(np.sqrt((preds["prem"] ** 2).mean()))
+    assert ev["rmse_model"] == pytest.approx(np.sqrt(((preds["prem"] - preds["prem_mean"]) ** 2).mean()))
+    assert ev["mae_change"] == pytest.approx(ev["mae_model"] / ev["mae_da"] - 1)
+
+
+def test_a_forecast_that_knows_the_swing_beats_the_day_ahead_price(skilled):
+    _, _, ev = skilled
+    assert ev["mae_model"] < ev["mae_da"]
+    assert ev["dm"]["mean"] > 0 and ev["dm"]["p"] < 0.01
+    assert ev["pinball_model"] < ev["pinball_bench"]
+    assert ev["events"]["up"]["bss"] > 0 and ev["events"]["up"]["lo"] > 0
+    assert ev["events"]["up"]["logloss_model"] < ev["events"]["up"]["logloss_base"]
+
+
+def test_a_forecast_that_knows_nothing_does_not(clueless):
+    _, _, ev = clueless
+    assert ev["mae_model"] == pytest.approx(ev["mae_da"])
+    assert ev["dm"]["mean"] == pytest.approx(0.0)
+    assert not ev["events"]["up"]["lo"] > 0
+
+
+def test_quantile_bands_cover_what_they_say(skilled):
+    _, _, ev = skilled
+    assert ev["cover90_model"] == pytest.approx(0.90, abs=0.02)
+    assert ev["cover50_model"] == pytest.approx(0.50, abs=0.03)
+    assert 0.8 < ev["cover90_bench"] <= 1.0
+
+
+def test_event_rates_and_reliability_tables(skilled):
+    _, preds, ev = skilled
+    assert ev["events"]["up"]["rate"] == pytest.approx((preds["prem"] > 0).mean())
+    assert ev["events"]["up10"]["rate"] == pytest.approx((preds["prem"] > 10).mean())
+    assert ev["events"]["down10"]["rate"] == pytest.approx((preds["prem"] < -10).mean())
+    table = ev["reliability"]
+    assert set(table["event"]) == {"up", "up10", "down10"}
+    assert (table.groupby("event").size() == 10).all()
+    up = table[table["event"] == "up"]
+    assert (up["mean_p"] - up["share"]).abs().max() < 0.06
+
+
+def test_monthly_and_hourly_tables(skilled):
+    _, preds, ev = skilled
+    months = ev["by_month"]
+    assert list(months["month"]) == sorted(months["month"])
+    assert months["n"].sum() == len(preds)
+    first = preds[preds["local_date"] < "2022-09-01"]
+    assert months.iloc[0]["mae_da"] == pytest.approx(first["prem"].abs().mean())
+    hours = ev["by_hour"]
+    assert list(hours["hour"]) == list(range(24))
+    assert hours.iloc[5]["prem"] == pytest.approx(preds[preds["local_hour"] == 5]["prem"].mean())
+    assert hours.iloc[5]["predicted"] == pytest.approx(preds[preds["local_hour"] == 5]["prem_mean"].mean())
+
+
+def test_rows_without_an_outcome_or_a_benchmark_are_left_out():
+    frame, preds = market_and_forecast(1.0)
+    preds.loc[preds["local_date"] == "2022-08-05", ["rt", "prem"]] = np.nan
+    ev = benchmark.evaluate("pjm", preds, frame)
+    assert ev["n_hours"] == len(preds) - 48
+    # with a benchmark window longer than the history, nothing can be scored
+    with pytest.raises(ValueError, match="nothing to score"):
+        benchmark.evaluate("pjm", preds, frame[frame["local_date"] >= "2022-07-15"])
+
+
+# --- the decision rule ----------------------------------------------------------------------------
+
+def fake(mean, p, lo, change=-0.02):
+    return {"dm": {"mean": mean, "p": p}, "events": {"up": {"lo": lo, "bss": lo + 0.01, "hi": lo + 0.02}},
+            "mae_change": change}
+
+
+def test_rule_needs_both_parts():
+    got = benchmark.decide({"a": fake(0.5, 0.001, 0.01), "b": fake(0.5, 0.001, -0.01),
+                            "c": fake(0.5, 0.6, 0.01), "d": fake(-0.5, 0.001, 0.01)})
+    assert got["a"] == {"rule1": True, "rule2": True, "adds": True, "tripwire": False}
+    assert got["b"]["rule1"] and not got["b"]["rule2"] and not got["b"]["adds"]
+    assert not got["c"]["rule1"] and got["c"]["rule2"] and not got["c"]["adds"]
+    assert not got["d"]["rule1"] and not got["d"]["adds"]       # significant, but the model is the worse one
+
+
+def test_rule_one_controls_the_false_discovery_rate_across_markets():
+    # 0.04 passes alone and fails among seven tests where it is the smallest
+    assert benchmark.decide({"a": fake(0.5, 0.04, 0.01)})["a"]["rule1"]
+    seven = {name: fake(0.5, p, 0.01) for name, p in zip("abcdefg", [0.04, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8])}
+    assert not benchmark.decide(seven)["a"]["rule1"]
+
+
+def test_tripwire_goes_off_on_an_improvement_over_ten_percent():
+    got = benchmark.decide({"a": fake(0.5, 0.001, 0.01, change=-0.11), "b": fake(0.5, 0.001, 0.01, change=-0.09)})
+    assert got["a"]["tripwire"] and not got["b"]["tripwire"]
+    assert benchmark.TRIPWIRE_MAE == 0.10
+
+
+# --- what gets registered ---------------------------------------------------------------------------
+
+def test_register_writes_the_numbers_a_page_needs(skilled, tmp_path):
+    _, _, ev = skilled
+    res = Results(tmp_path / "results.json")
+    verdict = benchmark.decide({"pjm": ev})["pjm"]
+    benchmark.register(res, "model.pjm", "PJM", ev, verdict)
+    assert res.value("model.pjm.mae_da") == pytest.approx(ev["mae_da"])
+    assert res.text("model.pjm.mae_da").startswith("$")
+    assert res.text("model.pjm.mae_change").endswith("%")
+    assert res.text("model.pjm.adds") == "yes"
+    assert res.value("model.pjm.up.bss") == pytest.approx(ev["events"]["up"]["bss"])
+    for key in ("n_hours", "n_days", "first", "last", "mae_model", "mae_median", "mae_price_mean", "mae_price_median",
+                "rmse_da", "rmse_model", "dm_p", "pinball_model", "pinball_bench", "pinball_change", "cover90_model",
+                "cover50_model", "rule1", "rule2", "up.rate", "up.brier_model", "up.brier_base", "up.bss_lo",
+                "up.bss_hi", "up10.bss", "down10.bss", "up.logloss_model", "up.logloss_base"):
+        assert f"model.pjm.{key}" in res.entries, key
