@@ -33,6 +33,7 @@ SITE = {
     "name": "Power Price Forensics",
     "author": "Alex Allen",
     "repo": "https://github.com/alexanderallen7/power-price-forensics",
+    "url": "https://alexanderallen7.github.io/power-price-forensics/",
 }
 
 # Numbers that describe the structure of the data or the document, not a result.
@@ -142,8 +143,12 @@ def check_text(text: str, res: Results) -> list[str]:
     for entry in res.entries.values():
         known.update(NUMBER.findall(str(entry["text"])))
     problems = []
+    fenced = False
     for line in text.splitlines():
-        if line.lstrip().startswith(("```", "    ", "![", "|---")):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced or line.startswith("    ") or line.lstrip().startswith(("![", "|---")):
             continue
         for token in NUMBER.findall(_strip_allowed(re.sub(r"`[^`]*`|\]\([^)]*\)", " ", line))):
             if token not in known and token.strip("$%") not in known:
@@ -217,6 +222,6 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
             shutil.copytree(src / folder, out / folder)
     for name, html in rendered.items():
         (out / name).write_text(html, encoding="utf-8", newline="\n")
-    (out / ".nojekyll").write_text("", encoding="utf-8")
+    (out / ".nojekyll").write_text("", encoding="utf-8", newline="\n")
     log(f"site: {len(rendered)} pages written to {out}")
     return list(rendered)

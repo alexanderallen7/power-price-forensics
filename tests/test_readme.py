@@ -1,0 +1,84 @@
+"""The README is rendered from a template so that every number in it comes from the results registry."""
+import re
+
+import pytest
+
+from ppf import config, readme, sitebuild
+from ppf.results import Results
+
+
+@pytest.fixture
+def res(tmp_path):
+    r = Results(tmp_path / "results.json")
+    r.add("a.count", 1234, "1,234", source="s", note="things counted")
+    r.add("a.share", 0.26, "26%", source="s")
+    return r
+
+
+def template(tmp_path, text):
+    path = tmp_path / "README.template.md"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_render_puts_registered_text_in_place_of_keys(tmp_path, res):
+    path = template(tmp_path, "We counted {{ r('a.count') }} spikes, {{ r('a.share') }} of them at night.\n")
+    assert readme.render(res, path) == "We counted 1,234 spikes, 26% of them at night.\n"
+
+
+def test_render_leaves_markdown_characters_alone(tmp_path, res):
+    path = template(tmp_path, "Run `python -m ppf all` & read <RESULTS.md>.\n")
+    assert readme.render(res, path) == "Run `python -m ppf all` & read <RESULTS.md>.\n"
+
+
+def test_build_refuses_a_number_typed_by_hand(tmp_path, res):
+    path = template(tmp_path, "We counted 987 spikes.\n")
+    with pytest.raises(sitebuild.SiteError, match="987"):
+        readme.build(res, template=path, out=tmp_path / "README.md", log=lambda *_: None)
+    assert not (tmp_path / "README.md").exists()
+
+
+def test_build_refuses_a_key_that_is_not_registered(tmp_path, res):
+    path = template(tmp_path, "We counted {{ r('a.missing') }} spikes.\n")
+    with pytest.raises(sitebuild.SiteError, match="a.missing"):
+        readme.build(res, template=path, out=tmp_path / "README.md", log=lambda *_: None)
+
+
+def test_build_refuses_an_em_dash(tmp_path, res):
+    path = template(tmp_path, "Spikes are short \u2014 very short.\n")
+    with pytest.raises(sitebuild.SiteError, match="em dash"):
+        readme.build(res, template=path, out=tmp_path / "README.md", log=lambda *_: None)
+
+
+def test_build_refuses_a_link_to_a_file_that_is_not_there(tmp_path, res):
+    path = template(tmp_path, "![chart](docs/figures/nope.png)\n")
+    with pytest.raises(sitebuild.SiteError, match="nope.png"):
+        readme.build(res, template=path, out=tmp_path / "README.md", root=tmp_path, log=lambda *_: None)
+
+
+def test_build_writes_the_file_when_everything_checks_out(tmp_path, res):
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs" / "plan.md").write_text("plan")
+    path = template(tmp_path, "We counted {{ r('a.count') }} spikes. See [the plan](docs/plan.md).\n")
+    out = readme.build(res, template=path, out=tmp_path / "README.md", root=tmp_path, log=lambda *_: None)
+    assert out.read_text(encoding="utf-8") == "We counted 1,234 spikes. See [the plan](docs/plan.md).\n"
+
+
+# The real README ----------------------------------------------------------------------------
+
+def test_committed_readme_matches_the_template_and_the_registry():
+    res = Results.load(config.RESULTS_JSON)
+    assert (config.ROOT / "README.md").read_text(encoding="utf-8") == readme.render(res)
+
+
+def test_committed_readme_passes_its_own_checks():
+    res = Results.load(config.RESULTS_JSON)
+    assert readme.problems(readme.render(res), res, config.ROOT) == []
+
+
+def test_committed_readme_has_the_sections_a_reader_needs():
+    text = (config.ROOT / "README.md").read_text(encoding="utf-8")
+    heads = [h.lower() for h in re.findall(r"^## (.+)$", text, flags=re.M)]
+    for want in ("findings", "methods", "limitations", "run it yourself"):
+        assert any(want in h for h in heads), want
+    assert "docs/figures/hero.png" in text.split("## ")[0]          # hero image sits above the first section

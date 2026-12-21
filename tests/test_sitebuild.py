@@ -165,3 +165,14 @@ def test_long_text_entries_are_allowed_to_wrap(res):
     span = sitebuild.number_span(res, "a.detail")
     assert 'class="n long"' in span
     assert sitebuild.check_html(page(f"<p>{span}</p>"), res) == []
+
+
+def test_check_text_ignores_numbers_inside_fenced_code(res):
+    text = "Run it:\n\n```\npython -m ppf serve   # http://127.0.0.1:8377\n```\n\nWe counted 1,234 spikes.\n"
+    assert sitebuild.check_text(text, res) == []
+
+
+def test_check_text_still_checks_prose_after_a_fence_closes(res):
+    text = "```\nports 8377\n```\n\nWe counted 987 spikes.\n"
+    problems = sitebuild.check_text(text, res)
+    assert len(problems) == 1 and "987" in problems[0]
