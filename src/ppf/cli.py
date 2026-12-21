@@ -8,11 +8,15 @@ from . import config
 
 
 def cmd_ingest(args) -> None:
-    from .ingest import http, nyiso, weather
+    from .ingest import eia, ercot, http, nyiso, sync, weather
     cache = http.Cache(config.RAW)
+    first, last = config.WARMUP_START.year, config.END.year
     nyiso.ingest(cache, config.WARMUP_START, config.END)
-    weather.ingest_nyiso(cache, config.WARMUP_START.year, config.END.year,
-                         first_month=config.WARMUP_START.month)
+    weather.ingest_nyiso(cache, first, last, first_month=config.WARMUP_START.month)
+    print("eia:")
+    sync.run(cache, eia.sources(first, last), pause=0.3)
+    print("ercot:")
+    sync.run(cache, ercot.sources(first, last, warmup_year=first), pause=1.0)
 
 
 def cmd_panel(args) -> None:

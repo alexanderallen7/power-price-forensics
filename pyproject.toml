@@ -21,11 +21,11 @@ dependencies = [
     "pillow",
     "jinja2", "markdown",
     "tzdata",
+    "openpyxl",
 ]
 
 [project.optional-dependencies]
 dev = ["pytest"]
-markets = ["gridstatus"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

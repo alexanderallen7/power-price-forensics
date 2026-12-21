@@ -14,11 +14,14 @@ import requests
 USER_AGENT = "ppf/0.1 (public-data research)"
 
 
-def fetch_url(url: str, retries: int = 4, timeout: int = 120) -> bytes:
+def fetch_url(url: str, retries: int = 4, timeout: int = 120, user_agent: str | None = USER_AGENT) -> bytes:
+    """`user_agent=None` sends the HTTP library's own default name. EIA's server turns away
+    client names it does not know, the project's included."""
+    headers = {"User-Agent": user_agent} if user_agent else {}
     last = None
     for attempt in range(retries):
         try:
-            r = requests.get(url, timeout=timeout, headers={"User-Agent": USER_AGENT})
+            r = requests.get(url, timeout=timeout, headers=headers)
             if r.status_code == 200:
                 return r.content
             last = RuntimeError(f"{r.status_code} for {url}")
@@ -52,11 +55,12 @@ class Cache:
     def sha256(self, rel_path: str) -> str | None:
         return self._load()["files"].get(rel_path, {}).get("sha256")
 
-    def get(self, url: str, rel_path: str, refresh: bool = False) -> bytes:
+    def get(self, url: str, rel_path: str, refresh: bool = False,
+            fetch: Callable[[str], bytes] | None = None) -> bytes:
         path = self.raw_dir / rel_path
         if path.exists() and not refresh:
             return path.read_bytes()
-        content = self.fetch(url)
+        content = (fetch or self.fetch)(url)
         digest = hashlib.sha256(content).hexdigest()
         now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         with self._lock:
