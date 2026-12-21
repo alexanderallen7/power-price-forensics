@@ -340,18 +340,22 @@ Information rule: a feature may be used only if it was published before that mar
 bidding deadline on D-1. Each feature carries its publication time, and a test asserts
 publication < deadline for every row.
 
-| Market | Day-ahead deadline on D-1 (local) |
-|---|---|
-| NYISO | 5:00 a.m. Eastern |
-| PJM | 11:00 a.m. Eastern |
-| ISO New England | 10:30 a.m. Eastern |
-| MISO | 10:30 a.m. Eastern Standard |
-| SPP | 9:30 a.m. Central |
-| ERCOT | 10:00 a.m. Central |
-| CAISO | 10:00 a.m. Pacific |
+| Market | Day-ahead deadline on D-1 (local prevailing time) | Checked on 2026-12-21 against |
+|---|---|---|
+| NYISO | 5:00 a.m. Eastern | Phase 1 |
+| PJM | 11:00 a.m. Eastern | PJM's notice of the move from 10:30 to 11:00 |
+| ISO New England | 10:30 a.m. Eastern | ISO-NE's 2020 filing moving the cutoff from 10:00 to 10:30 |
+| MISO | 10:30 a.m. Eastern | FERC's December 2015 order on MISO's day-ahead timeline |
+| SPP | 9:30 a.m. Central | trade press report of the committee vote that set it |
+| ERCOT | 10:00 a.m. Central | ERCOT's day-ahead market training slides |
+| CAISO | 10:00 a.m. Pacific | CAISO tariff section 30 |
 
-Deadlines other than NYISO's are rechecked against each market's current manual at the start of
-Phase 3.
+The plan first listed MISO at 10:30 a.m. Eastern Standard all year. FERC's order gives the deadline
+in prevailing time, so on MISO's standard-time clock it is 10:30 a.m. in winter and 9:30 a.m. while
+daylight time is in effect. The earlier time is used for those months. The other six were
+confirmed as first written. None of these was read from an operator's current manual page, which
+the plan had promised. The MISO and CAISO pages tried would not load, so the sources in the table
+stand in.
 
 Features:
 
@@ -374,6 +378,87 @@ Models (LightGBM, settings fixed here, no tuning on test data): 400 trees, learn
 
 Walk-forward: train on everything before the test month, predict the month, add it, repeat. First
 test month 2022-01, last 2025-12.
+
+Fixed on 2026-12-21, before any model was fit. Only the stored tables' column names, row counts and
+date ranges were read first.
+
+**The number being forecast.** The real-time premium: real-time price minus day-ahead price, in
+$/MWh, for one location and hour. It is the Q4 spread with the sign turned around, so a positive
+premium means real time came in above day-ahead.
+
+**When each input counts as public.** These are assumptions, each chosen to be late.
+
+| Input | Counted as public |
+|---|---|
+| Day-ahead price for operating day X | at the start of day X. It is posted the afternoon before. |
+| Real-time price, load or temperature for one hour | at the end of that hour. A feature may use it only if the hour ended at least one hour before the deadline. |
+| NYISO load forecast file dated F | at noon on F-1. The files were seen posting about 7:15 a.m. |
+
+The deadline for operating day D is the market's deadline on D-1. The feature builder returns, next
+to every feature, the time its newest input became public, and refuses to finish if any of those
+times is at or after the deadline. A second test changes every stored value that became public at
+or after the deadline and checks that the features for D do not move.
+
+**Inputs by market.** New York has load, a load forecast and temperature in the store. The other
+six markets have prices only.
+
+- *Prices model*, all seven markets: calendar and prices.
+- *Full model*, New York only: the prices model plus load forecast, recent load and temperature.
+- The headline model is the full model in New York and the prices model in the other six. New
+  York's prices model is reported next to its full model to show what the missing inputs are worth.
+
+Features of the prices model, for location L, operating day D and local hour h:
+
+- calendar: hour, day of week, month, U.S. federal holiday flag, and the location itself
+- day-ahead prices for D-1: the price in hour h, and the day's mean, highest and lowest
+- real-time prices for D-2: the price in hour h, and the day's mean and highest
+- the premium on D-2: in hour h, and the day's mean
+- the morning of D-1, over the hours that ended at least one hour before the deadline: mean
+  real-time price, mean premium, and the last real-time price
+- trailing, ending D-2: mean premium in hour h over 7 and 30 days; mean premium over all hours for
+  7 and 30 days; standard deviation of the hourly premium over 30 days; mean real-time price over
+  30 days; highest real-time price in 7 days. Mean day-ahead price over the 7 days ending D-1.
+- the market around it: the mean across the market's locations of the D-1 day-ahead mean, of the
+  D-2 mean premium and of the D-1 morning real-time mean, and this location's D-1 day-ahead mean
+  minus the market's
+
+Added in the full model:
+
+- the zone's forecast load for hour h of D, its forecast peak and mean for D, and the change from
+  the same file's forecast for hour h of D-1. The file is the newest one dated D-1 or earlier.
+- the statewide forecast for hour h of D and its peak for D
+- actual zone load on D-2 in hour h and at its peak, the statewide peak on D-2, and the forecast
+  peak for D divided by the actual peak on D-2
+- temperature at the zone's load center: on D-2 in hour h and the day's mean, highest and lowest,
+  and on the morning of D-1 the mean and the last reading before the cutoff
+
+Fuel mix is not a feature. The plan's list did not include it.
+
+A day with a repeated hour (the fall clock change) gives both hours the same values for anything
+looked up by hour. A day with a missing hour leaves that lookup empty. LightGBM handles empty
+values itself, and nothing is filled.
+
+**Test months.** 2022-01 through 2025-12 for New York and ERCOT. 2022-01 through June 22, 2025 for
+the other five, where EIA's files end.
+
+**Training cut.** A model that predicts a month is trained on operating days up to two days before
+the month starts. The last day before the month is left out because its real-time prices are not
+known when the first forecast of the month is made.
+
+**Models.** One model per market and target, pooled across that market's locations with the
+location as a categorical input.
+
+- M-price is fit for the mean and the median only. Q9 scores nothing else from it, and the other
+  six quantiles would add about a third to the run time.
+- M-spread is fit for the mean and all seven quantiles. The seven predictions for a row are sorted
+  so they never cross.
+- M-prob is fit as written.
+- LightGBM 4.6.0, with the plan's settings plus `deterministic` and column-wise histograms so the
+  same data gives the same model. Version 4.7.0 crashes on this machine when a label is set.
+- The mean models minimize squared error. No target is clipped or transformed. A handful of
+  extreme hours can dominate such a fit, and that is reported as it comes out.
+
+Predictions are stored so that scoring and the trading test can be rerun without refitting.
 
 ### Q9. Benchmark
 
@@ -401,6 +486,21 @@ reported as plainly as a win.
 **Tripwire.** If MAE improves on the day-ahead price by more than 10%, or the backtest Sharpe is
 above 3, the result is treated as a bug until time stamps, publication times and joins have been
 audited, and the audit is written up.
+
+Fixed on 2026-12-21, before any model was fit:
+
+- Scores pool every location and hour of a market's test months. A day's loss is the mean over that
+  day's location-hours, and days are the unit for every test and interval.
+- The Diebold-Mariano p-value is two-sided. Rule 1 also needs the model's MAE to be the lower one.
+- Trailing benchmarks use the 365 days ending D-2 for the same location and need at least 180 days.
+  The quantile benchmark is the day-ahead price plus that window's quantiles of the premium. The
+  probability benchmark is that window's share of hours in which the event happened.
+- Pinball loss is the mean over the seven quantiles. The share of outcomes inside the 5% to 95% and
+  25% to 75% bands is reported next to it.
+- Probabilities are clipped to between 0.000001 and 0.999999 before the log loss.
+- The Brier skill score is one minus the model's Brier score over the benchmark's. Its interval
+  comes from 2,000 resamples of whole days with a fixed seed.
+- Rule 2 and the Benjamini-Hochberg step use each market's headline model.
 
 ### Q10. Virtual trading test
 
@@ -430,6 +530,29 @@ All rules fixed here before any backtest runs.
 - A second check runs the full backtest on synthetic prices where the spread is pure noise. It
   must find nothing.
 
+Fixed on 2026-12-21, before any backtest ran:
+
+- The signal is each market's headline model.
+- One bankroll of $100,000 is shared by all seven markets. Every position for operating day D, in
+  any market, is sized from the bankroll after the profit of day D-2.
+- Variance is the sample variance of the location's hourly premium over the 60 operating days
+  ending D-2. A location with fewer than 30 of those days is not traded.
+- The edge after cost is the size of the predicted premium minus the cost. A trade needs an edge of
+  at least $2.00. MWh is 0.25 x bankroll x edge / variance, cut to 25 MWh for the location-hour,
+  then scaled down so the market-hour total is at most 50 MWh.
+- Profit per MWh is the premium in the direction traded, minus the cost. An hour with either price
+  missing is not traded.
+- The Sharpe ratio is the mean of daily profit over its standard deviation, times the square root
+  of 365. A day with no trade counts as zero.
+- Drawdown is measured on the bankroll, in dollars and as a share of its peak.
+- Hit rate is the share of traded location-hours that made money after cost.
+- In the shuffle test a day's signal is its 24 values by local hour. A location's days are
+  permuted among its own test days with a fixed seed.
+- The noise check and a second check with a planted, predictable premium run as tests. The first
+  must find nothing and the second must find the planted edge, which shows the test can see one.
+- Every position is assumed to clear at the published price at any hub or zone. Each market has
+  its own rules on where virtual bids are allowed, and those are not modeled.
+
 ## 7. Phase 4: live site
 
 - Q11. A GitHub Actions job runs once a day, pulls the previous operating day for every market,
@@ -458,3 +581,6 @@ All rules fixed here before any backtest runs.
 | 2026-12-21 | Q7, data | Uri load comes from ERCOT's own hourly load archive, not from EIA's copy. | EIA's ERCOT load file has no rows for February 10 through 18, 2021, the days of the storm. | Before any case study result was written up. The gap was found on the first run. |
 | 2026-12-21 | Q6 | Two descriptive numbers added per market: the median spread, and the mean spread with the market's heaviest spike month left out. Neither is tested for significance. | The first run showed SPP's day-ahead price averaging far above real time, and nearly all of it came from February 2021. These two numbers show how much of an average gap is one month. | After seeing the comparison results. |
 | 2026-12-21 | Section 8, reporting | Registered text rounds an exact half away from zero (152.25 hours prints as 152.3). | Python's default rounds halves to the even digit and a browser rounds them away from zero, so a page table and RESULTS.md could differ by one in the last digit. | After. Six printed hour counts in the Uri case moved by 0.1. No stored value changed. |
+| 2026-12-21 | Q8, deadlines | MISO's deadline changed from 10:30 a.m. Eastern Standard all year to 10:30 a.m. Eastern prevailing time. The other six were confirmed. | The plan said the deadlines would be rechecked. FERC's order on MISO's timeline states the deadline in prevailing time, an hour earlier on MISO's clock during daylight time. | Before any model was fit. |
+| 2026-12-21 | Q8 | Publication times for each input, the feature list, the prices model for six markets and the full model for New York, test months by market, the two-day training cut, M-price cut to mean and median, LightGBM pinned to 4.6.0 with deterministic settings. | The plan left the feature list general and the other six markets have no load or weather in the store. The training cut closes a one-day look-ahead the plan's wording allowed. The M-price cut saves run time on output Q9 never scores. | Before any model was fit. |
+| 2026-12-21 | Q9, Q10 | Details the plan left open: pooled scoring by day, a two-sided test, the trailing benchmark windows, the bootstrap, one shared bankroll, the variance window, the Sharpe and drawdown definitions, how a day's signal is shuffled. | Needed to write the code. Chosen with no forecast or backtest result in hand. | Before any model was fit. |

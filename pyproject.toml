@@ -16,7 +16,7 @@ dependencies = [
     "scipy",
     "statsmodels",
     "scikit-learn",
-    "lightgbm",
+    "lightgbm==4.6.0",
     "matplotlib",
     "pillow",
     "jinja2", "markdown",
