@@ -457,6 +457,12 @@ def trading_payload(tables: dict, profit: float, bankroll: float) -> dict:
         "markets": records(tables["markets"], FULL),
         "years": records(tables["years"], 2),
         "costs": records(tables["costs"], FULL),
+        "flat": {
+            "cum": clean(daily["flat_cum"]),
+            "band": {k: clean(daily[f"flat_{k}"]) for k in ("lo", "mid", "hi")},
+            "shuffles": histogram(tables["shuffles"]["flat"]),
+            "markets": records(tables["flat"], FULL),
+        },
     }
 
 
@@ -480,10 +486,12 @@ def trading(out: Path, res=None) -> None:
     from .results import Results
 
     res = res or Results.load()
-    tables = {name: store.read_table(f"t_trading_{name}") for name in ("daily", "markets", "years", "shuffles", "costs")}
+    tables = {name: store.read_table(f"t_trading_{name}") for name in ("daily", "markets", "years", "shuffles", "costs", "flat")}
     payload = trading_payload(tables, res.value("trading.total.profit"), res.value("trading.rules.bankroll"))
     payload["names"] = {m.key: m.name for m in mk.MARKETS.values()}
     payload["p95"], payload["median"] = res.value("trading.shuffle.p95"), res.value("trading.shuffle.median")
+    payload["flat"]["profit"], payload["flat"]["p95"] = res.value("trading.flat.profit"), res.value("trading.flat.shuffle_p95")
+    payload["last_trade"] = res.value("trading.total.last_trade_day")
     dump(out / "model" / "trading.json", payload)
 
 

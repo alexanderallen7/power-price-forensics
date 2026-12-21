@@ -167,12 +167,15 @@ def trading_tables():
     daily["bankroll"] = 100_000 + daily["cum"]
     daily["lo"], daily["mid"], daily["hi"] = daily["cum"] - 20, daily["cum"] - 5, daily["cum"] + 9
     daily["cum_pjm"], daily["cum_spp"] = daily["cum"] * 0.75, daily["cum"] * 0.25
+    daily["flat_cum"] = daily["cum"] / 10
+    daily["flat_lo"], daily["flat_mid"], daily["flat_hi"] = daily["flat_cum"] - 3, daily["flat_cum"] - 1, daily["flat_cum"] + 2
     by_market = pd.DataFrame({"market": ["spp", "pjm"], "profit": [3.05, 9.15], "trades": [2, 4], "mwh": [20.0, 51.5],
                               "hit_rate": [0.5, 0.75], "profit_per_mwh": [0.15, 0.18], "sharpe": [0.4, np.nan],
                               "drawdown": [3.2, 0.0], "days": [5, 5], "shuffle_percentile": [0.6, 0.9]})
     return {"daily": daily, "markets": by_market,
             "years": pd.DataFrame({"year": [2022], "profit": [12.2], "trades": [6], "days": [5]}),
-            "shuffles": pd.DataFrame({"profit": [-40.0, -3.0, 2.0, 15.0]}),
+            "shuffles": pd.DataFrame({"profit": [-40.0, -3.0, 2.0, 15.0], "flat": [-4.0, -1.0, 0.5, 2.0]}),
+            "flat": by_market.assign(always_short_per_mwh=[0.4, -0.2]),
             "costs": pd.DataFrame({"cost": [0.5, 2.5], "profit": [20.0, -1.0], "trades": [9, 2], "sharpe": [1.0, -0.2],
                                    "hit_rate": [0.6, 0.5], "mwh": [80.0, 12.0], "profit_per_mwh": [0.25, -0.08]})}
 
@@ -189,6 +192,11 @@ def test_trading_payload_holds_the_path_the_band_and_the_shuffles():
     assert [m["market"] for m in payload["markets"]] == ["spp", "pjm"]
     assert payload["markets"][1]["sharpe"] is None                   # missing values become null
     assert payload["costs"][0]["cost"] == 0.5
+    flat = payload["flat"]
+    assert flat["cum"] == [0, 1, 1, 1, 1] and flat["band"]["hi"][-1] == 3
+    assert sum(flat["shuffles"]["count"]) == 4
+    assert flat["markets"][0]["always_short_per_mwh"] == 0.4
+    assert "flat_cum" not in payload["by_market"]
 
 
 def model_tables():
