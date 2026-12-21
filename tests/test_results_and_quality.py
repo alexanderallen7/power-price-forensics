@@ -145,3 +145,24 @@ def test_formats_never_show_negative_zero():
     assert results.fmt_pct(-0.0001, 1) == "0.0%"
     assert results.fmt_usd(-0.001, 2) == "$0.00"
     assert results.fmt_num(-0.01, 1) == "0.0"
+
+
+def test_results_files_use_unix_line_endings_on_every_platform(tmp_path):
+    res = results.Results(tmp_path / "results.json")
+    res.add("a.b", 1, "1", source="s")
+    res.add("a.c", 2, "2", source="s")
+    res.save()
+    md = res.write_markdown(tmp_path / "RESULTS.md")
+    assert b"\r" not in (tmp_path / "results.json").read_bytes()
+    assert b"\r" not in md.read_bytes()
+
+
+def test_results_file_bytes_do_not_depend_on_the_order_numbers_were_registered(tmp_path):
+    one, two = results.Results(tmp_path / "one.json"), results.Results(tmp_path / "two.json")
+    for key, value in (("a.b", 1), ("z.y", 2), ("m.n", 3)):
+        one.add(key, value, str(value), source="s")
+    for key, value in (("m.n", 3), ("a.b", 1), ("z.y", 2)):
+        two.add(key, value, str(value), source="s")
+    one.save()
+    two.save()
+    assert (tmp_path / "one.json").read_bytes() == (tmp_path / "two.json").read_bytes()

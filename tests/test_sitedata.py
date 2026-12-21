@@ -81,3 +81,9 @@ def test_zone_meta_lists_eleven_zones_west_to_southeast():
     meta = sitedata.zone_meta()
     assert [z["id"] for z in meta] == list("ABCDEFGHIJK")
     assert all(40 < z["lat"] < 45.5 and -80 < z["lon"] < -71.5 for z in meta)
+
+
+def test_dump_writes_compact_json_with_no_carriage_returns(tmp_path):
+    sitedata.dump(tmp_path / "a" / "x.json", {"text": "line one\nline two", "n": [1, 2.5, None]})
+    raw = (tmp_path / "a" / "x.json").read_bytes()
+    assert raw == b'{"text":"line one\\nline two","n":[1,2.5,null]}'

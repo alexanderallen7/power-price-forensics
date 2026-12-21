@@ -73,7 +73,7 @@ class Results:
 
     def save(self) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self.path.write_text(json.dumps(self.entries, indent=1, sort_keys=True))
+        self.path.write_text(json.dumps(self.entries, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
     @classmethod
     def load(cls, path: Path | None = None) -> "Results":
@@ -105,5 +105,5 @@ class Results:
 
     def write_markdown(self, path: Path | None = None) -> Path:
         path = Path(path or config.RESULTS_MD)
-        path.write_text(self.to_markdown(), encoding="utf-8")
+        path.write_text(self.to_markdown(), encoding="utf-8", newline="\n")
         return path

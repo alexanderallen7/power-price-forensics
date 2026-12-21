@@ -25,7 +25,7 @@ def letter(zone: str) -> str:
 
 def dump(path: Path, obj) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+    path.write_text(json.dumps(obj, separators=(",", ":"), allow_nan=False), encoding="utf-8", newline="\n")
 
 
 def clean(values, decimals: int | None = 0, scale: float = 1.0) -> list:
