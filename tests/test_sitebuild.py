@@ -84,6 +84,12 @@ def test_markdown_check_accepts_registered_numbers_and_rejects_others(res):
     assert len(problems) == 1 and "1,235" in problems[0]
 
 
+def test_markdown_check_reads_a_comma_after_a_number_as_punctuation(res):
+    assert sitebuild.check_text("The count was 1,234, and 26% of them came in 2022.", res) == []
+    problems = sitebuild.check_text("The count was 1,235, and it rose.", res)
+    assert len(problems) == 1 and "1,235" in problems[0]
+
+
 def test_em_dashes_are_reported(res):
     assert sitebuild.style_problems("Prices rose \u2014 sharply.") != []
     assert sitebuild.style_problems("Prices rose sharply.") == []

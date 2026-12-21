@@ -168,6 +168,7 @@ def check_text(text: str, res: Results) -> list[str]:
         if fenced or line.startswith("    ") or line.lstrip().startswith(("![", "|---")):
             continue
         for token in NUMBER.findall(_strip_allowed(re.sub(r"`[^`]*`|\]\([^)]*\)", " ", line))):
+            token = token.rstrip(",")  # a comma after the last digit is punctuation
             if token not in known and token.strip("$%") not in known:
                 problems.append(f"number {token!r} is not from RESULTS (in: {line.strip()[:70]!r})")
     return problems
