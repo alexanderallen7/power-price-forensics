@@ -108,3 +108,57 @@ def test_stray_footer_row_is_ignored():
     out = ercot.parse_sheet(raw, "rt15")
     assert len(out) == 1
     assert out["ts_utc"].iloc[0] == pd.Timestamp("2021-10-31 23:45", tz=TZ).tz_convert("UTC")
+
+
+# ---------------------------------------------------------------------------------------------
+# Hourly load archive (real rows for 2021-02-15 and the two clock-change days)
+# ---------------------------------------------------------------------------------------------
+
+@pytest.fixture(scope="module")
+def load():
+    return ercot.parse_load((FIX / "Native_Load_2021.zip").read_bytes())
+
+
+def at(local: str) -> pd.Timestamp:
+    return pd.Timestamp(local, tz=TZ).tz_convert("UTC")
+
+
+def test_load_rows_are_system_and_weather_zone_megawatts(load):
+    assert list(load.columns) == ["ts_utc", "zone", "load_mw"]
+    assert set(load["zone"]) == {"ERCOT", "COAST", "EAST", "FWEST", "NORTH", "NCENT", "SOUTH", "SCENT", "WEST"}
+    assert str(load["ts_utc"].dtype) == "datetime64[ns, UTC]"
+
+
+def test_load_hour_ending_one_starts_at_midnight_and_hour_24_at_eleven(load):
+    system = load[load["zone"] == "ERCOT"].set_index("ts_utc")["load_mw"]
+    assert system[at("2021-02-15 00:00")] == pytest.approx(65777.08, abs=0.01)
+    assert system[at("2021-02-15 23:00")] == pytest.approx(43704.30, abs=0.01)
+
+
+def test_load_shed_shows_between_one_and_three_a_m_on_february_15(load):
+    system = load[load["zone"] == "ERCOT"].set_index("ts_utc")["load_mw"]
+    assert system[at("2021-02-15 01:00")] - system[at("2021-02-15 02:00")] == pytest.approx(9927.44, abs=0.01)
+
+
+def test_load_spring_day_has_23_hours_and_fall_day_has_25(load):
+    system = load[load["zone"] == "ERCOT"]
+    local_day = system["ts_utc"].dt.tz_convert(TZ).dt.date.astype(str)
+    assert (local_day == "2021-03-14").sum() == 23
+    assert (local_day == "2021-11-07").sum() == 25
+    fall = system[local_day == "2021-11-07"]["ts_utc"].sort_values()
+    assert (fall.diff().dropna() == pd.Timedelta(hours=1)).all()
+
+
+def test_load_repeated_hour_is_the_one_marked_dst(load):
+    system = load[load["zone"] == "ERCOT"].set_index("ts_utc")["load_mw"]
+    assert system[pd.Timestamp("2021-11-07 06:00", tz="UTC")] == pytest.approx(33049.82, abs=0.01)   # 1 a.m. daylight time
+    assert system[pd.Timestamp("2021-11-07 07:00", tz="UTC")] == pytest.approx(32661.76, abs=0.01)   # 1 a.m. standard time
+
+
+def test_load_archive_links_are_read_by_year():
+    page = ('<a href="https://www.ercot.com/files/docs/2022/02/08/Native_Load_2022.zip">2022</a>'
+            '<a href="https://www.ercot.com/files/docs/2021/11/12/Native_Load_2021.zip">2021</a>'
+            '<a href="https://www.ercot.com/files/docs/2019/01/07/native_load_2018.zip">2018</a>')
+    links = ercot.load_links(page)
+    assert links[2021] == "https://www.ercot.com/files/docs/2021/11/12/Native_Load_2021.zip"
+    assert links[2018].endswith("native_load_2018.zip")

@@ -129,3 +129,68 @@ def sources(first_year: int, last_year: int, warmup_year: int | None = None,
     return [sync.Source(url=lookup(kind, year), raw=f"ercot/{kind}/{year}.zip", market="ercot",
                         parse=parser(kind, year))
             for kind in REPORTS for year in range(first_year, last_year + 1)]
+
+
+# ---------------------------------------------------------------------------------------------
+# Hourly load archive: one spreadsheet per year, system total and eight weather zones
+# ---------------------------------------------------------------------------------------------
+
+LOAD_PAGE = "https://www.ercot.com/gridinfo/load/load_hist"
+_LOAD_LINK = re.compile(r'href="(https://www\.ercot\.com/files/docs/[^"]*?native_load_(\d{4})\.zip)"', re.IGNORECASE)
+_LOAD_STAMP = r"^\d{2}/\d{2}/\d{4} \d{2}:\d{2}"
+
+
+def load_links(page: str) -> dict[int, str]:
+    """The archive page's links, as {year: address of that year's file}."""
+    return {int(year): address for address, year in _LOAD_LINK.findall(page)}
+
+
+def parse_load(content: bytes) -> pd.DataFrame:
+    """A yearly load zip to tidy rows: ts_utc (hour start), zone, load_mw. Stamps are hour ending
+    in Central prevailing time. The repeated fall-back hour is the row marked "DST"."""
+    import openpyxl
+
+    with zipfile.ZipFile(io.BytesIO(content)) as z:
+        member = next(n for n in z.namelist() if n.lower().endswith(".xlsx"))
+        book = openpyxl.load_workbook(io.BytesIO(z.read(member)), read_only=True)
+    raw = _sheet_frame(book[book.sheetnames[0]])
+    book.close()
+    stamp = raw["Hour Ending"].astype(str).str.strip()
+    keep = stamp.str.match(_LOAD_STAMP)
+    raw, stamp = raw[keep], stamp[keep]
+    hour = stamp.str.slice(11, 13).astype(int)
+    naive = pd.to_datetime(stamp.str.slice(0, 10), format="%m/%d/%Y") + pd.to_timedelta(hour - 1, unit="h")
+    utc = clean.localize(naive, pd.Series("ERCOT", index=raw.index), TZ, is_dst=~stamp.str.upper().str.endswith("DST"))
+    zones = [c for c in raw.columns if c != "Hour Ending"]
+    wide = raw[zones].astype(np.float64)
+    wide.insert(0, "ts_utc", pd.to_datetime(utc.to_numpy(), utc=True))
+    out = wide.melt(id_vars="ts_utc", var_name="zone", value_name="load_mw").dropna(subset=["load_mw"])
+    out["ts_utc"] = out["ts_utc"].astype("datetime64[ns, UTC]")
+    return out.sort_values(["zone", "ts_utc"], kind="stable").reset_index(drop=True)
+
+
+def fetch_load_links() -> dict[int, str]:
+    return load_links(http.fetch_url(LOAD_PAGE, user_agent=None).decode("utf-8", errors="replace"))
+
+
+def load_sources(years: Iterable[int], links=fetch_load_links) -> list[sync.Source]:
+    """One source per year of hourly load. The archive page is read only when a file is missing."""
+    found: dict[int, str] = {}
+
+    def lookup(year: int):
+        def address() -> str:
+            if not found:
+                found.update(links())
+            return found[year]
+        return address
+
+    def parser(year: int):
+        def parse(content: bytes) -> sync.Parts:
+            df = parse_load(content)
+            month = df["ts_utc"].dt.tz_convert(TZ).dt.month
+            return {("load", year, int(m)): g.reset_index(drop=True) for m, g in df.groupby(month)}
+        return parse
+
+    return [sync.Source(url=lookup(year), raw=f"ercot/load/{year}.zip", market="ercot", parse=parser(year),
+                        fetch=lambda url: http.fetch_url(url, user_agent=None))
+            for year in years]
