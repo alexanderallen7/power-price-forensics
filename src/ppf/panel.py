@@ -52,7 +52,7 @@ def _window(df: pd.DataFrame, col: str = "local_date") -> pd.DataFrame:
 def _dedupe(df: pd.DataFrame, dataset: str, values: list[str], log: QualityLog, keys=KEYS) -> pd.DataFrame:
     dup = clean.find_duplicates(df, keys, values)
     conflicts = int(dup["conflict"].sum()) if len(dup) else 0
-    log.add("duplicates", dataset, f"{len(dup)} duplicated keys, {conflicts} with differing values",
+    log.add("duplicates", dataset, f"{len(dup):,} duplicated keys, {conflicts:,} with differing values",
             "kept the last row in file order", len(dup),
             "; ".join(f"{r.zone} {r.ts_utc}" for r in dup.head(5).itertuples()) if "zone" in dup else "")
     return clean.drop_duplicates(df, keys) if len(dup) else df
@@ -69,14 +69,14 @@ def build_rt5m(log: QualityLog) -> pd.DataFrame:
     raw = _ordered("rt5m", "ts_utc, zone, lbmp, losses, congestion, off_grid")
     n_off = int(raw["off_grid"].sum())
     off_stamps = raw.loc[raw["off_grid"], "ts_utc"].nunique()
-    log.add("off_grid_rows", "rt5m", f"{n_off} rows at {off_stamps} time stamps off the 5-minute grid",
+    log.add("off_grid_rows", "rt5m", f"{n_off:,} rows at {off_stamps:,} time stamps off the 5-minute grid",
             "kept in the store and flagged, excluded from interval counts", n_off)
     df = raw[~raw["off_grid"]].drop(columns="off_grid")
     df = _dedupe(df, "rt5m", ["lbmp", "losses", "congestion"], log)
 
     bad = clean.find_energy_disagreement(df)
     log.add("energy_disagreement", "rt5m",
-            f"{len(bad)} intervals where zones imply energy prices more than ${config.ENERGY_TOLERANCE} apart",
+            f"{len(bad):,} intervals where zones imply energy prices more than ${config.ENERGY_TOLERANCE:.2f} apart",
             "energy taken as the median across locations", len(bad),
             f"largest gap ${bad['spread'].max():.2f}" if len(bad) else "")
     implied = df["lbmp"] - df["losses"] - df["congestion"]
@@ -92,10 +92,10 @@ def build_rt5m(log: QualityLog) -> pd.DataFrame:
     short = missing[missing["missing"] > 0]
     flagged = short[short["missing"] > config.MISSING_FLAG]
     log.add("missing_intervals", "rt5m",
-            f"{int(short['missing'].sum())} missing zone-intervals on {short['local_date'].nunique()} days",
+            f"{int(short['missing'].sum()):,} missing zone-intervals on {short['local_date'].nunique():,} days",
             "left missing, never filled", int(short["missing"].sum()), _summarize_days(short))
     log.add("days_flagged_incomplete", "rt5m",
-            f"{len(flagged)} zone-days missing more than {config.MISSING_FLAG} intervals",
+            f"{len(flagged):,} zone-days missing more than {config.MISSING_FLAG} intervals",
             "flagged, kept", len(flagged), _summarize_days(flagged))
     extra = missing[missing["missing"] < 0]
     log.add("extra_intervals", "rt5m", f"{len(extra)} zone-days with more intervals than the calendar allows",
@@ -103,7 +103,7 @@ def build_rt5m(log: QualityLog) -> pd.DataFrame:
 
     extreme = clean.find_extreme_prices(report)
     log.add("extreme_prices", "rt5m",
-            f"{len(extreme)} zone-intervals at or beyond +/-${config.EXTREME_PRICE:,.0f} "
+            f"{len(extreme):,} zone-intervals at or beyond +/-${config.EXTREME_PRICE:,.0f} "
             f"(min ${report['lbmp'].min():,.2f}, max ${report['lbmp'].max():,.2f})",
             "logged, nothing clipped or removed", len(extreme))
     return df.sort_values(["zone", "ts_utc"], kind="stable").reset_index(drop=True)
@@ -114,7 +114,7 @@ def _hourly_prices(dataset: str, prefix: str, log: QualityLog) -> pd.DataFrame:
     raw = _dedupe(raw, dataset, ["lbmp", "losses", "congestion"], log)
     bad = clean.find_energy_disagreement(raw)
     log.add("energy_disagreement", dataset,
-            f"{len(bad)} hours where zones imply energy prices more than ${config.ENERGY_TOLERANCE} apart",
+            f"{len(bad):,} hours where zones imply energy prices more than ${config.ENERGY_TOLERANCE:.2f} apart",
             "energy taken as the median across locations", len(bad),
             f"largest gap ${bad['spread'].max():.2f}" if len(bad) else "")
     implied = raw["lbmp"] - raw["losses"] - raw["congestion"]
@@ -145,14 +145,14 @@ def build_hourly(rt5m: pd.DataFrame, log: QualityLog) -> pd.DataFrame:
                 "kept as is: every hour is its own UTC interval", int(((counts == 23) | (counts == 25)).sum()))
         extreme = present[present[name].abs() >= config.EXTREME_PRICE]
         log.add("extreme_prices", "rth" if name == "rt" else "da",
-                f"{len(extreme)} zone-hours at or beyond +/-${config.EXTREME_PRICE:,.0f} "
+                f"{len(extreme):,} zone-hours at or beyond +/-${config.EXTREME_PRICE:,.0f} "
                 f"(min ${present[name].min():,.2f}, max ${present[name].max():,.2f})",
                 "logged, nothing clipped or removed", len(extreme))
 
     recon = clean.compare_hourly(rt5m[rt5m["local_date"] >= pd.Timestamp(config.START)][["zone", "ts_utc", "lbmp"]],
                                  report[["zone", "ts_utc", "rt"]].rename(columns={"rt": "lbmp"}).dropna())
     log.add("five_minute_vs_hourly", "rt5m",
-            f"{len(recon)} zone-hours where the mean of on-grid 5-minute prices is more than "
+            f"{len(recon):,} zone-hours where the mean of on-grid 5-minute prices is more than "
             f"${config.HOURLY_RECON_TOLERANCE:.0f} from NYISO's time-weighted hourly price",
             "hourly analyses use NYISO's published hourly price", len(recon),
             f"largest gap ${recon['diff'].abs().max():,.2f}" if len(recon) else "")
@@ -192,7 +192,7 @@ def build_hourly(rt5m: pd.DataFrame, log: QualityLog) -> pd.DataFrame:
     wx = clean.drop_duplicates(wx, KEYS)
     df = df.merge(wx, on=KEYS, how="left")
     n_missing_wx = int(df.loc[df["local_date"] >= pd.Timestamp(config.START), "temp_f"].isna().sum())
-    log.add("missing_temperature", "weather", f"{n_missing_wx} zone-hours with no temperature", "left missing",
+    log.add("missing_temperature", "weather", f"{n_missing_wx:,} zone-hours with no temperature", "left missing",
             n_missing_wx)
 
     # Statewide fuel mix, hourly mean of on-grid 5-minute values

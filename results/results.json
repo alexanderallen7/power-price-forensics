@@ -6,7 +6,7 @@
   "value": 366
  },
  "nyiso.data.raw_files": {
-  "note": "source files downloaded and checksummed",
+  "note": "price, load, forecast, fuel and weather files downloaded and checksummed",
   "source": "ppf.nyiso_study.q5",
   "text": "432",
   "value": 432
@@ -796,6 +796,66 @@
   "source": "ppf.nyiso_study.q2",
   "text": "88%",
   "value": 0.8820924574209246
+ },
+ "nyiso.q2.year.2021.share_congestion": {
+  "note": "2021: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "52%",
+  "value": 0.5178251892635926
+ },
+ "nyiso.q2.year.2021.share_system": {
+  "note": "2021: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "45%",
+  "value": 0.45299380591878874
+ },
+ "nyiso.q2.year.2022.share_congestion": {
+  "note": "2022: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "44%",
+  "value": 0.4351753120491752
+ },
+ "nyiso.q2.year.2022.share_system": {
+  "note": "2022: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "52%",
+  "value": 0.5215768675907922
+ },
+ "nyiso.q2.year.2023.share_congestion": {
+  "note": "2023: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "41%",
+  "value": 0.40923251203625033
+ },
+ "nyiso.q2.year.2023.share_system": {
+  "note": "2023: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "54%",
+  "value": 0.5363919569527046
+ },
+ "nyiso.q2.year.2024.share_congestion": {
+  "note": "2024: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "39%",
+  "value": 0.39253965487188425
+ },
+ "nyiso.q2.year.2024.share_system": {
+  "note": "2024: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "51%",
+  "value": 0.5140317238975074
+ },
+ "nyiso.q2.year.2025.share_congestion": {
+  "note": "2025: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "24%",
+  "value": 0.23594906327088472
+ },
+ "nyiso.q2.year.2025.share_system": {
+  "note": "2025: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "69%",
+  "value": 0.6939795986399093
  },
  "nyiso.q2.zone.A.mean_congestion": {
   "note": "West: mean congestion component in a spike",
@@ -1769,6 +1829,120 @@
   "text": "18,684",
   "value": 18684
  },
+ "nyiso.q3.term.error_pct": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Load above forecast, one standard deviation more",
+  "value": "Load above forecast, one standard deviation more"
+ },
+ "nyiso.q3.term.gas_share": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Gas share of generation, one standard deviation higher",
+  "value": "Gas share of generation, one standard deviation higher"
+ },
+ "nyiso.q3.term.hour_block.10-15": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "10 a.m. to 4 p.m.",
+  "value": "10 a.m. to 4 p.m."
+ },
+ "nyiso.q3.term.hour_block.16-20": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4 p.m. to 9 p.m.",
+  "value": "4 p.m. to 9 p.m."
+ },
+ "nyiso.q3.term.hour_block.21-23": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "9 p.m. to midnight",
+  "value": "9 p.m. to midnight"
+ },
+ "nyiso.q3.term.hour_block.6-9": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "6 a.m. to 10 a.m.",
+  "value": "6 a.m. to 10 a.m."
+ },
+ "nyiso.q3.term.load_pct": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Zone load, one standard deviation higher",
+  "value": "Zone load, one standard deviation higher"
+ },
+ "nyiso.q3.term.season.fall": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Fall",
+  "value": "Fall"
+ },
+ "nyiso.q3.term.season.summer": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Summer",
+  "value": "Summer"
+ },
+ "nyiso.q3.term.season.winter": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Winter",
+  "value": "Winter"
+ },
+ "nyiso.q3.term.temp_bin.20-40": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Temperature 20 to 40 degrees F",
+  "value": "Temperature 20 to 40 degrees F"
+ },
+ "nyiso.q3.term.temp_bin.75-85": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Temperature 75 to 85 degrees F",
+  "value": "Temperature 75 to 85 degrees F"
+ },
+ "nyiso.q3.term.temp_bin.ge85": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Temperature 85 degrees F or above",
+  "value": "Temperature 85 degrees F or above"
+ },
+ "nyiso.q3.term.temp_bin.lt20": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Temperature below 20 degrees F",
+  "value": "Temperature below 20 degrees F"
+ },
+ "nyiso.q3.term.wind_change_mw": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Wind output rising from the hour before, one standard deviation more",
+  "value": "Wind output rising from the hour before, one standard deviation more"
+ },
+ "nyiso.q3.term.wind_share": {
+  "note": "plain name of the regression term",
+  "source": "ppf.nyiso_study.q3",
+  "text": "Wind share of generation, one standard deviation higher",
+  "value": "Wind share of generation, one standard deviation higher"
+ },
+ "nyiso.q3.term_base.hour_block": {
+  "note": "comparison group for these regression terms",
+  "source": "ppf.nyiso_study.q3",
+  "text": "against midnight to 6 a.m.",
+  "value": "against midnight to 6 a.m."
+ },
+ "nyiso.q3.term_base.season": {
+  "note": "comparison group for these regression terms",
+  "source": "ppf.nyiso_study.q3",
+  "text": "against spring",
+  "value": "against spring"
+ },
+ "nyiso.q3.term_base.temp_bin": {
+  "note": "comparison group for these regression terms",
+  "source": "ppf.nyiso_study.q3",
+  "text": "against 40 to 75 degrees F",
+  "value": "against 40 to 75 degrees F"
+ },
  "nyiso.q3.zone_hours": {
   "note": "zone-hours analyzed",
   "source": "ppf.nyiso_study.q3",
@@ -2256,25 +2430,25 @@
   "value": 0
  },
  "nyiso.q5.rt5m.extreme_prices": {
-  "note": "3037 zone-intervals at or beyond +/-$1,000 (min $-3,855.86, max $7,337.77)",
+  "note": "3,037 zone-intervals at or beyond +/-$1,000 (min $-3,855.86, max $7,337.77)",
   "source": "ppf.nyiso_study.q5",
   "text": "3,037",
   "value": 3037
  },
  "nyiso.q5.rt5m.five_minute_vs_hourly": {
-  "note": "8651 zone-hours where the mean of on-grid 5-minute prices is more than $1 from NYISO's time-weighted hourly price",
+  "note": "8,651 zone-hours where the mean of on-grid 5-minute prices is more than $1 from NYISO's time-weighted hourly price",
   "source": "ppf.nyiso_study.q5",
   "text": "8,651",
   "value": 8651
  },
  "nyiso.q5.rt5m.missing_intervals": {
-  "note": "2728 missing zone-intervals on 157 days",
+  "note": "2,728 missing zone-intervals on 157 days",
   "source": "ppf.nyiso_study.q5",
   "text": "2,728",
   "value": 2728
  },
  "nyiso.q5.rt5m.off_grid_rows": {
-  "note": "174165 rows at 11611 time stamps off the 5-minute grid",
+  "note": "174,165 rows at 11,611 time stamps off the 5-minute grid",
   "source": "ppf.nyiso_study.q5",
   "text": "174,165",
   "value": 174165
@@ -2314,5 +2488,287 @@
   "source": "ppf.nyiso_study.q5",
   "text": "55",
   "value": 55
+ },
+ "nyiso.q5action.da.clock_change_days": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "kept as is: every hour is its own UTC interval",
+  "value": "kept as is: every hour is its own UTC interval"
+ },
+ "nyiso.q5action.da.duplicates": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "kept the last row in file order",
+  "value": "kept the last row in file order"
+ },
+ "nyiso.q5action.da.energy_disagreement": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "energy taken as the median across locations",
+  "value": "energy taken as the median across locations"
+ },
+ "nyiso.q5action.da.extreme_prices": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "logged, nothing clipped or removed",
+  "value": "logged, nothing clipped or removed"
+ },
+ "nyiso.q5action.da.missing_hours": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "left missing, never filled",
+  "value": "left missing, never filled"
+ },
+ "nyiso.q5action.fuelmix.missing_fuel_mix": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "left missing",
+  "value": "left missing"
+ },
+ "nyiso.q5action.load.duplicates": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "kept the last row in file order",
+  "value": "kept the last row in file order"
+ },
+ "nyiso.q5action.load.missing_load": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "left missing",
+  "value": "left missing"
+ },
+ "nyiso.q5action.load.non_positive_load": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "set to missing",
+  "value": "set to missing"
+ },
+ "nyiso.q5action.loadfc.missing_forecast_files": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "forecast left missing for those days",
+  "value": "forecast left missing for those days"
+ },
+ "nyiso.q5action.rt5m.days_flagged_incomplete": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "flagged, kept",
+  "value": "flagged, kept"
+ },
+ "nyiso.q5action.rt5m.duplicates": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "kept the last row in file order",
+  "value": "kept the last row in file order"
+ },
+ "nyiso.q5action.rt5m.energy_disagreement": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "energy taken as the median across locations",
+  "value": "energy taken as the median across locations"
+ },
+ "nyiso.q5action.rt5m.extra_intervals": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "investigated",
+  "value": "investigated"
+ },
+ "nyiso.q5action.rt5m.extreme_prices": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "logged, nothing clipped or removed",
+  "value": "logged, nothing clipped or removed"
+ },
+ "nyiso.q5action.rt5m.five_minute_vs_hourly": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "hourly analyses use NYISO's published hourly price",
+  "value": "hourly analyses use NYISO's published hourly price"
+ },
+ "nyiso.q5action.rt5m.missing_intervals": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "left missing, never filled",
+  "value": "left missing, never filled"
+ },
+ "nyiso.q5action.rt5m.off_grid_rows": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "kept in the store and flagged, excluded from interval counts",
+  "value": "kept in the store and flagged, excluded from interval counts"
+ },
+ "nyiso.q5action.rth.clock_change_days": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "kept as is: every hour is its own UTC interval",
+  "value": "kept as is: every hour is its own UTC interval"
+ },
+ "nyiso.q5action.rth.duplicates": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "kept the last row in file order",
+  "value": "kept the last row in file order"
+ },
+ "nyiso.q5action.rth.energy_disagreement": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "energy taken as the median across locations",
+  "value": "energy taken as the median across locations"
+ },
+ "nyiso.q5action.rth.extreme_prices": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "logged, nothing clipped or removed",
+  "value": "logged, nothing clipped or removed"
+ },
+ "nyiso.q5action.rth.missing_hours": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "left missing, never filled",
+  "value": "left missing, never filled"
+ },
+ "nyiso.q5action.weather.missing_temperature": {
+  "note": "what was done about it",
+  "source": "ppf.nyiso_study.q5",
+  "text": "left missing",
+  "value": "left missing"
+ },
+ "nyiso.q5detail.rt5m.days_flagged_incomplete": {
+  "note": "detail for the check of the same name",
+  "source": "ppf.nyiso_study.q5",
+  "text": "2025-05-27 (11 zones, up to 51 missing); 2023-11-16 (11 zones, up to 23 missing)",
+  "value": "2025-05-27 (11 zones, up to 51 missing); 2023-11-16 (11 zones, up to 23 missing)"
+ },
+ "nyiso.q5detail.rt5m.five_minute_vs_hourly": {
+  "note": "detail for the check of the same name",
+  "source": "ppf.nyiso_study.q5",
+  "text": "largest gap $328.19",
+  "value": "largest gap $328.19"
+ },
+ "nyiso.q5detail.rt5m.missing_intervals": {
+  "note": "detail for the check of the same name",
+  "source": "ppf.nyiso_study.q5",
+  "text": "2025-05-27 (11 zones, up to 51 missing); 2023-11-16 (11 zones, up to 23 missing); 2023-10-09 (11 zones, up to 7 missing); 2022-04-19 (11 zones, up to 6 missing); 2021-07-17 (11 zones, up to 2 missing); 2023-08-21 (11 zones, up to 2 missing); 2023-12-07 (11 zones, up to 2 missing); 2024-12-11 (11 zones, up to 2 missing)",
+  "value": "2025-05-27 (11 zones, up to 51 missing); 2023-11-16 (11 zones, up to 23 missing); 2023-10-09 (11 zones, up to 7 missing); 2022-04-19 (11 zones, up to 6 missing); 2021-07-17 (11 zones, up to 2 missing); 2023-08-21 (11 zones, up to 2 missing); 2023-12-07 (11 zones, up to 2 missing); 2024-12-11 (11 zones, up to 2 missing)"
+ },
+ "plan.baseline_days": {
+  "note": "spike rule: days in the trailing median",
+  "source": "ppf.config",
+  "text": "30",
+  "value": 30
+ },
+ "plan.baseline_min_days": {
+  "note": "spike rule: fewest prior days with data for a baseline",
+  "source": "ppf.config",
+  "text": "15",
+  "value": 15
+ },
+ "plan.cold": {
+  "note": "cold temperature bin edge, deg F",
+  "source": "ppf.config",
+  "text": "20",
+  "value": 20
+ },
+ "plan.da_pctl": {
+  "note": "day-ahead 'elevated' percentile",
+  "source": "ppf.config",
+  "text": "90th",
+  "value": 90.0
+ },
+ "plan.energy_tol": {
+  "note": "allowed disagreement in implied energy price",
+  "source": "ppf.config",
+  "text": "$0.03",
+  "value": 0.03
+ },
+ "plan.error_big": {
+  "note": "large forecast error bin edge, percent",
+  "source": "ppf.config",
+  "text": "3",
+  "value": 3
+ },
+ "plan.event_gap": {
+  "note": "events: largest gap in minutes merged into one event",
+  "source": "ppf.config",
+  "text": "15",
+  "value": 15
+ },
+ "plan.extreme": {
+  "note": "prices at or beyond this are logged",
+  "source": "ppf.config",
+  "text": "$1,000",
+  "value": 1000.0
+ },
+ "plan.fdr": {
+  "note": "false discovery rate",
+  "source": "ppf.config",
+  "text": "5%",
+  "value": 0.05
+ },
+ "plan.hac_lags": {
+  "note": "Newey-West lags, in days",
+  "source": "ppf.config",
+  "text": "7",
+  "value": 7
+ },
+ "plan.hot": {
+  "note": "hot temperature bin edge, deg F",
+  "source": "ppf.config",
+  "text": "85",
+  "value": 85
+ },
+ "plan.missing_flag": {
+  "note": "missing intervals that flag a zone-day",
+  "source": "ppf.config",
+  "text": "12",
+  "value": 12
+ },
+ "plan.proxies": {
+  "note": "NYISO proxy buses, not analyzed",
+  "source": "ppf.config",
+  "text": "4",
+  "value": 4
+ },
+ "plan.r2_pct": {
+  "note": "robustness rule R2 percentile",
+  "source": "ppf.config",
+  "text": "99th",
+  "value": 99.0
+ },
+ "plan.recon_tol": {
+  "note": "5-minute mean against hourly price: logged beyond this",
+  "source": "ppf.config",
+  "text": "$1",
+  "value": 1.0
+ },
+ "plan.spike_floor": {
+  "note": "spike rule: dollar floor",
+  "source": "ppf.config",
+  "text": "$200",
+  "value": 200.0
+ },
+ "plan.spike_mult": {
+  "note": "spike rule: multiple of the trailing median",
+  "source": "ppf.config",
+  "text": "3",
+  "value": 3.0
+ },
+ "plan.tier1": {
+  "note": "first severity tier",
+  "source": "ppf.config",
+  "text": "$500",
+  "value": 500.0
+ },
+ "plan.tier2": {
+  "note": "second severity tier",
+  "source": "ppf.config",
+  "text": "$1,000",
+  "value": 1000.0
+ },
+ "plan.zones": {
+  "note": "NYISO load zones",
+  "source": "ppf.config",
+  "text": "11",
+  "value": 11
  }
 }

@@ -203,6 +203,11 @@ def q2(sp: pd.DataFrame, res: Results, tables: dict) -> None:
     overall = decompose.anatomy(sp.assign(all="all"), "all").iloc[0]
     tables["anatomy_zone"] = by_zone.reset_index()
     tables["anatomy_year"] = by_year.reset_index()
+    for year, row in by_year.iterrows():
+        res.add(f"nyiso.q2.year.{int(year)}.share_system", float(row["share_system"]), fmt_pct(row["share_system"], 0), src,
+                f"{int(year)}: share of spikes classed system-wide")
+        res.add(f"nyiso.q2.year.{int(year)}.share_congestion", float(row["share_congestion"]),
+                fmt_pct(row["share_congestion"], 0), src, f"{int(year)}: share of spikes classed local congestion")
 
     for cls, name in (("system", "system-wide"), ("congestion", "local congestion"), ("losses", "losses-tipped")):
         share = float(overall[f"share_{cls}"])
@@ -294,6 +299,26 @@ def driver_table(rep5: pd.DataFrame, hourly: pd.DataFrame) -> pd.DataFrame:
     return h
 
 
+TERM_LABELS = {
+    "load_pct": "Zone load, one standard deviation higher",
+    "error_pct": "Load above forecast, one standard deviation more",
+    "gas_share": "Gas share of generation, one standard deviation higher",
+    "wind_share": "Wind share of generation, one standard deviation higher",
+    "wind_change_mw": "Wind output rising from the hour before, one standard deviation more",
+    "temp_bin=<20": "Temperature below 20 degrees F",
+    "temp_bin=20-40": "Temperature 20 to 40 degrees F",
+    "temp_bin=75-85": "Temperature 75 to 85 degrees F",
+    "temp_bin=>=85": "Temperature 85 degrees F or above",
+    "hour_block=6-9": "6 a.m. to 10 a.m.",
+    "hour_block=10-15": "10 a.m. to 4 p.m.",
+    "hour_block=16-20": "4 p.m. to 9 p.m.",
+    "hour_block=21-23": "9 p.m. to midnight",
+    "season=winter": "Winter",
+    "season=summer": "Summer",
+    "season=fall": "Fall",
+}
+TERM_BASES = {"temp_bin": "against 40 to 75 degrees F", "hour_block": "against midnight to 6 a.m.", "season": "against spring"}
+
 DRIVER_BINS = {
     "load_bin": ("0-50", "Zone load, percentile of its own 2021 to 2025 range"),
     "error_bin": ("-1 to 1", "Statewide load minus forecast, % of forecast, relative to the usual gap"),
@@ -352,10 +377,13 @@ def q3(rep5: pd.DataFrame, hourly: pd.DataFrame, res: Results, tables: dict) -> 
     res.add("nyiso.q3.logit_events", fit.attrs["events"], fmt_int(fit.attrs["events"]), src, "spike hours in the regression")
     res.add("nyiso.q3.logit_pseudo_r2", fit.attrs["pseudo_r2"], fmt_num(fit.attrs["pseudo_r2"], 2), src,
             "McFadden pseudo R-squared")
+    for group, base in TERM_BASES.items():
+        res.add(f"nyiso.q3.term_base.{group}", base, base, src, "comparison group for these regression terms")
     for r in fit.itertuples():
         key = slug(r.term)
         res.add(f"nyiso.q3.or.{key}", float(r.odds_ratio), fmt_num(r.odds_ratio, 2), src,
                 f"odds ratio for {r.term}" + (" (per one standard deviation)" if not np.isnan(r.sd) else ""))
+        res.add(f"nyiso.q3.term.{key}", TERM_LABELS[r.term], TERM_LABELS[r.term], src, "plain name of the regression term")
         res.add(f"nyiso.q3.or_ci.{key}", f"{r.ci_low:.4g} to {r.ci_high:.4g}",
                 f"{fmt_num(r.ci_low, 2)} to {fmt_num(r.ci_high, 2)}", src, f"95% interval for the {r.term} odds ratio")
 
@@ -486,18 +514,55 @@ def q4(hourly: pd.DataFrame, res: Results, tables: dict) -> None:
 # Q5: data quality
 # ---------------------------------------------------------------------------------------------
 
+def register_plan(res: Results) -> None:
+    """Thresholds fixed in docs/plan.md, registered so pages can cite them like any other number."""
+    src = "ppf.config"
+    res.drop_prefix("plan.")
+    res.add("plan.spike_floor", config.SPIKE_FLOOR, fmt_usd(config.SPIKE_FLOOR, 0), src, "spike rule: dollar floor")
+    res.add("plan.spike_mult", config.SPIKE_MULT, fmt_num(config.SPIKE_MULT, 0), src, "spike rule: multiple of the trailing median")
+    res.add("plan.baseline_days", config.BASELINE_DAYS, str(config.BASELINE_DAYS), src, "spike rule: days in the trailing median")
+    res.add("plan.baseline_min_days", config.BASELINE_MIN_DAYS, str(config.BASELINE_MIN_DAYS), src,
+            "spike rule: fewest prior days with data for a baseline")
+    res.add("plan.event_gap", config.EVENT_GAP_MIN, str(config.EVENT_GAP_MIN), src, "events: largest gap in minutes merged into one event")
+    res.add("plan.tier1", config.SEVERITY_TIERS[0], fmt_usd(config.SEVERITY_TIERS[0], 0), src, "first severity tier")
+    res.add("plan.tier2", config.SEVERITY_TIERS[1], fmt_usd(config.SEVERITY_TIERS[1], 0), src, "second severity tier")
+    res.add("plan.r2_pct", config.R2_PERCENTILE, f"{config.R2_PERCENTILE:.0f}th", src, "robustness rule R2 percentile")
+    res.add("plan.da_pctl", config.DA_ELEVATED_PCTL, f"{config.DA_ELEVATED_PCTL:.0f}th", src, "day-ahead 'elevated' percentile")
+    res.add("plan.hac_lags", config.HAC_LAGS, str(config.HAC_LAGS), src, "Newey-West lags, in days")
+    res.add("plan.fdr", config.FDR_ALPHA, fmt_pct(config.FDR_ALPHA, 0), src, "false discovery rate")
+    res.add("plan.missing_flag", config.MISSING_FLAG, str(config.MISSING_FLAG), src, "missing intervals that flag a zone-day")
+    res.add("plan.extreme", config.EXTREME_PRICE, fmt_usd(config.EXTREME_PRICE, 0), src, "prices at or beyond this are logged")
+    res.add("plan.energy_tol", config.ENERGY_TOLERANCE, fmt_usd(config.ENERGY_TOLERANCE), src, "allowed disagreement in implied energy price")
+    res.add("plan.recon_tol", config.HOURLY_RECON_TOLERANCE, fmt_usd(config.HOURLY_RECON_TOLERANCE, 0), src,
+            "5-minute mean against hourly price: logged beyond this")
+    res.add("plan.zones", len(ZONES), str(len(ZONES)), src, "NYISO load zones")
+    res.add("plan.proxies", len(config.NYISO_PROXIES), str(len(config.NYISO_PROXIES)), src, "NYISO proxy buses, not analyzed")
+    res.add("plan.cold", 20, "20", src, "cold temperature bin edge, deg F")
+    res.add("plan.hot", 85, "85", src, "hot temperature bin edge, deg F")
+    res.add("plan.error_big", 3, "3", src, "large forecast error bin edge, percent")
+
+
 def q5(quality: pd.DataFrame, res: Results) -> None:
     src = f"{SRC}.q5"
     res.drop_prefix("nyiso.q5.")
+    res.drop_prefix("nyiso.q5detail.")
+    res.drop_prefix("nyiso.q5action.")
+    res.drop_prefix("nyiso.data.")
+    register_plan(res)
     for r in quality.itertuples():
         res.add(f"nyiso.q5.{r.dataset}.{r.check}", int(r.n), fmt_int(r.n), src, r.found)
+        res.add(f"nyiso.q5action.{r.dataset}.{r.check}", r.action, r.action, src, "what was done about it")
+        if isinstance(r.detail, str) and r.detail:
+            res.add(f"nyiso.q5detail.{r.dataset}.{r.check}", r.detail, r.detail, src, "detail for the check of the same name")
     manifest = json.loads((config.LAKE / "manifest.json").read_text())
     rows = sum(v["rows"] for k, v in manifest.items() if k.startswith("nyiso/"))
     res.add("nyiso.data.rows", rows, fmt_int(rows), src, "rows in the NYISO store, six datasets, Dec 2020 to Dec 2025")
     res.add("nyiso.data.rows_millions", rows / 1e6, fmt_num(rows / 1e6, 1), src, "the same in millions")
     res.add("nyiso.data.partitions", len(manifest), fmt_int(len(manifest)), src, "Parquet partitions")
     raw = json.loads((config.RAW / "manifest.json").read_text())
-    res.add("nyiso.data.raw_files", len(raw["files"]), fmt_int(len(raw["files"])), src, "source files downloaded and checksummed")
+    data_files = [k for k in raw["files"] if k.split("/")[0] in ("nyiso", "weather")]
+    res.add("nyiso.data.raw_files", len(data_files), fmt_int(len(data_files)), src,
+            "price, load, forecast, fuel and weather files downloaded and checksummed")
     res.add("nyiso.data.revisions", len(raw["revisions"]), fmt_int(len(raw["revisions"])), src,
             "source files whose content changed between downloads")
 
