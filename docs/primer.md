@@ -74,6 +74,8 @@ Traders are allowed to bet on the gap without owning a power plant. This is call
 
 Matching on average is a low bar, though. The day-ahead price can be right on average and still miss badly in the hours that matter most.
 
+This project also runs the test from the trader's side. It builds a forecasting model from public data, asks whether adding it to the day-ahead price gives a better forecast, and trades it on paper. The model and trading pages report what happened.
+
 ## What this is not
 
 These are wholesale prices, what utilities and large buyers pay. Most households pay a retail rate that changes slowly, and utilities buy much of their power ahead of time. A spike to thousands of dollars for ten minutes does not show up on a home bill that month. Over time, though, wholesale costs are a large part of what everyone pays.
@@ -95,6 +97,10 @@ These are wholesale prices, what utilities and large buyers pay. Most households
 <dd>The auction held the morning before, and the auction run every five minutes on the day.</dd>
 <dt>Spread</dt>
 <dd>The day-ahead price minus the real-time price for the same hour and place.</dd>
+<dt>Virtual trade</dt>
+<dd>A position taken in the day-ahead market and closed at the real-time price, with no power plant or customer behind it. It makes or loses the gap between the two prices.</dd>
+<dt>Walk-forward</dt>
+<dd>Testing a model only on days after the ones it learned from, then moving forward and repeating.</dd>
 <dt>Load forecast error</dt>
 <dd>Actual demand minus the operator's forecast of it.</dd>
 </dl>

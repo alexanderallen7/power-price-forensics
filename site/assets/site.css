@@ -96,7 +96,7 @@ figcaption { font-size: 0.97rem; max-width: var(--measure); margin-top: 0.7rem; 
 .trace .chart text { font-size: 11.5px; }
 
 /* Findings */
-.findings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 2.75rem 0 1rem; padding: 0; list-style: none; }
+.findings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; margin: 2.75rem 0 1rem; padding: 0; list-style: none; }
 @media (max-width: 58rem) { .findings { grid-template-columns: 1fr; max-width: var(--measure); } }
 .findings li { border-top: 3px solid var(--ink); padding-top: 0.8rem; }
 .findings h3 { font-size: 1.28rem; margin: 0 0 0.5rem; }

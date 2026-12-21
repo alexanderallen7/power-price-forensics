@@ -30,6 +30,10 @@
       <h3>In a storm the day-ahead price runs a day behind</h3>
       <p>On December 24, 2022, in Winter Storm Elliott, PJM's day-ahead price at Western Hub was {{ r('cases.elliott.pjm.ref.day_1224.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. The next day it was {{ r('cases.elliott.pjm.ref.day_1225.da') }} against {{ r('cases.elliott.pjm.ref.day_1225.rt') }}. In Winter Storm Uri, Texas prices held near the {{ r('cases.uri.offer_cap') }} cap for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours straight.</p>
     </li>
+    <li>
+      <h3>A forecasting model added error in all seven markets</h3>
+      <p>A model that saw only data published before each market's bidding deadline raised the forecast error in all {{ r('model.summary.markets') }} markets, by {{ r('model.summary.mae_change_best') }} to {{ r('model.summary.mae_change_worst') }}. A <a href="trading.html">paper trading rule</a> built on it was up {{ r('trading.total.peak') }} on {{ r('trading.total.peak_day') }} and had lost that and its {{ r('trading.rules.bankroll') }} bankroll by {{ r('trading.total.last_trade_day') }}. The <a href="model.html">model page</a> has the scores.</p>
+    </li>
   </ul>
 </section>
 
@@ -74,11 +78,12 @@
   </div>
   <p class="onward">
     <a href="markets.html">Compare the seven markets</a>
+    <a href="model.html">See how the forecast model scored</a>
     <a href="uri.html">Replay Winter Storm Uri</a>
     <a href="explorer.html">Open the spike explorer</a>
     <a href="methods.html">See the methods and limits</a>
   </p>
-  <p class="status">Still to come: a forecasting model tested against the day-ahead price, a paper trading test of that model, and a daily update.</p>
+  <p class="status">Still to come: a daily update, with a page for yesterday's prices.</p>
 </section>
 {% endblock %}
 {% block scripts %}

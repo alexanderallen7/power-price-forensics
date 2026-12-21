@@ -88,11 +88,37 @@
       <li><strong>Explanations.</strong> The charts describe what the prices did. Statements about why come from the joint FERC and NERC reports linked on each page.</li>
     </ul>
 
-    <h2>Changes made after the plan</h2>
-    <p>The plan has an amendment log with eight entries. Two were made after seeing results, two after a first look at the data and before any result, three before any data was examined, and one changes only how numbers are printed.</p>
+    <h2 id="model">The forecast model</h2>
+    <p>The model forecasts the gap the day-ahead market leaves: the real-time price minus the day-ahead price for the same location and hour. For each hour of the next day it gives the average gap, {{ r('model.settings.quantiles') }} quantiles of it, and the probability of three events: real-time above day-ahead, real-time more than {{ r('model.settings.event_level') }} above, and real-time more than {{ r('model.settings.event_level') }} below.</p>
     <ul>
+      <li><strong>What the model may see.</strong> Only values that were public before that market stopped taking day-ahead bids on the day before. Each input is stored with the time it became public, and the code stops if one is at or after the deadline. The <a href="model.html#built">model page</a> lists the seven deadlines.</li>
+      <li><strong>Two sets of inputs.</strong> A prices model with {{ r('model.settings.inputs_prices') }} inputs runs in every market. New York also has a model with {{ r('model.settings.inputs_extra') }} more, from load, the load forecast and temperature, and that one is New York's reported result. The other six markets have no load or weather in this project's data.</li>
+      <li><strong>Walk-forward.</strong> LightGBM models are refit every {{ r('model.settings.refit_months') }} months on every day up to {{ r('model.settings.gap_days') }} days before the quarter they forecast. Scoring starts in {{ r('model.settings.first_test') }}. The settings were written in the plan and nothing was tuned on the scored period.</li>
+      <li><strong>Scores.</strong> Average absolute error for the price, Brier score and log loss for the probabilities, and pinball loss for the quantiles. Each is set against something with no model in it: the day-ahead price itself, and rates and quantiles from the trailing {{ r('model.settings.bench_days') }} days.</li>
+      <li><strong>The test it had to pass.</strong> Two things, both written in advance. The day-ahead price plus the model's average gap needs a lower average error, by a Diebold-Mariano test that holds after the Benjamini-Hochberg correction across the seven markets. And its Brier skill at calling real-time above day-ahead needs a 95% interval that sits above zero.</li>
+      <li><strong>Intervals.</strong> Skill intervals come from resampling whole days, {{ r('model.settings.boot_draws') }} draws, since the hours of one day move together.</li>
+      <li><strong>Tripwire.</strong> An error more than {{ r('model.settings.tripwire') }} below the day-ahead price's would have been treated as a bug and audited before anything was written up.</li>
+    </ul>
+
+    <h2 id="trading">The paper trading test</h2>
+    <p>A virtual trade buys or sells power in the day-ahead market and closes the position at the real-time price, so it makes or loses the gap between the two. The test trades the model's forecasts under rules written into the plan before any forecast existed. The <a href="trading.html#rules">trading page</a> lists them.</p>
+    <ul>
+      <li><strong>Profit.</strong> A trade that buys day-ahead earns the megawatt-hours times the real-time price minus the day-ahead price, less the cost per megawatt-hour. A trade that sells day-ahead earns the reverse.</li>
+      <li><strong>Timing.</strong> A day's trade sizes use the bankroll as it stood {{ r('trading.rules.lag_days') }} days earlier and the price variance of the {{ r('trading.rules.var_days') }} days ending then. Real-time prices for the day before are not complete when bids are due.</li>
+      <li><strong>Shuffle test.</strong> For each location, the model's signals are kept in whole days and dealt to random days of the test period, and the same rules are run on the result, {{ r('trading.shuffle.runs') }} times. Shuffling keeps how often and how hard the signals lean each way and breaks their timing. The rule counts as profitable only if it made money and finished above {{ r('trading.rules.pass_share') }} of the shuffled runs.</li>
+      <li><strong>Sharpe ratio.</strong> Average daily profit over its standard deviation, times the square root of the days in a year. Days with no trade count as zero.</li>
+      <li><strong>Cost checks.</strong> The rule is rerun from the start at {{ r('trading.rules.cost_low') }} and {{ r('trading.rules.cost_high') }} per megawatt-hour.</li>
+      <li><strong>Hand check.</strong> Three days of the planned run were recomputed outside the trading code from the stored forecasts and prices. Trade counts matched exactly and profit matched to within a few dollars of rounding.</li>
+    </ul>
+
+    <h2 id="changes">Changes made after the plan</h2>
+    <p>The plan has an amendment log with fifteen entries. Four were made after seeing results. Five were made for the model before any forecast was scored, two after a first look at the data and before any result, three before any data was examined, and one changes only how numbers are printed.</p>
+    <ul>
+      <li><strong>After results.</strong> Three descriptive numbers were added to the model's scores: the error of the day-ahead price moved by the prior year's median gap, the skill of a rate that knows only yesterday's day-ahead price, and the range of the model's forecasts with their correlation to what happened. The first scores showed the model's median gap helping in {{ r('model.summary.lower_mae_median') }} markets and one event forecast with skill in all {{ r('model.summary.down10.above') }}. These numbers check whether either one needs a model. None is part of the test the model had to pass.</li>
+      <li><strong>After results.</strong> The trading test was run a second time at a flat one megawatt-hour per trade, with no bankroll, no caps and no stop, along with a comparison against selling day-ahead in every hour. The planned rule lost its bankroll, and so did {{ r('trading.shuffle.lost_all') }} of the shuffled runs, so the planned result says more about the sizing rule than about the forecasts. The planned result stands as the answer and the flat run is reported next to it.</li>
       <li><strong>After results.</strong> Load forecast error is measured against the usual gap between published actual load and the forecast, {{ r('nyiso.q3.error_offset') }}, instead of against zero. The as-published version is reported next to it.</li>
       <li><strong>After results.</strong> Two descriptive numbers were added for each market: the median gap, and the average gap with the market's heaviest spike month left out. The first run showed SPP's day-ahead price far above real-time, nearly all of it from one month, and these show how much of an average is a single month. Neither is tested.</li>
+      <li><strong>Before any forecast was scored.</strong> Five entries for the model. MISO's bidding deadline was corrected to Eastern prevailing time. The inputs and the time each one becomes public were fixed. So were the scoring and trading details the plan had left open. One more error was added to the report, the day-ahead price plus the model's median gap. And the models are refit every {{ r('model.settings.refit_months') }} months where the plan said every month, for run time. The monthly fits had been started and were stopped before any forecast was stored.</li>
       <li><strong>After the data quality log, before any comparison number.</strong> SPP's repriced intervals replace EIA's first-published ones, and every market number is also computed on the days all seven markets cover.</li>
       <li><strong>After the first run, before any storm number was written up.</strong> Load for Uri comes from ERCOT's own archive, because EIA's copy has no ERCOT load for the days of the storm.</li>
       <li><strong>Before results.</strong> The sources for the six new markets were replaced and confirmed, and the locations, reference locations, market clocks, hourly price rule, window, quality checks and storm measures were fixed.</li>
@@ -103,7 +129,7 @@
 
     <h2>How the numbers are kept honest</h2>
     <p>Analysis code writes each number it reports into a registry, with the function that produced it. <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> is printed from that registry. Pages pull their numbers from it by name. The build reads every finished page and stops if it finds a number that did not come from the registry. Years, calendar dates, clock times, the phrase "per 1,000 hours" and the worked examples in the primer are the only exceptions.</p>
-    <p>Charts are drawn from summary files written by the same code from the same tables. Automated tests cover each source's file parser, the clock-change days, the price identity, the spike rule, the SPP repricing, the market and storm measures, and the build check.</p>
+    <p>Charts are drawn from summary files written by the same code from the same tables. Automated tests cover each source's file parser, the clock-change days, the price identity, the spike rule, the SPP repricing, the market and storm measures, and the build check. For the model they check that no input was public after a deadline, that changing later outcomes cannot move an earlier forecast, and that the trading code finds nothing when the gap is noise.</p>
 
     <h2>Limits</h2>
     <p>For the New York study:</p>
@@ -128,6 +154,16 @@
       <li>ERCOT prices have no separate losses part, and scarcity enters through an adder. The comparison uses the full price everywhere and does not split it.</li>
       <li>A hub is a set of nodes with no single address. Maps draw each hub at a representative point.</li>
       <li>Two storms are two events. The pages describe them and do not generalize from them.</li>
+    </ul>
+
+    <p>For the model and the trading test:</p>
+    <ul>
+      <li>This is one model with settings fixed in advance. It did not improve on the day-ahead price, and that says nothing about what a different model could do.</li>
+      <li>Six of the seven markets' models see only prices and the calendar. Outage schedules, transmission limits, fuel prices and weather forecasts are not in any of them.</li>
+      <li>The scored period starts in {{ r('model.settings.first_test') }}, so it holds Winter Storm Elliott and leaves out Winter Storm Uri.</li>
+      <li>The trading test is on paper. A flat cost per megawatt-hour stands in for each market's fees and collateral rules, and a trade is assumed not to move the price.</li>
+      <li>The planned rule's caps allow far more megawatt-hours in a day than its bankroll can carry, which is why it could gain and lose many times its starting money. That is a flaw in the rule as planned, and it was left as written.</li>
+      <li>The market-by-market results at a flat size are seven separate comparisons from a run added after results. They would need new data before they count as findings.</li>
     </ul>
 
     <h2>Running it yourself</h2>
