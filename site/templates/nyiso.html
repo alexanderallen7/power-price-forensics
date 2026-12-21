@@ -176,6 +176,7 @@
     <p>The day-ahead market sets a price for every hour of tomorrow. To compare the two markets, the same spike rule is applied to hourly prices in both. {{ r('nyiso.q3.h1_spike_hours') }} zone-hours had an hourly real-time price at spike level. The day-ahead price for the same hour was also at spike level in {{ r('nyiso.q3.da_hits') }} of them, or {{ r('nyiso.q3.da_recall') }}.</p>
     <p>The market was rarely caught fully off guard. In {{ r('nyiso.q3.da_elevated_share') }} of those hours the day-ahead price was above its own {{ r('plan.da_pctl') }} percentile for the prior {{ r('plan.baseline_days') }} days, which is true of {{ r('nyiso.q3.da_elevated_base') }} of hours in general. It saw a tight hour and priced it at {{ r('nyiso.q3.median_da_in_spike') }}. The real-time price came in at {{ r('nyiso.q3.median_rt_in_spike') }}. In the typical spike hour the day-ahead price was {{ r('nyiso.q3.da_over_rt') }} of the real-time price.</p>
     <p>The warning also ran the other way. When the day-ahead price itself reached spike level, real-time followed {{ r('nyiso.q3.da_precision') }} of the time.</p>
+    <p>Part of this is built into the question. A spike hour is picked after the fact, and the day-ahead price is set before anyone knows which tight hours will turn into spikes. A price that is right on average will sit below real-time in the hours that do spike and above it in the tight hours that do not.</p>
   </div>
   <div class="two-col">
     <figure>
