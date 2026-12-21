@@ -43,6 +43,9 @@ SRC_BOTH = "Source: NYISO day-ahead and hourly real-time zonal prices (reports P
 SRC_DRIVERS = ("Source: NYISO prices, load and load forecast (reports P-4A, P-58C and P-7), 2021 to 2025. "
                "Temperature: ERA5 reanalysis via Open-Meteo.")
 
+SRC_MODEL = ("Source: day-ahead and real-time prices from NYISO, ERCOT and EIA's Wholesale Electricity Market Portal. "
+             "Forecasts use only data public before each market's day-ahead deadline.")
+
 BIN_NAMES = {
     "load_bin": {"0-50": "Bottom half", "50-80": "50th to 80th", "80-95": "80th to 95th",
                  "95-99": "95th to 99th", "99-100": "Top 1%"},
@@ -525,6 +528,84 @@ def draw_elliott(spec, data):
     return f.fig
 
 
+def usd_cents(value: float, _pos=None) -> str:
+    return f"-${abs(value):,.2f}" if value < 0 else f"${value:,.2f}"
+
+
+def pct_signed(value: float) -> str:
+    return f"{value * 100:+.1f}%"
+
+
+def interval_panel(ax, rows: list[tuple[float, float, float, bool]], names: list[str] | None, label, tick) -> None:
+    """One row per market: a value, its interval and a zero line. Filled dots pass their test."""
+    for i, (value, low, high, passed) in enumerate(rows):
+        color = BLUE if passed else INK2
+        ax.plot([low, high], [i, i], color=color, linewidth=1.8, solid_capstyle="butt", zorder=2)
+        ax.plot([value], [i], marker="o", markersize=7.5, markerfacecolor=BLUE if passed else "white",
+                markeredgecolor="white" if passed else INK2, markeredgewidth=1.6, zorder=3)
+    low, high = min(0.0, min(r[1] for r in rows)), max(0.0, max(r[2] for r in rows))
+    pad = (high - low) * 0.06
+    ax.set_xlim(low - pad, high + pad * 4.5)
+    for i, (value, _, top, _) in enumerate(rows):
+        ax.text(top + pad * 0.6, i, label(value), va="center", fontsize=9, color=INK)
+    ax.axvline(0, color=INK, linewidth=0.9, zorder=1)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels(names if names else [""] * len(rows), color=INK)
+    ax.yaxis.grid(False)
+    ax.spines["bottom"].set_visible(False)
+    ax.xaxis.set_major_formatter(FuncFormatter(tick))
+    ax.xaxis.set_major_locator(plt.MaxNLocator(5))
+
+
+def draw_model(spec, data):
+    f = Frame(spec, height=4.5)
+    rows = sorted(data["markets"], key=lambda r: r["dm_mean"])
+    up = {e["key"]: e for e in data["events"] if e["event"] == "up"}
+    names = [r["name"] for r in rows]
+    error = [(r["dm_mean"], r["dm_mean"] - 1.96 * r["dm_se"], r["dm_mean"] + 1.96 * r["dm_se"], bool(r.get("rule1"))) for r in rows]
+    skill = [(up[r["key"]]["bss"], up[r["key"]]["lo"], up[r["key"]]["hi"], up[r["key"]]["lo"] > 0) for r in rows]
+    interval_panel(f.axes(0.85, 4.3, 1.38, 1.05), error, names, lambda v: usd_cents(v), usd_cents)
+    interval_panel(f.axes(4.3, 0.3, 1.38, 1.05), skill, None, pct_signed, pct)
+    f.note(0.85, f.h - 0.98, "Error removed by adding the model", va="center", color=INK)
+    f.note(4.3, f.h - 0.98, "Skill at calling which price ends higher", va="center", color=INK)
+    f.note(0.85, 0.72, "$/MWh. Left of zero, the model added error.", fontsize=8.5)
+    f.note(4.3, 0.72, "Brier skill against the trailing-year rate", fontsize=8.5)
+    f.note(f.left, 0.42, "Lines are 95% intervals. A filled dot passes its test. A hollow one cannot be told apart from zero.", fontsize=8.5)
+    return f.fig
+
+
+def draw_trading(spec, data):
+    f = Frame(spec, height=4.5)
+    ax = f.axes(0.8, 1.9, 1.05, 0.8)
+    days = [date.fromisoformat(d) for d in data["days"]]
+    x = np.arange(len(days))
+    band = data["band"]
+    ax.fill_between(x, band["lo"], band["hi"], color="#e1e6eb", linewidth=0, zorder=1)
+    ax.plot(x, band["mid"], color=INK2, linewidth=1.2, linestyle=(0, (4, 3)), zorder=2)
+    ax.axhline(0, color=INK, linewidth=0.9, zorder=2)
+    ax.plot(x, data["cum"], color=BLUE, linewidth=1.8, zorder=3)
+    ax.plot([x[-1]], [data["cum"][-1]], marker="o", markersize=6.5, markerfacecolor=BLUE, markeredgecolor="white", markeredgewidth=1.4, zorder=4)
+    year_axis(ax, days[0], len(days) - 1)
+    ax.yaxis.set_major_formatter(FuncFormatter(usd))
+    ax.spines["bottom"].set_visible(False)
+    low, high = ax.get_ylim()
+    runs = sum(data["shuffles"]["count"])
+    labels = [(data["cum"][-1], f"Model's signals\n{usd(data['cum'][-1])}", BLUE),
+              (band["mid"][-1], "Shuffled signals,\nmedian run", INK2),
+              (band["hi"][-1], "Top of the middle 90%\nof shuffled runs", INK2)]
+    gap = (high - low) * 0.13
+    placed = []
+    for value, text, color in sorted(labels, key=lambda item: item[0]):
+        y = value if not placed else max(value, placed[-1] + gap)
+        placed.append(y)
+        ax.annotate(text, xy=(x[-1], value), xytext=(x[-1] + len(x) * 0.025, y), fontsize=8.5, color=color, va="center",
+                    annotation_clip=False)
+    f.note(f.left, f.h - 0.82, f"Cumulative profit after costs. The gray band holds the middle 90% of {runs:,} runs with each "
+                               "location's daily signals dealt to random days.", va="center", fontsize=8.5)
+    return f.fig
+
+
 FIGURES: dict[str, dict] = {
     "hero.png": {
         "title": "The highest 5-minute price in any New York zone, each day, 2021 to 2025",
@@ -575,6 +656,16 @@ FIGURES: dict[str, dict] = {
         "title": "Winter Storm Elliott: the day-ahead price ran a day behind",
         "sub": "PJM and New York, December 22 to 26, 2022",
         "source": SRC_ELLIOTT, "draw": draw_elliott, "data": "cases/elliott.json",
+    },
+    "model_vs_day_ahead.png": {
+        "title": "A model against the day-ahead price in seven markets",
+        "sub": "Walk-forward forecasts scored by market, test months from January 2022",
+        "source": SRC_MODEL, "draw": draw_model, "data": "model/model.json",
+    },
+    "paper_trading.png": {
+        "title": "A paper trading rule against the same rule with its signals shuffled",
+        "sub": "One-hour virtual trades in seven markets, sized from the model's forecast, from January 2022",
+        "source": SRC_MODEL, "draw": draw_trading, "data": "model/trading.json",
     },
 }
 REPLAY = "uri_replay.gif"

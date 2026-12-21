@@ -14,11 +14,28 @@ def test_phase2_builds_the_market_table_before_comparing_and_writing():
     assert steps == ["markets", "compare", "cases", "results", "sitedata", "figures", "site", "readme"]
 
 
+def test_phase3_fits_then_scores_then_trades():
+    steps = cli.expand("phase3")
+    assert steps == ["model", "benchmark", "backtest", "results", "sitedata", "figures", "site", "readme"]
+
+
+def test_model_command_takes_markets_and_a_force_flag(monkeypatch):
+    seen = {}
+    stub = lambda args: seen.update(market=args.market, force=args.force, variant=args.variant)
+    monkeypatch.setitem(cli.COMMANDS, "model", (stub, "stub"))
+    assert cli.main(["model", "--market", "spp", "--market", "caiso", "--force"]) == 0
+    assert seen == {"market": ["spp", "caiso"], "force": True, "variant": None}
+    assert cli.main(["model", "--market", "nyiso", "--variant", "prices"]) == 0
+    assert seen == {"market": ["nyiso"], "force": False, "variant": "prices"}
+    assert cli.main(["model"]) == 0
+    assert seen == {"market": None, "force": False, "variant": None}
+
+
 def test_all_downloads_first_then_runs_every_study_step_once_before_the_outputs():
     steps = cli.expand("all")
     assert steps[0] == "ingest"
-    assert steps[1:6] == ["panel", "nyiso", "markets", "compare", "cases"]
-    assert steps[6:] == cli.OUTPUTS
+    assert steps[1:9] == ["panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest"]
+    assert steps[9:] == cli.OUTPUTS
     assert len(steps) == len(set(steps))
 
 
@@ -30,7 +47,7 @@ def test_every_step_in_a_sequence_is_a_real_command():
 def test_numbers_are_registered_before_anything_that_prints_them():
     steps = cli.expand("all")
     for reader in ("results", "site", "readme"):
-        for study in ("nyiso", "compare", "cases"):
+        for study in ("nyiso", "compare", "cases", "benchmark", "backtest"):
             assert steps.index(study) < steps.index(reader)
     assert steps.index("sitedata") < steps.index("figures") < steps.index("site")
 

@@ -274,6 +274,15 @@ def register_summary(res: Results, evals: dict[str, dict], verdicts: dict[str, d
     if corrs:
         res.add("model.summary.corr_low", min(corrs), fmt_num(min(corrs), 2), src, "lowest correlation between predicted and actual premium across markets")
         res.add("model.summary.corr_high", max(corrs), fmt_num(max(corrs), 2), src, "highest such correlation")
+    gains = [-e["mae_shift_change"] for e in head]
+    res.add("model.summary.shift_gain_low", min(gains), fmt_pct(min(gains), 1), src, "smallest cut in error from the trailing-median shift")
+    res.add("model.summary.shift_gain_high", max(gains), fmt_pct(max(gains), 1), src, "largest cut in error from the trailing-median shift")
+    shift_wins = int(sum(e["mae_shift"] <= e["mae_median"] for e in head))
+    res.add("model.summary.shift_beats_median", shift_wins, fmt_int(shift_wins), src,
+            "markets where the trailing-median shift has error at or below the model's median")
+    closer = int(sum(abs(e["cover90_bench"] - 0.9) < abs(e["cover90_model"] - 0.9) for e in head))
+    res.add("model.summary.bench_cover_closer", closer, fmt_int(closer), src,
+            "markets where the trailing-year 90% band is closer to 90% than the model's")
     tallies = [quarters_worse(e) for e in head]
     worse, quarters = sum(t[0] for t in tallies), sum(t[1] for t in tallies)
     res.add("model.summary.quarters", quarters, fmt_int(quarters), src, "market-quarters scored")

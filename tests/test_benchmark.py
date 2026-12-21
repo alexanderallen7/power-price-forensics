@@ -225,6 +225,12 @@ def test_summary_counts_markets_and_quarters(skilled, clueless, tmp_path):
     assert res.value("model.summary.quarters") == quarters and quarters >= 2
     assert res.value("model.summary.quarters_worse") == worse
     assert benchmark.quarters_worse(skilled[2])[0] == 0             # a forecast that knows the swing helps every quarter
+    gains = [-e["mae_shift_change"] for e in evals.values()]
+    assert res.value("model.summary.shift_gain_low") == pytest.approx(min(gains))
+    assert res.value("model.summary.shift_gain_high") == pytest.approx(max(gains))
+    assert res.value("model.summary.shift_beats_median") == sum(e["mae_shift"] <= e["mae_median"] for e in evals.values())
+    closer = sum(abs(e["cover90_bench"] - 0.9) < abs(e["cover90_model"] - 0.9) for e in evals.values())
+    assert res.value("model.summary.bench_cover_closer") == closer
 
 
 def test_quarters_worse_weights_months_by_their_hours():

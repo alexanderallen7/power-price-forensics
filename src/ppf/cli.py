@@ -65,6 +65,28 @@ def cmd_cases(args) -> None:
     res.save()
 
 
+def cmd_model(args) -> None:
+    from . import model
+    model.run(only=getattr(args, "market", None), force=getattr(args, "force", False),
+              variant=getattr(args, "variant", None))
+
+
+def cmd_benchmark(args) -> None:
+    from . import benchmark
+    from .results import Results
+    res = Results.load()
+    benchmark.run(res)
+    res.save()
+
+
+def cmd_backtest(args) -> None:
+    from . import backtest
+    from .results import Results
+    res = Results.load()
+    backtest.run(res)
+    res.save()
+
+
 def cmd_results(args) -> None:
     from .results import Results
     res = Results.load()
@@ -108,6 +130,9 @@ COMMANDS = {
     "markets": (cmd_markets, "build the seven-market hourly table and its data quality log"),
     "compare": (cmd_compare, "run the seven-market comparison (Q6) and register its numbers"),
     "cases": (cmd_cases, "run the Uri and Elliott case studies (Q7) and register their numbers"),
+    "model": (cmd_model, "fit the walk-forward models and store their forecasts (skips markets already current)"),
+    "benchmark": (cmd_benchmark, "score the forecasts against the day-ahead price (Q9) and register the numbers"),
+    "backtest": (cmd_backtest, "run the paper trading test and its shuffle check (Q10) and register the numbers"),
     "results": (cmd_results, "write RESULTS.md from the registry"),
     "sitedata": (cmd_sitedata, "write the pre-aggregated JSON the site draws from"),
     "figures": (cmd_figures, "draw the static figures in docs/figures/ from the site data"),
@@ -122,7 +147,9 @@ SEQUENCES = {
     "phase1": (["panel", "nyiso"] + OUTPUTS, "the New York study end to end, from stored data to site and README"),
     "phase2": (["markets", "compare", "cases"] + OUTPUTS,
                "the seven-market comparison and the two storm case studies, then site and README"),
-    "all": (["ingest", "panel", "nyiso", "markets", "compare", "cases"] + OUTPUTS,
+    "phase3": (["model", "benchmark", "backtest"] + OUTPUTS,
+               "the forecasting models, their benchmark and the paper trading test, then site and README"),
+    "all": (["ingest", "panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest"] + OUTPUTS,
             "download anything missing, then rebuild everything"),
 }
 
@@ -140,7 +167,11 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="ppf", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     for name, (_, help_text) in list(COMMANDS.items()) + [(k, (None, v[1])) for k, v in SEQUENCES.items()]:
-        sub.add_parser(name, help=help_text)
+        cmd = sub.add_parser(name, help=help_text)
+        if name == "model":
+            cmd.add_argument("--market", action="append", help="fit only this market (may be repeated)")
+            cmd.add_argument("--force", action="store_true", help="refit even if the stored forecasts are current")
+            cmd.add_argument("--variant", choices=["prices", "full"], help="fit only this set of inputs")
     args = parser.parse_args(argv)
     for step in expand(args.command):
         started = time.time()

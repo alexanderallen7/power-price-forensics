@@ -399,7 +399,7 @@ def test_register_writes_the_numbers_a_page_needs(study, tmp_path):
                 "cost_high.sharpe", "long.trades", "long.profit", "short.hit_rate", "pjm.profit", "pjm.trades",
                 "pjm.hit_rate", "pjm.shuffle_percentile", "ercot.profit_per_mwh", "year.2022.profit",
                 "summary.markets_positive", "rules.kelly", "rules.cap_location", "rules.cap_market",
-                "rules.var_days", "rules.shuffles", "rules.cost_low", "rules.cost_high", "rules.max_daily_mwh",
+                "rules.var_days", "rules.shuffles", "rules.cost_low", "rules.cost_high", "rules.max_daily_mwh", "rules.pass_share",
                 "total.peak", "total.peak_day", "total.worst_day", "total.worst_day_profit", "total.last_trade_day",
                 "flat.profit", "flat.trades", "flat.hit_rate", "flat.profit_per_mwh", "flat.sharpe", "flat.p",
                 "flat.shuffle_percentile", "flat.shuffle_p95", "flat.profitable", "flat.pjm.profit_per_mwh",

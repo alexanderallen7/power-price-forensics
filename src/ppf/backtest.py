@@ -253,7 +253,7 @@ def shuffle_test(book: Book, rules: Rules = Rules(), n: int = SHUFFLES, seed: in
     paths, by_market = np.vstack(paths), np.vstack(by_market)
     profits = paths[:, -1].copy()
     profit = float(real.daily[0].sum())
-    band = np.quantile(paths, [0.05, 0.50, 0.95], axis=0)      # cumulative profit by day
+    band = np.quantile(paths, [1 - PASS_SHARE, 0.50, PASS_SHARE], axis=0)      # cumulative profit by day
     p95 = float(band[2, -1])
     return {
         "profits": profits,
@@ -288,6 +288,7 @@ def make_book(preds: dict[str, pd.DataFrame], hourly: dict[str, pd.DataFrame], r
 # ---------------------------------------------------------------------------------------------
 
 TRIPWIRE_SHARPE = 3.0      # a Sharpe ratio above this is audited as a bug
+PASS_SHARE = 0.95          # the real run must finish above this share of the shuffled runs
 SIDES = {"long": "bought day-ahead and sold real time", "short": "sold day-ahead and bought back in real time"}
 
 
@@ -369,7 +370,7 @@ def study_book(book: Book, rules: Rules = Rules(), shuffles: int = SHUFFLES, see
     flat_markets["always_short_per_mwh"] = flat_markets["market"].map(short).to_numpy()
     flat = {"total": summary(book, flat_res, flat_rules), "by_market": flat_markets, "sides": side_summary(book, flat_res),
             "shuffle": flat_shuffle, "test": spreads.hac_mean_test(flat_res.daily[0], config.HAC_LAGS),
-            "markets_above_95": int((flat_markets["shuffle_percentile"] > 0.95).sum())}
+            "markets_above_95": int((flat_markets["shuffle_percentile"] > PASS_SHARE).sum())}
     daily["flat_cum"] = np.cumsum(flat_res.daily[0])
     daily["flat_lo"], daily["flat_mid"], daily["flat_hi"] = flat_shuffle["band"]
     per_market = market_daily(book, res).pivot(index="local_date", columns="market", values="profit")
@@ -431,6 +432,7 @@ def register(res: Results, s: dict) -> None:
     add("rules.cost_low", COST_CHECKS[0], fmt_usd(COST_CHECKS[0]), "lower cost checked")
     add("rules.cost_high", COST_CHECKS[1], fmt_usd(COST_CHECKS[1]), "higher cost checked")
     add("rules.tripwire", TRIPWIRE_SHARPE, fmt_num(TRIPWIRE_SHARPE, 0), "Sharpe ratio above which the result is audited as a bug")
+    add("rules.pass_share", PASS_SHARE, fmt_pct(PASS_SHARE, 0), "share of shuffled runs the real run must finish above to be called profitable")
     most = rules.cap_market * 24 * len(s["by_market"])
     add("rules.max_daily_mwh", most, fmt_int(most), "megawatt-hours the caps allow in one day across every market")
 

@@ -51,6 +51,7 @@ def data_dir(tmp_path):
     (out / "home.json").write_text(json.dumps(home))
     (out / "study.json").write_text(json.dumps(study))
     write_phase2(tmp_path / "data", rng)
+    write_phase3(tmp_path / "data", rng)
     return tmp_path / "data"
 
 
@@ -123,6 +124,35 @@ def test_same_data_gives_identical_figures(data_dir, tmp_path):
 
 def test_every_figure_carries_a_source_line():
     assert all(spec["source"].startswith("Source") for spec in figures.FIGURES.values())
+
+
+def write_phase3(data_dir, rng):
+    keys = ["nyiso", "ercot", "pjm", "miso", "spp", "caiso", "isone"]
+    gains = rng.normal(0, 0.3, len(keys))
+    model = {
+        "markets": [{"key": k, "name": k.upper(), "dm_mean": float(g), "dm_se": 0.15, "rule1": bool(g > 0.3),
+                     "mae_change": float(-g / 12), "mae_da": 12.0, "mae_model": float(12 - g)} for k, g in zip(keys, gains)],
+        "events": [{"key": k, "event": e, "bss": float(b), "lo": float(b - 0.01), "hi": float(b + 0.01)}
+                   for k in keys for e, b in (("up", rng.normal(0.01, 0.01)), ("up10", 0.0), ("down10", 0.0))],
+    }
+    days = 500
+    cum = np.cumsum(rng.normal(20, 900, days))
+    mid = np.cumsum(rng.normal(0, 300, days))
+    trading = {
+        "days": [str(np.datetime64("2022-01-01") + int(i)) for i in range(days)],
+        "cum": cum.round().tolist(), "profit": float(cum[-1]), "p95": float(mid[-1] + 9000),
+        "band": {"lo": (mid - 9000).round().tolist(), "mid": mid.round().tolist(), "hi": (mid + 9000).round().tolist()},
+        "shuffles": {"edges": [-20000.0, 0.0, 20000.0], "count": [480, 520]},
+    }
+    (data_dir / "model").mkdir(parents=True)
+    (data_dir / "model" / "model.json").write_text(json.dumps(model))
+    (data_dir / "model" / "trading.json").write_text(json.dumps(trading))
+
+
+def test_phase_three_figures_are_in_the_set():
+    assert {"model_vs_day_ahead.png", "paper_trading.png"} <= set(figures.FIGURES)
+    assert figures.FIGURES["model_vs_day_ahead.png"]["data"] == "model/model.json"
+    assert figures.FIGURES["paper_trading.png"]["data"] == "model/trading.json"
 
 
 def test_phase_two_figures_are_in_the_set():
