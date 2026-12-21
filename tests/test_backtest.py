@@ -1,0 +1,299 @@
+"""The paper trading test: every rule in docs/plan.md Q10, and that it finds nothing in noise."""
+import numpy as np
+import pandas as pd
+import pytest
+
+import synth
+from ppf import backtest, features, model
+from ppf.backtest import Rules
+
+RULES = Rules()
+
+
+def book_of(rows: list[dict]) -> pd.DataFrame:
+    """A hand-written set of location-hours. Defaults: one market, one location, sd of $10."""
+    out = []
+    for i, r in enumerate(rows):
+        day = pd.Timestamp(r.get("day", "2022-01-01"))
+        hour = r.get("hour", 0)
+        out.append({"market": r.get("market", "pjm"), "zone": r.get("zone", "A"), "local_date": day,
+                    "local_hour": hour, "ts_utc": (day + pd.Timedelta(hours=hour)).tz_localize("UTC"),
+                    "prem": r.get("prem", 0.0), "signal": r.get("signal", 0.0), "sd": r.get("sd", 10.0)})
+    return pd.DataFrame(out)
+
+
+def run(rows, rules=RULES):
+    book = backtest.Book(book_of(rows))
+    return book, backtest.simulate(book, rules=rules)
+
+
+# --- the rules ----------------------------------------------------------------------------------
+
+def test_rules_are_the_ones_in_the_plan():
+    assert (RULES.cost, RULES.min_edge, RULES.kelly) == (1.00, 2.00, 0.25)
+    assert (RULES.cap_location, RULES.cap_market, RULES.bankroll) == (25.0, 50.0, 100_000.0)
+    assert (RULES.sd_floor, RULES.var_days, RULES.var_min_days, RULES.lag_days) == (5.0, 60, 30, 2)
+    assert backtest.SHUFFLES == 1000
+    assert backtest.COST_CHECKS == (0.50, 2.50)
+
+
+def test_no_trade_unless_the_edge_after_cost_is_two_dollars():
+    book, res = run([{"signal": 2.99, "prem": 5.0, "hour": 0}, {"signal": -2.99, "prem": 5.0, "hour": 1},
+                     {"signal": 3.00, "prem": 5.0, "hour": 2}])
+    assert list(res.mwh[0] > 0) == [False, False, True]
+
+
+def test_a_predicted_premium_buys_day_ahead_and_sells_real_time():
+    # buy at day-ahead, sell at real time: earns the premium, pays the cost
+    _, res = run([{"signal": 8.0, "prem": 6.0}])
+    assert res.mwh[0, 0] == 25.0
+    assert res.profit_rows[0, 0] == pytest.approx(25.0 * (6.0 - 1.0))
+
+
+def test_a_predicted_discount_sells_day_ahead_and_buys_real_time():
+    _, res = run([{"signal": -8.0, "prem": 6.0, "hour": 0}, {"signal": -8.0, "prem": -6.0, "hour": 1}])
+    assert res.profit_rows[0, 0] == pytest.approx(25.0 * (-6.0 - 1.0))
+    assert res.profit_rows[0, 1] == pytest.approx(25.0 * (6.0 - 1.0))
+
+
+def test_size_is_quarter_kelly_on_the_edge_after_cost():
+    # 0.25 x 100,000 x (5 - 1) / 100^2 = 10 MWh
+    _, res = run([{"signal": 5.0, "prem": 0.0, "sd": 100.0}])
+    assert res.mwh[0, 0] == pytest.approx(10.0)
+    _, res = run([{"signal": -5.0, "prem": 0.0, "sd": 200.0}])
+    assert res.mwh[0, 0] == pytest.approx(2.5)
+
+
+def test_size_is_capped_per_location_hour():
+    _, res = run([{"signal": 50.0, "sd": 10.0}])
+    assert res.mwh[0, 0] == 25.0
+
+
+def test_market_hour_total_is_scaled_down_to_the_cap():
+    rows = [{"zone": z, "signal": 50.0, "sd": 10.0} for z in "ABCD"]          # four at 25 MWh each
+    rows.append({"zone": "E", "signal": 5.0, "sd": 100.0})                   # and one at 10 MWh
+    _, res = run(rows)
+    assert res.mwh[0].sum() == pytest.approx(50.0)
+    assert res.mwh[0, :4] == pytest.approx(25.0 * 50 / 110)
+    assert res.mwh[0, 4] == pytest.approx(10.0 * 50 / 110)
+
+
+def test_market_cap_is_per_market_and_per_hour():
+    rows = [{"market": m, "zone": z, "hour": h, "signal": 50.0} for m in ("pjm", "miso") for z in "ABC" for h in (0, 1)]
+    book, res = run(rows)
+    totals = pd.Series(res.mwh[0]).groupby([book.rows["market"], book.rows["local_hour"]]).sum()
+    assert len(totals) == 4 and np.allclose(totals, 50.0)
+
+
+def test_bankroll_is_taken_after_the_profit_two_days_back():
+    # Sizes here are below the cap, so they move with the bankroll: 0.25 x bank x 4 / 100^2.
+    rows = [{"day": "2022-01-01", "signal": 5.0, "prem": 1001.0, "sd": 100.0},     # +10 MWh x 1000 = +10,000
+            {"day": "2022-01-02", "signal": 5.0, "prem": 1.0, "sd": 100.0},
+            {"day": "2022-01-03", "signal": 5.0, "prem": 1.0, "sd": 100.0},
+            {"day": "2022-01-04", "signal": 5.0, "prem": 1.0, "sd": 100.0}]
+    _, res = run(rows)
+    assert res.mwh[0, 0] == pytest.approx(10.0)
+    assert res.mwh[0, 1] == pytest.approx(10.0)       # day 2 cannot see day 1's profit yet
+    assert res.mwh[0, 2] == pytest.approx(11.0)       # day 3 can
+    assert res.mwh[0, 3] == pytest.approx(11.0)
+    assert res.daily[0, 0] == pytest.approx(10_000.0)
+
+
+def test_trading_stops_for_good_once_the_bankroll_is_gone():
+    rules = Rules(bankroll=1000.0)
+    rows = [{"day": "2022-01-01", "signal": 50.0, "prem": -100.0, "sd": 5.0},      # 25 MWh x -101 = -2,525
+            {"day": "2022-01-02", "signal": 50.0, "prem": 1000.0, "sd": 5.0},      # still sized off day 0
+            {"day": "2022-01-03", "signal": 50.0, "prem": 1000.0, "sd": 5.0},      # bankroll after day 1 is below zero
+            {"day": "2022-01-04", "signal": 50.0, "prem": 1000.0, "sd": 5.0}]      # and it never comes back
+    _, res = run(rows, rules)
+    assert list(res.mwh[0] > 0) == [True, True, False, False]
+    assert bool(res.stopped[0])
+
+
+def test_hours_with_a_missing_price_signal_or_variance_are_not_traded():
+    _, res = run([{"signal": 9.0, "prem": np.nan, "hour": 0}, {"signal": np.nan, "prem": 4.0, "hour": 1},
+                  {"signal": 9.0, "prem": 4.0, "sd": np.nan, "hour": 2}, {"signal": 9.0, "prem": 4.0, "hour": 3}])
+    assert list(res.mwh[0] > 0) == [False, False, False, True]
+    assert res.trades[0] == 1
+
+
+def test_higher_cost_trades_less_and_charges_more():
+    rows = [{"signal": 4.0, "prem": 4.0, "hour": 0}, {"signal": 9.0, "prem": 4.0, "hour": 1}]
+    _, cheap = run(rows, Rules(cost=0.50))
+    _, dear = run(rows, Rules(cost=2.50))
+    assert cheap.trades[0] == 2 and dear.trades[0] == 1
+    assert dear.profit_rows[0, 1] == pytest.approx(25.0 * (4.0 - 2.5))
+
+
+# --- the variance behind the sizing -------------------------------------------------------------
+
+def test_trailing_sd_uses_sixty_days_ending_two_days_back():
+    frame = synth.hourly("pjm", "2022-01-01", 100)
+    frame["prem"] = frame["rt"] - frame["da"]
+    got = backtest.trailing_sd("pjm", frame, RULES).set_index(["zone", "local_date"])["sd"]
+    a = frame[(frame["zone"] == "A") & (frame["local_date"] >= "2022-01-31") & (frame["local_date"] <= "2022-03-31")]
+    assert got.loc[("A", pd.Timestamp("2022-04-02"))] == pytest.approx(a["prem"].std(ddof=1))
+
+
+def test_trailing_sd_has_a_floor_and_needs_thirty_days():
+    frame = synth.hourly("pjm", "2022-01-01", 100, premium=lambda f, rng: rng.normal(0, 0.5, len(f)))
+    frame["prem"] = frame["rt"] - frame["da"]
+    got = backtest.trailing_sd("pjm", frame, RULES).set_index(["zone", "local_date"])["sd"]
+    assert got.loc[("A", pd.Timestamp("2022-04-02"))] == 5.0
+    assert np.isnan(got.loc[("A", pd.Timestamp("2022-01-25"))])       # 23 days of history
+    assert not np.isnan(got.loc[("A", pd.Timestamp("2022-02-01"))])   # 30
+
+
+# --- what is reported ---------------------------------------------------------------------------
+
+def test_summary_numbers_by_hand():
+    rows = [{"day": "2022-01-01", "signal": 50.0, "prem": 5.0},      # 25 x 4 = +100
+            {"day": "2022-01-02", "signal": 50.0, "prem": -7.0},     # 25 x -8 = -200
+            {"day": "2022-01-03", "signal": 0.0, "prem": 3.0},       # no trade
+            {"day": "2022-01-04", "signal": -50.0, "prem": -3.0}]    # 25 x 2 = +50
+    book, res = run(rows)
+    s = backtest.summary(book, res)
+    assert s["profit"] == pytest.approx(-50.0)
+    assert s["trades"] == 3 and s["mwh"] == 75.0
+    assert s["hit_rate"] == pytest.approx(2 / 3)
+    assert s["profit_per_mwh"] == pytest.approx(-50.0 / 75.0)
+    assert s["days"] == 4 and s["days_traded"] == 3
+    daily = np.array([100.0, -200.0, 0.0, 50.0])
+    assert s["sharpe"] == pytest.approx(daily.mean() / daily.std(ddof=1) * np.sqrt(365))
+    assert s["drawdown"] == pytest.approx(200.0)
+    assert s["drawdown_pct"] == pytest.approx(200.0 / 100_100.0)
+
+
+def test_summary_by_market_adds_up():
+    rows = [{"market": m, "day": d, "signal": 50.0, "prem": p}
+            for m, p in (("pjm", 5.0), ("miso", -3.0)) for d in ("2022-01-01", "2022-01-02")]
+    book, res = run(rows)
+    by = backtest.summary_by_market(book, res)
+    assert set(by["market"]) == {"pjm", "miso"}
+    assert by["profit"].sum() == pytest.approx(backtest.summary(book, res)["profit"])
+    assert by.set_index("market").loc["pjm", "profit"] == pytest.approx(2 * 25 * 4.0)
+    assert by.set_index("market").loc["miso", "hit_rate"] == 0.0
+
+
+# --- the shuffle test ----------------------------------------------------------------------------
+
+def noise_book(days=120, zones=("A", "B"), seed=0, signal=None):
+    frame = synth.hourly("pjm", "2022-01-01", days, zones=zones, seed=seed)
+    frame["market"] = "pjm"
+    frame["prem"] = frame["rt"] - frame["da"]
+    rng = np.random.default_rng(seed + 100)
+    frame["signal"] = rng.normal(0, 6, len(frame)) if signal is None else signal(frame, rng)
+    frame["sd"] = 8.0
+    return backtest.Book(frame)
+
+
+def test_shuffle_keeps_each_locations_days_and_only_moves_them():
+    book = noise_book(days=30)
+    rng = np.random.default_rng(1)
+    perm = book.permutations(3, rng)
+    assert perm.shape == (3, book.n_cells)
+    for z in range(len(book.zones)):
+        block = np.arange(book.cell_start[z], book.cell_start[z + 1])
+        for k in range(3):
+            assert sorted(perm[k, block]) == list(block)       # a location's days stay its own
+        assert not (perm[0, block] == block).all()
+    shuffled = book.shuffled_signal(perm[:1], 0, len(book.rows))[0]
+    a = book.rows["zone"].to_numpy() == "A"
+    assert sorted(np.round(shuffled[a], 6)) == sorted(np.round(book.signal[a], 6))
+    # a day moves as a block: hour h of a day gets hour h of one other day
+    first_day = a & (book.rows["local_date"].to_numpy() == book.rows["local_date"].to_numpy()[0])
+    donor = book.rows[a & np.isclose(book.signal, shuffled[first_day][0])]["local_date"].iloc[0]
+    donor_rows = a & (book.rows["local_date"].to_numpy() == donor.to_datetime64())
+    assert np.allclose(shuffled[first_day], book.signal[donor_rows])
+
+
+def test_shuffle_test_is_repeatable():
+    book = noise_book(days=60)
+    one = backtest.shuffle_test(book, RULES, n=40, seed=3)
+    two = backtest.shuffle_test(book, RULES, n=40, seed=3)
+    assert np.array_equal(one["profits"], two["profits"])
+    assert not np.array_equal(one["profits"], backtest.shuffle_test(book, RULES, n=40, seed=4)["profits"])
+
+
+def test_a_signal_with_no_information_loses_the_cost():
+    book = noise_book(days=200)
+    res = backtest.simulate(book)
+    s = backtest.summary(book, res)
+    assert s["trades"] > 3000
+    assert s["profit_per_mwh"] == pytest.approx(-RULES.cost, abs=0.5)
+    assert s["hit_rate"] == pytest.approx(0.45, abs=0.05)
+    shuffled = backtest.shuffle_test(book, RULES, n=200, seed=1)
+    assert not shuffled["profitable"]
+    assert 0.02 < shuffled["percentile"] < 0.98
+
+
+def test_a_signal_that_knows_the_answer_is_found():
+    knows = lambda frame, rng: frame["prem"] + rng.normal(0, 8, len(frame))
+    book = noise_book(days=120, signal=knows)
+    s = backtest.summary(book, backtest.simulate(book))
+    assert s["profit"] > 0 and s["hit_rate"] > 0.6
+    shuffled = backtest.shuffle_test(book, RULES, n=200, seed=1)
+    assert shuffled["profitable"] and shuffled["percentile"] == 1.0
+    assert shuffled["p95"] < s["profit"]
+
+
+def test_a_right_but_biased_signal_does_not_pass_on_bias_alone():
+    # Always "sell day-ahead" in a market where day-ahead happens to run high earns money on any
+    # day. The shuffle keeps that and takes away only the timing, so it must not call this skill.
+    frame = synth.hourly("pjm", "2022-01-01", 150, premium=lambda f, rng: -4.0 + rng.normal(0, 8, len(f)))
+    frame["market"], frame["prem"], frame["sd"] = "pjm", frame["rt"] - frame["da"], 8.0
+    frame["signal"] = -4.0
+    book = backtest.Book(frame)
+    assert backtest.summary(book, backtest.simulate(book))["profit"] > 0
+    shuffled = backtest.shuffle_test(book, RULES, n=100, seed=2)
+    assert not shuffled["profitable"]
+
+
+# --- the whole pipeline on made-up markets --------------------------------------------------------
+
+FAST = {**model.PARAMS, "n_estimators": 40, "min_child_samples": 20, "n_jobs": 2}
+FIRST = pd.Timestamp("2022-04-01")
+
+
+def pipeline(premium, days=210, seed=0):
+    frame = synth.hourly("pjm", "2022-01-01", days, seed=seed, premium=premium)
+    X, _ = features.build("pjm", frame)
+    preds = model.walk_forward(model.add_targets(X, frame), features.PRICE_FEATURES, FAST, first=FIRST)
+    frame["prem"] = frame["rt"] - frame["da"]
+    book = backtest.make_book({"pjm": preds}, {"pjm": frame}, RULES)
+    return book, backtest.simulate(book)
+
+
+def test_pipeline_finds_nothing_when_the_premium_is_noise():
+    # The bar is the 95th percentile of the shuffles, so about one noise market in twenty clears
+    # it by luck. Four made-up markets are run here. At most one may clear it, and in none of them
+    # may the forecast track what happened.
+    cleared = 0
+    for seed in range(4):
+        book, res = pipeline(lambda f, rng: rng.normal(0, 8, len(f)), seed=seed)
+        assert abs(np.corrcoef(book.signal, book.prem)[0, 1]) < 0.05
+        assert backtest.summary(book, res)["trades"] < 100       # a model of noise rarely sees a $3 edge
+        cleared += backtest.shuffle_test(book, RULES, n=200, seed=1)["profitable"]
+    assert cleared <= 1
+
+
+def test_pipeline_finds_a_premium_that_can_be_predicted():
+    # a premium that follows yesterday morning's real-time price, which the model is allowed to see
+    def follows(f, rng):
+        day = f.groupby(["zone", "local_date"]).ngroup()
+        swing = np.random.default_rng(42).choice([-12.0, 12.0], day.max() + 1)[day]
+        return swing + rng.normal(0, 5, len(f))
+    frame = synth.hourly("pjm", "2022-01-01", 210, premium=follows)
+    # tomorrow's swing shows up in this morning's real-time prices
+    nxt = frame.groupby("zone")["rt"].shift(-24) - frame.groupby("zone")["da"].shift(-24)
+    hint = nxt.groupby([frame["zone"], frame["local_date"]]).transform("mean").fillna(0)
+    early = frame["local_hour"] < 8
+    frame.loc[early, "rt"] = (frame.loc[early, "da"] + hint[early] + np.random.default_rng(1).normal(0, 2, int(early.sum()))).round(2)
+    X, _ = features.build("pjm", frame)
+    preds = model.walk_forward(model.add_targets(X, frame), features.PRICE_FEATURES, FAST, first=FIRST)
+    frame["prem"] = frame["rt"] - frame["da"]
+    book = backtest.make_book({"pjm": preds}, {"pjm": frame}, RULES)
+    s = backtest.summary(book, backtest.simulate(book))
+    shuffled = backtest.shuffle_test(book, RULES, n=200, seed=1)
+    assert s["profit"] > 0 and s["hit_rate"] > 0.6
+    assert shuffled["profitable"] and shuffled["percentile"] > 0.99
