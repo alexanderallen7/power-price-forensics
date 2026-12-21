@@ -46,6 +46,7 @@ Checked on 2026-12-21, at the start of Phase 2, with one small request to each:
 | SPP portal monthly files of hourly prices by settlement location | SPP after June 2025 and to fill missing days | no account | reachable, not yet loaded |
 | CAISO OASIS (`PRC_LMP`, `PRC_INTVL_LMP`) | CAISO after June 2025 | no key | reachable, not yet loaded |
 | ISO-NE daily hourly price reports | ISO-NE after June 2025 | no account | reachable, not yet loaded |
+| SPP portal, `RePrice` folders | SPP's repriced real-time and day-ahead intervals, laid over EIA's copy | no account | confirmed |
 | PJM Data Miner API | PJM after June 2025 | free account and key | needs a sign-up. Not registered yet, so PJM ends on 2025-06-22 until it is. |
 | gridstatus (open-source Python package) | not used | | dropped. Every source above is read directly, which keeps the parsers and their tests in this repository. |
 | EIA-930 hourly grid monitor | not used | free key | dropped. The portal files above already carry hourly load. |
@@ -272,6 +273,14 @@ Fixed on 2026-12-21, after the sources were confirmed and before any comparison 
   a real-time price. That date is computed from the data and registered. While PJM ends in June
   2025 the window ends there for all seven, and 2025 is labeled a part year.
 - A location-hour enters a spread only when both prices exist. Missing hours are never filled.
+- EIA's files have runs of missing days, the longest about ten weeks in the summer of 2023, while
+  NYISO and ERCOT have none. So every market-level measure is computed a second time on only the
+  days when all seven markets have a full day of both prices at their reference locations, and
+  the two versions are reported side by side.
+- EIA's files hold the prices each operator published first. SPP later repriced some intervals and
+  posts each repriced interval as a file. Those values replace EIA's, latest revision first. The
+  other operators' corrections are not in EIA's files, and the two second-source checks below
+  measure how much that matters.
 - Rates are per 1,000 hours that have a real-time price and a defined baseline.
 - The Newey-West test is run per market on the daily mean spread at the reference location and on
   the daily mean across the market's locations. Seven markets by two series is 14 tests, with
@@ -444,3 +453,4 @@ All rules fixed here before any backtest runs.
 | 2026-12-20 | Q1, baseline | The baseline is undefined, and no spike is flagged, when fewer than 15 of the prior 30 days have data. | Implementation detail the plan left open. December 2020 warm-up means it never binds in the study window. | Before |
 | 2026-12-20 | Q3, driver bins | Bins the plan left open: load percentile 0-50, 50-80, 80-95, 95-99, 99-100; forecast error below -3, -3 to -1, -1 to 1, 1 to 3, above 3 percent; wind and gas shares in quarters; wind change as bottom quarter, middle half, top quarter. | Needed to compute the tables. Chosen without reference to spike outcomes. | Before |
 | 2026-12-21 | Section 2, Q6, Q7 | Phase 2 sources replaced and confirmed. Locations, reference locations, market clocks, the hourly real-time rule, the comparison window, the quality checks and the case study measures were fixed. | The plan left the location list open until sources were confirmed. gridstatus and EIA-930 were dropped for EIA's portal files and each operator's own files, which need no key except PJM after June 2025. | Before. Only file layouts and row counts had been read. |
+| 2026-12-21 | Q6, data | Two additions after the first run of the quality checks and before any comparison number was computed. SPP's repriced intervals replace EIA's first-published prices. Each market-level measure is also computed on only the days all seven markets cover. | The quality log showed SPP 5-minute prices near $53,000 in February 2021 that SPP later repriced to about $4,300, and runs of missing days in every EIA file. | Before any comparison result, after seeing the quality log. |
