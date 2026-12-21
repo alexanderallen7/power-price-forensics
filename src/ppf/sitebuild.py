@@ -29,6 +29,8 @@ PAGES = [
     ("elliott.html", "Winter Storm Elliott"),
     ("explorer.html", "Spike explorer"),
     ("nyiso.html", "New York study"),
+    ("model.html", "Forecast model"),
+    ("trading.html", "Trading test"),
     ("primer.html", "Primer"),
     ("methods.html", "Methods"),
 ]
@@ -66,6 +68,16 @@ def number_span(res: Results, key: str) -> Markup:
     text = str(res.text(key))
     cls = "n" if len(text) <= 24 else "n long"          # short figures never break across lines
     return Markup(f'<span class="{cls}" data-k="{escape(key)}">{escape(text)}</span>')
+
+
+def count_span(res: Results, key: str, total_key: str) -> Markup:
+    """A count out of a total, as a reader would say it: "all 7", "4 of the 7" or "none of the 7"."""
+    count, total = res.value(key), res.value(total_key)
+    if count == total:
+        return Markup("all ") + number_span(res, key)
+    if count == 0:
+        return Markup("none of the ") + number_span(res, total_key)
+    return number_span(res, key) + Markup(" of the ") + number_span(res, total_key)
 
 
 def note_span(res: Results, key: str) -> Markup:
@@ -177,6 +189,7 @@ def environment(res: Results, src: Path) -> Environment:
     env = Environment(loader=FileSystemLoader(str(src / "templates")), undefined=StrictUndefined,
                       autoescape=True, trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
     env.globals.update(r=lambda key: number_span(res, key), note=lambda key: note_span(res, key),
+                       of=lambda key, total: count_span(res, key, total),
                        has=lambda key: key in res.entries, site=SITE,
                        keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
                        ordered=lambda prefix, first: ordered_keys(res, prefix, first))

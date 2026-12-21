@@ -186,8 +186,9 @@ def test_register_writes_the_numbers_a_page_needs(skilled, tmp_path):
                 "cover50_model", "rule1", "rule2", "up.rate", "up.brier_model", "up.brier_base", "up.bss_lo",
                 "up.bss_hi", "up10.bss", "down10.bss", "up.logloss_model", "up.logloss_base", "mae_shift", "mae_shift_change",
                 "corr", "pred_min", "pred_max", "mean_prem", "mean_pred", "down10.bss_level", "down10.bss_vs_level",
-                "up.bss_level"):
+                "up.bss_level", "quarters", "quarters_worse"):
         assert f"model.pjm.{key}" in res.entries, key
+    assert (res.value("model.pjm.quarters_worse"), res.value("model.pjm.quarters")) == benchmark.quarters_worse(ev)
 
 
 # --- do the two prices share a clock? -------------------------------------------------------------

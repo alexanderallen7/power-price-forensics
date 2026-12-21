@@ -492,6 +492,7 @@ def trading(out: Path, res=None) -> None:
     payload["p95"], payload["median"] = res.value("trading.shuffle.p95"), res.value("trading.shuffle.median")
     payload["flat"]["profit"], payload["flat"]["p95"] = res.value("trading.flat.profit"), res.value("trading.flat.shuffle_p95")
     payload["last_trade"] = res.value("trading.total.last_trade_day")
+    payload["cost"] = res.value("trading.rules.cost")
     dump(out / "model" / "trading.json", payload)
 
 

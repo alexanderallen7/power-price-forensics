@@ -189,3 +189,16 @@ def test_sentence_ending_in_a_clock_time_gets_one_period():
     assert sitebuild.tidy(html) == '<p>Load peaked on <span class="n" data-k="k">February 14 at 7:00 p.m.</span> Then it fell.</p>'
     kept = '<p>At <span class="n" data-k="k">7:00 p.m.</span>, load peaked at <span class="n" data-k="j">69,692</span>.</p>'
     assert sitebuild.tidy(kept) == kept
+
+
+def test_a_count_out_of_a_total_reads_naturally_when_it_is_all_or_none(res):
+    res.add("b.total", 7, "7", source="s")
+    res.add("b.all", 7, "7", source="s")
+    res.add("b.some", 4, "4", source="s")
+    res.add("b.none", 0, "0", source="s")
+    span = sitebuild.number_span
+    assert sitebuild.count_span(res, "b.all", "b.total") == f"all {span(res, 'b.all')}"
+    assert sitebuild.count_span(res, "b.some", "b.total") == f"{span(res, 'b.some')} of the {span(res, 'b.total')}"
+    assert sitebuild.count_span(res, "b.none", "b.total") == f"none of the {span(res, 'b.total')}"
+    for key in ("b.all", "b.some", "b.none"):                     # every form still passes the number check
+        assert sitebuild.check_html(page(f"<p>It held in {sitebuild.count_span(res, key, 'b.total')} markets.</p>"), res) == []

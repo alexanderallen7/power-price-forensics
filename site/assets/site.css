@@ -77,6 +77,10 @@ figcaption { font-size: 0.97rem; max-width: var(--measure); margin-top: 0.7rem; 
 .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
 .swatch.line { height: 0; border-radius: 0; border-top: 2px solid; width: 16px; }
 .swatch.dash { height: 0; border-radius: 0; border-top: 2px dashed; width: 16px; }
+.swatch.empty { background: #fff; border: 1px dashed var(--axis); }
+.swatch.dot { width: 0; height: 0; border-radius: 50%; border: 6px solid; }
+.swatch.ring { width: 8px; height: 8px; border-radius: 50%; border: 2px solid; background: #fff; }
+.swatch.tick { width: 0; height: 14px; border-radius: 0; border-left: 3px solid; margin: 0 4px; }
 
 .tip {
   position: fixed; z-index: 20; pointer-events: none; max-width: 17rem;

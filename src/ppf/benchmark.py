@@ -145,6 +145,9 @@ def register(res: Results, prefix: str, name: str, ev: dict, verdict: dict | Non
     add("mae_change", ev["mae_change"], fmt_pct(ev["mae_change"], 1), "model error relative to day-ahead error, negative is better")
     add("mae_median_change", ev["mae_median"] / ev["mae_da"] - 1, fmt_pct(ev["mae_median"] / ev["mae_da"] - 1, 1),
         "median-based error relative to day-ahead error")
+    worse, quarters = quarters_worse(ev)
+    add("quarters", quarters, fmt_int(quarters), "calendar quarters scored")
+    add("quarters_worse", worse, fmt_int(worse), "quarters where day-ahead plus the model missed by more than day-ahead alone")
     add("mae_shift", ev["mae_shift"], fmt_usd(ev["mae_shift"]),
         "mean absolute error of day-ahead moved by the trailing year's median premium, with no model")
     add("mae_shift_change", ev["mae_shift_change"], fmt_pct(ev["mae_shift_change"], 1), "that error relative to day-ahead error")

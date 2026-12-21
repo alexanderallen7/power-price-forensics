@@ -140,7 +140,8 @@
     opts.rows.forEach((r) => opts.cols.forEach((c) => cells.push({ r, c, v: opts.value(r, c) })));
     const rects = f.g.selectAll("rect.cell").data(cells).join("rect").attr("class", "cell")
       .attr("x", (d) => x(d.c) + 1).attr("y", (d) => y(d.r) + 1).attr("width", Math.max(1, x.bandwidth() - 2)).attr("height", Math.max(1, y.bandwidth() - 2)).attr("rx", 2)
-      .attr("fill", (d) => (d.v == null ? "#f6f7f8" : opts.color(d.v, d)));
+      .attr("fill", (d) => (d.v == null ? (opts.empty || "#f6f7f8") : opts.color(d.v, d)));
+    if (opts.empty) rects.filter((d) => d.v == null).attr("stroke", C.axis).attr("stroke-dasharray", "2 2");
     if (opts.mark) {
       f.g.selectAll("circle.mark").data(cells.filter(opts.mark)).join("circle").attr("class", "mark")
         .attr("cx", (d) => x(d.c) + x.bandwidth() / 2).attr("cy", (d) => y(d.r) + y.bandwidth() / 2).attr("r", 2.2).attr("fill", C.ink).attr("pointer-events", "none");

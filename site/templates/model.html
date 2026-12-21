@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+{% block description %}A walk-forward forecast of next-day real-time power prices in seven U.S. markets, scored against the day-ahead price. The day-ahead price had the lower error in every market.{% endblock %}
+{% set src_model = "Sources: this project's forecasts, scored against the prices used on the Seven markets page. Every forecast was made with data published before that market's day-ahead deadline." %}
+{% block main %}
+<section class="opening shell">
+  <h1>The model did not improve on the day-ahead price in any of seven markets</h1>
+  <p class="lede">A gradient-boosted model forecast the next day's real-time price for every hour at {{ r('markets.data.locations') }} hubs and zones, using only data published before each market's day-ahead deadline. It was scored on {{ r('model.summary.hours') }} location-hours from {{ r('model.settings.first_test') }} on. Adding its forecast to the day-ahead price raised the average error in every market, by {{ r('model.summary.mae_change_best') }} to {{ r('model.summary.mae_change_worst') }}. Its call on whether real-time would land above day-ahead scored worse than last year's base rate in all seven.</p>
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#error">Error against day-ahead</a>
+    <a href="#versions">Three adjustments</a>
+    <a href="#direction">Calling the direction</a>
+    <a href="#time">Quarter by quarter</a>
+    <a href="#one">One market</a>
+    <a href="#ranges">Ranges</a>
+    <a href="#built">How it was built</a>
+    <a href="#limits">Limits</a>
+  </nav>
+</section>
+
+<section class="shell" id="error">
+  <h2>Error against the day-ahead price</h2>
+  <div class="prose">
+    <p>The day-ahead price is already a forecast of the real-time price, set by everyone who trades in that market. So the model is asked to predict the gap between the two, real-time minus day-ahead, for each location and hour. If it knows something the market does not, the day-ahead price plus that predicted gap should miss the real-time price by less than the day-ahead price does alone.</p>
+    <p>The rule for saying so was written before any model was fit. The model adds to a market only if its error is lower by more than chance after a correction for testing seven markets, and its call on the direction of the gap also scores above a base rate. That rule was met in {{ of('model.summary.adds', 'model.summary.markets') }} markets.</p>
+  </div>
+  <figure>
+    <h3>Adding the model's forecast made the error larger in every market</h3>
+    <p class="figure-sub">Average miss of the day-ahead price minus the average miss of day-ahead plus the model, in dollars per megawatt-hour, with 95% intervals. Left of zero means the model made the forecast worse. The label is the change in error.</p>
+    <div class="chart" id="c-mae"></div>
+    <ul class="legend" id="k-mae"></ul>
+    <figcaption>In ERCOT the day-ahead price missed the real-time price by {{ r('model.ercot.mae_da') }} on average, and day-ahead plus the model missed by {{ r('model.ercot.mae_model') }}. The model's error is higher by more than chance in {{ r('model.summary.worse') }} markets. In CAISO the interval reaches zero, with a p-value of {{ r('model.caiso.dm_p') }}.</figcaption>
+    <p class="source">{{ src_model }} Test period: {{ r('model.nyiso.first') }} to {{ r('model.nyiso.last') }} for NYISO and ERCOT, and to {{ r('model.pjm.last') }} for the other five, where EIA's files end.</p>
+  </figure>
+  <div class="prose">
+    <p>The forecast of the average gap is what fails. Real-time prices have rare, very large spikes, and a model trained to predict an average chases them. In ERCOT its predicted gap ranged from {{ r('model.ercot.pred_min') }} to {{ r('model.ercot.pred_max') }} per megawatt-hour. Across the seven markets the correlation between the predicted gap and the gap that happened was between {{ r('model.summary.corr_low') }} and {{ r('model.summary.corr_high') }}.</p>
+    <p>The model's own forecast of the price, made before the market clears, does worse again. It misses by {{ r('model.summary.price_ratio_low') }} to {{ r('model.summary.price_ratio_high') }} times as much as the day-ahead price. The market's price carries information that a model built from yesterday's public prices does not have.</p>
+  </div>
+  <div class="table-wrap"><table id="t-scores" class="fit"></table></div>
+  <p class="source">Error is mean absolute error in dollars per megawatt-hour. The p-value is a two-sided Diebold-Mariano test on daily errors, read after the Benjamini-Hochberg correction across the seven markets. Direction skill is the Brier skill for real-time landing above day-ahead, with its 95% interval. {{ src_model }}</p>
+</section>
+
+<section class="shell" id="versions">
+  <h2>Three ways to adjust the day-ahead price</h2>
+  <div class="prose">
+    <p>The chart compares three adjustments. The first adds the model's predicted average gap, which is the one the rule tests. The second adds the model's predicted median gap. The third uses no model: it moves the day-ahead price by the median gap at that location over the trailing year.</p>
+  </div>
+  <figure>
+    <h3>A one-line adjustment did about as well as the model's median</h3>
+    <p class="figure-sub">Change in average error from each adjustment, relative to the day-ahead price alone. Left of zero is an improvement.</p>
+    <div class="chart" id="c-versions"></div>
+    <ul class="legend" id="k-versions"></ul>
+    <figcaption>Moving the day-ahead price by last year's median gap lowered the error in {{ of('model.summary.shift_lower_mae', 'model.summary.markets') }} markets. The model's median lowered it in {{ r('model.summary.lower_mae_median') }} and did better than the one-line adjustment in {{ r('model.summary.median_beats_shift') }}.</figcaption>
+    <p class="source">{{ src_model }}</p>
+  </figure>
+  <div class="prose">
+    <p>In the median hour the day-ahead price sits a little above the real-time price in every market, which the <a href="markets.html#gap">seven-market comparison</a> found. Shifting it down by that amount trims the typical miss. The gain is small, between {{ r('model.summary.shift_gain_low') }} and {{ r('model.summary.shift_gain_high') }} of the error, and it comes from a pattern the earlier pages already describe.</p>
+    <p>Neither the median nor the one-line adjustment is part of the rule, and neither was tested for significance. The one-line adjustment was added after the first results were in, to check whether the model's median had learned anything beyond that standing gap. In {{ r('model.summary.shift_beats_median') }} markets it had not.</p>
+  </div>
+</section>
+
+<section class="shell" id="direction">
+  <h2>Calling the direction</h2>
+  <div class="prose">
+    <p>For every hour the model also gives a probability for three events: real-time lands above day-ahead, real-time lands more than {{ r('model.settings.event_level') }} above, and real-time lands more than {{ r('model.settings.event_level') }} below. Each probability is scored with the Brier score against a base rate, the share of hours the event happened at that location over the trailing year. Skill above zero means the model's probability was closer to what happened than the base rate was.</p>
+  </div>
+  <div class="controls">
+    <div class="seg" id="seg-event" role="group" aria-label="Which event"></div>
+  </div>
+  <figure>
+    <h3>Below zero on direction, and above zero only for large drops</h3>
+    <p class="figure-sub">Brier skill against the trailing-year base rate, with 95% intervals from resampling whole days. The tick shows the skill of a rate that knows one thing, yesterday's day-ahead price for that hour.</p>
+    <div class="chart" id="c-skill"></div>
+    <ul class="legend" id="k-skill"></ul>
+    <figcaption>On whether real-time lands above day-ahead, skill runs from {{ r('model.summary.up.bss_low') }} to {{ r('model.summary.up.bss_high') }}, below zero in every market and below by more than chance in {{ r('model.summary.up.below') }}. On drops of more than {{ r('model.settings.event_level') }} it runs from {{ r('model.summary.down10.bss_low') }} to {{ r('model.summary.down10.bss_high') }}, above zero in {{ of('model.summary.down10.above', 'model.summary.markets') }} markets.</figcaption>
+    <p class="source">{{ src_model }}</p>
+  </figure>
+  <div class="prose">
+    <p>The one positive result is mostly the price level. When the day-ahead price is high there is more room for real-time to come in {{ r('model.settings.event_level') }} under it. A base rate that sorts hours into {{ r('model.settings.level_buckets') }} groups by yesterday's day-ahead price, and knows nothing else, gets at least half of the model's skill on large drops in {{ of('model.summary.down10.level_most', 'model.summary.markets') }} markets. That check was added after the first results and is not part of the rule.</p>
+    <p>On direction the model is overconfident. Pick a market below to see its forecast probabilities against how often each event happened.</p>
+  </div>
+</section>
+
+<section class="shell" id="time">
+  <h2>Quarter by quarter</h2>
+  <figure>
+    <h3>The model added error in {{ r('model.summary.quarters_worse') }} of {{ r('model.summary.quarters') }} market-quarters</h3>
+    <p class="figure-sub">Change in average error from adding the model's forecast to the day-ahead price, by market and calendar quarter. Five markets end in June 2025.</p>
+    <div class="chart" id="c-quarter"></div>
+    <ul class="legend" id="k-quarter"></ul>
+    <figcaption>The result does not rest on one bad stretch. In {{ r('model.summary.markets_worse_every_quarter') }} markets the model added error in every quarter of the test. CAISO is the closest call: the model added error in {{ r('model.caiso.quarters_worse') }} of its {{ r('model.caiso.quarters') }} quarters, and the last quarter of 2022 carries its overall loss.</figcaption>
+    <p class="source">{{ src_model }} The models were refit every {{ r('model.settings.refit_months') }} months on everything up to {{ r('model.settings.gap_days') }} days before the quarter.</p>
+  </figure>
+</section>
+
+<section class="shell" id="one">
+  <h2>One market at a time</h2>
+  <div class="controls">
+    <label>Market
+      <select id="pick-market"></select>
+    </label>
+  </div>
+  <div class="two-col">
+    <figure>
+      <h3>Forecast probability against what happened</h3>
+      <p class="figure-sub">Hours sorted into ten equal groups by forecast probability. A forecast that means what it says sits on the dashed line.</p>
+      <div class="chart" id="c-reliability"></div>
+      <ul class="legend" id="k-reliability"></ul>
+      <p class="source">{{ src_model }}</p>
+    </figure>
+    <figure>
+      <h3>Average gap by hour of day, forecast and actual</h3>
+      <p class="figure-sub">Real-time minus day-ahead, dollars per megawatt-hour, averaged over the test period</p>
+      <div class="chart" id="c-hour"></div>
+      <ul class="legend" id="k-hour"></ul>
+      <p class="source">{{ src_model }}</p>
+    </figure>
+  </div>
+</section>
+
+<section class="shell" id="ranges">
+  <h2>Ranges</h2>
+  <div class="prose">
+    <p>The model predicts {{ r('model.settings.quantiles') }} quantiles of the gap for each hour. Scored together they do better than the same quantiles taken from the trailing year in {{ of('model.summary.lower_pinball', 'model.summary.markets') }} markets. The ranges are too narrow, though. The band meant to hold nine outcomes in ten held between {{ r('model.summary.cover90_low') }} and {{ r('model.summary.cover90_high') }} of them, and the trailing-year band came closer to its target in {{ of('model.summary.bench_cover_closer', 'model.summary.markets') }} markets.</p>
+  </div>
+  <div class="table-wrap"><table id="t-bands" class="fit"></table></div>
+  <p class="source">Pinball loss is the average over the {{ r('model.settings.quantiles') }} quantiles, in dollars per megawatt-hour, and lower is better. {{ src_model }}</p>
+  <div class="prose">
+    <p>New York is the one market with load forecasts and temperatures in the data. Giving the model those {{ r('model.settings.inputs_extra') }} extra inputs moved the error of day-ahead plus the model from {{ r('model.nyiso_prices.mae_model') }} to {{ r('model.nyiso.mae_model') }}, against {{ r('model.nyiso.mae_da') }} for the day-ahead price alone.</p>
+  </div>
+</section>
+
+<section class="shell" id="built">
+  <h2>How the forecast was built</h2>
+  <div class="prose">
+    <p>A forecast for operating day D may use only what was public before that market stopped taking day-ahead bids on the day before. Every input carries the time it became public, and the code refuses to build a forecast if any input is at or after the deadline.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Market</th><th>Day-ahead bids close, on the day before</th><th>Inputs</th></tr></thead>
+      <tbody>
+        <tr><td class="name">NYISO</td><td>{{ r('model.settings.deadline.nyiso') }}</td><td>Prices, calendar, load forecast, load and temperature</td></tr>
+        <tr><td class="name">ERCOT</td><td>{{ r('model.settings.deadline.ercot') }}</td><td>Prices and calendar</td></tr>
+        <tr><td class="name">PJM</td><td>{{ r('model.settings.deadline.pjm') }}</td><td>Prices and calendar</td></tr>
+        <tr><td class="name">MISO</td><td>{{ r('model.settings.deadline.miso') }}</td><td>Prices and calendar</td></tr>
+        <tr><td class="name">SPP</td><td>{{ r('model.settings.deadline.spp') }}</td><td>Prices and calendar</td></tr>
+        <tr><td class="name">CAISO</td><td>{{ r('model.settings.deadline.caiso') }}</td><td>Prices and calendar</td></tr>
+        <tr><td class="name">ISO-NE</td><td>{{ r('model.settings.deadline.isone') }}</td><td>Prices and calendar</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <ul>
+      <li><b>Inputs.</b> The prices model has {{ r('model.settings.inputs_prices') }} inputs: the hour, weekday, month and holidays, the location, the latest day-ahead prices, real-time prices from two days back and from the morning before the deadline, and trailing averages of the gap. New York's model has {{ r('model.settings.inputs_full') }}.</li>
+      <li><b>Model.</b> LightGBM with {{ r('model.settings.trees') }} trees, {{ r('model.settings.leaves') }} leaves and a learning rate of {{ r('model.settings.learning_rate') }}. The settings were fixed in the plan and nothing was tuned on the test period. Each market gets {{ r('model.settings.models') }} models at every refit: averages, quantiles and event probabilities.</li>
+      <li><b>Walk-forward.</b> The models that forecast a quarter are trained on days up to {{ r('model.settings.gap_days') }} days before it starts, then refit for the next quarter. No forecast was made by a model that had seen its own day or any later one.</li>
+      <li><b>Checks.</b> One test changes every stored value that became public at or after a deadline and confirms the forecast inputs do not move. Another confirms the day-ahead and real-time prices share a clock: in {{ of('model.check.aligned', 'model.summary.markets') }} markets, hour-to-hour changes in the two prices line up best in the same hour.</li>
+    </ul>
+    <p>The plan first called for refitting every month. That was changed to every {{ r('model.settings.refit_months') }} months for run time, before any forecast had been stored or scored. The full list of changes is on the <a href="methods.html#changes">methods page</a>.</p>
+  </div>
+</section>
+
+<section class="shell" id="limits">
+  <h2>What this does and does not show</h2>
+  <div class="prose">
+    <ul>
+      <li>This is one model with one set of settings, fixed in advance. It shows that this model did not improve on the day-ahead price. It does not show that no model built on public data could.</li>
+      <li>The inputs are prices and the calendar in six of the seven markets. Traders in these markets also see outage schedules, transmission limits, fuel prices and weather forecasts. None of those are in the model.</li>
+      <li>Hubs and zones only. Prices at single nodes, where congestion is sharpest, are not covered.</li>
+      <li>Prices are the final published ones. An operator sometimes corrects a real-time price days later, and a forecast made on the day would have seen the first version.</li>
+      <li>PJM, MISO, SPP, CAISO and ISO-NE end on {{ r('model.pjm.last') }}, and EIA's files for them have gaps.</li>
+    </ul>
+  </div>
+  <nav class="onward" aria-label="Next">
+    <a href="trading.html">The paper trading test of these forecasts</a>
+    <a href="methods.html">Methods and limits</a>
+    <a href="markets.html">The seven-market comparison</a>
+  </nav>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/model.js?v={{ v }}"></script>
+{% endblock %}

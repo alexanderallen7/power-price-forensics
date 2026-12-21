@@ -3557,6 +3557,3738 @@
   "text": "January 1, 2021",
   "value": "2021-01-01"
  },
+ "model.caiso.adds": {
+  "note": "CAISO: both parts of the decision rule met",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.caiso.corr": {
+  "note": "CAISO: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "0.05",
+  "value": 0.052651575661954775
+ },
+ "model.caiso.cover50_bench": {
+  "note": "CAISO: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "50.2%",
+  "value": 0.502213347447433
+ },
+ "model.caiso.cover50_model": {
+  "note": "CAISO: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "41.8%",
+  "value": 0.4179136794495501
+ },
+ "model.caiso.cover90_bench": {
+  "note": "CAISO: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "89.8%",
+  "value": 0.8982822499157965
+ },
+ "model.caiso.cover90_model": {
+  "note": "CAISO: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "82.1%",
+  "value": 0.82075494394457
+ },
+ "model.caiso.dm_mean": {
+  "note": "CAISO: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$1.61",
+  "value": -1.6141297545165272
+ },
+ "model.caiso.dm_p": {
+  "note": "CAISO: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "0.070",
+  "value": 0.07040123279325113
+ },
+ "model.caiso.down10.brier_base": {
+  "note": "CAISO: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1962",
+  "value": 0.19620985123248397
+ },
+ "model.caiso.down10.brier_model": {
+  "note": "CAISO: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1717",
+  "value": 0.1716834451515172
+ },
+ "model.caiso.down10.bss": {
+  "note": "CAISO: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "12.5%",
+  "value": 0.12500089025553596
+ },
+ "model.caiso.down10.bss_hi": {
+  "note": "CAISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "14.7%",
+  "value": 0.14675627034526556
+ },
+ "model.caiso.down10.bss_level": {
+  "note": "CAISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "1.0%",
+  "value": 0.009904257618606471
+ },
+ "model.caiso.down10.bss_lo": {
+  "note": "CAISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "10.3%",
+  "value": 0.10336607452693303
+ },
+ "model.caiso.down10.bss_vs_level": {
+  "note": "CAISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "11.6%",
+  "value": 0.1162479826042856
+ },
+ "model.caiso.down10.logloss_base": {
+  "note": "CAISO: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.5779",
+  "value": 0.5778505644261515
+ },
+ "model.caiso.down10.logloss_model": {
+  "note": "CAISO: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.5243",
+  "value": 0.524258620592598
+ },
+ "model.caiso.down10.rate": {
+  "note": "CAISO: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "29.0%",
+  "value": 0.2895515565606505
+ },
+ "model.caiso.first": {
+  "note": "CAISO: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.caiso.last": {
+  "note": "CAISO: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "June 22, 2025",
+  "value": "2025-06-22"
+ },
+ "model.caiso.mae_change": {
+  "note": "CAISO: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "9.6%",
+  "value": 0.09583992197616253
+ },
+ "model.caiso.mae_da": {
+  "note": "CAISO: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$13.35",
+  "value": 13.352734555680781
+ },
+ "model.caiso.mae_median": {
+  "note": "CAISO: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$12.19",
+  "value": 12.188520889597442
+ },
+ "model.caiso.mae_median_change": {
+  "note": "CAISO: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-8.7%",
+  "value": -0.08718915674003547
+ },
+ "model.caiso.mae_model": {
+  "note": "CAISO: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$14.63",
+  "value": 14.632459593665637
+ },
+ "model.caiso.mae_price_mean": {
+  "note": "CAISO: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$19.63",
+  "value": 19.632948206100764
+ },
+ "model.caiso.mae_price_median": {
+  "note": "CAISO: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$17.02",
+  "value": 17.019847824941824
+ },
+ "model.caiso.mae_price_ratio": {
+  "note": "CAISO: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.3",
+  "value": 1.2746338777251367
+ },
+ "model.caiso.mae_shift": {
+  "note": "CAISO: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$12.58",
+  "value": 12.578496456804798
+ },
+ "model.caiso.mae_shift_change": {
+  "note": "CAISO: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-5.8%",
+  "value": -0.057983486127685446
+ },
+ "model.caiso.mean_pred": {
+  "note": "CAISO: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$4.43",
+  "value": -4.427862355914298
+ },
+ "model.caiso.mean_prem": {
+  "note": "CAISO: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "-$4.19",
+  "value": -4.190476509598502
+ },
+ "model.caiso.n_days": {
+  "note": "CAISO: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,178",
+  "value": 1178
+ },
+ "model.caiso.n_hours": {
+  "note": "CAISO: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "83,132",
+  "value": 83132
+ },
+ "model.caiso.pinball_bench": {
+  "note": "CAISO: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$4.359",
+  "value": 4.359347509485087
+ },
+ "model.caiso.pinball_change": {
+  "note": "CAISO: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "-4.5%",
+  "value": -0.044898015945819325
+ },
+ "model.caiso.pinball_model": {
+  "note": "CAISO: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$4.164",
+  "value": 4.1636214554908575
+ },
+ "model.caiso.pred_max": {
+  "note": "CAISO: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$407",
+  "value": 407.3775105161252
+ },
+ "model.caiso.pred_min": {
+  "note": "CAISO: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$357",
+  "value": -356.75739362957484
+ },
+ "model.caiso.quarters": {
+  "note": "CAISO: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "14",
+  "value": 14
+ },
+ "model.caiso.quarters_worse": {
+  "note": "CAISO: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "7",
+  "value": 7
+ },
+ "model.caiso.rmse_da": {
+  "note": "CAISO: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$33.68",
+  "value": 33.678722845038166
+ },
+ "model.caiso.rmse_model": {
+  "note": "CAISO: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$40.09",
+  "value": 40.09389789232685
+ },
+ "model.caiso.rule1": {
+  "note": "CAISO: lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.caiso.rule2": {
+  "note": "CAISO: Brier skill above zero with an interval that excludes zero",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.caiso.tripwire": {
+  "note": "CAISO: improvement large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.caiso.up.brier_base": {
+  "note": "CAISO: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2218",
+  "value": 0.2217917821192136
+ },
+ "model.caiso.up.brier_model": {
+  "note": "CAISO: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2276",
+  "value": 0.22755398759647946
+ },
+ "model.caiso.up.bss": {
+  "note": "CAISO: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-2.6%",
+  "value": -0.025980247880278418
+ },
+ "model.caiso.up.bss_hi": {
+  "note": "CAISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-1.2%",
+  "value": -0.012158230283447216
+ },
+ "model.caiso.up.bss_level": {
+  "note": "CAISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-0.2%",
+  "value": -0.002042010787665305
+ },
+ "model.caiso.up.bss_lo": {
+  "note": "CAISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-4.1%",
+  "value": -0.04091295680017869
+ },
+ "model.caiso.up.bss_vs_level": {
+  "note": "CAISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-2.4%",
+  "value": -0.023889454568672308
+ },
+ "model.caiso.up.logloss_base": {
+  "note": "CAISO: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6355",
+  "value": 0.6354867041041603
+ },
+ "model.caiso.up.logloss_model": {
+  "note": "CAISO: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6687",
+  "value": 0.6687304622629914
+ },
+ "model.caiso.up.rate": {
+  "note": "CAISO: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "33.9%",
+  "value": 0.3385940432083915
+ },
+ "model.caiso.up10.brier_base": {
+  "note": "CAISO: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.0976",
+  "value": 0.09760220108439828
+ },
+ "model.caiso.up10.brier_model": {
+  "note": "CAISO: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.0986",
+  "value": 0.09858630065165332
+ },
+ "model.caiso.up10.bss": {
+  "note": "CAISO: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.0%",
+  "value": -0.010082759982062983
+ },
+ "model.caiso.up10.bss_hi": {
+  "note": "CAISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "0.1%",
+  "value": 0.0011089759452291386
+ },
+ "model.caiso.up10.bss_level": {
+  "note": "CAISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.2%",
+  "value": 0.0015227295532342922
+ },
+ "model.caiso.up10.bss_lo": {
+  "note": "CAISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-2.1%",
+  "value": -0.021233724742398735
+ },
+ "model.caiso.up10.bss_vs_level": {
+  "note": "CAISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.2%",
+  "value": -0.011623188507941196
+ },
+ "model.caiso.up10.logloss_base": {
+  "note": "CAISO: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3463",
+  "value": 0.34628961891573656
+ },
+ "model.caiso.up10.logloss_model": {
+  "note": "CAISO: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3744",
+  "value": 0.3743713842153243
+ },
+ "model.caiso.up10.rate": {
+  "note": "CAISO: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "10.9%",
+  "value": 0.10946446615021893
+ },
+ "model.caiso.worse": {
+  "note": "CAISO: higher error than day-ahead, significant after the same correction",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.check.aligned": {
+  "note": "markets where the two prices line up best in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "7",
+  "value": 7
+ },
+ "model.check.caiso.after": {
+  "note": "CAISO: correlation of hourly changes in day-ahead with real-time changes an hour after",
+  "source": "ppf.benchmark.run",
+  "text": "0.30",
+  "value": 0.29667953538488295
+ },
+ "model.check.caiso.before": {
+  "note": "CAISO: correlation of hourly changes in day-ahead with real-time changes an hour before",
+  "source": "ppf.benchmark.run",
+  "text": "0.28",
+  "value": 0.28192337496681086
+ },
+ "model.check.caiso.same": {
+  "note": "CAISO: correlation of hourly changes in day-ahead with real-time changes in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "0.56",
+  "value": 0.5643459216792142
+ },
+ "model.check.ercot.after": {
+  "note": "ERCOT: correlation of hourly changes in day-ahead with real-time changes an hour after",
+  "source": "ppf.benchmark.run",
+  "text": "0.26",
+  "value": 0.2570230975679594
+ },
+ "model.check.ercot.before": {
+  "note": "ERCOT: correlation of hourly changes in day-ahead with real-time changes an hour before",
+  "source": "ppf.benchmark.run",
+  "text": "0.29",
+  "value": 0.293640093037148
+ },
+ "model.check.ercot.same": {
+  "note": "ERCOT: correlation of hourly changes in day-ahead with real-time changes in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "0.52",
+  "value": 0.5227776493395305
+ },
+ "model.check.isone.after": {
+  "note": "ISO-NE: correlation of hourly changes in day-ahead with real-time changes an hour after",
+  "source": "ppf.benchmark.run",
+  "text": "0.14",
+  "value": 0.13644811785035843
+ },
+ "model.check.isone.before": {
+  "note": "ISO-NE: correlation of hourly changes in day-ahead with real-time changes an hour before",
+  "source": "ppf.benchmark.run",
+  "text": "0.15",
+  "value": 0.15299127752432612
+ },
+ "model.check.isone.same": {
+  "note": "ISO-NE: correlation of hourly changes in day-ahead with real-time changes in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "0.27",
+  "value": 0.27222820999697017
+ },
+ "model.check.miso.after": {
+  "note": "MISO: correlation of hourly changes in day-ahead with real-time changes an hour after",
+  "source": "ppf.benchmark.run",
+  "text": "0.17",
+  "value": 0.16710884647388746
+ },
+ "model.check.miso.before": {
+  "note": "MISO: correlation of hourly changes in day-ahead with real-time changes an hour before",
+  "source": "ppf.benchmark.run",
+  "text": "0.19",
+  "value": 0.1861949903111473
+ },
+ "model.check.miso.same": {
+  "note": "MISO: correlation of hourly changes in day-ahead with real-time changes in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "0.29",
+  "value": 0.2919540188867462
+ },
+ "model.check.nyiso.after": {
+  "note": "NYISO: correlation of hourly changes in day-ahead with real-time changes an hour after",
+  "source": "ppf.benchmark.run",
+  "text": "0.18",
+  "value": 0.17921330892889276
+ },
+ "model.check.nyiso.before": {
+  "note": "NYISO: correlation of hourly changes in day-ahead with real-time changes an hour before",
+  "source": "ppf.benchmark.run",
+  "text": "0.18",
+  "value": 0.18283300311684955
+ },
+ "model.check.nyiso.same": {
+  "note": "NYISO: correlation of hourly changes in day-ahead with real-time changes in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "0.25",
+  "value": 0.25379903627048
+ },
+ "model.check.pjm.after": {
+  "note": "PJM: correlation of hourly changes in day-ahead with real-time changes an hour after",
+  "source": "ppf.benchmark.run",
+  "text": "0.17",
+  "value": 0.17486519868635556
+ },
+ "model.check.pjm.before": {
+  "note": "PJM: correlation of hourly changes in day-ahead with real-time changes an hour before",
+  "source": "ppf.benchmark.run",
+  "text": "0.18",
+  "value": 0.18166498616123536
+ },
+ "model.check.pjm.same": {
+  "note": "PJM: correlation of hourly changes in day-ahead with real-time changes in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "0.38",
+  "value": 0.38391017258395027
+ },
+ "model.check.spp.after": {
+  "note": "SPP: correlation of hourly changes in day-ahead with real-time changes an hour after",
+  "source": "ppf.benchmark.run",
+  "text": "0.16",
+  "value": 0.16471762310355587
+ },
+ "model.check.spp.before": {
+  "note": "SPP: correlation of hourly changes in day-ahead with real-time changes an hour before",
+  "source": "ppf.benchmark.run",
+  "text": "0.16",
+  "value": 0.16083792477545017
+ },
+ "model.check.spp.same": {
+  "note": "SPP: correlation of hourly changes in day-ahead with real-time changes in the same hour",
+  "source": "ppf.benchmark.run",
+  "text": "0.26",
+  "value": 0.2552194668308071
+ },
+ "model.ercot.adds": {
+  "note": "ERCOT: both parts of the decision rule met",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.ercot.corr": {
+  "note": "ERCOT: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "-0.08",
+  "value": -0.07520375088390713
+ },
+ "model.ercot.cover50_bench": {
+  "note": "ERCOT: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "49.9%",
+  "value": 0.49944277716351637
+ },
+ "model.ercot.cover50_model": {
+  "note": "ERCOT: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "43.5%",
+  "value": 0.4352722055494129
+ },
+ "model.ercot.cover90_bench": {
+  "note": "ERCOT: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "89.5%",
+  "value": 0.8952026185085733
+ },
+ "model.ercot.cover90_model": {
+  "note": "ERCOT: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "84.4%",
+  "value": 0.8438635286684568
+ },
+ "model.ercot.dm_mean": {
+  "note": "ERCOT: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$11.46",
+  "value": -11.464643091305359
+ },
+ "model.ercot.dm_p": {
+  "note": "ERCOT: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "below 0.001",
+  "value": 8.87980136381237e-06
+ },
+ "model.ercot.down10.brier_base": {
+  "note": "ERCOT: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1739",
+  "value": 0.1739287637950192
+ },
+ "model.ercot.down10.brier_model": {
+  "note": "ERCOT: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1438",
+  "value": 0.14375464262424287
+ },
+ "model.ercot.down10.bss": {
+  "note": "ERCOT: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "17.3%",
+  "value": 0.17348551506027798
+ },
+ "model.ercot.down10.bss_hi": {
+  "note": "ERCOT: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "19.1%",
+  "value": 0.19065445552556748
+ },
+ "model.ercot.down10.bss_level": {
+  "note": "ERCOT: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "11.6%",
+  "value": 0.11593226261304035
+ },
+ "model.ercot.down10.bss_lo": {
+  "note": "ERCOT: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "15.6%",
+  "value": 0.15629755648471572
+ },
+ "model.ercot.down10.bss_vs_level": {
+  "note": "ERCOT: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "6.5%",
+  "value": 0.06510050080251528
+ },
+ "model.ercot.down10.logloss_base": {
+  "note": "ERCOT: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.5302",
+  "value": 0.5302229040022748
+ },
+ "model.ercot.down10.logloss_model": {
+  "note": "ERCOT: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4520",
+  "value": 0.45204540293550266
+ },
+ "model.ercot.down10.rate": {
+  "note": "ERCOT: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "22.8%",
+  "value": 0.22848768844662068
+ },
+ "model.ercot.first": {
+  "note": "ERCOT: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.ercot.last": {
+  "note": "ERCOT: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "December 31, 2025",
+  "value": "2025-12-31"
+ },
+ "model.ercot.mae_change": {
+  "note": "ERCOT: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "49.7%",
+  "value": 0.49660683716994236
+ },
+ "model.ercot.mae_da": {
+  "note": "ERCOT: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$23.09",
+  "value": 23.085729106337432
+ },
+ "model.ercot.mae_median": {
+  "note": "ERCOT: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$24.06",
+  "value": 24.059473825222874
+ },
+ "model.ercot.mae_median_change": {
+  "note": "ERCOT: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "4.2%",
+  "value": 0.04217950901183065
+ },
+ "model.ercot.mae_model": {
+  "note": "ERCOT: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$34.55",
+  "value": 34.550260021597744
+ },
+ "model.ercot.mae_price_mean": {
+  "note": "ERCOT: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$47.44",
+  "value": 47.43588225961079
+ },
+ "model.ercot.mae_price_median": {
+  "note": "ERCOT: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$42.62",
+  "value": 42.62195398031968
+ },
+ "model.ercot.mae_price_ratio": {
+  "note": "ERCOT: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.8",
+  "value": 1.8462468213152174
+ },
+ "model.ercot.mae_shift": {
+  "note": "ERCOT: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$22.77",
+  "value": 22.773725566656136
+ },
+ "model.ercot.mae_shift_change": {
+  "note": "ERCOT: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-1.4%",
+  "value": -0.013514996136537283
+ },
+ "model.ercot.mean_pred": {
+  "note": "ERCOT: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$5.51",
+  "value": 5.512836411769486
+ },
+ "model.ercot.mean_prem": {
+  "note": "ERCOT: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "-$2.92",
+  "value": -2.9152711634988333
+ },
+ "model.ercot.n_days": {
+  "note": "ERCOT: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,461",
+  "value": 1461
+ },
+ "model.ercot.n_hours": {
+  "note": "ERCOT: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "455,832",
+  "value": 455832
+ },
+ "model.ercot.pinball_bench": {
+  "note": "ERCOT: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$9.655",
+  "value": 9.654830736794006
+ },
+ "model.ercot.pinball_change": {
+  "note": "ERCOT: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "-4.1%",
+  "value": -0.040695301224114355
+ },
+ "model.ercot.pinball_model": {
+  "note": "ERCOT: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$9.262",
+  "value": 9.261924491692335
+ },
+ "model.ercot.pred_max": {
+  "note": "ERCOT: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$2,735",
+  "value": 2735.2776827457374
+ },
+ "model.ercot.pred_min": {
+  "note": "ERCOT: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$1,934",
+  "value": -1934.0683074495887
+ },
+ "model.ercot.quarters": {
+  "note": "ERCOT: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "16",
+  "value": 16
+ },
+ "model.ercot.quarters_worse": {
+  "note": "ERCOT: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "16",
+  "value": 16
+ },
+ "model.ercot.rmse_da": {
+  "note": "ERCOT: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$127.26",
+  "value": 127.25805945108257
+ },
+ "model.ercot.rmse_model": {
+  "note": "ERCOT: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$172.11",
+  "value": 172.1149383580613
+ },
+ "model.ercot.rule1": {
+  "note": "ERCOT: lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.ercot.rule2": {
+  "note": "ERCOT: Brier skill above zero with an interval that excludes zero",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.ercot.tripwire": {
+  "note": "ERCOT: improvement large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.ercot.up.brier_base": {
+  "note": "ERCOT: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2340",
+  "value": 0.23402807321787034
+ },
+ "model.ercot.up.brier_model": {
+  "note": "ERCOT: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2367",
+  "value": 0.23671003558026468
+ },
+ "model.ercot.up.bss": {
+  "note": "ERCOT: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-1.1%",
+  "value": -0.011460002748890696
+ },
+ "model.ercot.up.bss_hi": {
+  "note": "ERCOT: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "0.1%",
+  "value": 0.0005124362940645647
+ },
+ "model.ercot.up.bss_level": {
+  "note": "ERCOT: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.7%",
+  "value": 0.007151279199781646
+ },
+ "model.ercot.up.bss_lo": {
+  "note": "ERCOT: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-2.4%",
+  "value": -0.024093485817626253
+ },
+ "model.ercot.up.bss_vs_level": {
+  "note": "ERCOT: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-1.9%",
+  "value": -0.018745335073476088
+ },
+ "model.ercot.up.logloss_base": {
+  "note": "ERCOT: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6608",
+  "value": 0.6607835046211658
+ },
+ "model.ercot.up.logloss_model": {
+  "note": "ERCOT: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6720",
+  "value": 0.6720237107603294
+ },
+ "model.ercot.up.rate": {
+  "note": "ERCOT: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "37.6%",
+  "value": 0.3759718492778041
+ },
+ "model.ercot.up10.brier_base": {
+  "note": "ERCOT: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1001",
+  "value": 0.10014015986901237
+ },
+ "model.ercot.up10.brier_model": {
+  "note": "ERCOT: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1018",
+  "value": 0.1018094064889437
+ },
+ "model.ercot.up10.bss": {
+  "note": "ERCOT: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.7%",
+  "value": -0.0166691028066539
+ },
+ "model.ercot.up10.bss_hi": {
+  "note": "ERCOT: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-0.7%",
+  "value": -0.0065039813901264405
+ },
+ "model.ercot.up10.bss_level": {
+  "note": "ERCOT: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "1.0%",
+  "value": 0.00958681619336188
+ },
+ "model.ercot.up10.bss_lo": {
+  "note": "ERCOT: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-2.8%",
+  "value": -0.02820706645893605
+ },
+ "model.ercot.up10.bss_vs_level": {
+  "note": "ERCOT: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-2.7%",
+  "value": -0.026510066131290255
+ },
+ "model.ercot.up10.logloss_base": {
+  "note": "ERCOT: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3521",
+  "value": 0.35211145665928906
+ },
+ "model.ercot.up10.logloss_model": {
+  "note": "ERCOT: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3647",
+  "value": 0.36474247432540785
+ },
+ "model.ercot.up10.rate": {
+  "note": "ERCOT: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "11.3%",
+  "value": 0.11322592534091508
+ },
+ "model.ercot.worse": {
+  "note": "ERCOT: higher error than day-ahead, significant after the same correction",
+  "source": "ppf.benchmark.run",
+  "text": "yes",
+  "value": true
+ },
+ "model.isone.adds": {
+  "note": "ISO-NE: both parts of the decision rule met",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.isone.corr": {
+  "note": "ISO-NE: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "0.03",
+  "value": 0.026002301555303618
+ },
+ "model.isone.cover50_bench": {
+  "note": "ISO-NE: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "49.0%",
+  "value": 0.48971709841732564
+ },
+ "model.isone.cover50_model": {
+  "note": "ISO-NE: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "41.5%",
+  "value": 0.4149054331601654
+ },
+ "model.isone.cover90_bench": {
+  "note": "ISO-NE: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "88.0%",
+  "value": 0.8804907420759107
+ },
+ "model.isone.cover90_model": {
+  "note": "ISO-NE: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "77.7%",
+  "value": 0.7772369256910804
+ },
+ "model.isone.dm_mean": {
+  "note": "ISO-NE: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$1.38",
+  "value": -1.3788418184547933
+ },
+ "model.isone.dm_p": {
+  "note": "ISO-NE: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "below 0.001",
+  "value": 2.214437443225693e-08
+ },
+ "model.isone.down10.brier_base": {
+  "note": "ISO-NE: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1758",
+  "value": 0.17582369135375311
+ },
+ "model.isone.down10.brier_model": {
+  "note": "ISO-NE: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1664",
+  "value": 0.16640744305241936
+ },
+ "model.isone.down10.bss": {
+  "note": "ISO-NE: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "5.4%",
+  "value": 0.05355505978081465
+ },
+ "model.isone.down10.bss_hi": {
+  "note": "ISO-NE: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "8.3%",
+  "value": 0.08300592122660568
+ },
+ "model.isone.down10.bss_level": {
+  "note": "ISO-NE: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "9.6%",
+  "value": 0.09582100743348676
+ },
+ "model.isone.down10.bss_lo": {
+  "note": "ISO-NE: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "2.6%",
+  "value": 0.02562202712740935
+ },
+ "model.isone.down10.bss_vs_level": {
+  "note": "ISO-NE: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "-4.7%",
+  "value": -0.04674511131109127
+ },
+ "model.isone.down10.logloss_base": {
+  "note": "ISO-NE: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.5371",
+  "value": 0.537119833468255
+ },
+ "model.isone.down10.logloss_model": {
+  "note": "ISO-NE: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.5122",
+  "value": 0.5121794489391416
+ },
+ "model.isone.down10.rate": {
+  "note": "ISO-NE: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "22.7%",
+  "value": 0.22656289581474018
+ },
+ "model.isone.first": {
+  "note": "ISO-NE: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.isone.last": {
+  "note": "ISO-NE: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "June 22, 2025",
+  "value": "2025-06-22"
+ },
+ "model.isone.mae_change": {
+  "note": "ISO-NE: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "9.8%",
+  "value": 0.09758656429899215
+ },
+ "model.isone.mae_da": {
+  "note": "ISO-NE: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$14.13",
+  "value": 14.134585741510811
+ },
+ "model.isone.mae_median": {
+  "note": "ISO-NE: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$14.15",
+  "value": 14.148271342610807
+ },
+ "model.isone.mae_median_change": {
+  "note": "ISO-NE: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "0.1%",
+  "value": 0.0009682350335746825
+ },
+ "model.isone.mae_model": {
+  "note": "ISO-NE: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$15.51",
+  "value": 15.513931401814375
+ },
+ "model.isone.mae_price_mean": {
+  "note": "ISO-NE: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$20.46",
+  "value": 20.46154890577631
+ },
+ "model.isone.mae_price_median": {
+  "note": "ISO-NE: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$19.16",
+  "value": 19.155559272951972
+ },
+ "model.isone.mae_price_ratio": {
+  "note": "ISO-NE: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.4",
+  "value": 1.3552260832587006
+ },
+ "model.isone.mae_shift": {
+  "note": "ISO-NE: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$13.79",
+  "value": 13.790678063533013
+ },
+ "model.isone.mae_shift_change": {
+  "note": "ISO-NE: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-2.4%",
+  "value": -0.02433093436674283
+ },
+ "model.isone.mean_pred": {
+  "note": "ISO-NE: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$0.63",
+  "value": -0.6327651818370365
+ },
+ "model.isone.mean_prem": {
+  "note": "ISO-NE: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "-$1.34",
+  "value": -1.3394536441262554
+ },
+ "model.isone.n_days": {
+  "note": "ISO-NE: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,197",
+  "value": 1197
+ },
+ "model.isone.n_hours": {
+  "note": "ISO-NE: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "256,591",
+  "value": 256591
+ },
+ "model.isone.pinball_bench": {
+  "note": "ISO-NE: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$5.057",
+  "value": 5.056800989241077
+ },
+ "model.isone.pinball_change": {
+  "note": "ISO-NE: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "-4.3%",
+  "value": -0.04265866552293107
+ },
+ "model.isone.pinball_model": {
+  "note": "ISO-NE: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$4.841",
+  "value": 4.841084607225015
+ },
+ "model.isone.pred_max": {
+  "note": "ISO-NE: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$602",
+  "value": 601.87858185812
+ },
+ "model.isone.pred_min": {
+  "note": "ISO-NE: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$84",
+  "value": -84.22261410485662
+ },
+ "model.isone.quarters": {
+  "note": "ISO-NE: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "14",
+  "value": 14
+ },
+ "model.isone.quarters_worse": {
+  "note": "ISO-NE: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "14",
+  "value": 14
+ },
+ "model.isone.rmse_da": {
+  "note": "ISO-NE: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$32.72",
+  "value": 32.71813439517479
+ },
+ "model.isone.rmse_model": {
+  "note": "ISO-NE: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$35.25",
+  "value": 35.25104659925477
+ },
+ "model.isone.rule1": {
+  "note": "ISO-NE: lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.isone.rule2": {
+  "note": "ISO-NE: Brier skill above zero with an interval that excludes zero",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.isone.tripwire": {
+  "note": "ISO-NE: improvement large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.isone.up.brier_base": {
+  "note": "ISO-NE: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2317",
+  "value": 0.2317386134257876
+ },
+ "model.isone.up.brier_model": {
+  "note": "ISO-NE: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2493",
+  "value": 0.24929092731706973
+ },
+ "model.isone.up.bss": {
+  "note": "ISO-NE: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-7.6%",
+  "value": -0.07574186119355164
+ },
+ "model.isone.up.bss_hi": {
+  "note": "ISO-NE: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-6.0%",
+  "value": -0.059686326981582265
+ },
+ "model.isone.up.bss_level": {
+  "note": "ISO-NE: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-0.2%",
+  "value": -0.0021449368467398866
+ },
+ "model.isone.up.bss_lo": {
+  "note": "ISO-NE: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-9.3%",
+  "value": -0.0934711458180118
+ },
+ "model.isone.up.bss_vs_level": {
+  "note": "ISO-NE: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-7.3%",
+  "value": -0.07343940146859906
+ },
+ "model.isone.up.logloss_base": {
+  "note": "ISO-NE: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6562",
+  "value": 0.656209251629016
+ },
+ "model.isone.up.logloss_model": {
+  "note": "ISO-NE: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.7082",
+  "value": 0.708156419543066
+ },
+ "model.isone.up.rate": {
+  "note": "ISO-NE: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "36.4%",
+  "value": 0.36359030519386887
+ },
+ "model.isone.up10.brier_base": {
+  "note": "ISO-NE: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1293",
+  "value": 0.129328778707071
+ },
+ "model.isone.up10.brier_model": {
+  "note": "ISO-NE: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1334",
+  "value": 0.13335632938568734
+ },
+ "model.isone.up10.bss": {
+  "note": "ISO-NE: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-3.1%",
+  "value": -0.03114195246317708
+ },
+ "model.isone.up10.bss_hi": {
+  "note": "ISO-NE: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-1.4%",
+  "value": -0.014019136904553137
+ },
+ "model.isone.up10.bss_level": {
+  "note": "ISO-NE: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "3.2%",
+  "value": 0.03202504006968687
+ },
+ "model.isone.up10.bss_lo": {
+  "note": "ISO-NE: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-4.8%",
+  "value": -0.04762446895243809
+ },
+ "model.isone.up10.bss_vs_level": {
+  "note": "ISO-NE: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-6.5%",
+  "value": -0.06525684562895262
+ },
+ "model.isone.up10.logloss_base": {
+  "note": "ISO-NE: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4280",
+  "value": 0.42800923505224364
+ },
+ "model.isone.up10.logloss_model": {
+  "note": "ISO-NE: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4656",
+  "value": 0.46558832455702953
+ },
+ "model.isone.up10.rate": {
+  "note": "ISO-NE: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "15.2%",
+  "value": 0.15193829869325112
+ },
+ "model.isone.worse": {
+  "note": "ISO-NE: higher error than day-ahead, significant after the same correction",
+  "source": "ppf.benchmark.run",
+  "text": "yes",
+  "value": true
+ },
+ "model.miso.adds": {
+  "note": "MISO: both parts of the decision rule met",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.miso.corr": {
+  "note": "MISO: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "-0.01",
+  "value": -0.009576963772753376
+ },
+ "model.miso.cover50_bench": {
+  "note": "MISO: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "49.6%",
+  "value": 0.4955026223776224
+ },
+ "model.miso.cover50_model": {
+  "note": "MISO: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "44.9%",
+  "value": 0.4494361888111888
+ },
+ "model.miso.cover90_bench": {
+  "note": "MISO: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "88.9%",
+  "value": 0.8886101398601398
+ },
+ "model.miso.cover90_model": {
+  "note": "MISO: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "83.2%",
+  "value": 0.8319012237762238
+ },
+ "model.miso.dm_mean": {
+  "note": "MISO: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$4.66",
+  "value": -4.664784970544951
+ },
+ "model.miso.dm_p": {
+  "note": "MISO: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "below 0.001",
+  "value": 3.9601558844186085e-05
+ },
+ "model.miso.down10.brier_base": {
+  "note": "MISO: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1366",
+  "value": 0.1365666571794482
+ },
+ "model.miso.down10.brier_model": {
+  "note": "MISO: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1149",
+  "value": 0.11493068164542135
+ },
+ "model.miso.down10.bss": {
+  "note": "MISO: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "15.8%",
+  "value": 0.1584279499907304
+ },
+ "model.miso.down10.bss_hi": {
+  "note": "MISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "18.1%",
+  "value": 0.1810335567288843
+ },
+ "model.miso.down10.bss_level": {
+  "note": "MISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "11.9%",
+  "value": 0.11863195447063368
+ },
+ "model.miso.down10.bss_lo": {
+  "note": "MISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "13.6%",
+  "value": 0.13588560336182007
+ },
+ "model.miso.down10.bss_vs_level": {
+  "note": "MISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "4.5%",
+  "value": 0.045152528188373786
+ },
+ "model.miso.down10.logloss_base": {
+  "note": "MISO: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4435",
+  "value": 0.44351677170471504
+ },
+ "model.miso.down10.logloss_model": {
+  "note": "MISO: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3659",
+  "value": 0.36591202357179603
+ },
+ "model.miso.down10.rate": {
+  "note": "MISO: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "16.5%",
+  "value": 0.16479020979020978
+ },
+ "model.miso.first": {
+  "note": "MISO: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.miso.last": {
+  "note": "MISO: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "June 22, 2025",
+  "value": "2025-06-22"
+ },
+ "model.miso.mae_change": {
+  "note": "MISO: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "44.6%",
+  "value": 0.44556371050047305
+ },
+ "model.miso.mae_da": {
+  "note": "MISO: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$10.48",
+  "value": 10.481400961538466
+ },
+ "model.miso.mae_median": {
+  "note": "MISO: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$9.79",
+  "value": 9.786148126005958
+ },
+ "model.miso.mae_median_change": {
+  "note": "MISO: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-6.6%",
+  "value": -0.06633205218307547
+ },
+ "model.miso.mae_model": {
+  "note": "MISO: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$15.15",
+  "value": 15.15153286520477
+ },
+ "model.miso.mae_price_mean": {
+  "note": "MISO: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$14.50",
+  "value": 14.500415491112976
+ },
+ "model.miso.mae_price_median": {
+  "note": "MISO: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$11.23",
+  "value": 11.225502910978385
+ },
+ "model.miso.mae_price_ratio": {
+  "note": "MISO: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.1",
+  "value": 1.0709926041538154
+ },
+ "model.miso.mae_shift": {
+  "note": "MISO: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$10.02",
+  "value": 10.020457779720278
+ },
+ "model.miso.mae_shift_change": {
+  "note": "MISO: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-4.4%",
+  "value": -0.04397724917781698
+ },
+ "model.miso.mean_pred": {
+  "note": "MISO: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$2.60",
+  "value": 2.5999326228081263
+ },
+ "model.miso.mean_prem": {
+  "note": "MISO: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "-$0.49",
+  "value": -0.4878928321678321
+ },
+ "model.miso.n_days": {
+  "note": "MISO: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,193",
+  "value": 1193
+ },
+ "model.miso.n_hours": {
+  "note": "MISO: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "228,800",
+  "value": 228800
+ },
+ "model.miso.pinball_bench": {
+  "note": "MISO: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$3.852",
+  "value": 3.8519749793956044
+ },
+ "model.miso.pinball_change": {
+  "note": "MISO: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "-3.1%",
+  "value": -0.03145631184965625
+ },
+ "model.miso.pinball_model": {
+  "note": "MISO: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$3.731",
+  "value": 3.730806053206663
+ },
+ "model.miso.pred_max": {
+  "note": "MISO: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$636",
+  "value": 635.7088597988244
+ },
+ "model.miso.pred_min": {
+  "note": "MISO: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$330",
+  "value": -329.831400876514
+ },
+ "model.miso.quarters": {
+  "note": "MISO: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "14",
+  "value": 14
+ },
+ "model.miso.quarters_worse": {
+  "note": "MISO: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "12",
+  "value": 12
+ },
+ "model.miso.rmse_da": {
+  "note": "MISO: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$37.59",
+  "value": 37.58595742155014
+ },
+ "model.miso.rmse_model": {
+  "note": "MISO: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$46.45",
+  "value": 46.45018949043341
+ },
+ "model.miso.rule1": {
+  "note": "MISO: lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.miso.rule2": {
+  "note": "MISO: Brier skill above zero with an interval that excludes zero",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.miso.tripwire": {
+  "note": "MISO: improvement large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.miso.up.brier_base": {
+  "note": "MISO: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2149",
+  "value": 0.2148529701189184
+ },
+ "model.miso.up.brier_model": {
+  "note": "MISO: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2186",
+  "value": 0.21863594783146276
+ },
+ "model.miso.up.bss": {
+  "note": "MISO: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-1.8%",
+  "value": -0.017607286091742225
+ },
+ "model.miso.up.bss_hi": {
+  "note": "MISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-0.9%",
+  "value": -0.009405542957707541
+ },
+ "model.miso.up.bss_level": {
+  "note": "MISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2%",
+  "value": 0.001502492328473659
+ },
+ "model.miso.up.bss_lo": {
+  "note": "MISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-2.6%",
+  "value": -0.02592935908785112
+ },
+ "model.miso.up.bss_vs_level": {
+  "note": "MISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-1.9%",
+  "value": -0.019138533920609824
+ },
+ "model.miso.up.logloss_base": {
+  "note": "MISO: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6211",
+  "value": 0.6210775833568234
+ },
+ "model.miso.up.logloss_model": {
+  "note": "MISO: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6338",
+  "value": 0.6337778619585176
+ },
+ "model.miso.up.rate": {
+  "note": "MISO: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "31.3%",
+  "value": 0.31281031468531467
+ },
+ "model.miso.up10.brier_base": {
+  "note": "MISO: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.0739",
+  "value": 0.0738798121264548
+ },
+ "model.miso.up10.brier_model": {
+  "note": "MISO: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.0738",
+  "value": 0.07382257011530965
+ },
+ "model.miso.up10.bss": {
+  "note": "MISO: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1%",
+  "value": 0.0007747990891904255
+ },
+ "model.miso.up10.bss_hi": {
+  "note": "MISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "0.8%",
+  "value": 0.0077860346655163615
+ },
+ "model.miso.up10.bss_level": {
+  "note": "MISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "1.4%",
+  "value": 0.013854440633507381
+ },
+ "model.miso.up10.bss_lo": {
+  "note": "MISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-0.7%",
+  "value": -0.006567465820834323
+ },
+ "model.miso.up10.bss_vs_level": {
+  "note": "MISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.3%",
+  "value": -0.013263398511594415
+ },
+ "model.miso.up10.logloss_base": {
+  "note": "MISO: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.2775",
+  "value": 0.2775336873677814
+ },
+ "model.miso.up10.logloss_model": {
+  "note": "MISO: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.2746",
+  "value": 0.2746071808692332
+ },
+ "model.miso.up10.rate": {
+  "note": "MISO: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "8.1%",
+  "value": 0.08095716783216783
+ },
+ "model.miso.worse": {
+  "note": "MISO: higher error than day-ahead, significant after the same correction",
+  "source": "ppf.benchmark.run",
+  "text": "yes",
+  "value": true
+ },
+ "model.nyiso.adds": {
+  "note": "NYISO: both parts of the decision rule met",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.nyiso.corr": {
+  "note": "NYISO: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "0.00",
+  "value": 0.004253020739776258
+ },
+ "model.nyiso.cover50_bench": {
+  "note": "NYISO: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "49.4%",
+  "value": 0.49422354966502813
+ },
+ "model.nyiso.cover50_model": {
+  "note": "NYISO: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "44.4%",
+  "value": 0.4440996204343227
+ },
+ "model.nyiso.cover90_bench": {
+  "note": "NYISO: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "88.8%",
+  "value": 0.8881370169871197
+ },
+ "model.nyiso.cover90_model": {
+  "note": "NYISO: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "84.0%",
+  "value": 0.8401312923900193
+ },
+ "model.nyiso.dm_mean": {
+  "note": "NYISO: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$1.82",
+  "value": -1.820261161287206
+ },
+ "model.nyiso.dm_p": {
+  "note": "NYISO: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "below 0.001",
+  "value": 1.198830775415175e-09
+ },
+ "model.nyiso.down10.brier_base": {
+  "note": "NYISO: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1645",
+  "value": 0.16453745007845444
+ },
+ "model.nyiso.down10.brier_model": {
+  "note": "NYISO: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1427",
+  "value": 0.142696966066972
+ },
+ "model.nyiso.down10.bss": {
+  "note": "NYISO: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "13.3%",
+  "value": 0.13273868047103254
+ },
+ "model.nyiso.down10.bss_hi": {
+  "note": "NYISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "15.5%",
+  "value": 0.15512856844019904
+ },
+ "model.nyiso.down10.bss_level": {
+  "note": "NYISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "11.3%",
+  "value": 0.11284973535851639
+ },
+ "model.nyiso.down10.bss_lo": {
+  "note": "NYISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "11.0%",
+  "value": 0.11006832844532105
+ },
+ "model.nyiso.down10.bss_vs_level": {
+  "note": "NYISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "2.2%",
+  "value": 0.022418913576668698
+ },
+ "model.nyiso.down10.logloss_base": {
+  "note": "NYISO: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.5096",
+  "value": 0.5096435911939813
+ },
+ "model.nyiso.down10.logloss_model": {
+  "note": "NYISO: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4379",
+  "value": 0.4379468097602341
+ },
+ "model.nyiso.down10.rate": {
+  "note": "NYISO: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "21.1%",
+  "value": 0.21115414929583307
+ },
+ "model.nyiso.first": {
+  "note": "NYISO: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.nyiso.last": {
+  "note": "NYISO: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "December 31, 2025",
+  "value": "2025-12-31"
+ },
+ "model.nyiso.mae_change": {
+  "note": "NYISO: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "12.7%",
+  "value": 0.12741358965881622
+ },
+ "model.nyiso.mae_da": {
+  "note": "NYISO: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$14.29",
+  "value": 14.285940747308818
+ },
+ "model.nyiso.mae_median": {
+  "note": "NYISO: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$14.16",
+  "value": 14.158203948814082
+ },
+ "model.nyiso.mae_median_change": {
+  "note": "NYISO: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-0.9%",
+  "value": -0.008941434152231031
+ },
+ "model.nyiso.mae_model": {
+  "note": "NYISO: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$16.11",
+  "value": 16.106163739576587
+ },
+ "model.nyiso.mae_price_mean": {
+  "note": "NYISO: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$17.97",
+  "value": 17.96761290471585
+ },
+ "model.nyiso.mae_price_median": {
+  "note": "NYISO: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$16.18",
+  "value": 16.183085341255822
+ },
+ "model.nyiso.mae_price_ratio": {
+  "note": "NYISO: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.1",
+  "value": 1.1327980164207518
+ },
+ "model.nyiso.mae_shift": {
+  "note": "NYISO: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$14.09",
+  "value": 14.087981249870374
+ },
+ "model.nyiso.mae_shift_change": {
+  "note": "NYISO: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-1.4%",
+  "value": -0.013856945156078382
+ },
+ "model.nyiso.mean_pred": {
+  "note": "NYISO: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$0.52",
+  "value": 0.5155114557401499
+ },
+ "model.nyiso.mean_prem": {
+  "note": "NYISO: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "$0.06",
+  "value": 0.06449274573247864
+ },
+ "model.nyiso.n_days": {
+  "note": "NYISO: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,461",
+  "value": 1461
+ },
+ "model.nyiso.n_hours": {
+  "note": "NYISO: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "385,704",
+  "value": 385704
+ },
+ "model.nyiso.pinball_bench": {
+  "note": "NYISO: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$5.302",
+  "value": 5.302289546443461
+ },
+ "model.nyiso.pinball_change": {
+  "note": "NYISO: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "-8.8%",
+  "value": -0.08837184192058467
+ },
+ "model.nyiso.pinball_model": {
+  "note": "NYISO: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$4.834",
+  "value": 4.833716452827991
+ },
+ "model.nyiso.pred_max": {
+  "note": "NYISO: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$545",
+  "value": 544.8190085231806
+ },
+ "model.nyiso.pred_min": {
+  "note": "NYISO: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$103",
+  "value": -103.0535839621004
+ },
+ "model.nyiso.quarters": {
+  "note": "NYISO: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "16",
+  "value": 16
+ },
+ "model.nyiso.quarters_worse": {
+  "note": "NYISO: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "15",
+  "value": 15
+ },
+ "model.nyiso.rmse_da": {
+  "note": "NYISO: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$48.27",
+  "value": 48.27011763816582
+ },
+ "model.nyiso.rmse_model": {
+  "note": "NYISO: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$50.56",
+  "value": 50.55896779000829
+ },
+ "model.nyiso.rule1": {
+  "note": "NYISO: lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.nyiso.rule2": {
+  "note": "NYISO: Brier skill above zero with an interval that excludes zero",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.nyiso.tripwire": {
+  "note": "NYISO: improvement large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.nyiso.up.brier_base": {
+  "note": "NYISO: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2401",
+  "value": 0.24009275735758667
+ },
+ "model.nyiso.up.brier_model": {
+  "note": "NYISO: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2460",
+  "value": 0.2459938310599204
+ },
+ "model.nyiso.up.bss": {
+  "note": "NYISO: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-2.5%",
+  "value": -0.024578307847682668
+ },
+ "model.nyiso.up.bss_hi": {
+  "note": "NYISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-1.2%",
+  "value": -0.012193433598608744
+ },
+ "model.nyiso.up.bss_level": {
+  "note": "NYISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-0.3%",
+  "value": -0.0033779040406394234
+ },
+ "model.nyiso.up.bss_lo": {
+  "note": "NYISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-3.8%",
+  "value": -0.03783683678116721
+ },
+ "model.nyiso.up.bss_vs_level": {
+  "note": "NYISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-2.1%",
+  "value": -0.021129031964595146
+ },
+ "model.nyiso.up.logloss_base": {
+  "note": "NYISO: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6732",
+  "value": 0.6732166596542648
+ },
+ "model.nyiso.up.logloss_model": {
+  "note": "NYISO: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6902",
+  "value": 0.6901695751158273
+ },
+ "model.nyiso.up.rate": {
+  "note": "NYISO: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "40.1%",
+  "value": 0.40065698048244247
+ },
+ "model.nyiso.up10.brier_base": {
+  "note": "NYISO: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1119",
+  "value": 0.11185987056977728
+ },
+ "model.nyiso.up10.brier_model": {
+  "note": "NYISO: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1099",
+  "value": 0.10991018050733874
+ },
+ "model.nyiso.up10.bss": {
+  "note": "NYISO: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "1.7%",
+  "value": 0.017429754321254376
+ },
+ "model.nyiso.up10.bss_hi": {
+  "note": "NYISO: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "3.1%",
+  "value": 0.030868915604741143
+ },
+ "model.nyiso.up10.bss_level": {
+  "note": "NYISO: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "1.9%",
+  "value": 0.019342440527400084
+ },
+ "model.nyiso.up10.bss_lo": {
+  "note": "NYISO: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "0.4%",
+  "value": 0.00378978072075892
+ },
+ "model.nyiso.up10.bss_vs_level": {
+  "note": "NYISO: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-0.2%",
+  "value": -0.0019504119329627478
+ },
+ "model.nyiso.up10.logloss_base": {
+  "note": "NYISO: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3817",
+  "value": 0.3816866623787129
+ },
+ "model.nyiso.up10.logloss_model": {
+  "note": "NYISO: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3698",
+  "value": 0.3698083677565222
+ },
+ "model.nyiso.up10.rate": {
+  "note": "NYISO: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "12.9%",
+  "value": 0.12932196710430796
+ },
+ "model.nyiso.worse": {
+  "note": "NYISO: higher error than day-ahead, significant after the same correction",
+  "source": "ppf.benchmark.run",
+  "text": "yes",
+  "value": true
+ },
+ "model.nyiso_prices.corr": {
+  "note": "NYISO, prices model: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "-0.01",
+  "value": -0.006813818307004263
+ },
+ "model.nyiso_prices.cover50_bench": {
+  "note": "NYISO, prices model: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "49.4%",
+  "value": 0.49422354966502813
+ },
+ "model.nyiso_prices.cover50_model": {
+  "note": "NYISO, prices model: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "45.4%",
+  "value": 0.45406321946363015
+ },
+ "model.nyiso_prices.cover90_bench": {
+  "note": "NYISO, prices model: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "88.8%",
+  "value": 0.8881370169871197
+ },
+ "model.nyiso_prices.cover90_model": {
+  "note": "NYISO, prices model: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "84.4%",
+  "value": 0.8440099143384564
+ },
+ "model.nyiso_prices.dm_mean": {
+  "note": "NYISO, prices model: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$1.96",
+  "value": -1.9621906439662458
+ },
+ "model.nyiso_prices.dm_p": {
+  "note": "NYISO, prices model: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "below 0.001",
+  "value": 4.2498603048507546e-10
+ },
+ "model.nyiso_prices.down10.brier_base": {
+  "note": "NYISO, prices model: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1645",
+  "value": 0.16453745007845444
+ },
+ "model.nyiso_prices.down10.brier_model": {
+  "note": "NYISO, prices model: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1436",
+  "value": 0.1436258245670667
+ },
+ "model.nyiso_prices.down10.bss": {
+  "note": "NYISO, prices model: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "12.7%",
+  "value": 0.1270934094421462
+ },
+ "model.nyiso_prices.down10.bss_hi": {
+  "note": "NYISO, prices model: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "15.1%",
+  "value": 0.1509783045983878
+ },
+ "model.nyiso_prices.down10.bss_level": {
+  "note": "NYISO, prices model: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "11.3%",
+  "value": 0.11284973535851639
+ },
+ "model.nyiso_prices.down10.bss_lo": {
+  "note": "NYISO, prices model: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "10.3%",
+  "value": 0.10336038525255378
+ },
+ "model.nyiso_prices.down10.bss_vs_level": {
+  "note": "NYISO, prices model: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "1.6%",
+  "value": 0.016055537208666815
+ },
+ "model.nyiso_prices.down10.logloss_base": {
+  "note": "NYISO, prices model: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.5096",
+  "value": 0.5096435911939813
+ },
+ "model.nyiso_prices.down10.logloss_model": {
+  "note": "NYISO, prices model: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4411",
+  "value": 0.44108542466193384
+ },
+ "model.nyiso_prices.down10.rate": {
+  "note": "NYISO, prices model: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "21.1%",
+  "value": 0.21115414929583307
+ },
+ "model.nyiso_prices.first": {
+  "note": "NYISO, prices model: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.nyiso_prices.last": {
+  "note": "NYISO, prices model: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "December 31, 2025",
+  "value": "2025-12-31"
+ },
+ "model.nyiso_prices.mae_change": {
+  "note": "NYISO, prices model: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "13.7%",
+  "value": 0.137354273203121
+ },
+ "model.nyiso_prices.mae_da": {
+  "note": "NYISO, prices model: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$14.29",
+  "value": 14.285940747308818
+ },
+ "model.nyiso_prices.mae_median": {
+  "note": "NYISO, prices model: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$14.22",
+  "value": 14.22405514753191
+ },
+ "model.nyiso_prices.mae_median_change": {
+  "note": "NYISO, prices model: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-0.4%",
+  "value": -0.0043319233133852775
+ },
+ "model.nyiso_prices.mae_model": {
+  "note": "NYISO, prices model: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$16.25",
+  "value": 16.24817575567827
+ },
+ "model.nyiso_prices.mae_price_mean": {
+  "note": "NYISO, prices model: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$19.31",
+  "value": 19.308530813360615
+ },
+ "model.nyiso_prices.mae_price_median": {
+  "note": "NYISO, prices model: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$17.55",
+  "value": 17.552042723468116
+ },
+ "model.nyiso_prices.mae_price_ratio": {
+  "note": "NYISO, prices model: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.2",
+  "value": 1.228623514119962
+ },
+ "model.nyiso_prices.mae_shift": {
+  "note": "NYISO, prices model: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$14.09",
+  "value": 14.087981249870374
+ },
+ "model.nyiso_prices.mae_shift_change": {
+  "note": "NYISO, prices model: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-1.4%",
+  "value": -0.013856945156078382
+ },
+ "model.nyiso_prices.mean_pred": {
+  "note": "NYISO, prices model: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$0.75",
+  "value": 0.7483194417969856
+ },
+ "model.nyiso_prices.mean_prem": {
+  "note": "NYISO, prices model: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "$0.06",
+  "value": 0.06449274573247864
+ },
+ "model.nyiso_prices.n_days": {
+  "note": "NYISO, prices model: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,461",
+  "value": 1461
+ },
+ "model.nyiso_prices.n_hours": {
+  "note": "NYISO, prices model: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "385,704",
+  "value": 385704
+ },
+ "model.nyiso_prices.pinball_bench": {
+  "note": "NYISO, prices model: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$5.302",
+  "value": 5.302289546443461
+ },
+ "model.nyiso_prices.pinball_change": {
+  "note": "NYISO, prices model: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "-6.9%",
+  "value": -0.0689904909391107
+ },
+ "model.nyiso_prices.pinball_model": {
+  "note": "NYISO, prices model: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$4.936",
+  "value": 4.936481987533012
+ },
+ "model.nyiso_prices.pred_max": {
+  "note": "NYISO, prices model: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$576",
+  "value": 576.0202448542041
+ },
+ "model.nyiso_prices.pred_min": {
+  "note": "NYISO, prices model: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$162",
+  "value": -161.67749224197127
+ },
+ "model.nyiso_prices.quarters": {
+  "note": "NYISO, prices model: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "16",
+  "value": 16
+ },
+ "model.nyiso_prices.quarters_worse": {
+  "note": "NYISO, prices model: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "16",
+  "value": 16
+ },
+ "model.nyiso_prices.rmse_da": {
+  "note": "NYISO, prices model: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$48.27",
+  "value": 48.27011763816582
+ },
+ "model.nyiso_prices.rmse_model": {
+  "note": "NYISO, prices model: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$50.63",
+  "value": 50.626922802674684
+ },
+ "model.nyiso_prices.up.brier_base": {
+  "note": "NYISO, prices model: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2401",
+  "value": 0.24009275735758667
+ },
+ "model.nyiso_prices.up.brier_model": {
+  "note": "NYISO, prices model: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2473",
+  "value": 0.2472971791082628
+ },
+ "model.nyiso_prices.up.bss": {
+  "note": "NYISO, prices model: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-3.0%",
+  "value": -0.03000682665302601
+ },
+ "model.nyiso_prices.up.bss_hi": {
+  "note": "NYISO, prices model: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-1.7%",
+  "value": -0.01738646445247643
+ },
+ "model.nyiso_prices.up.bss_level": {
+  "note": "NYISO, prices model: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-0.3%",
+  "value": -0.0033779040406394234
+ },
+ "model.nyiso_prices.up.bss_lo": {
+  "note": "NYISO, prices model: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-4.4%",
+  "value": -0.043748214504332875
+ },
+ "model.nyiso_prices.up.bss_vs_level": {
+  "note": "NYISO, prices model: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-2.7%",
+  "value": -0.026539275486485048
+ },
+ "model.nyiso_prices.up.logloss_base": {
+  "note": "NYISO, prices model: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6732",
+  "value": 0.6732166596542648
+ },
+ "model.nyiso_prices.up.logloss_model": {
+  "note": "NYISO, prices model: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6927",
+  "value": 0.6926600404515478
+ },
+ "model.nyiso_prices.up.rate": {
+  "note": "NYISO, prices model: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "40.1%",
+  "value": 0.40065698048244247
+ },
+ "model.nyiso_prices.up10.brier_base": {
+  "note": "NYISO, prices model: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1119",
+  "value": 0.11185987056977728
+ },
+ "model.nyiso_prices.up10.brier_model": {
+  "note": "NYISO, prices model: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1116",
+  "value": 0.11157701392763769
+ },
+ "model.nyiso_prices.up10.bss": {
+  "note": "NYISO, prices model: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3%",
+  "value": 0.0025286694924534503
+ },
+ "model.nyiso_prices.up10.bss_hi": {
+  "note": "NYISO, prices model: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "1.5%",
+  "value": 0.014809274902358546
+ },
+ "model.nyiso_prices.up10.bss_level": {
+  "note": "NYISO, prices model: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "1.9%",
+  "value": 0.019342440527400084
+ },
+ "model.nyiso_prices.up10.bss_lo": {
+  "note": "NYISO, prices model: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-1.0%",
+  "value": -0.010247782897069891
+ },
+ "model.nyiso_prices.up10.bss_vs_level": {
+  "note": "NYISO, prices model: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.7%",
+  "value": -0.017145405011703696
+ },
+ "model.nyiso_prices.up10.logloss_base": {
+  "note": "NYISO, prices model: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3817",
+  "value": 0.3816866623787129
+ },
+ "model.nyiso_prices.up10.logloss_model": {
+  "note": "NYISO, prices model: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3758",
+  "value": 0.37584903655721025
+ },
+ "model.nyiso_prices.up10.rate": {
+  "note": "NYISO, prices model: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "12.9%",
+  "value": 0.12932196710430796
+ },
+ "model.pjm.adds": {
+  "note": "PJM: both parts of the decision rule met",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.pjm.corr": {
+  "note": "PJM: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "0.00",
+  "value": -0.0010072338363173213
+ },
+ "model.pjm.cover50_bench": {
+  "note": "PJM: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "48.9%",
+  "value": 0.4892378205313722
+ },
+ "model.pjm.cover50_model": {
+  "note": "PJM: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "42.7%",
+  "value": 0.42712148544980777
+ },
+ "model.pjm.cover90_bench": {
+  "note": "PJM: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "89.0%",
+  "value": 0.8901658515043256
+ },
+ "model.pjm.cover90_model": {
+  "note": "PJM: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "82.3%",
+  "value": 0.8231756924056454
+ },
+ "model.pjm.dm_mean": {
+  "note": "PJM: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$1.51",
+  "value": -1.5090973220951127
+ },
+ "model.pjm.dm_p": {
+  "note": "PJM: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "below 0.001",
+  "value": 3.2018221308021136e-12
+ },
+ "model.pjm.down10.brier_base": {
+  "note": "PJM: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1442",
+  "value": 0.14420214018957028
+ },
+ "model.pjm.down10.brier_model": {
+  "note": "PJM: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1232",
+  "value": 0.12319110729972403
+ },
+ "model.pjm.down10.bss": {
+  "note": "PJM: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "14.6%",
+  "value": 0.1457054164537699
+ },
+ "model.pjm.down10.bss_hi": {
+  "note": "PJM: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "16.7%",
+  "value": 0.16668347088864702
+ },
+ "model.pjm.down10.bss_level": {
+  "note": "PJM: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "11.4%",
+  "value": 0.11432218827943452
+ },
+ "model.pjm.down10.bss_lo": {
+  "note": "PJM: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "12.3%",
+  "value": 0.1226820587454711
+ },
+ "model.pjm.down10.bss_vs_level": {
+  "note": "PJM: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "3.5%",
+  "value": 0.035434136159930074
+ },
+ "model.pjm.down10.logloss_base": {
+  "note": "PJM: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4629",
+  "value": 0.4628715008642424
+ },
+ "model.pjm.down10.logloss_model": {
+  "note": "PJM: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3907",
+  "value": 0.39065076543754773
+ },
+ "model.pjm.down10.rate": {
+  "note": "PJM: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "17.6%",
+  "value": 0.17561844614301195
+ },
+ "model.pjm.first": {
+  "note": "PJM: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.pjm.last": {
+  "note": "PJM: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "June 22, 2025",
+  "value": "2025-06-22"
+ },
+ "model.pjm.mae_change": {
+  "note": "PJM: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "12.0%",
+  "value": 0.12015810493990764
+ },
+ "model.pjm.mae_da": {
+  "note": "PJM: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$12.56",
+  "value": 12.559120854126672
+ },
+ "model.pjm.mae_median": {
+  "note": "PJM: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$12.07",
+  "value": 12.067746190095516
+ },
+ "model.pjm.mae_median_change": {
+  "note": "PJM: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-3.9%",
+  "value": -0.03912492520284172
+ },
+ "model.pjm.mae_model": {
+  "note": "PJM: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$14.07",
+  "value": 14.068201015669807
+ },
+ "model.pjm.mae_price_mean": {
+  "note": "PJM: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$16.38",
+  "value": 16.38020720766924
+ },
+ "model.pjm.mae_price_median": {
+  "note": "PJM: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$14.37",
+  "value": 14.36696287473722
+ },
+ "model.pjm.mae_price_ratio": {
+  "note": "PJM: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.1",
+  "value": 1.1439465422467472
+ },
+ "model.pjm.mae_shift": {
+  "note": "PJM: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$12.17",
+  "value": 12.174398654712022
+ },
+ "model.pjm.mae_shift_change": {
+  "note": "PJM: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-3.1%",
+  "value": -0.030632892531505362
+ },
+ "model.pjm.mean_pred": {
+  "note": "PJM: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$1.17",
+  "value": 1.17048286235751
+ },
+ "model.pjm.mean_prem": {
+  "note": "PJM: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "$0.12",
+  "value": 0.12372269880742968
+ },
+ "model.pjm.n_days": {
+  "note": "PJM: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,178",
+  "value": 1178
+ },
+ "model.pjm.n_hours": {
+  "note": "PJM: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "932,943",
+  "value": 932943
+ },
+ "model.pjm.pinball_bench": {
+  "note": "PJM: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$4.675",
+  "value": 4.675209897833917
+ },
+ "model.pjm.pinball_change": {
+  "note": "PJM: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "-6.3%",
+  "value": -0.06265058415443403
+ },
+ "model.pjm.pinball_model": {
+  "note": "PJM: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$4.382",
+  "value": 4.382305266690031
+ },
+ "model.pjm.pred_max": {
+  "note": "PJM: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$1,927",
+  "value": 1927.2833546146612
+ },
+ "model.pjm.pred_min": {
+  "note": "PJM: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$124",
+  "value": -123.60267653439915
+ },
+ "model.pjm.quarters": {
+  "note": "PJM: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "14",
+  "value": 14
+ },
+ "model.pjm.quarters_worse": {
+  "note": "PJM: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "14",
+  "value": 14
+ },
+ "model.pjm.rmse_da": {
+  "note": "PJM: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$60.74",
+  "value": 60.73769454853432
+ },
+ "model.pjm.rmse_model": {
+  "note": "PJM: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$63.16",
+  "value": 63.16190973544909
+ },
+ "model.pjm.rule1": {
+  "note": "PJM: lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.pjm.rule2": {
+  "note": "PJM: Brier skill above zero with an interval that excludes zero",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.pjm.tripwire": {
+  "note": "PJM: improvement large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.pjm.up.brier_base": {
+  "note": "PJM: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2260",
+  "value": 0.22602832895575545
+ },
+ "model.pjm.up.brier_model": {
+  "note": "PJM: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2338",
+  "value": 0.23384385225887044
+ },
+ "model.pjm.up.bss": {
+  "note": "PJM: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-3.5%",
+  "value": -0.034577627234703145
+ },
+ "model.pjm.up.bss_hi": {
+  "note": "PJM: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-2.5%",
+  "value": -0.024595389635495592
+ },
+ "model.pjm.up.bss_level": {
+  "note": "PJM: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-0.1%",
+  "value": -0.0012597781662275764
+ },
+ "model.pjm.up.bss_lo": {
+  "note": "PJM: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-4.4%",
+  "value": -0.04431352840501319
+ },
+ "model.pjm.up.bss_vs_level": {
+  "note": "PJM: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-3.3%",
+  "value": -0.03327592877993779
+ },
+ "model.pjm.up.logloss_base": {
+  "note": "PJM: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6442",
+  "value": 0.6442425421738127
+ },
+ "model.pjm.up.logloss_model": {
+  "note": "PJM: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6646",
+  "value": 0.6646144355500411
+ },
+ "model.pjm.up.rate": {
+  "note": "PJM: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "34.9%",
+  "value": 0.34884446316656004
+ },
+ "model.pjm.up10.brier_base": {
+  "note": "PJM: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1036",
+  "value": 0.10363980012196942
+ },
+ "model.pjm.up10.brier_model": {
+  "note": "PJM: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1041",
+  "value": 0.10406009996770126
+ },
+ "model.pjm.up10.bss": {
+  "note": "PJM: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-0.4%",
+  "value": -0.004055390354257726
+ },
+ "model.pjm.up10.bss_hi": {
+  "note": "PJM: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "0.3%",
+  "value": 0.002988046228042461
+ },
+ "model.pjm.up10.bss_level": {
+  "note": "PJM: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "1.2%",
+  "value": 0.012351166440766725
+ },
+ "model.pjm.up10.bss_lo": {
+  "note": "PJM: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-1.2%",
+  "value": -0.011675092036229812
+ },
+ "model.pjm.up10.bss_vs_level": {
+  "note": "PJM: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.7%",
+  "value": -0.01661173105009328
+ },
+ "model.pjm.up10.logloss_base": {
+  "note": "PJM: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3619",
+  "value": 0.3618772520582647
+ },
+ "model.pjm.up10.logloss_model": {
+  "note": "PJM: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.3638",
+  "value": 0.3638384552264303
+ },
+ "model.pjm.up10.rate": {
+  "note": "PJM: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "11.7%",
+  "value": 0.11737051459735483
+ },
+ "model.pjm.worse": {
+  "note": "PJM: higher error than day-ahead, significant after the same correction",
+  "source": "ppf.benchmark.run",
+  "text": "yes",
+  "value": true
+ },
+ "model.settings.bench_days": {
+  "note": "days in the trailing benchmark window",
+  "source": "ppf.model",
+  "text": "365",
+  "value": 365
+ },
+ "model.settings.bench_min_days": {
+  "note": "days of data the window needs",
+  "source": "ppf.model",
+  "text": "180",
+  "value": 180
+ },
+ "model.settings.boot_draws": {
+  "note": "bootstrap resamples of whole days",
+  "source": "ppf.model",
+  "text": "2,000",
+  "value": 2000
+ },
+ "model.settings.deadline.caiso": {
+  "note": "CAISO day-ahead bidding deadline on the day before",
+  "source": "ppf.model",
+  "text": "10:00 a.m. Pacific",
+  "value": "10:00"
+ },
+ "model.settings.deadline.ercot": {
+  "note": "ERCOT day-ahead bidding deadline on the day before",
+  "source": "ppf.model",
+  "text": "10:00 a.m. Central",
+  "value": "10:00"
+ },
+ "model.settings.deadline.isone": {
+  "note": "ISO-NE day-ahead bidding deadline on the day before",
+  "source": "ppf.model",
+  "text": "10:30 a.m. Eastern",
+  "value": "10:30"
+ },
+ "model.settings.deadline.miso": {
+  "note": "MISO day-ahead bidding deadline on the day before",
+  "source": "ppf.model",
+  "text": "10:30 a.m. Eastern",
+  "value": "10:30"
+ },
+ "model.settings.deadline.nyiso": {
+  "note": "NYISO day-ahead bidding deadline on the day before",
+  "source": "ppf.model",
+  "text": "5:00 a.m. Eastern",
+  "value": "05:00"
+ },
+ "model.settings.deadline.pjm": {
+  "note": "PJM day-ahead bidding deadline on the day before",
+  "source": "ppf.model",
+  "text": "11:00 a.m. Eastern",
+  "value": "11:00"
+ },
+ "model.settings.deadline.spp": {
+  "note": "SPP day-ahead bidding deadline on the day before",
+  "source": "ppf.model",
+  "text": "9:30 a.m. Central",
+  "value": "09:30"
+ },
+ "model.settings.event_level": {
+  "note": "size of the gap in the two large-move events",
+  "source": "ppf.model",
+  "text": "$10",
+  "value": 10.0
+ },
+ "model.settings.first_test": {
+  "note": "first month forecast",
+  "source": "ppf.model",
+  "text": "January 2022",
+  "value": "2022-01-01"
+ },
+ "model.settings.gap_days": {
+  "note": "days between the last training day and the first day predicted",
+  "source": "ppf.model",
+  "text": "2",
+  "value": 2
+ },
+ "model.settings.inputs_extra": {
+  "note": "inputs only the full model has",
+  "source": "ppf.model",
+  "text": "16",
+  "value": 16
+ },
+ "model.settings.inputs_full": {
+  "note": "inputs to New York's full model, location included",
+  "source": "ppf.model",
+  "text": "45",
+  "value": 45
+ },
+ "model.settings.inputs_prices": {
+  "note": "inputs to the prices model, location included",
+  "source": "ppf.model",
+  "text": "29",
+  "value": 29
+ },
+ "model.settings.learning_rate": {
+  "note": "learning rate",
+  "source": "ppf.model",
+  "text": "0.05",
+  "value": 0.05
+ },
+ "model.settings.leaves": {
+  "note": "leaves per tree",
+  "source": "ppf.model",
+  "text": "31",
+  "value": 31
+ },
+ "model.settings.level_buckets": {
+  "note": "groups of yesterday's price in the price-level rate",
+  "source": "ppf.benchmark.run",
+  "text": "5",
+  "value": 5
+ },
+ "model.settings.min_rows": {
+  "note": "fewest rows in a leaf",
+  "source": "ppf.model",
+  "text": "50",
+  "value": 50
+ },
+ "model.settings.models": {
+  "note": "models fit for each market and test month",
+  "source": "ppf.model",
+  "text": "13",
+  "value": 13
+ },
+ "model.settings.quantiles": {
+  "note": "quantiles of the premium predicted",
+  "source": "ppf.model",
+  "text": "7",
+  "value": 7
+ },
+ "model.settings.refit_months": {
+  "note": "months of forecasts made by each refit",
+  "source": "ppf.model",
+  "text": "3",
+  "value": 3
+ },
+ "model.settings.sampling": {
+  "note": "share of rows and of columns each tree sees",
+  "source": "ppf.model",
+  "text": "80%",
+  "value": 0.8
+ },
+ "model.settings.trees": {
+  "note": "trees per model",
+  "source": "ppf.model",
+  "text": "400",
+  "value": 400
+ },
+ "model.settings.tripwire": {
+  "note": "improvement over day-ahead that triggers an audit",
+  "source": "ppf.model",
+  "text": "10%",
+  "value": 0.1
+ },
+ "model.spp.adds": {
+  "note": "SPP: both parts of the decision rule met",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.spp.corr": {
+  "note": "SPP: correlation between the predicted mean premium and what happened",
+  "source": "ppf.benchmark.run",
+  "text": "0.14",
+  "value": 0.1351331372223285
+ },
+ "model.spp.cover50_bench": {
+  "note": "SPP: share of outcomes inside the benchmark's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "49.8%",
+  "value": 0.4975535168195719
+ },
+ "model.spp.cover50_model": {
+  "note": "SPP: share of outcomes inside the model's 50% band",
+  "source": "ppf.benchmark.run",
+  "text": "43.7%",
+  "value": 0.43702104695089045
+ },
+ "model.spp.cover90_bench": {
+  "note": "SPP: share of outcomes inside the benchmark's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "89.5%",
+  "value": 0.8948372009354201
+ },
+ "model.spp.cover90_model": {
+  "note": "SPP: share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "84.1%",
+  "value": 0.8413923367512143
+ },
+ "model.spp.dm_mean": {
+  "note": "SPP: mean daily difference in absolute error, day-ahead minus model",
+  "source": "ppf.benchmark.run",
+  "text": "-$2.19",
+  "value": -2.1940181370194836
+ },
+ "model.spp.dm_p": {
+  "note": "SPP: Diebold-Mariano p-value on daily error differences, two-sided",
+  "source": "ppf.benchmark.run",
+  "text": "0.011",
+  "value": 0.010534834202224282
+ },
+ "model.spp.down10.brier_base": {
+  "note": "SPP: Brier score of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.2274",
+  "value": 0.22741535766551355
+ },
+ "model.spp.down10.brier_model": {
+  "note": "SPP: Brier score of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.2198",
+  "value": 0.21976599335476005
+ },
+ "model.spp.down10.bss": {
+  "note": "SPP: Brier skill score for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "3.4%",
+  "value": 0.03363609383850108
+ },
+ "model.spp.down10.bss_hi": {
+  "note": "SPP: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "4.8%",
+  "value": 0.04760273449669822
+ },
+ "model.spp.down10.bss_level": {
+  "note": "SPP: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "2.6%",
+  "value": 0.026069860483877605
+ },
+ "model.spp.down10.bss_lo": {
+  "note": "SPP: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "1.9%",
+  "value": 0.019361725249782694
+ },
+ "model.spp.down10.bss_vs_level": {
+  "note": "SPP: Brier skill of the model against that price-level rate, for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.8%",
+  "value": 0.00776876394685011
+ },
+ "model.spp.down10.logloss_base": {
+  "note": "SPP: log loss of the trailing-year rate for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.6473",
+  "value": 0.6472967383372715
+ },
+ "model.spp.down10.logloss_model": {
+  "note": "SPP: log loss of the model for real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "0.6323",
+  "value": 0.6323254692853135
+ },
+ "model.spp.down10.rate": {
+  "note": "SPP: share of hours with real-time minus day-ahead below -$10",
+  "source": "ppf.benchmark.run",
+  "text": "35.1%",
+  "value": 0.3509624033099478
+ },
+ "model.spp.first": {
+  "note": "SPP: first operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "model.spp.last": {
+  "note": "SPP: last operating day scored",
+  "source": "ppf.benchmark.run",
+  "text": "June 22, 2025",
+  "value": "2025-06-22"
+ },
+ "model.spp.mae_change": {
+  "note": "SPP: model error relative to day-ahead error, negative is better",
+  "source": "ppf.benchmark.run",
+  "text": "13.2%",
+  "value": 0.1321638011398787
+ },
+ "model.spp.mae_da": {
+  "note": "SPP: mean absolute error of the day-ahead price as a forecast of real time",
+  "source": "ppf.benchmark.run",
+  "text": "$16.60",
+  "value": 16.59532087663895
+ },
+ "model.spp.mae_median": {
+  "note": "SPP: mean absolute error of day-ahead plus the predicted median premium",
+  "source": "ppf.benchmark.run",
+  "text": "$16.71",
+  "value": 16.712803900754984
+ },
+ "model.spp.mae_median_change": {
+  "note": "SPP: median-based error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "0.7%",
+  "value": 0.007079286082465108
+ },
+ "model.spp.mae_model": {
+  "note": "SPP: mean absolute error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$18.79",
+  "value": 18.788621564831537
+ },
+ "model.spp.mae_price_mean": {
+  "note": "SPP: mean absolute error of the model's own price forecast (mean), made without the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$23.01",
+  "value": 23.009018773920456
+ },
+ "model.spp.mae_price_median": {
+  "note": "SPP: mean absolute error of the model's own price forecast (median)",
+  "source": "ppf.benchmark.run",
+  "text": "$19.61",
+  "value": 19.605830721421384
+ },
+ "model.spp.mae_price_ratio": {
+  "note": "SPP: the model's own price forecast error (median) as a multiple of the day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "1.2",
+  "value": 1.1814071488681062
+ },
+ "model.spp.mae_shift": {
+  "note": "SPP: mean absolute error of day-ahead moved by the trailing year's median premium, with no model",
+  "source": "ppf.benchmark.run",
+  "text": "$15.61",
+  "value": 15.61348566314502
+ },
+ "model.spp.mae_shift_change": {
+  "note": "SPP: that error relative to day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "-5.9%",
+  "value": -0.059163376278915436
+ },
+ "model.spp.mean_pred": {
+  "note": "SPP: average predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$3.21",
+  "value": -3.2079044990564967
+ },
+ "model.spp.mean_prem": {
+  "note": "SPP: average premium, real-time minus day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "-$2.81",
+  "value": -2.8067871878190065
+ },
+ "model.spp.n_days": {
+  "note": "SPP: operating days scored",
+  "source": "ppf.benchmark.run",
+  "text": "1,169",
+  "value": 1169
+ },
+ "model.spp.n_hours": {
+  "note": "SPP: location-hours scored",
+  "source": "ppf.benchmark.run",
+  "text": "55,590",
+  "value": 55590
+ },
+ "model.spp.pinball_bench": {
+  "note": "SPP: mean pinball loss of the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$5.491",
+  "value": 5.4911047594300175
+ },
+ "model.spp.pinball_change": {
+  "note": "SPP: model pinball loss relative to the benchmark's",
+  "source": "ppf.benchmark.run",
+  "text": "5.6%",
+  "value": 0.05592640410036043
+ },
+ "model.spp.pinball_model": {
+  "note": "SPP: mean pinball loss of the model's seven quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "$5.798",
+  "value": 5.798202503163313
+ },
+ "model.spp.pred_max": {
+  "note": "SPP: highest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$176",
+  "value": 176.42851018282693
+ },
+ "model.spp.pred_min": {
+  "note": "SPP: lowest predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "-$1,536",
+  "value": -1536.269608494425
+ },
+ "model.spp.quarters": {
+  "note": "SPP: calendar quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "14",
+  "value": 14
+ },
+ "model.spp.quarters_worse": {
+  "note": "SPP: quarters where day-ahead plus the model missed by more than day-ahead alone",
+  "source": "ppf.benchmark.run",
+  "text": "11",
+  "value": 11
+ },
+ "model.spp.rmse_da": {
+  "note": "SPP: root mean squared error of the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "$34.86",
+  "value": 34.8581470607733
+ },
+ "model.spp.rmse_model": {
+  "note": "SPP: root mean squared error of day-ahead plus the predicted mean premium",
+  "source": "ppf.benchmark.run",
+  "text": "$47.43",
+  "value": 47.4345332508897
+ },
+ "model.spp.rule1": {
+  "note": "SPP: lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.spp.rule2": {
+  "note": "SPP: Brier skill above zero with an interval that excludes zero",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.spp.tripwire": {
+  "note": "SPP: improvement large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "no",
+  "value": false
+ },
+ "model.spp.up.brier_base": {
+  "note": "SPP: Brier score of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2155",
+  "value": 0.21551546457962734
+ },
+ "model.spp.up.brier_model": {
+  "note": "SPP: Brier score of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2202",
+  "value": 0.22019166128021178
+ },
+ "model.spp.up.bss": {
+  "note": "SPP: Brier skill score for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-2.2%",
+  "value": -0.02169773157441668
+ },
+ "model.spp.up.bss_hi": {
+  "note": "SPP: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-1.3%",
+  "value": -0.013198458009388875
+ },
+ "model.spp.up.bss_level": {
+  "note": "SPP: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.2%",
+  "value": 0.0024135043670910905
+ },
+ "model.spp.up.bss_lo": {
+  "note": "SPP: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-3.0%",
+  "value": -0.030108127003390876
+ },
+ "model.spp.up.bss_vs_level": {
+  "note": "SPP: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "-2.4%",
+  "value": -0.024169569302570082
+ },
+ "model.spp.up.logloss_base": {
+  "note": "SPP: log loss of the trailing-year rate for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6226",
+  "value": 0.6225684349591175
+ },
+ "model.spp.up.logloss_model": {
+  "note": "SPP: log loss of the model for real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "0.6367",
+  "value": 0.6366518000609602
+ },
+ "model.spp.up.rate": {
+  "note": "SPP: share of hours with real-time minus day-ahead above $0",
+  "source": "ppf.benchmark.run",
+  "text": "31.3%",
+  "value": 0.31347364633926966
+ },
+ "model.spp.up10.brier_base": {
+  "note": "SPP: Brier score of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1187",
+  "value": 0.11873866484896542
+ },
+ "model.spp.up10.brier_model": {
+  "note": "SPP: Brier score of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.1207",
+  "value": 0.12073080332102992
+ },
+ "model.spp.up10.bss": {
+  "note": "SPP: Brier skill score for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.7%",
+  "value": -0.01677750440093373
+ },
+ "model.spp.up10.bss_hi": {
+  "note": "SPP: upper end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-0.9%",
+  "value": -0.009372476147590856
+ },
+ "model.spp.up10.bss_level": {
+  "note": "SPP: Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.0%",
+  "value": -0.00028283804223550035
+ },
+ "model.spp.up10.bss_lo": {
+  "note": "SPP: lower end of its 95% interval",
+  "source": "ppf.benchmark.run",
+  "text": "-2.4%",
+  "value": -0.024045803770139283
+ },
+ "model.spp.up10.bss_vs_level": {
+  "note": "SPP: Brier skill of the model against that price-level rate, for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "-1.6%",
+  "value": -0.016490002358714673
+ },
+ "model.spp.up10.logloss_base": {
+  "note": "SPP: log loss of the trailing-year rate for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4005",
+  "value": 0.40050445116564964
+ },
+ "model.spp.up10.logloss_model": {
+  "note": "SPP: log loss of the model for real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "0.4112",
+  "value": 0.4111893954470412
+ },
+ "model.spp.up10.rate": {
+  "note": "SPP: share of hours with real-time minus day-ahead above $10",
+  "source": "ppf.benchmark.run",
+  "text": "13.8%",
+  "value": 0.13788451160280626
+ },
+ "model.spp.worse": {
+  "note": "SPP: higher error than day-ahead, significant after the same correction",
+  "source": "ppf.benchmark.run",
+  "text": "yes",
+  "value": true
+ },
+ "model.summary.adds": {
+  "note": "markets where both parts of the decision rule are met",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.bench_cover_closer": {
+  "note": "markets where the trailing-year 90% band is closer to 90% than the model's",
+  "source": "ppf.benchmark.run",
+  "text": "7",
+  "value": 7
+ },
+ "model.summary.corr_high": {
+  "note": "highest such correlation",
+  "source": "ppf.benchmark.run",
+  "text": "0.14",
+  "value": 0.1351331372223285
+ },
+ "model.summary.corr_low": {
+  "note": "lowest correlation between predicted and actual premium across markets",
+  "source": "ppf.benchmark.run",
+  "text": "-0.08",
+  "value": -0.07520375088390713
+ },
+ "model.summary.cover90_high": {
+  "note": "highest share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "84.4%",
+  "value": 0.8438635286684568
+ },
+ "model.summary.cover90_low": {
+  "note": "lowest share of outcomes inside the model's 90% band",
+  "source": "ppf.benchmark.run",
+  "text": "77.7%",
+  "value": 0.7772369256910804
+ },
+ "model.summary.down10.above": {
+  "note": "markets with Brier skill above zero and an interval that excludes zero, event down10",
+  "source": "ppf.benchmark.run",
+  "text": "7",
+  "value": 7
+ },
+ "model.summary.down10.below": {
+  "note": "markets with Brier skill below zero and an interval that excludes zero, event down10",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.down10.bss_high": {
+  "note": "highest Brier skill across markets, event down10",
+  "source": "ppf.benchmark.run",
+  "text": "17.3%",
+  "value": 0.17348551506027798
+ },
+ "model.summary.down10.bss_low": {
+  "note": "lowest Brier skill across markets, event down10",
+  "source": "ppf.benchmark.run",
+  "text": "3.4%",
+  "value": 0.03363609383850108
+ },
+ "model.summary.down10.level_most": {
+  "note": "markets where the price-level rate has at least half the model's skill, event down10",
+  "source": "ppf.benchmark.run",
+  "text": "6",
+  "value": 6
+ },
+ "model.summary.hours": {
+  "note": "location-hours scored across the seven markets",
+  "source": "ppf.benchmark.run",
+  "text": "2,398,592",
+  "value": 2398592
+ },
+ "model.summary.lower_mae": {
+  "note": "markets where the model's error is the lower one, significant or not",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.lower_mae_median": {
+  "note": "markets where day-ahead plus the predicted median has the lower error",
+  "source": "ppf.benchmark.run",
+  "text": "4",
+  "value": 4
+ },
+ "model.summary.lower_pinball": {
+  "note": "markets where the model's quantiles score better than the trailing-year quantiles",
+  "source": "ppf.benchmark.run",
+  "text": "6",
+  "value": 6
+ },
+ "model.summary.mae_change_best": {
+  "note": "best change in error across markets",
+  "source": "ppf.benchmark.run",
+  "text": "9.6%",
+  "value": 0.09583992197616253
+ },
+ "model.summary.mae_change_worst": {
+  "note": "worst change in error across markets",
+  "source": "ppf.benchmark.run",
+  "text": "49.7%",
+  "value": 0.49660683716994236
+ },
+ "model.summary.markets": {
+  "note": "markets scored",
+  "source": "ppf.benchmark.run",
+  "text": "7",
+  "value": 7
+ },
+ "model.summary.markets_worse_every_quarter": {
+  "note": "markets where the model's error was above day-ahead error in every quarter",
+  "source": "ppf.benchmark.run",
+  "text": "3",
+  "value": 3
+ },
+ "model.summary.median_beats_shift": {
+  "note": "markets where the model's median has lower error than the trailing-median shift",
+  "source": "ppf.benchmark.run",
+  "text": "3",
+  "value": 3
+ },
+ "model.summary.price_ratio_high": {
+  "note": "largest such multiple",
+  "source": "ppf.benchmark.run",
+  "text": "1.8",
+  "value": 1.8462468213152174
+ },
+ "model.summary.price_ratio_low": {
+  "note": "smallest multiple by which the model's own price forecast misses more than the day-ahead price",
+  "source": "ppf.benchmark.run",
+  "text": "1.1",
+  "value": 1.0709926041538154
+ },
+ "model.summary.quarters": {
+  "note": "market-quarters scored",
+  "source": "ppf.benchmark.run",
+  "text": "102",
+  "value": 102
+ },
+ "model.summary.quarters_worse": {
+  "note": "market-quarters where the model's error was above day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "89",
+  "value": 89
+ },
+ "model.summary.quarters_worse_share": {
+  "note": "share of market-quarters where the model's error was above day-ahead error",
+  "source": "ppf.benchmark.run",
+  "text": "87%",
+  "value": 0.8725490196078431
+ },
+ "model.summary.rule1": {
+  "note": "markets where rule 1 is met",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.rule2": {
+  "note": "markets where rule 2 is met",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.shift_beats_median": {
+  "note": "markets where the trailing-median shift has error at or below the model's median",
+  "source": "ppf.benchmark.run",
+  "text": "4",
+  "value": 4
+ },
+ "model.summary.shift_gain_high": {
+  "note": "largest cut in error from the trailing-median shift",
+  "source": "ppf.benchmark.run",
+  "text": "5.9%",
+  "value": 0.059163376278915436
+ },
+ "model.summary.shift_gain_low": {
+  "note": "smallest cut in error from the trailing-median shift",
+  "source": "ppf.benchmark.run",
+  "text": "1.4%",
+  "value": 0.013514996136537283
+ },
+ "model.summary.shift_lower_mae": {
+  "note": "markets where day-ahead moved by the trailing median has lower error than day-ahead",
+  "source": "ppf.benchmark.run",
+  "text": "7",
+  "value": 7
+ },
+ "model.summary.tripwire": {
+  "note": "markets where the improvement is large enough to be audited as a bug",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.up.above": {
+  "note": "markets with Brier skill above zero and an interval that excludes zero, event up",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.up.below": {
+  "note": "markets with Brier skill below zero and an interval that excludes zero, event up",
+  "source": "ppf.benchmark.run",
+  "text": "6",
+  "value": 6
+ },
+ "model.summary.up.bss_high": {
+  "note": "highest Brier skill across markets, event up",
+  "source": "ppf.benchmark.run",
+  "text": "-1.1%",
+  "value": -0.011460002748890696
+ },
+ "model.summary.up.bss_low": {
+  "note": "lowest Brier skill across markets, event up",
+  "source": "ppf.benchmark.run",
+  "text": "-7.6%",
+  "value": -0.07574186119355164
+ },
+ "model.summary.up.level_most": {
+  "note": "markets where the price-level rate has at least half the model's skill, event up",
+  "source": "ppf.benchmark.run",
+  "text": "0",
+  "value": 0
+ },
+ "model.summary.up10.above": {
+  "note": "markets with Brier skill above zero and an interval that excludes zero, event up10",
+  "source": "ppf.benchmark.run",
+  "text": "1",
+  "value": 1
+ },
+ "model.summary.up10.below": {
+  "note": "markets with Brier skill below zero and an interval that excludes zero, event up10",
+  "source": "ppf.benchmark.run",
+  "text": "3",
+  "value": 3
+ },
+ "model.summary.up10.bss_high": {
+  "note": "highest Brier skill across markets, event up10",
+  "source": "ppf.benchmark.run",
+  "text": "1.7%",
+  "value": 0.017429754321254376
+ },
+ "model.summary.up10.bss_low": {
+  "note": "lowest Brier skill across markets, event up10",
+  "source": "ppf.benchmark.run",
+  "text": "-3.1%",
+  "value": -0.03114195246317708
+ },
+ "model.summary.up10.level_most": {
+  "note": "markets where the price-level rate has at least half the model's skill, event up10",
+  "source": "ppf.benchmark.run",
+  "text": "2",
+  "value": 2
+ },
+ "model.summary.worse": {
+  "note": "markets where the model's error is the higher one, significant after Benjamini-Hochberg",
+  "source": "ppf.benchmark.run",
+  "text": "6",
+  "value": 6
+ },
  "nyiso.data.partitions": {
   "note": "Parquet partitions",
   "source": "ppf.nyiso_study.q5",
@@ -6328,5 +10060,1445 @@
   "source": "ppf.config",
   "text": "11",
   "value": 11
+ },
+ "trading.caiso.drawdown": {
+  "note": "CAISO: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$393,956",
+  "value": 393956.36204166664
+ },
+ "trading.caiso.hit_rate": {
+  "note": "CAISO: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "64.5%",
+  "value": 0.6449471782040589
+ },
+ "trading.caiso.mwh": {
+  "note": "CAISO: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "544,100",
+  "value": 544100.0
+ },
+ "trading.caiso.profit": {
+  "note": "CAISO: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$2,128,570",
+  "value": 2128570.3242142615
+ },
+ "trading.caiso.profit_per_mwh": {
+  "note": "CAISO: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$3.91",
+  "value": 3.9120939610627854
+ },
+ "trading.caiso.sharpe": {
+  "note": "CAISO: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "2.15",
+  "value": 2.1499444298291994
+ },
+ "trading.caiso.shuffle_percentile": {
+  "note": "CAISO: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "85.0%",
+  "value": 0.85
+ },
+ "trading.caiso.trades": {
+  "note": "CAISO: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "28,776",
+  "value": 28776
+ },
+ "trading.cost_high.drawdown": {
+  "note": "at $2.50 per megawatt-hour: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$264,032",
+  "value": 264031.54256261676
+ },
+ "trading.cost_high.hit_rate": {
+  "note": "at $2.50 per megawatt-hour: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "48.7%",
+  "value": 0.48692777212614446
+ },
+ "trading.cost_high.mwh": {
+  "note": "at $2.50 per megawatt-hour: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "137,297",
+  "value": 137297.12890996734
+ },
+ "trading.cost_high.profit": {
+  "note": "at $2.50 per megawatt-hour: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$141,774",
+  "value": -141773.79228133254
+ },
+ "trading.cost_high.profit_per_mwh": {
+  "note": "at $2.50 per megawatt-hour: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$1.03",
+  "value": -1.032605659032395
+ },
+ "trading.cost_high.sharpe": {
+  "note": "at $2.50 per megawatt-hour: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.43",
+  "value": -0.4305994270954816
+ },
+ "trading.cost_high.trades": {
+  "note": "at $2.50 per megawatt-hour: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "19,660",
+  "value": 19660
+ },
+ "trading.cost_low.drawdown": {
+  "note": "at $0.50 per megawatt-hour: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$3,360,693",
+  "value": 3360692.5898550283
+ },
+ "trading.cost_low.hit_rate": {
+  "note": "at $0.50 per megawatt-hour: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "51.1%",
+  "value": 0.510894640119447
+ },
+ "trading.cost_low.mwh": {
+  "note": "at $0.50 per megawatt-hour: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "6,667,520",
+  "value": 6667519.764665653
+ },
+ "trading.cost_low.profit": {
+  "note": "at $0.50 per megawatt-hour: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$1,724,785",
+  "value": 1724785.3778745092
+ },
+ "trading.cost_low.profit_per_mwh": {
+  "note": "at $0.50 per megawatt-hour: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$0.26",
+  "value": 0.2586847041706519
+ },
+ "trading.cost_low.sharpe": {
+  "note": "at $0.50 per megawatt-hour: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "0.31",
+  "value": 0.3102307633965386
+ },
+ "trading.cost_low.trades": {
+  "note": "at $0.50 per megawatt-hour: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "899,479",
+  "value": 899479
+ },
+ "trading.ercot.drawdown": {
+  "note": "ERCOT: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$3,192,859",
+  "value": 3192859.354198094
+ },
+ "trading.ercot.hit_rate": {
+  "note": "ERCOT: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "47.0%",
+  "value": 0.4698178504609479
+ },
+ "trading.ercot.mwh": {
+  "note": "ERCOT: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "569,225",
+  "value": 569225.0959116155
+ },
+ "trading.ercot.profit": {
+  "note": "ERCOT: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$2,801,176",
+  "value": -2801176.1337775434
+ },
+ "trading.ercot.profit_per_mwh": {
+  "note": "ERCOT: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$4.92",
+  "value": -4.921034146063874
+ },
+ "trading.ercot.sharpe": {
+  "note": "ERCOT: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.70",
+  "value": -0.6986486740006868
+ },
+ "trading.ercot.shuffle_percentile": {
+  "note": "ERCOT: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "0.0%",
+  "value": 0.0
+ },
+ "trading.ercot.trades": {
+  "note": "ERCOT: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "103,157",
+  "value": 103157
+ },
+ "trading.flat.caiso.always_short_per_mwh": {
+  "note": "CAISO: profit per megawatt-hour after cost from selling day-ahead in every hour",
+  "source": "ppf.backtest.run",
+  "text": "$3.20",
+  "value": 3.20058233932844
+ },
+ "trading.flat.caiso.drawdown": {
+  "note": "CAISO, one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$23,677",
+  "value": 23676.879189999992
+ },
+ "trading.flat.caiso.hit_rate": {
+  "note": "CAISO, one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "62.3%",
+  "value": 0.6225535688506671
+ },
+ "trading.flat.caiso.mwh": {
+  "note": "CAISO, one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "48,489",
+  "value": 48489.0
+ },
+ "trading.flat.caiso.profit": {
+  "note": "CAISO, one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$167,470",
+  "value": 167469.8707082222
+ },
+ "trading.flat.caiso.profit_per_mwh": {
+  "note": "CAISO, one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$3.45",
+  "value": 3.4537703542704987
+ },
+ "trading.flat.caiso.sharpe": {
+  "note": "CAISO, one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "2.81",
+  "value": 2.810297636154014
+ },
+ "trading.flat.caiso.shuffle_percentile": {
+  "note": "CAISO, one megawatt-hour a trade: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "99.9%",
+  "value": 0.999
+ },
+ "trading.flat.caiso.trades": {
+  "note": "CAISO, one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "48,489",
+  "value": 48489
+ },
+ "trading.flat.daily_mean": {
+  "note": "one megawatt-hour a trade: average profit per day",
+  "source": "ppf.backtest.run",
+  "text": "-$566.33",
+  "value": -566.3304935851667
+ },
+ "trading.flat.days_traded": {
+  "note": "one megawatt-hour a trade: days with a trade",
+  "source": "ppf.backtest.run",
+  "text": "1,460",
+  "value": 1460
+ },
+ "trading.flat.drawdown": {
+  "note": "one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$1,280,424",
+  "value": 1280423.5329215815
+ },
+ "trading.flat.ercot.always_short_per_mwh": {
+  "note": "ERCOT: profit per megawatt-hour after cost from selling day-ahead in every hour",
+  "source": "ppf.backtest.run",
+  "text": "$1.92",
+  "value": 1.9152711634988329
+ },
+ "trading.flat.ercot.drawdown": {
+  "note": "ERCOT, one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$1,000,610",
+  "value": 1000610.3425000003
+ },
+ "trading.flat.ercot.hit_rate": {
+  "note": "ERCOT, one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "47.5%",
+  "value": 0.47468934113688477
+ },
+ "trading.flat.ercot.mwh": {
+  "note": "ERCOT, one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "153,947",
+  "value": 153947.0
+ },
+ "trading.flat.ercot.profit": {
+  "note": "ERCOT, one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$806,777",
+  "value": -806777.1374999997
+ },
+ "trading.flat.ercot.profit_per_mwh": {
+  "note": "ERCOT, one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$5.24",
+  "value": -5.240616169850661
+ },
+ "trading.flat.ercot.sharpe": {
+  "note": "ERCOT, one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.75",
+  "value": -0.7477188522983762
+ },
+ "trading.flat.ercot.shuffle_percentile": {
+  "note": "ERCOT, one megawatt-hour a trade: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "0.0%",
+  "value": 0.0
+ },
+ "trading.flat.ercot.trades": {
+  "note": "ERCOT, one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "153,947",
+  "value": 153947
+ },
+ "trading.flat.hit_rate": {
+  "note": "one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "49.3%",
+  "value": 0.49253345360097045
+ },
+ "trading.flat.isone.always_short_per_mwh": {
+  "note": "ISO-NE: profit per megawatt-hour after cost from selling day-ahead in every hour",
+  "source": "ppf.backtest.run",
+  "text": "$0.38",
+  "value": 0.38094902305861655
+ },
+ "trading.flat.isone.drawdown": {
+  "note": "ISO-NE, one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$170,169",
+  "value": 170168.76000000007
+ },
+ "trading.flat.isone.hit_rate": {
+  "note": "ISO-NE, one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "49.6%",
+  "value": 0.4963043365896521
+ },
+ "trading.flat.isone.mwh": {
+  "note": "ISO-NE, one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "116,082",
+  "value": 116082.0
+ },
+ "trading.flat.isone.profit": {
+  "note": "ISO-NE, one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$100,951",
+  "value": -100950.68000000002
+ },
+ "trading.flat.isone.profit_per_mwh": {
+  "note": "ISO-NE, one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.87",
+  "value": -0.8696497303630194
+ },
+ "trading.flat.isone.sharpe": {
+  "note": "ISO-NE, one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.61",
+  "value": -0.6112684869598554
+ },
+ "trading.flat.isone.shuffle_percentile": {
+  "note": "ISO-NE, one megawatt-hour a trade: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "0.3%",
+  "value": 0.003
+ },
+ "trading.flat.isone.trades": {
+  "note": "ISO-NE, one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "116,082",
+  "value": 116082
+ },
+ "trading.flat.long.hit_rate": {
+  "note": "one megawatt-hour a trade, trades that bought day-ahead and sold real time: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "30.4%",
+  "value": 0.3037122658143531
+ },
+ "trading.flat.long.mwh": {
+  "note": "one megawatt-hour a trade, trades that bought day-ahead and sold real time: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "357,302",
+  "value": 357302.0
+ },
+ "trading.flat.long.profit": {
+  "note": "one megawatt-hour a trade, trades that bought day-ahead and sold real time: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$1,470,384",
+  "value": -1470383.7902253831
+ },
+ "trading.flat.long.profit_per_mwh": {
+  "note": "one megawatt-hour a trade, trades that bought day-ahead and sold real time: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$4.12",
+  "value": -4.115240861303276
+ },
+ "trading.flat.long.trades": {
+  "note": "one megawatt-hour a trade, trades that bought day-ahead and sold real time: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "357,302",
+  "value": 357302
+ },
+ "trading.flat.markets_above_95": {
+  "note": "one megawatt-hour a trade: markets whose profit is above 95% of their own shuffled runs",
+  "source": "ppf.backtest.run",
+  "text": "4",
+  "value": 4
+ },
+ "trading.flat.markets_positive": {
+  "note": "one megawatt-hour a trade: markets with a profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "2",
+  "value": 2
+ },
+ "trading.flat.miso.always_short_per_mwh": {
+  "note": "MISO: profit per megawatt-hour after cost from selling day-ahead in every hour",
+  "source": "ppf.backtest.run",
+  "text": "-$0.48",
+  "value": -0.47678475911832274
+ },
+ "trading.flat.miso.drawdown": {
+  "note": "MISO, one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$46,613",
+  "value": 46612.659999999996
+ },
+ "trading.flat.miso.hit_rate": {
+  "note": "MISO, one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "49.9%",
+  "value": 0.4991749174917492
+ },
+ "trading.flat.miso.mwh": {
+  "note": "MISO, one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "69,084",
+  "value": 69084.0
+ },
+ "trading.flat.miso.profit": {
+  "note": "MISO, one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$8,601",
+  "value": -8600.560000000005
+ },
+ "trading.flat.miso.profit_per_mwh": {
+  "note": "MISO, one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.12",
+  "value": -0.12449423889757404
+ },
+ "trading.flat.miso.sharpe": {
+  "note": "MISO, one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.13",
+  "value": -0.13196176547823313
+ },
+ "trading.flat.miso.shuffle_percentile": {
+  "note": "MISO, one megawatt-hour a trade: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "98.9%",
+  "value": 0.989
+ },
+ "trading.flat.miso.trades": {
+  "note": "MISO, one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "69,084",
+  "value": 69084
+ },
+ "trading.flat.mwh": {
+  "note": "one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "800,437",
+  "value": 800437.0
+ },
+ "trading.flat.nyiso.always_short_per_mwh": {
+  "note": "NYISO: profit per megawatt-hour after cost from selling day-ahead in every hour",
+  "source": "ppf.backtest.run",
+  "text": "-$1.06",
+  "value": -1.0644927457324789
+ },
+ "trading.flat.nyiso.drawdown": {
+  "note": "NYISO, one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$149,260",
+  "value": 149259.93
+ },
+ "trading.flat.nyiso.hit_rate": {
+  "note": "NYISO, one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "48.5%",
+  "value": 0.4851008117308196
+ },
+ "trading.flat.nyiso.mwh": {
+  "note": "NYISO, one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "133,665",
+  "value": 133665.0
+ },
+ "trading.flat.nyiso.profit": {
+  "note": "NYISO, one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$66,676",
+  "value": -66675.94000000002
+ },
+ "trading.flat.nyiso.profit_per_mwh": {
+  "note": "NYISO, one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.50",
+  "value": -0.4988287135749824
+ },
+ "trading.flat.nyiso.sharpe": {
+  "note": "NYISO, one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.32",
+  "value": -0.3218612668883275
+ },
+ "trading.flat.nyiso.shuffle_percentile": {
+  "note": "NYISO, one megawatt-hour a trade: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "95.5%",
+  "value": 0.955
+ },
+ "trading.flat.nyiso.trades": {
+  "note": "NYISO, one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "133,665",
+  "value": 133665
+ },
+ "trading.flat.p": {
+  "note": "one megawatt-hour a trade: p-value that average daily profit is zero (Newey-West)",
+  "source": "ppf.backtest.run",
+  "text": "0.240",
+  "value": 0.23999079289216607
+ },
+ "trading.flat.pjm.always_short_per_mwh": {
+  "note": "PJM: profit per megawatt-hour after cost from selling day-ahead in every hour",
+  "source": "ppf.backtest.run",
+  "text": "-$1.14",
+  "value": -1.1400848148247835
+ },
+ "trading.flat.pjm.drawdown": {
+  "note": "PJM, one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$443,256",
+  "value": 443256.2063429999
+ },
+ "trading.flat.pjm.hit_rate": {
+  "note": "PJM, one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "47.1%",
+  "value": 0.47068636700449856
+ },
+ "trading.flat.pjm.mwh": {
+  "note": "PJM, one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "246,967",
+  "value": 246967.0
+ },
+ "trading.flat.pjm.profit": {
+  "note": "PJM, one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$52,958",
+  "value": -52958.395759999985
+ },
+ "trading.flat.pjm.profit_per_mwh": {
+  "note": "PJM, one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.21",
+  "value": -0.21443510979199645
+ },
+ "trading.flat.pjm.sharpe": {
+  "note": "PJM, one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.07",
+  "value": -0.07317561105924694
+ },
+ "trading.flat.pjm.shuffle_percentile": {
+  "note": "PJM, one megawatt-hour a trade: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "94.2%",
+  "value": 0.942
+ },
+ "trading.flat.pjm.trades": {
+  "note": "PJM, one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "246,967",
+  "value": 246967
+ },
+ "trading.flat.profit": {
+  "note": "one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$827,409",
+  "value": -827408.8511279285
+ },
+ "trading.flat.profit_per_mwh": {
+  "note": "one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$1.03",
+  "value": -1.0336964072474517
+ },
+ "trading.flat.profitable": {
+  "note": "one megawatt-hour a trade: profit above zero and above the 95th percentile of the shuffled runs",
+  "source": "ppf.backtest.run",
+  "text": "no",
+  "value": false
+ },
+ "trading.flat.sharpe": {
+  "note": "one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.55",
+  "value": -0.5451435944917867
+ },
+ "trading.flat.short.hit_rate": {
+  "note": "one megawatt-hour a trade, trades that sold day-ahead and bought back in real time: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "64.5%",
+  "value": 0.6447809358321956
+ },
+ "trading.flat.short.mwh": {
+  "note": "one megawatt-hour a trade, trades that sold day-ahead and bought back in real time: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "443,135",
+  "value": 443135.0
+ },
+ "trading.flat.short.profit": {
+  "note": "one megawatt-hour a trade, trades that sold day-ahead and bought back in real time: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$642,975",
+  "value": 642974.9390974548
+ },
+ "trading.flat.short.profit_per_mwh": {
+  "note": "one megawatt-hour a trade, trades that sold day-ahead and bought back in real time: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$1.45",
+  "value": 1.4509685289978331
+ },
+ "trading.flat.short.trades": {
+  "note": "one megawatt-hour a trade, trades that sold day-ahead and bought back in real time: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "443,135",
+  "value": 443135
+ },
+ "trading.flat.shuffle_median": {
+  "note": "one megawatt-hour a trade: median shuffled profit",
+  "source": "ppf.backtest.run",
+  "text": "-$325,648",
+  "value": -325648.4729235911
+ },
+ "trading.flat.shuffle_p05": {
+  "note": "one megawatt-hour a trade: 5th percentile of shuffled profit",
+  "source": "ppf.backtest.run",
+  "text": "-$534,982",
+  "value": -534981.9260918668
+ },
+ "trading.flat.shuffle_p95": {
+  "note": "one megawatt-hour a trade: 95th percentile of shuffled profit",
+  "source": "ppf.backtest.run",
+  "text": "-$99,668",
+  "value": -99667.69106899468
+ },
+ "trading.flat.shuffle_percentile": {
+  "note": "one megawatt-hour a trade: share of shuffled runs the real run made more than",
+  "source": "ppf.backtest.run",
+  "text": "0.0%",
+  "value": 0.0
+ },
+ "trading.flat.spp.always_short_per_mwh": {
+  "note": "SPP: profit per megawatt-hour after cost from selling day-ahead in every hour",
+  "source": "ppf.backtest.run",
+  "text": "$1.81",
+  "value": 1.8113446134937226
+ },
+ "trading.flat.spp.drawdown": {
+  "note": "SPP, one megawatt-hour a trade: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$6,281",
+  "value": 6281.394745101003
+ },
+ "trading.flat.spp.hit_rate": {
+  "note": "SPP, one megawatt-hour a trade: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "55.3%",
+  "value": 0.5526193211812565
+ },
+ "trading.flat.spp.mwh": {
+  "note": "SPP, one megawatt-hour a trade: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "32,203",
+  "value": 32203.0
+ },
+ "trading.flat.spp.profit": {
+  "note": "SPP, one megawatt-hour a trade: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$41,084",
+  "value": 41083.991423849206
+ },
+ "trading.flat.spp.profit_per_mwh": {
+  "note": "SPP, one megawatt-hour a trade: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$1.28",
+  "value": 1.2757814931481293
+ },
+ "trading.flat.spp.sharpe": {
+  "note": "SPP, one megawatt-hour a trade: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "1.32",
+  "value": 1.320163544419785
+ },
+ "trading.flat.spp.shuffle_percentile": {
+  "note": "SPP, one megawatt-hour a trade: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "100.0%",
+  "value": 1.0
+ },
+ "trading.flat.spp.trades": {
+  "note": "SPP, one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "32,203",
+  "value": 32203
+ },
+ "trading.flat.trades": {
+  "note": "one megawatt-hour a trade: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "800,437",
+  "value": 800437
+ },
+ "trading.isone.drawdown": {
+  "note": "ISO-NE: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$266,179",
+  "value": 266179.2426703884
+ },
+ "trading.isone.hit_rate": {
+  "note": "ISO-NE: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "49.6%",
+  "value": 0.49626919838573874
+ },
+ "trading.isone.mwh": {
+  "note": "ISO-NE: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "453,550",
+  "value": 453549.9460747439
+ },
+ "trading.isone.profit": {
+  "note": "ISO-NE: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$35,869",
+  "value": 35869.249789929076
+ },
+ "trading.isone.profit_per_mwh": {
+  "note": "ISO-NE: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$0.08",
+  "value": 0.07908555628847526
+ },
+ "trading.isone.sharpe": {
+  "note": "ISO-NE: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "0.05",
+  "value": 0.052304709576205734
+ },
+ "trading.isone.shuffle_percentile": {
+  "note": "ISO-NE: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "87.4%",
+  "value": 0.874
+ },
+ "trading.isone.trades": {
+  "note": "ISO-NE: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "68,886",
+  "value": 68886
+ },
+ "trading.long.hit_rate": {
+  "note": "trades that bought day-ahead and sold real time: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "30.2%",
+  "value": 0.30238770572623697
+ },
+ "trading.long.mwh": {
+  "note": "trades that bought day-ahead and sold real time: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "1,464,515",
+  "value": 1464515.3818848997
+ },
+ "trading.long.profit": {
+  "note": "trades that bought day-ahead and sold real time: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$4,893,607",
+  "value": -4893606.515088474
+ },
+ "trading.long.profit_per_mwh": {
+  "note": "trades that bought day-ahead and sold real time: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$3.34",
+  "value": -3.341451087246468
+ },
+ "trading.long.trades": {
+  "note": "trades that bought day-ahead and sold real time: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "230,221",
+  "value": 230221
+ },
+ "trading.miso.drawdown": {
+  "note": "MISO: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$296,879",
+  "value": 296879.2655897811
+ },
+ "trading.miso.hit_rate": {
+  "note": "MISO: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "50.7%",
+  "value": 0.5072577569380566
+ },
+ "trading.miso.mwh": {
+  "note": "MISO: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "456,424",
+  "value": 456424.36361511925
+ },
+ "trading.miso.profit": {
+  "note": "MISO: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$158,478",
+  "value": -158477.93761359056
+ },
+ "trading.miso.profit_per_mwh": {
+  "note": "MISO: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.35",
+  "value": -0.347216209841128
+ },
+ "trading.miso.sharpe": {
+  "note": "MISO: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.40",
+  "value": -0.40071249511737234
+ },
+ "trading.miso.shuffle_percentile": {
+  "note": "MISO: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "31.4%",
+  "value": 0.314
+ },
+ "trading.miso.trades": {
+  "note": "MISO: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "44,573",
+  "value": 44573
+ },
+ "trading.nyiso.drawdown": {
+  "note": "NYISO: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$642,188",
+  "value": 642187.6124997644
+ },
+ "trading.nyiso.hit_rate": {
+  "note": "NYISO: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "49.7%",
+  "value": 0.49726050355167656
+ },
+ "trading.nyiso.mwh": {
+  "note": "NYISO: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "544,064",
+  "value": 544063.7626885138
+ },
+ "trading.nyiso.profit": {
+  "note": "NYISO: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$152,822",
+  "value": -152821.9331298835
+ },
+ "trading.nyiso.profit_per_mwh": {
+  "note": "NYISO: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.28",
+  "value": -0.280889747875704
+ },
+ "trading.nyiso.sharpe": {
+  "note": "NYISO: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.18",
+  "value": -0.17772773944634657
+ },
+ "trading.nyiso.shuffle_percentile": {
+  "note": "NYISO: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "47.0%",
+  "value": 0.47
+ },
+ "trading.nyiso.trades": {
+  "note": "NYISO: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "77,569",
+  "value": 77569
+ },
+ "trading.pjm.drawdown": {
+  "note": "PJM: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$971,226",
+  "value": 971226.0553757283
+ },
+ "trading.pjm.hit_rate": {
+  "note": "PJM: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "47.5%",
+  "value": 0.4753971173076481
+ },
+ "trading.pjm.mwh": {
+  "note": "PJM: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "521,099",
+  "value": 521099.2743792061
+ },
+ "trading.pjm.profit": {
+  "note": "PJM: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$238,592",
+  "value": -238591.61103850917
+ },
+ "trading.pjm.profit_per_mwh": {
+  "note": "PJM: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.46",
+  "value": -0.45786210568561464
+ },
+ "trading.pjm.sharpe": {
+  "note": "PJM: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.13",
+  "value": -0.13257944443809433
+ },
+ "trading.pjm.shuffle_percentile": {
+  "note": "PJM: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "17.6%",
+  "value": 0.176
+ },
+ "trading.pjm.trades": {
+  "note": "PJM: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "174,004",
+  "value": 174004
+ },
+ "trading.rules.bankroll": {
+  "note": "starting bankroll shared by every market",
+  "source": "ppf.backtest.run",
+  "text": "$100,000",
+  "value": 100000.0
+ },
+ "trading.rules.cap_location": {
+  "note": "megawatt-hours allowed per location-hour",
+  "source": "ppf.backtest.run",
+  "text": "25",
+  "value": 25.0
+ },
+ "trading.rules.cap_market": {
+  "note": "megawatt-hours allowed per market-hour across locations",
+  "source": "ppf.backtest.run",
+  "text": "50",
+  "value": 50.0
+ },
+ "trading.rules.cost": {
+  "note": "assumed cost per megawatt-hour on every trade",
+  "source": "ppf.backtest.run",
+  "text": "$1.00",
+  "value": 1.0
+ },
+ "trading.rules.cost_high": {
+  "note": "higher cost checked",
+  "source": "ppf.backtest.run",
+  "text": "$2.50",
+  "value": 2.5
+ },
+ "trading.rules.cost_low": {
+  "note": "lower cost checked",
+  "source": "ppf.backtest.run",
+  "text": "$0.50",
+  "value": 0.5
+ },
+ "trading.rules.kelly": {
+  "note": "fraction of the Kelly size used",
+  "source": "ppf.backtest.run",
+  "text": "0.25",
+  "value": 0.25
+ },
+ "trading.rules.lag_days": {
+  "note": "days back the bankroll and the variance are taken from",
+  "source": "ppf.backtest.run",
+  "text": "2",
+  "value": 2
+ },
+ "trading.rules.max_daily_mwh": {
+  "note": "megawatt-hours the caps allow in one day across every market",
+  "source": "ppf.backtest.run",
+  "text": "8,400",
+  "value": 8400.0
+ },
+ "trading.rules.min_edge": {
+  "note": "predicted premium needed after cost to trade",
+  "source": "ppf.backtest.run",
+  "text": "$2.00",
+  "value": 2.0
+ },
+ "trading.rules.pass_share": {
+  "note": "share of shuffled runs the real run must finish above to be called profitable",
+  "source": "ppf.backtest.run",
+  "text": "95%",
+  "value": 0.95
+ },
+ "trading.rules.sd_floor": {
+  "note": "floor on the standard deviation used for sizing",
+  "source": "ppf.backtest.run",
+  "text": "$5",
+  "value": 5.0
+ },
+ "trading.rules.shuffles": {
+  "note": "shuffled runs",
+  "source": "ppf.backtest.run",
+  "text": "1,000",
+  "value": 1000
+ },
+ "trading.rules.threshold": {
+  "note": "predicted premium needed before cost to trade",
+  "source": "ppf.backtest.run",
+  "text": "$3.00",
+  "value": 3.0
+ },
+ "trading.rules.tripwire": {
+  "note": "Sharpe ratio above which the result is audited as a bug",
+  "source": "ppf.backtest.run",
+  "text": "3",
+  "value": 3.0
+ },
+ "trading.rules.var_days": {
+  "note": "days in the window the sizing variance comes from",
+  "source": "ppf.backtest.run",
+  "text": "60",
+  "value": 60
+ },
+ "trading.rules.var_min_days": {
+  "note": "days of data that window needs",
+  "source": "ppf.backtest.run",
+  "text": "30",
+  "value": 30
+ },
+ "trading.short.hit_rate": {
+  "note": "trades that sold day-ahead and bought back in real time: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "65.1%",
+  "value": 0.6508170325266133
+ },
+ "trading.short.mwh": {
+  "note": "trades that sold day-ahead and bought back in real time: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "2,066,402",
+  "value": 2066402.26306495
+ },
+ "trading.short.profit": {
+  "note": "trades that sold day-ahead and bought back in real time: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$4,209,032",
+  "value": 4209031.522720465
+ },
+ "trading.short.profit_per_mwh": {
+  "note": "trades that sold day-ahead and bought back in real time: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$2.04",
+  "value": 2.036888750052714
+ },
+ "trading.short.trades": {
+  "note": "trades that sold day-ahead and bought back in real time: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "284,444",
+  "value": 284444
+ },
+ "trading.shuffle.beaten_by": {
+  "note": "shuffled runs that made at least as much as the real run",
+  "source": "ppf.backtest.run",
+  "text": "995",
+  "value": 995
+ },
+ "trading.shuffle.lost_all": {
+  "note": "share of shuffled runs that lost the whole bankroll or more",
+  "source": "ppf.backtest.run",
+  "text": "76.1%",
+  "value": 0.761
+ },
+ "trading.shuffle.median": {
+  "note": "median shuffled profit",
+  "source": "ppf.backtest.run",
+  "text": "-$120,624",
+  "value": -120624.47728715687
+ },
+ "trading.shuffle.p05": {
+  "note": "5th percentile of shuffled profit",
+  "source": "ppf.backtest.run",
+  "text": "-$355,593",
+  "value": -355592.65826915234
+ },
+ "trading.shuffle.p95": {
+  "note": "95th percentile of shuffled profit, the bar the rule has to clear",
+  "source": "ppf.backtest.run",
+  "text": "-$49,184",
+  "value": -49184.32669468514
+ },
+ "trading.shuffle.percentile": {
+  "note": "share of shuffled runs the real run made more than",
+  "source": "ppf.backtest.run",
+  "text": "0.5%",
+  "value": 0.005
+ },
+ "trading.shuffle.profitable": {
+  "note": "profit above zero and above the 95th percentile of the shuffled runs",
+  "source": "ppf.backtest.run",
+  "text": "no",
+  "value": false
+ },
+ "trading.shuffle.runs": {
+  "note": "shuffled runs",
+  "source": "ppf.backtest.run",
+  "text": "1,000",
+  "value": 1000
+ },
+ "trading.spp.drawdown": {
+  "note": "SPP: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$149,213",
+  "value": 149213.38923284752
+ },
+ "trading.spp.hit_rate": {
+  "note": "SPP: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "54.4%",
+  "value": 0.543728813559322
+ },
+ "trading.spp.mwh": {
+  "note": "SPP: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "442,455",
+  "value": 442455.2022806513
+ },
+ "trading.spp.profit": {
+  "note": "SPP: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "$502,053",
+  "value": 502053.049187326
+ },
+ "trading.spp.profit_per_mwh": {
+  "note": "SPP: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "$1.13",
+  "value": 1.1346980363197798
+ },
+ "trading.spp.sharpe": {
+  "note": "SPP: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "1.06",
+  "value": 1.060815215588164
+ },
+ "trading.spp.shuffle_percentile": {
+  "note": "SPP: share of shuffled runs this market's real profit was above",
+  "source": "ppf.backtest.run",
+  "text": "98.7%",
+  "value": 0.987
+ },
+ "trading.spp.trades": {
+  "note": "SPP: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "17,700",
+  "value": 17700
+ },
+ "trading.summary.markets": {
+  "note": "markets in the test",
+  "source": "ppf.backtest.run",
+  "text": "7",
+  "value": 7
+ },
+ "trading.summary.markets_positive": {
+  "note": "markets with a profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "3",
+  "value": 3
+ },
+ "trading.summary.years": {
+  "note": "calendar years in the test",
+  "source": "ppf.backtest.run",
+  "text": "4",
+  "value": 4
+ },
+ "trading.summary.years_positive": {
+  "note": "calendar years with a profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "1",
+  "value": 1
+ },
+ "trading.total.best_day": {
+  "note": "day with the largest gain",
+  "source": "ppf.backtest.run",
+  "text": "December 24, 2022",
+  "value": "2022-12-24"
+ },
+ "trading.total.best_day_profit": {
+  "note": "profit on that day",
+  "source": "ppf.backtest.run",
+  "text": "$1,005,557",
+  "value": 1005557.1304108007
+ },
+ "trading.total.cost_paid": {
+  "note": "total assumed trading cost",
+  "source": "ppf.backtest.run",
+  "text": "$3,530,918",
+  "value": 3530917.6449498506
+ },
+ "trading.total.days": {
+  "note": "days in the test",
+  "source": "ppf.backtest.run",
+  "text": "1,461",
+  "value": 1461
+ },
+ "trading.total.days_traded": {
+  "note": "days with at least one trade",
+  "source": "ppf.backtest.run",
+  "text": "604",
+  "value": 604
+ },
+ "trading.total.drawdown": {
+  "note": "all markets: worst fall from a peak",
+  "source": "ppf.backtest.run",
+  "text": "$2,552,391",
+  "value": 2552390.8085572957
+ },
+ "trading.total.drawdown_pct": {
+  "note": "worst fall from a peak as a share of the bankroll at that peak",
+  "source": "ppf.backtest.run",
+  "text": "129.7%",
+  "value": 1.2970679407893222
+ },
+ "trading.total.end_bankroll": {
+  "note": "bankroll at the end",
+  "source": "ppf.backtest.run",
+  "text": "-$584,575",
+  "value": -584574.9923680099
+ },
+ "trading.total.expected_per_mwh": {
+  "note": "profit per megawatt-hour the model's own forecasts implied, after cost",
+  "source": "ppf.backtest.run",
+  "text": "$17.06",
+  "value": 17.057118121284514
+ },
+ "trading.total.fall_long_share": {
+  "note": "share of those megawatt-hours that bet real-time would be above day-ahead",
+  "source": "ppf.backtest.run",
+  "text": "70%",
+  "value": 0.7004778256519709
+ },
+ "trading.total.fall_market": {
+  "note": "market with the largest loss after the day of the highest cumulative profit",
+  "source": "ppf.backtest.run",
+  "text": "ERCOT",
+  "value": "ercot"
+ },
+ "trading.total.fall_market_profit": {
+  "note": "that market's profit after the day of the highest cumulative profit",
+  "source": "ppf.backtest.run",
+  "text": "-$2,624,364",
+  "value": -2624363.8880486377
+ },
+ "trading.total.fall_pred": {
+  "note": "average predicted premium in that market's trades after the peak, weighted by megawatt-hours",
+  "source": "ppf.backtest.run",
+  "text": "$218.14",
+  "value": 218.14282704800183
+ },
+ "trading.total.fall_prem": {
+  "note": "average actual premium in those trades, weighted by megawatt-hours",
+  "source": "ppf.backtest.run",
+  "text": "-$182.60",
+  "value": -182.59966907859717
+ },
+ "trading.total.first": {
+  "note": "first day of the test",
+  "source": "ppf.backtest.run",
+  "text": "January 1, 2022",
+  "value": "2022-01-01"
+ },
+ "trading.total.gross_profit": {
+  "note": "profit before the assumed cost",
+  "source": "ppf.backtest.run",
+  "text": "$2,846,343",
+  "value": 2846342.6525818408
+ },
+ "trading.total.hit_rate": {
+  "note": "all markets: share of trades that made money after cost",
+  "source": "ppf.backtest.run",
+  "text": "49.5%",
+  "value": 0.49495691372057554
+ },
+ "trading.total.last": {
+  "note": "last day of the test",
+  "source": "ppf.backtest.run",
+  "text": "December 31, 2025",
+  "value": "2025-12-31"
+ },
+ "trading.total.last_trade_day": {
+  "note": "last day with a trade",
+  "source": "ppf.backtest.run",
+  "text": "August 27, 2023",
+  "value": "2023-08-27"
+ },
+ "trading.total.max_day_mwh": {
+  "note": "most megawatt-hours traded in one day",
+  "source": "ppf.backtest.run",
+  "text": "8,325",
+  "value": 8325.0
+ },
+ "trading.total.mwh": {
+  "note": "all markets: megawatt-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "3,530,918",
+  "value": 3530917.6449498497
+ },
+ "trading.total.peak": {
+  "note": "highest cumulative profit reached",
+  "source": "ppf.backtest.run",
+  "text": "$1,867,816",
+  "value": 1867815.8161892854
+ },
+ "trading.total.peak_day": {
+  "note": "day of the highest cumulative profit",
+  "source": "ppf.backtest.run",
+  "text": "August 12, 2023",
+  "value": "2023-08-12"
+ },
+ "trading.total.profit": {
+  "note": "all markets: profit after costs",
+  "source": "ppf.backtest.run",
+  "text": "-$684,575",
+  "value": -684574.9923680099
+ },
+ "trading.total.profit_per_mwh": {
+  "note": "all markets: profit per megawatt-hour after cost",
+  "source": "ppf.backtest.run",
+  "text": "-$0.19",
+  "value": -0.19388019240469515
+ },
+ "trading.total.return_pct": {
+  "note": "profit over the whole test as a share of the starting bankroll",
+  "source": "ppf.backtest.run",
+  "text": "-684.6%",
+  "value": -6.845749923680099
+ },
+ "trading.total.share_traded": {
+  "note": "share of location-hours with a forecast that were traded",
+  "source": "ppf.backtest.run",
+  "text": "21.8%",
+  "value": 0.21827113434066353
+ },
+ "trading.total.sharpe": {
+  "note": "all markets: Sharpe ratio of daily profit, annualized",
+  "source": "ppf.backtest.run",
+  "text": "-0.13",
+  "value": -0.12742662754822492
+ },
+ "trading.total.stopped": {
+  "note": "whether the bankroll reached zero",
+  "source": "ppf.backtest.run",
+  "text": "yes",
+  "value": true
+ },
+ "trading.total.trades": {
+  "note": "all markets: location-hours traded",
+  "source": "ppf.backtest.run",
+  "text": "514,665",
+  "value": 514665
+ },
+ "trading.total.tripwire": {
+  "note": "Sharpe ratio high enough to be audited as a bug",
+  "source": "ppf.backtest.run",
+  "text": "no",
+  "value": false
+ },
+ "trading.total.worst_day": {
+  "note": "day with the largest loss",
+  "source": "ppf.backtest.run",
+  "text": "December 23, 2022",
+  "value": "2022-12-23"
+ },
+ "trading.total.worst_day_profit": {
+  "note": "profit on that day",
+  "source": "ppf.backtest.run",
+  "text": "-$1,367,887",
+  "value": -1367886.8047067132
+ },
+ "trading.year.2022.profit": {
+  "note": "profit after costs in 2022",
+  "source": "ppf.backtest.run",
+  "text": "$803,296",
+  "value": 803295.8976434722
+ },
+ "trading.year.2022.trades": {
+  "note": "location-hours traded in 2022",
+  "source": "ppf.backtest.run",
+  "text": "405,480",
+  "value": 405480
+ },
+ "trading.year.2023.profit": {
+  "note": "profit after costs in 2023",
+  "source": "ppf.backtest.run",
+  "text": "-$1,487,871",
+  "value": -1487870.8900114824
+ },
+ "trading.year.2023.trades": {
+  "note": "location-hours traded in 2023",
+  "source": "ppf.backtest.run",
+  "text": "109,185",
+  "value": 109185
+ },
+ "trading.year.2024.profit": {
+  "note": "profit after costs in 2024",
+  "source": "ppf.backtest.run",
+  "text": "$0",
+  "value": 0.0
+ },
+ "trading.year.2024.trades": {
+  "note": "location-hours traded in 2024",
+  "source": "ppf.backtest.run",
+  "text": "0",
+  "value": 0
+ },
+ "trading.year.2025.profit": {
+  "note": "profit after costs in 2025",
+  "source": "ppf.backtest.run",
+  "text": "$0",
+  "value": 0.0
+ },
+ "trading.year.2025.trades": {
+  "note": "location-hours traded in 2025",
+  "source": "ppf.backtest.run",
+  "text": "0",
+  "value": 0
  }
 }
