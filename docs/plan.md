@@ -560,11 +560,92 @@ Fixed on 2026-12-21, before any backtest ran:
 
 ## 7. Phase 4: live site
 
-- Q11. A GitHub Actions job runs once a day, pulls the previous operating day for every market,
-  appends it to the store, recomputes the published numbers and rebuilds the site.
-- Q12. "Yesterday on the grid": each market's average real-time price, its largest spike, and the
-  model's forecast next to what happened. Forecasts on that page are made by the same walk-forward
-  code under the same information rule.
+Everything in this section was fixed on 2026-12-21, after the sources below were confirmed and
+before any price after a market's test period was loaded or any live number was computed.
+
+### Sources for the daily update
+
+EIA's portal stopped updating on 2025-06-24, so the update reads each operator's own files. Each
+was checked on 2026-12-21 with a request for yesterday and one for a day in June 2025.
+
+| Market | Day-ahead | Real-time | Access |
+|---|---|---|---|
+| NYISO | `csv/damlbmp/YYYYMMDDdamlbmp_zone.csv` | `csv/rtlbmp/YYYYMMDDrtlbmp_zone.csv`, NYISO's own hourly price | no account |
+| ERCOT | settlement point price display page `YYYYMMDD_dam_spp.html` | `YYYYMMDD_real_time_spp.html`, 15-minute | no account |
+| MISO | `marketreports/YYYYMMDD_da_expost_lmp.csv` | `YYYYMMDD_rt_lmp_final.csv`, and `YYYYMMDD_rt_lmp_prelim.csv` until the final file is posted | no account |
+| SPP | `By_Day/DA-LMP-SL-YYYYMMDD0100.csv` | the day's `RTBM-LMP-DAILY-SL` file, or its 288 five-minute files while that is not posted. Closed months come from SPP's monthly files of hourly prices. | no account |
+| CAISO | OASIS `PRC_LMP`, day-ahead market | OASIS `PRC_INTVL_LMP`, the 5-minute market | no key |
+| ISO-NE | `da-lmp/WW_DALMP_ISO_YYYYMMDD.csv` | `rt-lmp/lmp_rt_final_YYYYMMDD.csv`, and `lmp_rt_prelim_YYYYMMDD.csv` until the final file is posted | no account |
+| PJM | not updated | not updated | PJM's API needs a free account. Until a key exists PJM stays at 2025-06-22 and the live page says so. |
+
+The requests were made from a desktop. They have not been made from a GitHub runner, and an
+operator that turns away cloud addresses would show up on the first scheduled run.
+
+### Q11. The daily update
+
+- **What updates.** The study's scope stays 2021 through 2025 and none of its registered numbers
+  is recomputed. The daily job adds a second set of numbers, the live ones defined under Q12, in
+  their own registry file. `RESULTS.md` lists both and the site's number check reads both.
+- **The live store** is the folder `live/`, committed to the repository so the job can read
+  history on a clean runner. It holds hourly day-ahead and real-time prices for the six updated
+  markets at the locations of Q6: one file per market up to the day the store was first built,
+  then one small file per market and operating day. It also holds every stored forecast.
+- **History.** Up to the end of each market's Q9 test period the store holds the same hourly
+  prices the models of Q8 were fit on. After that it holds the operator's files: from 2025-06-23
+  for MISO, SPP, CAISO and ISO-NE, and from 2026-01-01 for NYISO and ERCOT.
+- **Hourly prices** follow Q6. ERCOT hours are the mean of four 15-minute prices, SPP and CAISO
+  hours the mean of twelve 5-minute prices, and NYISO, MISO and ISO-NE publish an hourly price.
+- **Overlap check.** Before the switch, the operator's files are read for 2025-06-01 through
+  2025-06-22, where EIA's copy also exists, for the four markets that change source. Registered
+  for each: the share of location-hours where the two agree within $0.01 and the largest gap.
+  The same check compares SPP's monthly hourly file with the mean of its 5-minute prices.
+- **Preliminary and final prices.** MISO and ISO-NE post a preliminary real-time price the next
+  morning and a final one some days later. The job stores the preliminary price and replaces it
+  with the final one when that appears, looking back ten days. Every other series is kept as
+  first published.
+- **Schedule.** Once a day at 15:30 UTC. Each run fetches every day from the last complete one in
+  the store through yesterday, plus today's day-ahead prices, so a missed run is made up by the
+  next. A market whose files cannot be read is skipped for that run and keeps its last day.
+- **Nothing is filled.** A missing hour stays missing.
+
+### Q12. "Yesterday on the grid"
+
+"Yesterday" is, for each market, the latest operating day on its own clock with at least 23 hours
+of both prices at its reference location. The page prints each market's date.
+
+For each market and that day:
+
+- **Average price.** The mean of the day's hourly real-time prices at the reference location, with
+  the mean day-ahead price next to it.
+- **Largest spike.** Rule H1 from Q6 on every location of the market: an hour is a spike when its
+  real-time price is at or above the larger of $200 and three times the location's median price
+  over the prior 30 days. Reported: how many location-hours spiked and the highest of them. On a
+  day with none, the highest hourly price in the market is shown as the day's high, not as a spike.
+- **Forecast against outcome.** The Q8 prices model, on the Q8 schedule: refit every three months
+  on operating days up to two days before the block, with the same check that every input was
+  public before the market's bidding deadline on the day before. New York uses the prices model
+  here, because the fuller model's load and weather inputs are not part of the daily update.
+  Reported for the day, over all of the market's locations: the mean absolute error of the
+  day-ahead price, the same for day-ahead plus the model's mean premium, and the share of hours in
+  which the model's call on direction (above day-ahead when its probability is at least one half)
+  was right. The chart shows the reference location hour by hour: day-ahead, day-ahead plus the
+  predicted premium with its 5% to 95% range, and the real-time price.
+- **When a forecast is made.** The forecast for an operating day is made on the first run that has
+  the previous day's real-time prices, which is normally the morning of the operating day itself.
+  It is stored with the time it was made and is never overwritten, including when a preliminary
+  price it used is later replaced. Forecasts for days before the store was first built were made
+  in one pass by the same walk-forward function and are marked as such.
+
+**Running tally.** Each market also shows the same measures from the first day after its Q9 test
+period through yesterday: days scored, mean absolute error of day-ahead and of day-ahead plus the
+model's mean premium, the percent change, the number of days on which the model's error was the
+lower one, the share of outcomes inside the 5% to 95% range, and the Brier skill of the direction
+probability against the trailing-year base rate of Q9. These prices were not loaded until Q9 and
+Q10 were finished and registered, so the tally is an out-of-sample extension of Q9. It is
+descriptive: no test and no decision rule is attached, and the Q9 verdict stands whatever it
+shows. The tripwire of Q9 applies. If the tally shows the model cutting the day-ahead error by
+more than 10% over 30 days or more, the code is audited for look-ahead before the page is
+published.
 
 ## 8. Reporting rules
 
@@ -593,3 +674,4 @@ Fixed on 2026-12-21, before any backtest ran:
 | 2026-12-21 | Q8 | Models are refit every three months, not every month. | Run time. Each refit is 13 models per market. Fitting monthly, PJM reached its ninth test month of 42 in 14 minutes with its fits getting slower as the training data grew, which put one full run at about two hours on a 20-thread desktop. Quarterly refits cut that by two thirds. A model up to three months old can only hurt the forecasts, so the change does not favor the model. | After the monthly fits were started and stopped part-way. None of them had finished a market, so no forecast had been stored, scored or looked at. |
 | 2026-12-21 | Q9 | Three descriptive additions, none of them part of the decision rule and none tested for significance. (1) The error of the day-ahead price moved by the trailing year's median premium, which is a forecast with no model in it. (2) For each event, the Brier skill of a rate that knows only yesterday's day-ahead price for the same hour, sorted into five equal groups over the trailing year and walked forward on the models' schedule. (3) The range and mean of the predicted mean premium and its correlation with what happened. | The first run showed the model's median helping in four markets and one event, real time more than $10 below day-ahead, forecast with skill in all seven. The first could be the known day-ahead premium in the median hour, and the second could be the price level alone. These numbers check both. Five groups was the first setting tried and nothing was tuned. | After seeing results. |
 | 2026-12-21 | Q10 | One more run reported next to the planned one: the same signals and the same entry threshold at a flat one megawatt-hour per trade, with no bankroll, no caps and no stop, scored with the same shuffle test and a Newey-West test of its average daily profit. The planned rule's result stands as the answer to Q10. | The planned rule lost its whole bankroll, and so did most of the shuffled runs, usually sooner. The caps allow far more megawatt-hours in a day than the bankroll can carry, so the result says more about the sizing than about the forecasts. The flat run separates the two. | After seeing results. |
+| 2026-12-21 | Section 7, Q11, Q12 | Phase 4 written out: the operator files that replace EIA's frozen portal, the live store, what the daily job recomputes, the overlap check, how preliminary prices are replaced, what the "Yesterday" page reports, when a forecast is made and stored, and a running tally since each market's test period. PJM is left out until a key exists. | The plan gave Phase 4 two short paragraphs and named no source. | Before. Only file layouts and a few sample rows had been read. No price after a market's test period had been loaded into a table. |
