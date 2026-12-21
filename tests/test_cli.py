@@ -9,9 +9,17 @@ def test_phase1_runs_every_new_york_step_in_dependency_order():
     assert steps == ["panel", "nyiso", "results", "sitedata", "figures", "site", "readme"]
 
 
-def test_all_downloads_first_then_runs_each_phase():
+def test_phase2_builds_the_market_table_before_comparing_and_writing():
+    steps = cli.expand("phase2")
+    assert steps == ["markets", "compare", "cases", "results", "sitedata", "figures", "site", "readme"]
+
+
+def test_all_downloads_first_then_runs_every_study_step_once_before_the_outputs():
     steps = cli.expand("all")
-    assert steps[0] == "ingest" and steps[1:] == cli.expand("phase1")
+    assert steps[0] == "ingest"
+    assert steps[1:6] == ["panel", "nyiso", "markets", "compare", "cases"]
+    assert steps[6:] == cli.OUTPUTS
+    assert len(steps) == len(set(steps))
 
 
 def test_every_step_in_a_sequence_is_a_real_command():
@@ -22,7 +30,8 @@ def test_every_step_in_a_sequence_is_a_real_command():
 def test_numbers_are_registered_before_anything_that_prints_them():
     steps = cli.expand("all")
     for reader in ("results", "site", "readme"):
-        assert steps.index("nyiso") < steps.index(reader)
+        for study in ("nyiso", "compare", "cases"):
+            assert steps.index(study) < steps.index(reader)
     assert steps.index("sitedata") < steps.index("figures") < steps.index("site")
 
 

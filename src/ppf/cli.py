@@ -8,7 +8,7 @@ from . import config
 
 
 def cmd_ingest(args) -> None:
-    from .ingest import eia, ercot, http, nyiso, sync, weather
+    from .ingest import eia, ercot, http, nyiso, spp, sync, weather
     cache = http.Cache(config.RAW)
     first, last = config.WARMUP_START.year, config.END.year
     nyiso.ingest(cache, config.WARMUP_START, config.END)
@@ -17,6 +17,12 @@ def cmd_ingest(args) -> None:
     sync.run(cache, eia.sources(first, last), pause=0.3)
     print("ercot:")
     sync.run(cache, ercot.sources(first, last, warmup_year=first), pause=1.0)
+    # hourly load for the year of Winter Storm Uri. EIA's copy has no load for the storm days.
+    sync.run(cache, ercot.load_sources([2021]), pause=1.0)
+    spp.ingest(cache, (config.WARMUP_START.year, config.WARMUP_START.month), (last, 12))
+    from .cases import CASES
+    for key, case in CASES.items():
+        weather.ingest_case(cache, key, case.cities, case.start, case.end)
 
 
 def cmd_panel(args) -> None:
@@ -32,6 +38,30 @@ def cmd_nyiso(args) -> None:
     from .results import Results
     res = Results.load()
     nyiso_study.analyze(res)
+    res.save()
+
+
+def cmd_markets(args) -> None:
+    from . import compare
+    from .results import Results
+    res = Results.load()
+    compare.build(res)
+    res.save()
+
+
+def cmd_compare(args) -> None:
+    from . import compare
+    from .results import Results
+    res = Results.load()
+    compare.analyze(res)
+    res.save()
+
+
+def cmd_cases(args) -> None:
+    from . import cases
+    from .results import Results
+    res = Results.load()
+    cases.run(res)
     res.save()
 
 
@@ -74,6 +104,9 @@ COMMANDS = {
     "ingest": (cmd_ingest, "download and parse source data (cached)"),
     "panel": (cmd_panel, "build the NYISO analysis tables and the data quality log"),
     "nyiso": (cmd_nyiso, "run the NYISO study (Q1 to Q4) and register its numbers"),
+    "markets": (cmd_markets, "build the seven-market hourly table and its data quality log"),
+    "compare": (cmd_compare, "run the seven-market comparison (Q6) and register its numbers"),
+    "cases": (cmd_cases, "run the Uri and Elliott case studies (Q7) and register their numbers"),
     "results": (cmd_results, "write RESULTS.md from the registry"),
     "sitedata": (cmd_sitedata, "write the pre-aggregated JSON the site draws from"),
     "figures": (cmd_figures, "draw the static figures in docs/figures/ from the site data"),
@@ -83,10 +116,13 @@ COMMANDS = {
 }
 
 # Commands that run other commands, in order. A phase is added to "all" when it is built.
+OUTPUTS = ["results", "sitedata", "figures", "site", "readme"]
 SEQUENCES = {
-    "phase1": (["panel", "nyiso", "results", "sitedata", "figures", "site", "readme"],
-               "the New York study end to end, from stored data to site and README"),
-    "all": (["ingest", "phase1"], "download anything missing, then rebuild everything"),
+    "phase1": (["panel", "nyiso"] + OUTPUTS, "the New York study end to end, from stored data to site and README"),
+    "phase2": (["markets", "compare", "cases"] + OUTPUTS,
+               "the seven-market comparison and the two storm case studies, then site and README"),
+    "all": (["ingest", "panel", "nyiso", "markets", "compare", "cases"] + OUTPUTS,
+            "download anything missing, then rebuild everything"),
 }
 
 

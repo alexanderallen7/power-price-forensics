@@ -1,4 +1,3310 @@
 {
+ "cases.elliott.days": {
+  "note": "days in the window",
+  "source": "ppf.cases.run",
+  "text": "5",
+  "value": 5
+ },
+ "cases.elliott.end": {
+  "note": "last operating day of the window",
+  "source": "ppf.cases.run",
+  "text": "December 26, 2022",
+  "value": "2022-12-26"
+ },
+ "cases.elliott.nyiso.da_caught.mean": {
+  "note": "the same share, mean across locations that were hit",
+  "source": "ppf.cases.run",
+  "text": "57%",
+  "value": 0.5736164105038516
+ },
+ "cases.elliott.nyiso.first_hit": {
+  "note": "when it was hit, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 22 at 10:55 a.m.",
+  "value": "2022-12-22 15:55:00+00:00"
+ },
+ "cases.elliott.nyiso.first_zone": {
+  "note": "first location hit",
+  "source": "ppf.cases.run",
+  "text": "Long Island",
+  "value": "LONGIL"
+ },
+ "cases.elliott.nyiso.hit_spread_minutes": {
+  "note": "minutes between the first and the last location being hit",
+  "source": "ppf.cases.run",
+  "text": "1,540",
+  "value": 1540.0
+ },
+ "cases.elliott.nyiso.hours_1000.max": {
+  "note": "hours at or above $1,000, most at any location",
+  "source": "ppf.cases.run",
+  "text": "8.5",
+  "value": 8.5
+ },
+ "cases.elliott.nyiso.hours_1000.mean": {
+  "note": "hours at or above $1,000, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "6.2",
+  "value": 6.1515151515151505
+ },
+ "cases.elliott.nyiso.hours_1000.min": {
+  "note": "hours at or above $1,000, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "3.0",
+  "value": 3.0
+ },
+ "cases.elliott.nyiso.hours_5000.max": {
+  "note": "hours at or above $5,000, most at any location",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.nyiso.hours_5000.mean": {
+  "note": "hours at or above $5,000, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.nyiso.hours_5000.min": {
+  "note": "hours at or above $5,000, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.nyiso.hours_spike.max": {
+  "note": "hours at or above the spike threshold, most at any location",
+  "source": "ppf.cases.run",
+  "text": "74.9",
+  "value": 74.91666666666666
+ },
+ "cases.elliott.nyiso.hours_spike.mean": {
+  "note": "hours at or above the spike threshold, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "50.2",
+  "value": 50.18939393939393
+ },
+ "cases.elliott.nyiso.hours_spike.min": {
+  "note": "hours at or above the spike threshold, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "23.9",
+  "value": 23.916666666666664
+ },
+ "cases.elliott.nyiso.interval_minutes": {
+  "note": "minutes per real-time price interval",
+  "source": "ppf.cases.run",
+  "text": "5",
+  "value": 5
+ },
+ "cases.elliott.nyiso.last_hit": {
+  "note": "when it was hit, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 12:35 p.m.",
+  "value": "2022-12-23 17:35:00+00:00"
+ },
+ "cases.elliott.nyiso.last_zone": {
+  "note": "last location hit",
+  "source": "ppf.cases.run",
+  "text": "West",
+  "value": "WEST"
+ },
+ "cases.elliott.nyiso.load_drop": {
+  "note": "largest fall in load from one hour to the next, MW",
+  "source": "ppf.cases.run",
+  "text": "1,106",
+  "value": 1105.8745999999992
+ },
+ "cases.elliott.nyiso.load_drop_at": {
+  "note": "the hour it fell into, hour beginning, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 22 at 10:00 p.m.",
+  "value": "2022-12-23 03:00:00+00:00"
+ },
+ "cases.elliott.nyiso.load_hours_missing": {
+  "note": "window hours with no load value",
+  "source": "ppf.cases.run",
+  "text": "0",
+  "value": 0
+ },
+ "cases.elliott.nyiso.load_low": {
+  "note": "lowest hourly load in the window, MW",
+  "source": "ppf.cases.run",
+  "text": "14,249",
+  "value": 14249.208
+ },
+ "cases.elliott.nyiso.load_low_at": {
+  "note": "hour beginning, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 3:00 a.m.",
+  "value": "2022-12-23 08:00:00+00:00"
+ },
+ "cases.elliott.nyiso.load_peak": {
+  "note": "highest hourly load in the window, MW",
+  "source": "ppf.cases.run",
+  "text": "22,004",
+  "value": 22003.906099999997
+ },
+ "cases.elliott.nyiso.load_peak_at": {
+  "note": "hour beginning, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 24 at 5:00 p.m.",
+  "value": "2022-12-24 22:00:00+00:00"
+ },
+ "cases.elliott.nyiso.locations": {
+  "note": "NYISO locations in the case study",
+  "source": "ppf.cases.run",
+  "text": "11",
+  "value": 11
+ },
+ "cases.elliott.nyiso.locations_hit": {
+  "note": "locations with at least one interval at or above their spike threshold",
+  "source": "ppf.cases.run",
+  "text": "11",
+  "value": 11
+ },
+ "cases.elliott.nyiso.peak": {
+  "note": "highest interval price at any location",
+  "source": "ppf.cases.run",
+  "text": "$4,700.52",
+  "value": 4700.52
+ },
+ "cases.elliott.nyiso.peak_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 24 at 7:40 a.m.",
+  "value": "2022-12-24 12:40:00+00:00"
+ },
+ "cases.elliott.nyiso.peak_zone": {
+  "note": "where the highest price was",
+  "source": "ppf.cases.run",
+  "text": "Long Island",
+  "value": "LONGIL"
+ },
+ "cases.elliott.nyiso.ref.baseline": {
+  "note": "median price at Hudson Valley over the 30 days before the window",
+  "source": "ppf.cases.run",
+  "text": "$56.33",
+  "value": 56.33
+ },
+ "cases.elliott.nyiso.ref.da_caught": {
+  "note": "share of real-time spike hours at Hudson Valley where the day-ahead price for that hour was also at or above the threshold",
+  "source": "ppf.cases.run",
+  "text": "75%",
+  "value": 0.7538461538461538
+ },
+ "cases.elliott.nyiso.ref.da_mean": {
+  "note": "mean day-ahead price at Hudson Valley for the same hours",
+  "source": "ppf.cases.run",
+  "text": "$191.81",
+  "value": 191.80941666666666
+ },
+ "cases.elliott.nyiso.ref.da_spike_hours": {
+  "note": "hours whose day-ahead price was at or above the threshold at Hudson Valley",
+  "source": "ppf.cases.run",
+  "text": "69",
+  "value": 69
+ },
+ "cases.elliott.nyiso.ref.day_1222.da": {
+  "note": "mean day-ahead price at Hudson Valley for 2022-12-22",
+  "source": "ppf.cases.run",
+  "text": "$84",
+  "value": 83.55499999999999
+ },
+ "cases.elliott.nyiso.ref.day_1222.rt": {
+  "note": "mean real-time price at Hudson Valley on 2022-12-22",
+  "source": "ppf.cases.run",
+  "text": "$61",
+  "value": 61.47125
+ },
+ "cases.elliott.nyiso.ref.day_1223.da": {
+  "note": "mean day-ahead price at Hudson Valley for 2022-12-23",
+  "source": "ppf.cases.run",
+  "text": "$115",
+  "value": 114.73
+ },
+ "cases.elliott.nyiso.ref.day_1223.rt": {
+  "note": "mean real-time price at Hudson Valley on 2022-12-23",
+  "source": "ppf.cases.run",
+  "text": "$403",
+  "value": 402.53
+ },
+ "cases.elliott.nyiso.ref.day_1224.da": {
+  "note": "mean day-ahead price at Hudson Valley for 2022-12-24",
+  "source": "ppf.cases.run",
+  "text": "$230",
+  "value": 229.76208333333332
+ },
+ "cases.elliott.nyiso.ref.day_1224.rt": {
+  "note": "mean real-time price at Hudson Valley on 2022-12-24",
+  "source": "ppf.cases.run",
+  "text": "$855",
+  "value": 855.3684027777778
+ },
+ "cases.elliott.nyiso.ref.day_1225.da": {
+  "note": "mean day-ahead price at Hudson Valley for 2022-12-25",
+  "source": "ppf.cases.run",
+  "text": "$232",
+  "value": 232.24375
+ },
+ "cases.elliott.nyiso.ref.day_1225.rt": {
+  "note": "mean real-time price at Hudson Valley on 2022-12-25",
+  "source": "ppf.cases.run",
+  "text": "$218",
+  "value": 217.9934375
+ },
+ "cases.elliott.nyiso.ref.day_1226.da": {
+  "note": "mean day-ahead price at Hudson Valley for 2022-12-26",
+  "source": "ppf.cases.run",
+  "text": "$299",
+  "value": 298.75624999999997
+ },
+ "cases.elliott.nyiso.ref.day_1226.rt": {
+  "note": "mean real-time price at Hudson Valley on 2022-12-26",
+  "source": "ppf.cases.run",
+  "text": "$245",
+  "value": 245.2821875
+ },
+ "cases.elliott.nyiso.ref.gap_mean": {
+  "note": "mean day-ahead minus real-time at Hudson Valley over the window",
+  "source": "ppf.cases.run",
+  "text": "-$164.72",
+  "value": -164.71963888888888
+ },
+ "cases.elliott.nyiso.ref.hours_1000": {
+  "note": "hours at or above $1,000 at Hudson Valley",
+  "source": "ppf.cases.run",
+  "text": "6.8",
+  "value": 6.75
+ },
+ "cases.elliott.nyiso.ref.hours_5000": {
+  "note": "hours at or above $5,000 at Hudson Valley",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.nyiso.ref.hours_spike": {
+  "note": "hours at or above the spike threshold at Hudson Valley",
+  "source": "ppf.cases.run",
+  "text": "64.0",
+  "value": 64.0
+ },
+ "cases.elliott.nyiso.ref.multiple": {
+  "note": "mean real-time price over the window as a multiple of the prior 30-day median",
+  "source": "ppf.cases.run",
+  "text": "6",
+  "value": 6.329292660315206
+ },
+ "cases.elliott.nyiso.ref.rt_mean": {
+  "note": "mean real-time price at Hudson Valley over the window",
+  "source": "ppf.cases.run",
+  "text": "$356.53",
+  "value": 356.52905555555554
+ },
+ "cases.elliott.nyiso.ref.rt_spike_hours": {
+  "note": "hours whose mean real-time price was at or above the threshold at Hudson Valley",
+  "source": "ppf.cases.run",
+  "text": "65",
+  "value": 65
+ },
+ "cases.elliott.nyiso.ref.share_spike": {
+  "note": "share of the window at or above the spike threshold at Hudson Valley",
+  "source": "ppf.cases.run",
+  "text": "53%",
+  "value": 0.5333333333333333
+ },
+ "cases.elliott.nyiso.ref.spike_intervals_day_before": {
+  "note": "intervals at or above the threshold at Hudson Valley on the day before the window",
+  "source": "ppf.cases.run",
+  "text": "0",
+  "value": 0
+ },
+ "cases.elliott.nyiso.ref.threshold": {
+  "note": "spike threshold at Hudson Valley on the first day of the window",
+  "source": "ppf.cases.run",
+  "text": "$200",
+  "value": 200.0
+ },
+ "cases.elliott.nyiso.window_hours": {
+  "note": "hours in the window",
+  "source": "ppf.cases.run",
+  "text": "120",
+  "value": 120
+ },
+ "cases.elliott.pjm.da_caught.mean": {
+  "note": "the same share, mean across locations that were hit",
+  "source": "ppf.cases.run",
+  "text": "45%",
+  "value": 0.4501966053352345
+ },
+ "cases.elliott.pjm.first_hit": {
+  "note": "when it was hit, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 5:50 a.m.",
+  "value": "2022-12-23 10:50:00+00:00"
+ },
+ "cases.elliott.pjm.first_zone": {
+  "note": "first location hit",
+  "source": "ppf.cases.run",
+  "text": "Dominion",
+  "value": "Dominion Energy"
+ },
+ "cases.elliott.pjm.hit_spread_minutes": {
+  "note": "minutes between the first and the last location being hit",
+  "source": "ppf.cases.run",
+  "text": "100",
+  "value": 100.0
+ },
+ "cases.elliott.pjm.hours_1000.max": {
+  "note": "hours at or above $1,000, most at any location",
+  "source": "ppf.cases.run",
+  "text": "17.0",
+  "value": 17.0
+ },
+ "cases.elliott.pjm.hours_1000.mean": {
+  "note": "hours at or above $1,000, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "15.1",
+  "value": 15.09090909090909
+ },
+ "cases.elliott.pjm.hours_1000.min": {
+  "note": "hours at or above $1,000, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "10.3",
+  "value": 10.333333333333332
+ },
+ "cases.elliott.pjm.hours_5000.max": {
+  "note": "hours at or above $5,000, most at any location",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.pjm.hours_5000.mean": {
+  "note": "hours at or above $5,000, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.pjm.hours_5000.min": {
+  "note": "hours at or above $5,000, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.pjm.hours_spike.max": {
+  "note": "hours at or above the spike threshold, most at any location",
+  "source": "ppf.cases.run",
+  "text": "51.0",
+  "value": 51.0
+ },
+ "cases.elliott.pjm.hours_spike.mean": {
+  "note": "hours at or above the spike threshold, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "40.9",
+  "value": 40.89141414141413
+ },
+ "cases.elliott.pjm.hours_spike.min": {
+  "note": "hours at or above the spike threshold, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "26.6",
+  "value": 26.583333333333332
+ },
+ "cases.elliott.pjm.interval_minutes": {
+  "note": "minutes per real-time price interval",
+  "source": "ppf.cases.run",
+  "text": "5",
+  "value": 5
+ },
+ "cases.elliott.pjm.last_hit": {
+  "note": "when it was hit, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 7:30 a.m.",
+  "value": "2022-12-23 12:30:00+00:00"
+ },
+ "cases.elliott.pjm.last_zone": {
+  "note": "last location hit",
+  "source": "ppf.cases.run",
+  "text": "Rockland Electric",
+  "value": "Rockland Electric Company"
+ },
+ "cases.elliott.pjm.load_drop": {
+  "note": "largest fall in load from one hour to the next, MW",
+  "source": "ppf.cases.run",
+  "text": "4,272",
+  "value": 4272.370999999999
+ },
+ "cases.elliott.pjm.load_drop_at": {
+  "note": "the hour it fell into, hour beginning, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 22 at 11:00 p.m.",
+  "value": "2022-12-23 04:00:00+00:00"
+ },
+ "cases.elliott.pjm.load_hours_missing": {
+  "note": "window hours with no load value",
+  "source": "ppf.cases.run",
+  "text": "0",
+  "value": 0
+ },
+ "cases.elliott.pjm.load_low": {
+  "note": "lowest hourly load in the window, MW",
+  "source": "ppf.cases.run",
+  "text": "85,975",
+  "value": 85975.205
+ },
+ "cases.elliott.pjm.load_low_at": {
+  "note": "hour beginning, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 2:00 a.m.",
+  "value": "2022-12-23 07:00:00+00:00"
+ },
+ "cases.elliott.pjm.load_peak": {
+  "note": "highest hourly load in the window, MW",
+  "source": "ppf.cases.run",
+  "text": "134,765",
+  "value": 134764.574
+ },
+ "cases.elliott.pjm.load_peak_at": {
+  "note": "hour beginning, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 6:00 p.m.",
+  "value": "2022-12-23 23:00:00+00:00"
+ },
+ "cases.elliott.pjm.locations": {
+  "note": "PJM locations in the case study",
+  "source": "ppf.cases.run",
+  "text": "33",
+  "value": 33
+ },
+ "cases.elliott.pjm.locations_hit": {
+  "note": "locations with at least one interval at or above their spike threshold",
+  "source": "ppf.cases.run",
+  "text": "33",
+  "value": 33
+ },
+ "cases.elliott.pjm.peak": {
+  "note": "highest interval price at any location",
+  "source": "ppf.cases.run",
+  "text": "$4,610.77",
+  "value": 4610.77009
+ },
+ "cases.elliott.pjm.peak_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 7:35 p.m.",
+  "value": "2022-12-24 00:35:00+00:00"
+ },
+ "cases.elliott.pjm.peak_zone": {
+  "note": "where the highest price was",
+  "source": "ppf.cases.run",
+  "text": "BGE",
+  "value": "Baltimore Gas and Electric Company"
+ },
+ "cases.elliott.pjm.ref.baseline": {
+  "note": "median price at Western Hub over the 30 days before the window",
+  "source": "ppf.cases.run",
+  "text": "$53.04",
+  "value": 53.037498
+ },
+ "cases.elliott.pjm.ref.da_caught": {
+  "note": "share of real-time spike hours at Western Hub where the day-ahead price for that hour was also at or above the threshold",
+  "source": "ppf.cases.run",
+  "text": "51%",
+  "value": 0.5121951219512195
+ },
+ "cases.elliott.pjm.ref.da_mean": {
+  "note": "mean day-ahead price at Western Hub for the same hours",
+  "source": "ppf.cases.run",
+  "text": "$199.14",
+  "value": 199.13948343333334
+ },
+ "cases.elliott.pjm.ref.da_spike_hours": {
+  "note": "hours whose day-ahead price was at or above the threshold at Western Hub",
+  "source": "ppf.cases.run",
+  "text": "60",
+  "value": 60
+ },
+ "cases.elliott.pjm.ref.day_1222.da": {
+  "note": "mean day-ahead price at Western Hub for 2022-12-22",
+  "source": "ppf.cases.run",
+  "text": "$63",
+  "value": 62.95238791666667
+ },
+ "cases.elliott.pjm.ref.day_1222.rt": {
+  "note": "mean real-time price at Western Hub on 2022-12-22",
+  "source": "ppf.cases.run",
+  "text": "$47",
+  "value": 46.74756762152777
+ },
+ "cases.elliott.pjm.ref.day_1223.da": {
+  "note": "mean day-ahead price at Western Hub for 2022-12-23",
+  "source": "ppf.cases.run",
+  "text": "$120",
+  "value": 120.18085679166666
+ },
+ "cases.elliott.pjm.ref.day_1223.rt": {
+  "note": "mean real-time price at Western Hub on 2022-12-23",
+  "source": "ppf.cases.run",
+  "text": "$774",
+  "value": 773.9956272395834
+ },
+ "cases.elliott.pjm.ref.day_1224.da": {
+  "note": "mean day-ahead price at Western Hub for 2022-12-24",
+  "source": "ppf.cases.run",
+  "text": "$191",
+  "value": 190.59239554166666
+ },
+ "cases.elliott.pjm.ref.day_1224.rt": {
+  "note": "mean real-time price at Western Hub on 2022-12-24",
+  "source": "ppf.cases.run",
+  "text": "$1,151",
+  "value": 1151.1478038680555
+ },
+ "cases.elliott.pjm.ref.day_1225.da": {
+  "note": "mean day-ahead price at Western Hub for 2022-12-25",
+  "source": "ppf.cases.run",
+  "text": "$361",
+  "value": 360.7333254166667
+ },
+ "cases.elliott.pjm.ref.day_1225.rt": {
+  "note": "mean real-time price at Western Hub on 2022-12-25",
+  "source": "ppf.cases.run",
+  "text": "$126",
+  "value": 126.28132690972222
+ },
+ "cases.elliott.pjm.ref.day_1226.da": {
+  "note": "mean day-ahead price at Western Hub for 2022-12-26",
+  "source": "ppf.cases.run",
+  "text": "$261",
+  "value": 261.2384515
+ },
+ "cases.elliott.pjm.ref.day_1226.rt": {
+  "note": "mean real-time price at Western Hub on 2022-12-26",
+  "source": "ppf.cases.run",
+  "text": "$172",
+  "value": 172.25732540624998
+ },
+ "cases.elliott.pjm.ref.gap_mean": {
+  "note": "mean day-ahead minus real-time at Western Hub over the window",
+  "source": "ppf.cases.run",
+  "text": "-$254.95",
+  "value": -254.94644677569443
+ },
+ "cases.elliott.pjm.ref.hours_1000": {
+  "note": "hours at or above $1,000 at Western Hub",
+  "source": "ppf.cases.run",
+  "text": "15.6",
+  "value": 15.583333333333332
+ },
+ "cases.elliott.pjm.ref.hours_5000": {
+  "note": "hours at or above $5,000 at Western Hub",
+  "source": "ppf.cases.run",
+  "text": "0.0",
+  "value": 0.0
+ },
+ "cases.elliott.pjm.ref.hours_spike": {
+  "note": "hours at or above the spike threshold at Western Hub",
+  "source": "ppf.cases.run",
+  "text": "41.8",
+  "value": 41.75
+ },
+ "cases.elliott.pjm.ref.multiple": {
+  "note": "mean real-time price over the window as a multiple of the prior 30-day median",
+  "source": "ppf.cases.run",
+  "text": "9",
+  "value": 8.561601646612889
+ },
+ "cases.elliott.pjm.ref.rt_mean": {
+  "note": "mean real-time price at Western Hub over the window",
+  "source": "ppf.cases.run",
+  "text": "$454.09",
+  "value": 454.08593020902777
+ },
+ "cases.elliott.pjm.ref.rt_spike_hours": {
+  "note": "hours whose mean real-time price was at or above the threshold at Western Hub",
+  "source": "ppf.cases.run",
+  "text": "41",
+  "value": 41
+ },
+ "cases.elliott.pjm.ref.share_spike": {
+  "note": "share of the window at or above the spike threshold at Western Hub",
+  "source": "ppf.cases.run",
+  "text": "35%",
+  "value": 0.34791666666666665
+ },
+ "cases.elliott.pjm.ref.spike_intervals_day_before": {
+  "note": "intervals at or above the threshold at Western Hub on the day before the window",
+  "source": "ppf.cases.run",
+  "text": "0",
+  "value": 0
+ },
+ "cases.elliott.pjm.ref.threshold": {
+  "note": "spike threshold at Western Hub on the first day of the window",
+  "source": "ppf.cases.run",
+  "text": "$200",
+  "value": 200.0
+ },
+ "cases.elliott.pjm.window_hours": {
+  "note": "hours in the window",
+  "source": "ppf.cases.run",
+  "text": "120",
+  "value": 120
+ },
+ "cases.elliott.start": {
+  "note": "first operating day of the window",
+  "source": "ppf.cases.run",
+  "text": "December 22, 2022",
+  "value": "2022-12-22"
+ },
+ "cases.elliott.temp.albany.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Albany",
+  "source": "ppf.cases.run",
+  "text": "90",
+  "value": 90
+ },
+ "cases.elliott.temp.albany.low": {
+  "note": "lowest hourly temperature at Albany in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "8",
+  "value": 7.5
+ },
+ "cases.elliott.temp.albany.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 24 at 3:00 a.m.",
+  "value": "2022-12-24 08:00:00+00:00"
+ },
+ "cases.elliott.temp.buffalo.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Buffalo",
+  "source": "ppf.cases.run",
+  "text": "95",
+  "value": 95
+ },
+ "cases.elliott.temp.buffalo.low": {
+  "note": "lowest hourly temperature at Buffalo in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "4",
+  "value": 3.5
+ },
+ "cases.elliott.temp.buffalo.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 8:00 p.m.",
+  "value": "2022-12-24 01:00:00+00:00"
+ },
+ "cases.elliott.temp.chicago.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Chicago",
+  "source": "ppf.cases.run",
+  "text": "116",
+  "value": 116
+ },
+ "cases.elliott.temp.chicago.low": {
+  "note": "lowest hourly temperature at Chicago in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "-11",
+  "value": -10.8
+ },
+ "cases.elliott.temp.chicago.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 5:00 a.m.",
+  "value": "2022-12-23 10:00:00+00:00"
+ },
+ "cases.elliott.temp.columbus.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Columbus",
+  "source": "ppf.cases.run",
+  "text": "98",
+  "value": 98
+ },
+ "cases.elliott.temp.columbus.low": {
+  "note": "lowest hourly temperature at Columbus in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "-8",
+  "value": -8.4
+ },
+ "cases.elliott.temp.columbus.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 10:00 a.m.",
+  "value": "2022-12-23 15:00:00+00:00"
+ },
+ "cases.elliott.temp.new_york_city.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at New York City",
+  "source": "ppf.cases.run",
+  "text": "88",
+  "value": 88
+ },
+ "cases.elliott.temp.new_york_city.low": {
+  "note": "lowest hourly temperature at New York City in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "8",
+  "value": 7.7
+ },
+ "cases.elliott.temp.new_york_city.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 24 at 8:00 a.m.",
+  "value": "2022-12-24 13:00:00+00:00"
+ },
+ "cases.elliott.temp.philadelphia.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Philadelphia",
+  "source": "ppf.cases.run",
+  "text": "90",
+  "value": 90
+ },
+ "cases.elliott.temp.philadelphia.low": {
+  "note": "lowest hourly temperature at Philadelphia in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "7",
+  "value": 6.6
+ },
+ "cases.elliott.temp.philadelphia.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 24 at 7:00 a.m.",
+  "value": "2022-12-24 12:00:00+00:00"
+ },
+ "cases.elliott.temp.pittsburgh.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Pittsburgh",
+  "source": "ppf.cases.run",
+  "text": "90",
+  "value": 90
+ },
+ "cases.elliott.temp.pittsburgh.low": {
+  "note": "lowest hourly temperature at Pittsburgh in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "-3",
+  "value": -2.7
+ },
+ "cases.elliott.temp.pittsburgh.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 23 at 7:00 p.m.",
+  "value": "2022-12-24 00:00:00+00:00"
+ },
+ "cases.elliott.temp.richmond.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Richmond",
+  "source": "ppf.cases.run",
+  "text": "74",
+  "value": 74
+ },
+ "cases.elliott.temp.richmond.low": {
+  "note": "lowest hourly temperature at Richmond in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "8",
+  "value": 8.0
+ },
+ "cases.elliott.temp.richmond.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 24 at 6:00 a.m.",
+  "value": "2022-12-24 11:00:00+00:00"
+ },
+ "cases.elliott.temp.washington.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Washington",
+  "source": "ppf.cases.run",
+  "text": "82",
+  "value": 82
+ },
+ "cases.elliott.temp.washington.low": {
+  "note": "lowest hourly temperature at Washington in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "7",
+  "value": 6.7
+ },
+ "cases.elliott.temp.washington.low_at": {
+  "note": "when, Eastern time",
+  "source": "ppf.cases.run",
+  "text": "December 24 at 6:00 a.m.",
+  "value": "2022-12-24 11:00:00+00:00"
+ },
+ "cases.uri.days": {
+  "note": "days in the window",
+  "source": "ppf.cases.run",
+  "text": "11",
+  "value": 11
+ },
+ "cases.uri.end": {
+  "note": "last operating day of the window",
+  "source": "ppf.cases.run",
+  "text": "February 20, 2021",
+  "value": "2021-02-20"
+ },
+ "cases.uri.ercot.da_caught.mean": {
+  "note": "the same share, mean across locations that were hit",
+  "source": "ppf.cases.run",
+  "text": "88%",
+  "value": 0.8754934241244512
+ },
+ "cases.uri.ercot.first_cap": {
+  "note": "first interval at or above $8,900 at any location, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 13 at 9:00 a.m.",
+  "value": "2021-02-13 15:00:00+00:00"
+ },
+ "cases.uri.ercot.first_hit": {
+  "note": "when it was hit, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 10 at 12:15 a.m.",
+  "value": "2021-02-10 06:15:00+00:00"
+ },
+ "cases.uri.ercot.first_zone": {
+  "note": "first location hit",
+  "source": "ppf.cases.run",
+  "text": "North Hub",
+  "value": "HB_NORTH"
+ },
+ "cases.uri.ercot.hit_spread_minutes": {
+  "note": "minutes between the first and the last location being hit",
+  "source": "ppf.cases.run",
+  "text": "1,935",
+  "value": 1935.0
+ },
+ "cases.uri.ercot.hours_1000.max": {
+  "note": "hours at or above $1,000, most at any location",
+  "source": "ppf.cases.run",
+  "text": "154.2",
+  "value": 154.25
+ },
+ "cases.uri.ercot.hours_1000.mean": {
+  "note": "hours at or above $1,000, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "152.3",
+  "value": 152.28846153846155
+ },
+ "cases.uri.ercot.hours_1000.min": {
+  "note": "hours at or above $1,000, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "148.2",
+  "value": 148.25
+ },
+ "cases.uri.ercot.hours_5000.max": {
+  "note": "hours at or above $5,000, most at any location",
+  "source": "ppf.cases.run",
+  "text": "105.5",
+  "value": 105.5
+ },
+ "cases.uri.ercot.hours_5000.mean": {
+  "note": "hours at or above $5,000, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "101.7",
+  "value": 101.73076923076923
+ },
+ "cases.uri.ercot.hours_5000.min": {
+  "note": "hours at or above $5,000, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "100.5",
+  "value": 100.5
+ },
+ "cases.uri.ercot.hours_cap.max": {
+  "note": "hours at or above $8,900, counted as at the cap, most at any location",
+  "source": "ppf.cases.run",
+  "text": "96.0",
+  "value": 96.0
+ },
+ "cases.uri.ercot.hours_cap.mean": {
+  "note": "hours at or above $8,900, counted as at the cap, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "90.2",
+  "value": 90.15384615384616
+ },
+ "cases.uri.ercot.hours_cap.min": {
+  "note": "hours at or above $8,900, counted as at the cap, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "75.2",
+  "value": 75.25
+ },
+ "cases.uri.ercot.hours_spike.max": {
+  "note": "hours at or above the spike threshold, most at any location",
+  "source": "ppf.cases.run",
+  "text": "182.2",
+  "value": 182.25
+ },
+ "cases.uri.ercot.hours_spike.mean": {
+  "note": "hours at or above the spike threshold, mean across locations",
+  "source": "ppf.cases.run",
+  "text": "177.2",
+  "value": 177.15384615384616
+ },
+ "cases.uri.ercot.hours_spike.min": {
+  "note": "hours at or above the spike threshold, fewest at any location",
+  "source": "ppf.cases.run",
+  "text": "171.0",
+  "value": 171.0
+ },
+ "cases.uri.ercot.interval_minutes": {
+  "note": "minutes per real-time price interval",
+  "source": "ppf.cases.run",
+  "text": "15",
+  "value": 15
+ },
+ "cases.uri.ercot.last_hit": {
+  "note": "when it was hit, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 11 at 8:30 a.m.",
+  "value": "2021-02-11 14:30:00+00:00"
+ },
+ "cases.uri.ercot.last_zone": {
+  "note": "last location hit",
+  "source": "ppf.cases.run",
+  "text": "South zone",
+  "value": "LZ_SOUTH"
+ },
+ "cases.uri.ercot.load_drop": {
+  "note": "largest fall in load from one hour to the next, MW",
+  "source": "ppf.cases.run",
+  "text": "9,927",
+  "value": 9927.435138
+ },
+ "cases.uri.ercot.load_drop_at": {
+  "note": "the hour it fell into, hour beginning, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 15 at 2:00 a.m.",
+  "value": "2021-02-15 08:00:00+00:00"
+ },
+ "cases.uri.ercot.load_hours_missing": {
+  "note": "window hours with no load value",
+  "source": "ppf.cases.run",
+  "text": "0",
+  "value": 0
+ },
+ "cases.uri.ercot.load_low": {
+  "note": "lowest hourly load in the window, MW",
+  "source": "ppf.cases.run",
+  "text": "33,953",
+  "value": 33953.36042
+ },
+ "cases.uri.ercot.load_low_at": {
+  "note": "hour beginning, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 20 at 4:00 p.m.",
+  "value": "2021-02-20 22:00:00+00:00"
+ },
+ "cases.uri.ercot.load_peak": {
+  "note": "highest hourly load in the window, MW",
+  "source": "ppf.cases.run",
+  "text": "69,692",
+  "value": 69692.485103
+ },
+ "cases.uri.ercot.load_peak_at": {
+  "note": "hour beginning, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 14 at 7:00 p.m.",
+  "value": "2021-02-15 01:00:00+00:00"
+ },
+ "cases.uri.ercot.locations": {
+  "note": "ERCOT locations in the case study",
+  "source": "ppf.cases.run",
+  "text": "13",
+  "value": 13
+ },
+ "cases.uri.ercot.locations_hit": {
+  "note": "locations with at least one interval at or above their spike threshold",
+  "source": "ppf.cases.run",
+  "text": "13",
+  "value": 13
+ },
+ "cases.uri.ercot.peak": {
+  "note": "highest interval price at any location",
+  "source": "ppf.cases.run",
+  "text": "$10,529.75",
+  "value": 10529.75
+ },
+ "cases.uri.ercot.peak_at": {
+  "note": "when, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 15 at 1:45 a.m.",
+  "value": "2021-02-15 07:45:00+00:00"
+ },
+ "cases.uri.ercot.peak_zone": {
+  "note": "where the highest price was",
+  "source": "ppf.cases.run",
+  "text": "CPS Energy (San Antonio)",
+  "value": "LZ_CPS"
+ },
+ "cases.uri.ercot.ref.baseline": {
+  "note": "median price at North Hub over the 30 days before the window",
+  "source": "ppf.cases.run",
+  "text": "$18.51",
+  "value": 18.51
+ },
+ "cases.uri.ercot.ref.cap_run_end": {
+  "note": "when that run ended, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 19 at 9:00 a.m.",
+  "value": "2021-02-19 15:00:00+00:00"
+ },
+ "cases.uri.ercot.ref.cap_run_hours": {
+  "note": "longest unbroken run at or above $8,900 at North Hub, hours",
+  "source": "ppf.cases.run",
+  "text": "82.8",
+  "value": 82.75
+ },
+ "cases.uri.ercot.ref.cap_run_start": {
+  "note": "when that run began, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 15 at 10:15 p.m.",
+  "value": "2021-02-16 04:15:00+00:00"
+ },
+ "cases.uri.ercot.ref.da_caught": {
+  "note": "share of real-time spike hours at North Hub where the day-ahead price for that hour was also at or above the threshold",
+  "source": "ppf.cases.run",
+  "text": "87%",
+  "value": 0.8666666666666667
+ },
+ "cases.uri.ercot.ref.da_mean": {
+  "note": "mean day-ahead price at North Hub for the same hours",
+  "source": "ppf.cases.run",
+  "text": "$3,748.50",
+  "value": 3748.502424242424
+ },
+ "cases.uri.ercot.ref.da_spike_hours": {
+  "note": "hours whose day-ahead price was at or above the threshold at North Hub",
+  "source": "ppf.cases.run",
+  "text": "176",
+  "value": 176
+ },
+ "cases.uri.ercot.ref.day_0210.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-10",
+  "source": "ppf.cases.run",
+  "text": "$34",
+  "value": 33.947916666666664
+ },
+ "cases.uri.ercot.ref.day_0210.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-10",
+  "source": "ppf.cases.run",
+  "text": "$83",
+  "value": 82.8428125
+ },
+ "cases.uri.ercot.ref.day_0211.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-11",
+  "source": "ppf.cases.run",
+  "text": "$53",
+  "value": 53.40833333333333
+ },
+ "cases.uri.ercot.ref.day_0211.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-11",
+  "source": "ppf.cases.run",
+  "text": "$474",
+  "value": 473.66833333333335
+ },
+ "cases.uri.ercot.ref.day_0212.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-12",
+  "source": "ppf.cases.run",
+  "text": "$146",
+  "value": 145.87375
+ },
+ "cases.uri.ercot.ref.day_0212.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-12",
+  "source": "ppf.cases.run",
+  "text": "$384",
+  "value": 383.8127083333334
+ },
+ "cases.uri.ercot.ref.day_0213.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-13",
+  "source": "ppf.cases.run",
+  "text": "$1,191",
+  "value": 1191.38625
+ },
+ "cases.uri.ercot.ref.day_0213.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-13",
+  "source": "ppf.cases.run",
+  "text": "$1,931",
+  "value": 1931.465625
+ },
+ "cases.uri.ercot.ref.day_0214.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-14",
+  "source": "ppf.cases.run",
+  "text": "$3,943",
+  "value": 3942.58
+ },
+ "cases.uri.ercot.ref.day_0214.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-14",
+  "source": "ppf.cases.run",
+  "text": "$2,436",
+  "value": 2435.5375
+ },
+ "cases.uri.ercot.ref.day_0215.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-15",
+  "source": "ppf.cases.run",
+  "text": "$6,610",
+  "value": 6610.299583333333
+ },
+ "cases.uri.ercot.ref.day_0215.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-15",
+  "source": "ppf.cases.run",
+  "text": "$6,807",
+  "value": 6807.328541666667
+ },
+ "cases.uri.ercot.ref.day_0216.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-16",
+  "source": "ppf.cases.run",
+  "text": "$6,942",
+  "value": 6942.395
+ },
+ "cases.uri.ercot.ref.day_0216.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-16",
+  "source": "ppf.cases.run",
+  "text": "$8,994",
+  "value": 8993.5153125
+ },
+ "cases.uri.ercot.ref.day_0217.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-17",
+  "source": "ppf.cases.run",
+  "text": "$8,834",
+  "value": 8833.655
+ },
+ "cases.uri.ercot.ref.day_0217.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-17",
+  "source": "ppf.cases.run",
+  "text": "$9,026",
+  "value": 9025.9715625
+ },
+ "cases.uri.ercot.ref.day_0218.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-18",
+  "source": "ppf.cases.run",
+  "text": "$8,103",
+  "value": 8103.065833333333
+ },
+ "cases.uri.ercot.ref.day_0218.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-18",
+  "source": "ppf.cases.run",
+  "text": "$9,000",
+  "value": 9000.436770833334
+ },
+ "cases.uri.ercot.ref.day_0219.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-19",
+  "source": "ppf.cases.run",
+  "text": "$5,292",
+  "value": 5291.734583333334
+ },
+ "cases.uri.ercot.ref.day_0219.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-19",
+  "source": "ppf.cases.run",
+  "text": "$3,409",
+  "value": 3409.294375
+ },
+ "cases.uri.ercot.ref.day_0220.da": {
+  "note": "mean day-ahead price at North Hub for 2021-02-20",
+  "source": "ppf.cases.run",
+  "text": "$85",
+  "value": 85.18041666666666
+ },
+ "cases.uri.ercot.ref.day_0220.rt": {
+  "note": "mean real-time price at North Hub on 2021-02-20",
+  "source": "ppf.cases.run",
+  "text": "$9",
+  "value": 9.406875
+ },
+ "cases.uri.ercot.ref.gap_mean": {
+  "note": "mean day-ahead minus real-time at North Hub over the window",
+  "source": "ppf.cases.run",
+  "text": "-$119.98",
+  "value": -119.97761363636367
+ },
+ "cases.uri.ercot.ref.hours_1000": {
+  "note": "hours at or above $1,000 at North Hub",
+  "source": "ppf.cases.run",
+  "text": "152.2",
+  "value": 152.25
+ },
+ "cases.uri.ercot.ref.hours_5000": {
+  "note": "hours at or above $5,000 at North Hub",
+  "source": "ppf.cases.run",
+  "text": "101.2",
+  "value": 101.25
+ },
+ "cases.uri.ercot.ref.hours_cap": {
+  "note": "hours at the cap at North Hub",
+  "source": "ppf.cases.run",
+  "text": "93.8",
+  "value": 93.75
+ },
+ "cases.uri.ercot.ref.hours_spike": {
+  "note": "hours at or above the spike threshold at North Hub",
+  "source": "ppf.cases.run",
+  "text": "178.5",
+  "value": 178.5
+ },
+ "cases.uri.ercot.ref.multiple": {
+  "note": "mean real-time price over the window as a multiple of the prior 30-day median",
+  "source": "ppf.cases.run",
+  "text": "209",
+  "value": 208.9940593127384
+ },
+ "cases.uri.ercot.ref.rt_mean": {
+  "note": "mean real-time price at North Hub over the window",
+  "source": "ppf.cases.run",
+  "text": "$3,868.48",
+  "value": 3868.4800378787877
+ },
+ "cases.uri.ercot.ref.rt_spike_hours": {
+  "note": "hours whose mean real-time price was at or above the threshold at North Hub",
+  "source": "ppf.cases.run",
+  "text": "180",
+  "value": 180
+ },
+ "cases.uri.ercot.ref.share_spike": {
+  "note": "share of the window at or above the spike threshold at North Hub",
+  "source": "ppf.cases.run",
+  "text": "68%",
+  "value": 0.6761363636363636
+ },
+ "cases.uri.ercot.ref.spike_intervals_day_before": {
+  "note": "intervals at or above the threshold at North Hub on the day before the window",
+  "source": "ppf.cases.run",
+  "text": "4",
+  "value": 4
+ },
+ "cases.uri.ercot.ref.threshold": {
+  "note": "spike threshold at North Hub on the first day of the window",
+  "source": "ppf.cases.run",
+  "text": "$200",
+  "value": 200.0
+ },
+ "cases.uri.ercot.window_hours": {
+  "note": "hours in the window",
+  "source": "ppf.cases.run",
+  "text": "264",
+  "value": 264
+ },
+ "cases.uri.start": {
+  "note": "first operating day of the window",
+  "source": "ppf.cases.run",
+  "text": "February 10, 2021",
+  "value": "2021-02-10"
+ },
+ "cases.uri.temp.austin.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Austin",
+  "source": "ppf.cases.run",
+  "text": "183",
+  "value": 183
+ },
+ "cases.uri.temp.austin.low": {
+  "note": "lowest hourly temperature at Austin in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "5",
+  "value": 4.6
+ },
+ "cases.uri.temp.austin.low_at": {
+  "note": "when, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 16 at 7:00 a.m.",
+  "value": "2021-02-16 13:00:00+00:00"
+ },
+ "cases.uri.temp.dallas.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Dallas",
+  "source": "ppf.cases.run",
+  "text": "214",
+  "value": 214
+ },
+ "cases.uri.temp.dallas.low": {
+  "note": "lowest hourly temperature at Dallas in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "-2",
+  "value": -1.6
+ },
+ "cases.uri.temp.dallas.low_at": {
+  "note": "when, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 16 at 7:00 a.m.",
+  "value": "2021-02-16 13:00:00+00:00"
+ },
+ "cases.uri.temp.houston.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at Houston",
+  "source": "ppf.cases.run",
+  "text": "88",
+  "value": 88
+ },
+ "cases.uri.temp.houston.low": {
+  "note": "lowest hourly temperature at Houston in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "12",
+  "value": 12.4
+ },
+ "cases.uri.temp.houston.low_at": {
+  "note": "when, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 16 at 6:00 a.m.",
+  "value": "2021-02-16 12:00:00+00:00"
+ },
+ "cases.uri.temp.san_antonio.hours_below_freezing": {
+  "note": "window hours below 32 degrees F at San Antonio",
+  "source": "ppf.cases.run",
+  "text": "137",
+  "value": 137
+ },
+ "cases.uri.temp.san_antonio.low": {
+  "note": "lowest hourly temperature at San Antonio in the window, degrees F",
+  "source": "ppf.cases.run",
+  "text": "8",
+  "value": 8.4
+ },
+ "cases.uri.temp.san_antonio.low_at": {
+  "note": "when, Central time",
+  "source": "ppf.cases.run",
+  "text": "February 16 at 5:00 a.m.",
+  "value": "2021-02-16 11:00:00+00:00"
+ },
+ "markets.data.ercot_day_ahead.max_gap": {
+  "note": "largest difference between the two copies",
+  "source": "ppf.compare.build",
+  "text": "$9.53",
+  "value": 9.529999999999998
+ },
+ "markets.data.ercot_day_ahead.n": {
+  "note": "ercot day-ahead prices compared with EIA's copy",
+  "source": "ppf.compare.build",
+  "text": "265,475",
+  "value": 265475
+ },
+ "markets.data.ercot_day_ahead.share": {
+  "note": "share of those within $0.01",
+  "source": "ppf.compare.build",
+  "text": "98.48%",
+  "value": 0.9848347302005839
+ },
+ "markets.data.ercot_real_time.max_gap": {
+  "note": "largest difference between the two copies",
+  "source": "ppf.compare.build",
+  "text": "$438.21",
+  "value": 438.21000000000004
+ },
+ "markets.data.ercot_real_time.n": {
+  "note": "ercot real-time prices compared with EIA's copy",
+  "source": "ppf.compare.build",
+  "text": "1,097,838",
+  "value": 1097838
+ },
+ "markets.data.ercot_real_time.share": {
+  "note": "share of those within $0.01",
+  "source": "ppf.compare.build",
+  "text": "99.92%",
+  "value": 0.9991792960345698
+ },
+ "markets.data.locations": {
+  "note": "hubs and zones across the seven markets",
+  "source": "ppf.compare.build",
+  "text": "79",
+  "value": 79
+ },
+ "markets.data.nyiso_day_ahead.max_gap": {
+  "note": "largest difference between the two copies",
+  "source": "ppf.compare.build",
+  "text": "$0.00",
+  "value": 0.0
+ },
+ "markets.data.nyiso_day_ahead.n": {
+  "note": "nyiso day-ahead prices compared with EIA's copy",
+  "source": "ppf.compare.build",
+  "text": "407,660",
+  "value": 407660
+ },
+ "markets.data.nyiso_day_ahead.share": {
+  "note": "share of those within $0.01",
+  "source": "ppf.compare.build",
+  "text": "100.00%",
+  "value": 1.0
+ },
+ "markets.data.nyiso_real_time.max_gap": {
+  "note": "largest difference between the two copies",
+  "source": "ppf.compare.build",
+  "text": "$1,069.31",
+  "value": 1069.31
+ },
+ "markets.data.nyiso_real_time.n": {
+  "note": "nyiso real-time prices compared with EIA's copy",
+  "source": "ppf.compare.build",
+  "text": "422,444",
+  "value": 422444
+ },
+ "markets.data.nyiso_real_time.share": {
+  "note": "share of those within $0.01",
+  "source": "ppf.compare.build",
+  "text": "99.77%",
+  "value": 0.9977085720237475
+ },
+ "markets.data.rows": {
+  "note": "location-hours in the seven-market table, 2021 through 2025",
+  "source": "ppf.compare.build",
+  "text": "3,130,784",
+  "value": 3130784
+ },
+ "markets.q6.caiso.abs_change": {
+  "note": "CAISO: mean absolute hour-to-hour change in the real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$9.16",
+  "value": 9.160874016023424
+ },
+ "markets.q6.caiso.abs_share": {
+  "note": "CAISO: mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.compare.analyze",
+  "text": "28%",
+  "value": 0.2764100036092846
+ },
+ "markets.q6.caiso.common.rt_sd": {
+  "note": "standard deviation of the hourly real-time price on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$57.01",
+  "value": 57.00782546456867
+ },
+ "markets.q6.caiso.common.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "7.5",
+  "value": 7.468101832254942
+ },
+ "markets.q6.caiso.common.spread_mean": {
+  "note": "mean day-ahead minus real-time on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$4.90",
+  "value": 4.900996116486829
+ },
+ "markets.q6.caiso.da_mean": {
+  "note": "CAISO: mean hourly day-ahead price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$52.80",
+  "value": 52.7963887804188
+ },
+ "markets.q6.caiso.fall.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "5.2",
+  "value": 5.1822133065864255
+ },
+ "markets.q6.caiso.locations": {
+  "note": "CAISO locations compared",
+  "source": "ppf.compare.analyze",
+  "text": "3",
+  "value": 3
+ },
+ "markets.q6.caiso.ref_rt_sd": {
+  "note": "CAISO: standard deviation of the hourly real-time price at SP-15",
+  "source": "ppf.compare.analyze",
+  "text": "$56.57",
+  "value": 56.57439473609613
+ },
+ "markets.q6.caiso.ref_spike_rate": {
+  "note": "CAISO: H1 spike hours per 1,000 hours at SP-15",
+  "source": "ppf.compare.analyze",
+  "text": "7.9",
+  "value": 7.876417893890229
+ },
+ "markets.q6.caiso.ref_spread_mean": {
+  "note": "CAISO: mean day-ahead minus real-time at SP-15",
+  "source": "ppf.compare.analyze",
+  "text": "$5.59",
+  "value": 5.593914910254027
+ },
+ "markets.q6.caiso.rt_max": {
+  "note": "CAISO: highest hourly real-time price at any location",
+  "source": "ppf.compare.analyze",
+  "text": "$1,928.60",
+  "value": 1928.6013166666664
+ },
+ "markets.q6.caiso.rt_mean": {
+  "note": "CAISO: mean hourly real-time price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$47.92",
+  "value": 47.922316577331166
+ },
+ "markets.q6.caiso.rt_sd": {
+  "note": "CAISO: standard deviation of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$56.19",
+  "value": 56.18643878740472
+ },
+ "markets.q6.caiso.spike_hours": {
+  "note": "CAISO: H1 spike location-hours in the window",
+  "source": "ppf.compare.analyze",
+  "text": "800",
+  "value": 800
+ },
+ "markets.q6.caiso.spike_hours_per_year": {
+  "note": "CAISO: the same rate as hours per location per year",
+  "source": "ppf.compare.analyze",
+  "text": "65",
+  "value": 64.81788106178854
+ },
+ "markets.q6.caiso.spike_rate": {
+  "note": "CAISO: H1 spike hours per 1,000 hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "7.4",
+  "value": 7.394236945218862
+ },
+ "markets.q6.caiso.spread_mean": {
+  "note": "CAISO: mean day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$4.87",
+  "value": 4.8740722030876436
+ },
+ "markets.q6.caiso.spread_mean_abs": {
+  "note": "CAISO: mean absolute day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$13.25",
+  "value": 13.246207698105387
+ },
+ "markets.q6.caiso.spread_mean_ex_top_month": {
+  "note": "CAISO: mean day-ahead minus real-time with December 2022 left out, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$4.63",
+  "value": 4.628809965299617
+ },
+ "markets.q6.caiso.spread_median": {
+  "note": "CAISO: median day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$4.25",
+  "value": 4.253256805555556
+ },
+ "markets.q6.caiso.spring.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "3.9",
+  "value": 3.8501817285775886
+ },
+ "markets.q6.caiso.summer.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.6",
+  "value": 4.585702868492489
+ },
+ "markets.q6.caiso.tail": {
+  "note": "CAISO: 99th percentile minus median of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$210.42",
+  "value": 210.41855028611096
+ },
+ "markets.q6.caiso.test_all.mean": {
+  "note": "mean daily spread, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "$4.94",
+  "value": 4.935222480709026
+ },
+ "markets.q6.caiso.test_all.p": {
+  "note": "Newey-West p-value, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "below 0.001",
+  "value": 3.7101622260645506e-24
+ },
+ "markets.q6.caiso.test_ref.mean": {
+  "note": "mean daily spread, reference",
+  "source": "ppf.compare.analyze",
+  "text": "$5.64",
+  "value": 5.639290178346674
+ },
+ "markets.q6.caiso.test_ref.p": {
+  "note": "Newey-West p-value, reference",
+  "source": "ppf.compare.analyze",
+  "text": "below 0.001",
+  "value": 6.438794907316551e-32
+ },
+ "markets.q6.caiso.top_month": {
+  "note": "CAISO: month with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "December 2022",
+  "value": "2022-12"
+ },
+ "markets.q6.caiso.top_month_share": {
+  "note": "CAISO: that month's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "35%",
+  "value": 0.35125
+ },
+ "markets.q6.caiso.top_year": {
+  "note": "CAISO: year with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "2022",
+  "value": 2022
+ },
+ "markets.q6.caiso.top_year_share": {
+  "note": "CAISO: that year's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "61%",
+  "value": 0.60875
+ },
+ "markets.q6.caiso.winter.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "15.9",
+  "value": 15.945495397550195
+ },
+ "markets.q6.caiso.y2021.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$43.30",
+  "value": 43.29565926376963
+ },
+ "markets.q6.caiso.y2021.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.9",
+  "value": 4.885123273032593
+ },
+ "markets.q6.caiso.y2022.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$75.85",
+  "value": 75.85443577435682
+ },
+ "markets.q6.caiso.y2022.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "20.4",
+  "value": 20.378560732014936
+ },
+ "markets.q6.caiso.y2023.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$51.88",
+  "value": 51.87701949299164
+ },
+ "markets.q6.caiso.y2023.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "2.3",
+  "value": 2.280605728881591
+ },
+ "markets.q6.caiso.y2024.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$32.02",
+  "value": 32.02382738467449
+ },
+ "markets.q6.caiso.y2024.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.5",
+  "value": 4.548325963360708
+ },
+ "markets.q6.caiso.y2025.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$28.97",
+  "value": 28.96648095105242
+ },
+ "markets.q6.caiso.y2025.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "2.2",
+  "value": 2.173388070514368
+ },
+ "markets.q6.common_days": {
+  "note": "days in the window with a full day of both prices in all seven markets",
+  "source": "ppf.compare.analyze",
+  "text": "1,397",
+  "value": 1397
+ },
+ "markets.q6.common_share": {
+  "note": "share of the window's days that all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "85%",
+  "value": 0.8549571603427173
+ },
+ "markets.q6.ercot.abs_change": {
+  "note": "ERCOT: mean absolute hour-to-hour change in the real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$18.01",
+  "value": 18.01463169550906
+ },
+ "markets.q6.ercot.abs_share": {
+  "note": "ERCOT: mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.compare.analyze",
+  "text": "44%",
+  "value": 0.4419197524924354
+ },
+ "markets.q6.ercot.common.rt_sd": {
+  "note": "standard deviation of the hourly real-time price on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$504.01",
+  "value": 504.0079392707485
+ },
+ "markets.q6.ercot.common.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "16.1",
+  "value": 16.124776586494008
+ },
+ "markets.q6.ercot.common.spread_mean": {
+  "note": "mean day-ahead minus real-time on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$1.35",
+  "value": 1.3492781822228237
+ },
+ "markets.q6.ercot.da_mean": {
+  "note": "ERCOT: mean hourly day-ahead price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$69.80",
+  "value": 69.79885434341256
+ },
+ "markets.q6.ercot.fall.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "10.9",
+  "value": 10.869565217391303
+ },
+ "markets.q6.ercot.locations": {
+  "note": "ERCOT locations compared",
+  "source": "ppf.compare.analyze",
+  "text": "13",
+  "value": 13
+ },
+ "markets.q6.ercot.ref_rt_sd": {
+  "note": "ERCOT: standard deviation of the hourly real-time price at North Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$477.60",
+  "value": 477.59628570181866
+ },
+ "markets.q6.ercot.ref_spike_rate": {
+  "note": "ERCOT: H1 spike hours per 1,000 hours at North Hub",
+  "source": "ppf.compare.analyze",
+  "text": "17.5",
+  "value": 17.467805686599515
+ },
+ "markets.q6.ercot.ref_spread_mean": {
+  "note": "ERCOT: mean day-ahead minus real-time at North Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$1.82",
+  "value": 1.8231997322453142
+ },
+ "markets.q6.ercot.rt_max": {
+  "note": "ERCOT: highest hourly real-time price at any location",
+  "source": "ppf.compare.analyze",
+  "text": "$10,101.26",
+  "value": 10101.2625
+ },
+ "markets.q6.ercot.rt_mean": {
+  "note": "ERCOT: mean hourly real-time price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$67.98",
+  "value": 67.98296942398414
+ },
+ "markets.q6.ercot.rt_sd": {
+  "note": "ERCOT: standard deviation of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$477.94",
+  "value": 477.9362478254944
+ },
+ "markets.q6.ercot.spike_hours": {
+  "note": "ERCOT: H1 spike location-hours in the window",
+  "source": "ppf.compare.analyze",
+  "text": "9,665",
+  "value": 9665
+ },
+ "markets.q6.ercot.spike_hours_per_year": {
+  "note": "ERCOT: the same rate as hours per location per year",
+  "source": "ppf.compare.analyze",
+  "text": "166",
+  "value": 166.19109642111044
+ },
+ "markets.q6.ercot.spike_rate": {
+  "note": "ERCOT: H1 spike hours per 1,000 hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "19.0",
+  "value": 18.95860100628684
+ },
+ "markets.q6.ercot.spread_mean": {
+  "note": "ERCOT: mean day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$1.82",
+  "value": 1.8158849194283977
+ },
+ "markets.q6.ercot.spread_mean_abs": {
+  "note": "ERCOT: mean absolute day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$30.04",
+  "value": 30.04301702154788
+ },
+ "markets.q6.ercot.spread_mean_ex_top_month": {
+  "note": "ERCOT: mean day-ahead minus real-time with February 2021 left out, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$2.66",
+  "value": 2.663722316134427
+ },
+ "markets.q6.ercot.spread_median": {
+  "note": "ERCOT: median day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$2.49",
+  "value": 2.4903846153846154
+ },
+ "markets.q6.ercot.spring.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "13.1",
+  "value": 13.098184099543412
+ },
+ "markets.q6.ercot.summer.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "27.4",
+  "value": 27.39973701512163
+ },
+ "markets.q6.ercot.tail": {
+  "note": "ERCOT: 99th percentile minus median of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$489.61",
+  "value": 489.61152307692504
+ },
+ "markets.q6.ercot.test_all.mean": {
+  "note": "mean daily spread, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "$1.82",
+  "value": 1.8172610981849597
+ },
+ "markets.q6.ercot.test_all.p": {
+  "note": "Newey-West p-value, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "0.346",
+  "value": 0.34565326631064364
+ },
+ "markets.q6.ercot.test_ref.mean": {
+  "note": "mean daily spread, reference",
+  "source": "ppf.compare.analyze",
+  "text": "$1.82",
+  "value": 1.8248008549083787
+ },
+ "markets.q6.ercot.test_ref.p": {
+  "note": "Newey-West p-value, reference",
+  "source": "ppf.compare.analyze",
+  "text": "0.345",
+  "value": 0.3448469478046928
+ },
+ "markets.q6.ercot.top_month": {
+  "note": "ERCOT: month with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "February 2021",
+  "value": "2021-02"
+ },
+ "markets.q6.ercot.top_month_share": {
+  "note": "ERCOT: that month's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "24%",
+  "value": 0.24469736161407138
+ },
+ "markets.q6.ercot.top_year": {
+  "note": "ERCOT: year with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "2021",
+  "value": 2021
+ },
+ "markets.q6.ercot.top_year_share": {
+  "note": "ERCOT: that year's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "35%",
+  "value": 0.3510605276771857
+ },
+ "markets.q6.ercot.winter.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "24.5",
+  "value": 24.5497557997558
+ },
+ "markets.q6.ercot.y2021.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$148.86",
+  "value": 148.85563674481912
+ },
+ "markets.q6.ercot.y2021.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "29.8",
+  "value": 29.794520547945204
+ },
+ "markets.q6.ercot.y2022.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$62.75",
+  "value": 62.74740713909378
+ },
+ "markets.q6.ercot.y2022.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "22.1",
+  "value": 22.11099402880225
+ },
+ "markets.q6.ercot.y2023.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$49.59",
+  "value": 49.59152327010889
+ },
+ "markets.q6.ercot.y2023.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "22.3",
+  "value": 22.26027397260274
+ },
+ "markets.q6.ercot.y2024.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$27.76",
+  "value": 27.76309086888749
+ },
+ "markets.q6.ercot.y2024.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "7.8",
+  "value": 7.793890990612302
+ },
+ "markets.q6.ercot.y2025.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$32.29",
+  "value": 32.28541255119248
+ },
+ "markets.q6.ercot.y2025.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "6.1",
+  "value": 6.096770009080296
+ },
+ "markets.q6.isone.abs_change": {
+  "note": "ISO-NE: mean absolute hour-to-hour change in the real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$9.08",
+  "value": 9.076071923193696
+ },
+ "markets.q6.isone.abs_share": {
+  "note": "ISO-NE: mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.compare.analyze",
+  "text": "24%",
+  "value": 0.2420527659760248
+ },
+ "markets.q6.isone.common.rt_sd": {
+  "note": "standard deviation of the hourly real-time price on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$49.31",
+  "value": 49.308046583767094
+ },
+ "markets.q6.isone.common.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "9.3",
+  "value": 9.32156351492086
+ },
+ "markets.q6.isone.common.spread_mean": {
+  "note": "mean day-ahead minus real-time on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$1.29",
+  "value": 1.2939153575149074
+ },
+ "markets.q6.isone.da_mean": {
+  "note": "ISO-NE: mean hourly day-ahead price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$55.22",
+  "value": 55.22007505307718
+ },
+ "markets.q6.isone.fall.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "3.6",
+  "value": 3.6409805632857135
+ },
+ "markets.q6.isone.locations": {
+  "note": "ISO-NE locations compared",
+  "source": "ppf.compare.analyze",
+  "text": "9",
+  "value": 9
+ },
+ "markets.q6.isone.ref_rt_sd": {
+  "note": "ISO-NE: standard deviation of the hourly real-time price at Internal Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$50.24",
+  "value": 50.243329651728466
+ },
+ "markets.q6.isone.ref_spike_rate": {
+  "note": "ISO-NE: H1 spike hours per 1,000 hours at Internal Hub",
+  "source": "ppf.compare.analyze",
+  "text": "10.9",
+  "value": 10.93060022897018
+ },
+ "markets.q6.isone.ref_spread_mean": {
+  "note": "ISO-NE: mean day-ahead minus real-time at Internal Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$1.25",
+  "value": 1.2488690011573764
+ },
+ "markets.q6.isone.rt_max": {
+  "note": "ISO-NE: highest hourly real-time price at any location",
+  "source": "ppf.compare.analyze",
+  "text": "$2,274.99",
+  "value": 2274.99
+ },
+ "markets.q6.isone.rt_mean": {
+  "note": "ISO-NE: mean hourly real-time price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$53.94",
+  "value": 53.935158969014545
+ },
+ "markets.q6.isone.rt_sd": {
+  "note": "ISO-NE: standard deviation of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$50.15",
+  "value": 50.154902346078636
+ },
+ "markets.q6.isone.spike_hours": {
+  "note": "ISO-NE: H1 spike location-hours in the window",
+  "source": "ppf.compare.analyze",
+  "text": "3,595",
+  "value": 3595
+ },
+ "markets.q6.isone.spike_hours_per_year": {
+  "note": "ISO-NE: the same rate as hours per location per year",
+  "source": "ppf.compare.analyze",
+  "text": "95",
+  "value": 95.12212467347574
+ },
+ "markets.q6.isone.spike_rate": {
+  "note": "ISO-NE: H1 spike hours per 1,000 hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "10.9",
+  "value": 10.851257662956392
+ },
+ "markets.q6.isone.spread_mean": {
+  "note": "ISO-NE: mean day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$1.28",
+  "value": 1.284916084062646
+ },
+ "markets.q6.isone.spread_mean_abs": {
+  "note": "ISO-NE: mean absolute day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$13.06",
+  "value": 13.055154411806573
+ },
+ "markets.q6.isone.spread_mean_ex_top_month": {
+  "note": "ISO-NE: mean day-ahead minus real-time with December 2022 left out, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$1.43",
+  "value": 1.430524287673546
+ },
+ "markets.q6.isone.spread_median": {
+  "note": "ISO-NE: median day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$2.34",
+  "value": 2.344444444444443
+ },
+ "markets.q6.isone.spring.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "1.5",
+  "value": 1.5219361040118562
+ },
+ "markets.q6.isone.summer.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "13.2",
+  "value": 13.242780654926229
+ },
+ "markets.q6.isone.tail": {
+  "note": "ISO-NE: 99th percentile minus median of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$202.16",
+  "value": 202.16056666666634
+ },
+ "markets.q6.isone.test_all.mean": {
+  "note": "mean daily spread, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "$1.28",
+  "value": 1.2844807614422495
+ },
+ "markets.q6.isone.test_all.p": {
+  "note": "Newey-West p-value, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "0.004",
+  "value": 0.0035487689048718123
+ },
+ "markets.q6.isone.test_ref.mean": {
+  "note": "mean daily spread, reference",
+  "source": "ppf.compare.analyze",
+  "text": "$1.24",
+  "value": 1.2425972113308887
+ },
+ "markets.q6.isone.test_ref.p": {
+  "note": "Newey-West p-value, reference",
+  "source": "ppf.compare.analyze",
+  "text": "0.005",
+  "value": 0.005062627614859209
+ },
+ "markets.q6.isone.top_month": {
+  "note": "ISO-NE: month with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "December 2022",
+  "value": "2022-12"
+ },
+ "markets.q6.isone.top_month_share": {
+  "note": "ISO-NE: that month's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "27%",
+  "value": 0.2748261474269819
+ },
+ "markets.q6.isone.top_year": {
+  "note": "ISO-NE: year with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "2022",
+  "value": 2022
+ },
+ "markets.q6.isone.top_year_share": {
+  "note": "ISO-NE: that year's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "65%",
+  "value": 0.6525730180806676
+ },
+ "markets.q6.isone.winter.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "25.9",
+  "value": 25.893980976925377
+ },
+ "markets.q6.isone.y2021.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$44.68",
+  "value": 44.681226421078
+ },
+ "markets.q6.isone.y2021.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "2.4",
+  "value": 2.410219329959026
+ },
+ "markets.q6.isone.y2022.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$84.61",
+  "value": 84.60934102033562
+ },
+ "markets.q6.isone.y2022.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "29.9",
+  "value": 29.946466935961237
+ },
+ "markets.q6.isone.y2023.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$36.32",
+  "value": 36.32188389513564
+ },
+ "markets.q6.isone.y2023.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "8.1",
+  "value": 8.068225727233987
+ },
+ "markets.q6.isone.y2024.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$39.80",
+  "value": 39.798801363876436
+ },
+ "markets.q6.isone.y2024.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "5.4",
+  "value": 5.405785546504531
+ },
+ "markets.q6.isone.y2025.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$69.18",
+  "value": 69.18442910206718
+ },
+ "markets.q6.isone.y2025.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "3.8",
+  "value": 3.8221360895779495
+ },
+ "markets.q6.miso.abs_change": {
+  "note": "MISO: mean absolute hour-to-hour change in the real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$9.04",
+  "value": 9.038716715878833
+ },
+ "markets.q6.miso.abs_share": {
+  "note": "MISO: mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.compare.analyze",
+  "text": "27%",
+  "value": 0.2665353002693187
+ },
+ "markets.q6.miso.common.rt_sd": {
+  "note": "standard deviation of the hourly real-time price on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$41.25",
+  "value": 41.254594756683986
+ },
+ "markets.q6.miso.common.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "5.8",
+  "value": 5.83975968436155
+ },
+ "markets.q6.miso.common.spread_mean": {
+  "note": "mean day-ahead minus real-time on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$0.92",
+  "value": 0.92133116350513
+ },
+ "markets.q6.miso.da_mean": {
+  "note": "MISO: mean hourly day-ahead price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$39.29",
+  "value": 39.2868605125803
+ },
+ "markets.q6.miso.fall.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.7",
+  "value": 4.718660968660969
+ },
+ "markets.q6.miso.locations": {
+  "note": "MISO locations compared",
+  "source": "ppf.compare.analyze",
+  "text": "8",
+  "value": 8
+ },
+ "markets.q6.miso.ref_rt_sd": {
+  "note": "MISO: standard deviation of the hourly real-time price at Indiana Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$45.23",
+  "value": 45.23190736343272
+ },
+ "markets.q6.miso.ref_spike_rate": {
+  "note": "MISO: H1 spike hours per 1,000 hours at Indiana Hub",
+  "source": "ppf.compare.analyze",
+  "text": "7.5",
+  "value": 7.478177560144773
+ },
+ "markets.q6.miso.ref_spread_mean": {
+  "note": "MISO: mean day-ahead minus real-time at Indiana Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$0.52",
+  "value": 0.5204285331905781
+ },
+ "markets.q6.miso.rt_max": {
+  "note": "MISO: highest hourly real-time price at any location",
+  "source": "ppf.compare.analyze",
+  "text": "$3,500.00",
+  "value": 3500.0
+ },
+ "markets.q6.miso.rt_mean": {
+  "note": "MISO: mean hourly real-time price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$38.69",
+  "value": 38.69467023554604
+ },
+ "markets.q6.miso.rt_sd": {
+  "note": "MISO: standard deviation of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$46.59",
+  "value": 46.59129508800721
+ },
+ "markets.q6.miso.spike_hours": {
+  "note": "MISO: H1 spike location-hours in the window",
+  "source": "ppf.compare.analyze",
+  "text": "1,928",
+  "value": 1928
+ },
+ "markets.q6.miso.spike_hours_per_year": {
+  "note": "MISO: the same rate as hours per location per year",
+  "source": "ppf.compare.analyze",
+  "text": "56",
+  "value": 56.22221630828188
+ },
+ "markets.q6.miso.spike_rate": {
+  "note": "MISO: H1 spike hours per 1,000 hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "6.4",
+  "value": 6.4136682989142
+ },
+ "markets.q6.miso.spread_mean": {
+  "note": "MISO: mean day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$0.59",
+  "value": 0.5921902770342612
+ },
+ "markets.q6.miso.spread_mean_abs": {
+  "note": "MISO: mean absolute day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$10.31",
+  "value": 10.313495550053533
+ },
+ "markets.q6.miso.spread_mean_ex_top_month": {
+  "note": "MISO: mean day-ahead minus real-time with February 2021 left out, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$0.48",
+  "value": 0.47582946058656783
+ },
+ "markets.q6.miso.spread_median": {
+  "note": "MISO: median day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$2.26",
+  "value": 2.256249999999999
+ },
+ "markets.q6.miso.spring.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.0",
+  "value": 4.042119565217391
+ },
+ "markets.q6.miso.summer.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "7.2",
+  "value": 7.24982172569527
+ },
+ "markets.q6.miso.tail": {
+  "note": "MISO: 99th percentile minus median of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$130.82",
+  "value": 130.82250000000025
+ },
+ "markets.q6.miso.test_all.mean": {
+  "note": "mean daily spread, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "$0.59",
+  "value": 0.5900910956889175
+ },
+ "markets.q6.miso.test_all.p": {
+  "note": "Newey-West p-value, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "0.165",
+  "value": 0.16476811758244647
+ },
+ "markets.q6.miso.test_ref.mean": {
+  "note": "mean daily spread, reference",
+  "source": "ppf.compare.analyze",
+  "text": "$0.52",
+  "value": 0.5164715141512316
+ },
+ "markets.q6.miso.test_ref.p": {
+  "note": "Newey-West p-value, reference",
+  "source": "ppf.compare.analyze",
+  "text": "0.410",
+  "value": 0.40998565090242456
+ },
+ "markets.q6.miso.top_month": {
+  "note": "MISO: month with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "February 2021",
+  "value": "2021-02"
+ },
+ "markets.q6.miso.top_month_share": {
+  "note": "MISO: that month's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "15%",
+  "value": 0.15093360995850622
+ },
+ "markets.q6.miso.top_year": {
+  "note": "MISO: year with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "2022",
+  "value": 2022
+ },
+ "markets.q6.miso.top_year_share": {
+  "note": "MISO: that year's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "36%",
+  "value": 0.3630705394190871
+ },
+ "markets.q6.miso.winter.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "9.9",
+  "value": 9.860280470200042
+ },
+ "markets.q6.miso.y2021.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$37.62",
+  "value": 37.620102454337896
+ },
+ "markets.q6.miso.y2021.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "7.1",
+  "value": 7.120433789954338
+ },
+ "markets.q6.miso.y2022.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$60.86",
+  "value": 60.85804543623389
+ },
+ "markets.q6.miso.y2022.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "10.0",
+  "value": 10.01602564102564
+ },
+ "markets.q6.miso.y2023.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$27.85",
+  "value": 27.85447121732242
+ },
+ "markets.q6.miso.y2023.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "2.7",
+  "value": 2.740499601381876
+ },
+ "markets.q6.miso.y2024.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$27.08",
+  "value": 27.084494105790373
+ },
+ "markets.q6.miso.y2024.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.0",
+  "value": 4.016900737919543
+ },
+ "markets.q6.miso.y2025.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$37.25",
+  "value": 37.25015655105973
+ },
+ "markets.q6.miso.y2025.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "8.9",
+  "value": 8.851156069364162
+ },
+ "markets.q6.nyiso.abs_change": {
+  "note": "NYISO: mean absolute hour-to-hour change in the real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$10.28",
+  "value": 10.282059654019669
+ },
+ "markets.q6.nyiso.abs_share": {
+  "note": "NYISO: mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.compare.analyze",
+  "text": "29%",
+  "value": 0.28850492034281233
+ },
+ "markets.q6.nyiso.common.rt_sd": {
+  "note": "standard deviation of the hourly real-time price on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$51.55",
+  "value": 51.547949159800446
+ },
+ "markets.q6.nyiso.common.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "9.2",
+  "value": 9.200183298671085
+ },
+ "markets.q6.nyiso.common.spread_mean": {
+  "note": "mean day-ahead minus real-time on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$0.02",
+  "value": 0.0171140220771861
+ },
+ "markets.q6.nyiso.da_mean": {
+  "note": "NYISO: mean hourly day-ahead price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$46.23",
+  "value": 46.22767672388812
+ },
+ "markets.q6.nyiso.fall.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.2",
+  "value": 4.1605991262741835
+ },
+ "markets.q6.nyiso.locations": {
+  "note": "NYISO locations compared",
+  "source": "ppf.compare.analyze",
+  "text": "11",
+  "value": 11
+ },
+ "markets.q6.nyiso.ref_rt_sd": {
+  "note": "NYISO: standard deviation of the hourly real-time price at Hudson Valley",
+  "source": "ppf.compare.analyze",
+  "text": "$54.58",
+  "value": 54.577442960175375
+ },
+ "markets.q6.nyiso.ref_spike_rate": {
+  "note": "NYISO: H1 spike hours per 1,000 hours at Hudson Valley",
+  "source": "ppf.compare.analyze",
+  "text": "9.3",
+  "value": 9.333163330358282
+ },
+ "markets.q6.nyiso.ref_spread_mean": {
+  "note": "NYISO: mean day-ahead minus real-time at Hudson Valley",
+  "source": "ppf.compare.analyze",
+  "text": "$0.35",
+  "value": 0.3500887415529772
+ },
+ "markets.q6.nyiso.rt_max": {
+  "note": "NYISO: highest hourly real-time price at any location",
+  "source": "ppf.compare.analyze",
+  "text": "$3,132.30",
+  "value": 3132.3
+ },
+ "markets.q6.nyiso.rt_mean": {
+  "note": "NYISO: mean hourly real-time price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$46.17",
+  "value": 46.17105868579973
+ },
+ "markets.q6.nyiso.rt_sd": {
+  "note": "NYISO: standard deviation of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$53.12",
+  "value": 53.115573407760785
+ },
+ "markets.q6.nyiso.spike_hours": {
+  "note": "NYISO: H1 spike location-hours in the window",
+  "source": "ppf.compare.analyze",
+  "text": "4,292",
+  "value": 4292
+ },
+ "markets.q6.nyiso.spike_hours_per_year": {
+  "note": "NYISO: the same rate as hours per location per year",
+  "source": "ppf.compare.analyze",
+  "text": "87",
+  "value": 87.22003871431386
+ },
+ "markets.q6.nyiso.spike_rate": {
+  "note": "NYISO: H1 spike hours per 1,000 hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "9.9",
+  "value": 9.949810485319857
+ },
+ "markets.q6.nyiso.spread_mean": {
+  "note": "NYISO: mean day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$0.06",
+  "value": 0.05661803808839381
+ },
+ "markets.q6.nyiso.spread_mean_abs": {
+  "note": "NYISO: mean absolute day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$13.32",
+  "value": 13.320577608289964
+ },
+ "markets.q6.nyiso.spread_mean_ex_top_month": {
+  "note": "NYISO: mean day-ahead minus real-time with December 2022 left out, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$0.35",
+  "value": 0.3477350826242199
+ },
+ "markets.q6.nyiso.spread_median": {
+  "note": "NYISO: median day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$1.67",
+  "value": 1.6663636363636363
+ },
+ "markets.q6.nyiso.spring.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "3.7",
+  "value": 3.6989743378506406
+ },
+ "markets.q6.nyiso.summer.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "10.5",
+  "value": 10.45066045066045
+ },
+ "markets.q6.nyiso.tail": {
+  "note": "NYISO: 99th percentile minus median of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$180.27",
+  "value": 180.27461818181834
+ },
+ "markets.q6.nyiso.test_all.mean": {
+  "note": "mean daily spread, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "$0.06",
+  "value": 0.0564506277182985
+ },
+ "markets.q6.nyiso.test_all.p": {
+  "note": "Newey-West p-value, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "0.913",
+  "value": 0.9130032210731063
+ },
+ "markets.q6.nyiso.test_ref.mean": {
+  "note": "mean daily spread, reference",
+  "source": "ppf.compare.analyze",
+  "text": "$0.35",
+  "value": 0.34996813678534067
+ },
+ "markets.q6.nyiso.test_ref.p": {
+  "note": "Newey-West p-value, reference",
+  "source": "ppf.compare.analyze",
+  "text": "0.567",
+  "value": 0.5670822704486747
+ },
+ "markets.q6.nyiso.top_month": {
+  "note": "NYISO: month with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "December 2022",
+  "value": "2022-12"
+ },
+ "markets.q6.nyiso.top_month_share": {
+  "note": "NYISO: that month's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "18%",
+  "value": 0.17940354147250698
+ },
+ "markets.q6.nyiso.top_year": {
+  "note": "NYISO: year with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "2022",
+  "value": 2022
+ },
+ "markets.q6.nyiso.top_year_share": {
+  "note": "NYISO: that year's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "63%",
+  "value": 0.6311742777260019
+ },
+ "markets.q6.nyiso.winter.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "21.3",
+  "value": 21.347402597402596
+ },
+ "markets.q6.nyiso.y2021.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$37.03",
+  "value": 37.02836218347862
+ },
+ "markets.q6.nyiso.y2021.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "3.8",
+  "value": 3.829389788293898
+ },
+ "markets.q6.nyiso.y2022.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$74.69",
+  "value": 74.68758437110834
+ },
+ "markets.q6.nyiso.y2022.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "28.1",
+  "value": 28.11332503113325
+ },
+ "markets.q6.nyiso.y2023.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$30.26",
+  "value": 30.255870900788707
+ },
+ "markets.q6.nyiso.y2023.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.7",
+  "value": 4.742631797426318
+ },
+ "markets.q6.nyiso.y2024.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$35.90",
+  "value": 35.90157052078159
+ },
+ "markets.q6.nyiso.y2024.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.1",
+  "value": 4.067312468951813
+ },
+ "markets.q6.nyiso.y2025.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$60.60",
+  "value": 60.60360154179716
+ },
+ "markets.q6.nyiso.y2025.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "8.0",
+  "value": 7.971792120190097
+ },
+ "markets.q6.partial_year": {
+  "note": "the last year in the window is a part year",
+  "source": "ppf.compare.analyze",
+  "text": "2025",
+  "value": 2025
+ },
+ "markets.q6.pjm.abs_change": {
+  "note": "PJM: mean absolute hour-to-hour change in the real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$10.44",
+  "value": 10.440181358447203
+ },
+ "markets.q6.pjm.abs_share": {
+  "note": "PJM: mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.compare.analyze",
+  "text": "27%",
+  "value": 0.27301323250784987
+ },
+ "markets.q6.pjm.common.rt_sd": {
+  "note": "standard deviation of the hourly real-time price on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$52.01",
+  "value": 52.00981453496399
+ },
+ "markets.q6.pjm.common.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "5.7",
+  "value": 5.735215571535946
+ },
+ "markets.q6.pjm.common.spread_mean": {
+  "note": "mean day-ahead minus real-time on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$0.25",
+  "value": 0.2520917125428393
+ },
+ "markets.q6.pjm.da_mean": {
+  "note": "PJM: mean hourly day-ahead price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$42.39",
+  "value": 42.39043666403168
+ },
+ "markets.q6.pjm.fall.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "3.2",
+  "value": 3.233875692973363
+ },
+ "markets.q6.pjm.locations": {
+  "note": "PJM locations compared",
+  "source": "ppf.compare.analyze",
+  "text": "33",
+  "value": 33
+ },
+ "markets.q6.pjm.ref_rt_sd": {
+  "note": "PJM: standard deviation of the hourly real-time price at Western Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$64.84",
+  "value": 64.83834299440188
+ },
+ "markets.q6.pjm.ref_spike_rate": {
+  "note": "PJM: H1 spike hours per 1,000 hours at Western Hub",
+  "source": "ppf.compare.analyze",
+  "text": "6.8",
+  "value": 6.839758146151952
+ },
+ "markets.q6.pjm.ref_spread_mean": {
+  "note": "PJM: mean day-ahead minus real-time at Western Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$0.20",
+  "value": 0.200818594582917
+ },
+ "markets.q6.pjm.rt_max": {
+  "note": "PJM: highest hourly real-time price at any location",
+  "source": "ppf.compare.analyze",
+  "text": "$4,392.12",
+  "value": 4392.119704
+ },
+ "markets.q6.pjm.rt_mean": {
+  "note": "PJM: mean hourly real-time price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$42.54",
+  "value": 42.53855042427771
+ },
+ "markets.q6.pjm.rt_sd": {
+  "note": "PJM: standard deviation of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$62.09",
+  "value": 62.089571187565234
+ },
+ "markets.q6.pjm.spike_hours": {
+  "note": "PJM: H1 spike location-hours in the window",
+  "source": "ppf.compare.analyze",
+  "text": "7,921",
+  "value": 7921
+ },
+ "markets.q6.pjm.spike_hours_per_year": {
+  "note": "PJM: the same rate as hours per location per year",
+  "source": "ppf.compare.analyze",
+  "text": "58",
+  "value": 57.56632111227474
+ },
+ "markets.q6.pjm.spike_rate": {
+  "note": "PJM: H1 spike hours per 1,000 hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "6.6",
+  "value": 6.566999898730863
+ },
+ "markets.q6.pjm.spread_mean": {
+  "note": "PJM: mean day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "-$0.15",
+  "value": -0.14811376024602
+ },
+ "markets.q6.pjm.spread_mean_abs": {
+  "note": "PJM: mean absolute day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$11.61",
+  "value": 11.613587157530226
+ },
+ "markets.q6.pjm.spread_mean_ex_top_month": {
+  "note": "PJM: mean day-ahead minus real-time with December 2022 left out, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$0.51",
+  "value": 0.511106759159739
+ },
+ "markets.q6.pjm.spread_median": {
+  "note": "PJM: median day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$2.16",
+  "value": 2.160231393939394
+ },
+ "markets.q6.pjm.spring.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "3.3",
+  "value": 3.255836051187891
+ },
+ "markets.q6.pjm.summer.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "8.6",
+  "value": 8.617061418785557
+ },
+ "markets.q6.pjm.tail": {
+  "note": "PJM: 99th percentile minus median of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$144.37",
+  "value": 144.36894613787933
+ },
+ "markets.q6.pjm.test_all.mean": {
+  "note": "mean daily spread, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "-$0.15",
+  "value": -0.14878435788463687
+ },
+ "markets.q6.pjm.test_all.p": {
+  "note": "Newey-West p-value, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "0.853",
+  "value": 0.8525242442695078
+ },
+ "markets.q6.pjm.test_ref.mean": {
+  "note": "mean daily spread, reference",
+  "source": "ppf.compare.analyze",
+  "text": "$0.20",
+  "value": 0.20011026096067352
+ },
+ "markets.q6.pjm.test_ref.p": {
+  "note": "Newey-West p-value, reference",
+  "source": "ppf.compare.analyze",
+  "text": "0.817",
+  "value": 0.8174209614079397
+ },
+ "markets.q6.pjm.top_month": {
+  "note": "PJM: month with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "December 2022",
+  "value": "2022-12"
+ },
+ "markets.q6.pjm.top_month_share": {
+  "note": "PJM: that month's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "18%",
+  "value": 0.18179522787526828
+ },
+ "markets.q6.pjm.top_year": {
+  "note": "PJM: year with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "2022",
+  "value": 2022
+ },
+ "markets.q6.pjm.top_year_share": {
+  "note": "PJM: that year's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "53%",
+  "value": 0.5325085216513067
+ },
+ "markets.q6.pjm.winter.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "11.5",
+  "value": 11.484373999430055
+ },
+ "markets.q6.pjm.y2021.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$37.38",
+  "value": 37.38370208602615
+ },
+ "markets.q6.pjm.y2021.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.5",
+  "value": 4.4555286572108415
+ },
+ "markets.q6.pjm.y2022.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$70.90",
+  "value": 70.90213410477024
+ },
+ "markets.q6.pjm.y2022.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "14.6",
+  "value": 14.591116645911168
+ },
+ "markets.q6.pjm.y2023.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$28.45",
+  "value": 28.445060621289212
+ },
+ "markets.q6.pjm.y2023.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "1.4",
+  "value": 1.3574309649394973
+ },
+ "markets.q6.pjm.y2024.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$30.76",
+  "value": 30.758773234829807
+ },
+ "markets.q6.pjm.y2024.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "4.5",
+  "value": 4.455873721928768
+ },
+ "markets.q6.pjm.y2025.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$41.43",
+  "value": 41.434594988546024
+ },
+ "markets.q6.pjm.y2025.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "6.9",
+  "value": 6.905966433791054
+ },
+ "markets.q6.rank.least": {
+  "note": "market with the lowest spike rate",
+  "source": "ppf.compare.analyze",
+  "text": "MISO",
+  "value": "miso"
+ },
+ "markets.q6.rank.most": {
+  "note": "market with the highest spike rate",
+  "source": "ppf.compare.analyze",
+  "text": "ERCOT",
+  "value": "ercot"
+ },
+ "markets.q6.rank.ratio": {
+  "note": "highest market spike rate over the lowest",
+  "source": "ppf.compare.analyze",
+  "text": "3.0",
+  "value": 2.955968429096408
+ },
+ "markets.q6.rank.same_on_common_days": {
+  "note": "whether the spike-rate ranking is unchanged on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "not the same",
+  "value": 0
+ },
+ "markets.q6.spp.abs_change": {
+  "note": "SPP: mean absolute hour-to-hour change in the real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$15.45",
+  "value": 15.452301593357497
+ },
+ "markets.q6.spp.abs_share": {
+  "note": "SPP: mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.compare.analyze",
+  "text": "74%",
+  "value": 0.7359511028172866
+ },
+ "markets.q6.spp.common.rt_sd": {
+  "note": "standard deviation of the hourly real-time price on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$87.03",
+  "value": 87.02955515268047
+ },
+ "markets.q6.spp.common.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "11.4",
+  "value": 11.422433356531212
+ },
+ "markets.q6.spp.common.spread_mean": {
+  "note": "mean day-ahead minus real-time on days all seven markets cover",
+  "source": "ppf.compare.analyze",
+  "text": "$9.68",
+  "value": 9.680567058964568
+ },
+ "markets.q6.spp.da_mean": {
+  "note": "SPP: mean hourly day-ahead price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$40.13",
+  "value": 40.132284118967455
+ },
+ "markets.q6.spp.fall.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "12.2",
+  "value": 12.221816855162349
+ },
+ "markets.q6.spp.locations": {
+  "note": "SPP locations compared",
+  "source": "ppf.compare.analyze",
+  "text": "2",
+  "value": 2
+ },
+ "markets.q6.spp.ref_rt_sd": {
+  "note": "SPP: standard deviation of the hourly real-time price at South Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$97.12",
+  "value": 97.12362133819806
+ },
+ "markets.q6.spp.ref_spike_rate": {
+  "note": "SPP: H1 spike hours per 1,000 hours at South Hub",
+  "source": "ppf.compare.analyze",
+  "text": "14.3",
+  "value": 14.275965606660298
+ },
+ "markets.q6.spp.ref_spread_mean": {
+  "note": "SPP: mean day-ahead minus real-time at South Hub",
+  "source": "ppf.compare.analyze",
+  "text": "$8.43",
+  "value": 8.428798598515609
+ },
+ "markets.q6.spp.rt_max": {
+  "note": "SPP: highest hourly real-time price at any location",
+  "source": "ppf.compare.analyze",
+  "text": "$4,925.61",
+  "value": 4925.614116666667
+ },
+ "markets.q6.spp.rt_mean": {
+  "note": "SPP: mean hourly real-time price over paired hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$31.14",
+  "value": 31.141288482476615
+ },
+ "markets.q6.spp.rt_sd": {
+  "note": "SPP: standard deviation of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$84.40",
+  "value": 84.39797054338666
+ },
+ "markets.q6.spp.spike_hours": {
+  "note": "SPP: H1 spike location-hours in the window",
+  "source": "ppf.compare.analyze",
+  "text": "850",
+  "value": 850
+ },
+ "markets.q6.spp.spike_hours_per_year": {
+  "note": "SPP: the same rate as hours per location per year",
+  "source": "ppf.compare.analyze",
+  "text": "102",
+  "value": 101.6937354988399
+ },
+ "markets.q6.spp.spike_rate": {
+  "note": "SPP: H1 spike hours per 1,000 hours, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "11.6",
+  "value": 11.600928074245939
+ },
+ "markets.q6.spp.spread_mean": {
+  "note": "SPP: mean day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$8.99",
+  "value": 8.990995636490839
+ },
+ "markets.q6.spp.spread_mean_abs": {
+  "note": "SPP: mean absolute day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$22.92",
+  "value": 22.91846560182993
+ },
+ "markets.q6.spp.spread_mean_ex_top_month": {
+  "note": "SPP: mean day-ahead minus real-time with February 2021 left out, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$2.67",
+  "value": 2.667416788694986
+ },
+ "markets.q6.spp.spread_median": {
+  "note": "SPP: median day-ahead minus real-time, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$5.33",
+  "value": 5.332533333333336
+ },
+ "markets.q6.spp.spring.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "6.5",
+  "value": 6.482081674229095
+ },
+ "markets.q6.spp.summer.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "10.6",
+  "value": 10.644732067255353
+ },
+ "markets.q6.spp.tail": {
+  "note": "SPP: 99th percentile minus median of the hourly real-time price, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "$189.32",
+  "value": 189.32406525000061
+ },
+ "markets.q6.spp.test_all.mean": {
+  "note": "mean daily spread, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "$8.96",
+  "value": 8.959593796104432
+ },
+ "markets.q6.spp.test_all.p": {
+  "note": "Newey-West p-value, all locations",
+  "source": "ppf.compare.analyze",
+  "text": "0.109",
+  "value": 0.10942352749097056
+ },
+ "markets.q6.spp.test_ref.mean": {
+  "note": "mean daily spread, reference",
+  "source": "ppf.compare.analyze",
+  "text": "$8.41",
+  "value": 8.411896969892975
+ },
+ "markets.q6.spp.test_ref.p": {
+  "note": "Newey-West p-value, reference",
+  "source": "ppf.compare.analyze",
+  "text": "0.117",
+  "value": 0.11676476951648815
+ },
+ "markets.q6.spp.top_month": {
+  "note": "SPP: month with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "February 2021",
+  "value": "2021-02"
+ },
+ "markets.q6.spp.top_month_share": {
+  "note": "SPP: that month's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "23%",
+  "value": 0.22705882352941176
+ },
+ "markets.q6.spp.top_year": {
+  "note": "SPP: year with the most spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "2021",
+  "value": 2021
+ },
+ "markets.q6.spp.top_year_share": {
+  "note": "SPP: that year's share of its spike hours",
+  "source": "ppf.compare.analyze",
+  "text": "33%",
+  "value": 0.32823529411764707
+ },
+ "markets.q6.spp.winter.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours in that season, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "17.8",
+  "value": 17.81510806762251
+ },
+ "markets.q6.spp.y2021.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$37.32",
+  "value": 37.31558478580386
+ },
+ "markets.q6.spp.y2021.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "16.0",
+  "value": 15.968406593406595
+ },
+ "markets.q6.spp.y2022.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$43.19",
+  "value": 43.191873139587244
+ },
+ "markets.q6.spp.y2022.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "15.2",
+  "value": 15.223707147007554
+ },
+ "markets.q6.spp.y2023.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$22.17",
+  "value": 22.16923334976326
+ },
+ "markets.q6.spp.y2023.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "5.6",
+  "value": 5.616438356164384
+ },
+ "markets.q6.spp.y2024.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$23.72",
+  "value": 23.719026247132334
+ },
+ "markets.q6.spp.y2024.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "11.4",
+  "value": 11.435832274459974
+ },
+ "markets.q6.spp.y2025.rt_mean": {
+  "note": "mean hourly real-time price that year",
+  "source": "ppf.compare.analyze",
+  "text": "$23.92",
+  "value": 23.91619585613391
+ },
+ "markets.q6.spp.y2025.spike_rate": {
+  "note": "H1 spike hours per 1,000 hours that year, mean across locations",
+  "source": "ppf.compare.analyze",
+  "text": "5.7",
+  "value": 5.698351115421921
+ },
+ "markets.q6.tests": {
+  "note": "spread tests run",
+  "source": "ppf.compare.analyze",
+  "text": "14",
+  "value": 14
+ },
+ "markets.q6.tests_significant": {
+  "note": "spread tests significant after Benjamini-Hochberg at 5%",
+  "source": "ppf.compare.analyze",
+  "text": "4",
+  "value": 4
+ },
+ "markets.q6.window_days": {
+  "note": "days in the shared window",
+  "source": "ppf.compare.analyze",
+  "text": "1,634",
+  "value": 1634
+ },
+ "markets.q6.window_end": {
+  "note": "last operating day on which every market's reference location has a full day of both prices",
+  "source": "ppf.compare.analyze",
+  "text": "June 22, 2025",
+  "value": "2025-06-22"
+ },
+ "markets.q6.window_start": {
+  "note": "first operating day compared",
+  "source": "ppf.compare.analyze",
+  "text": "January 1, 2021",
+  "value": "2021-01-01"
+ },
  "nyiso.data.partitions": {
   "note": "Parquet partitions",
   "source": "ppf.nyiso_study.q5",

@@ -100,9 +100,13 @@ python -m ppf all
 | Command | What it does |
 |---|---|
 | `python -m ppf ingest` | Download and parse the source data |
-| `python -m ppf phase1` | Every step of the New York study below, in order |
-| `python -m ppf panel` | Build the analysis tables and the data quality log |
+| `python -m ppf phase1` | The New York study and every output, in order |
+| `python -m ppf phase2` | The seven-market comparison, the two storm case studies and every output, in order |
+| `python -m ppf panel` | Build the New York analysis tables and the data quality log |
 | `python -m ppf nyiso` | Run the New York study and register its numbers |
+| `python -m ppf markets` | Build the seven-market hourly table and its data quality log |
+| `python -m ppf compare` | Run the seven-market comparison and register its numbers |
+| `python -m ppf cases` | Run the Uri and Elliott case studies and register their numbers |
 | `python -m ppf results` | Write RESULTS.md from the registry |
 | `python -m ppf sitedata` | Write the small JSON files the site draws from |
 | `python -m ppf figures` | Draw the static figures in `docs/figures/` |
