@@ -44,7 +44,7 @@ def read(market: str, dataset: str, columns: str = "*", where: str | None = None
         sql += f" WHERE {where}"
     con = connect()
     try:
-        df = con.execute(sql).fetch_arrow_table().to_pandas()
+        df = con.sql(sql).to_arrow_table().to_pandas()
     finally:
         con.close()
     return _utc_ns(df)
