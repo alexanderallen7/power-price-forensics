@@ -398,11 +398,106 @@ def cases(out: Path, keys: list[str] | None = None, shapes: dict[str, list] | No
         dump(out / "cases" / f"{key}.json", payload)
 
 
+# ---------------------------------------------------------------------------------------------
+# The model and the trading test
+# ---------------------------------------------------------------------------------------------
+
+def quarterly(by_month: pd.DataFrame) -> pd.DataFrame:
+    """Monthly errors rolled up to calendar quarters, each month weighted by its hours."""
+    df = by_month.copy()
+    month = pd.DatetimeIndex(df["month"])
+    df["quarter"] = [f"{y} Q{q}" for y, q in zip(month.year, month.quarter)]
+    cols = ["mae_da", "mae_model", "mae_median"]
+    for c in cols:
+        df[c] = df[c] * df["n"]
+    out = df.groupby(["key", "quarter"], as_index=False, sort=True)[["n"] + cols].sum()
+    for c in cols:
+        out[c] = out[c] / out["n"]
+    out["change"] = out["mae_model"] / out["mae_da"] - 1.0
+    return out
+
+
+def histogram(values, bins: int = 30) -> dict:
+    """Counts on even steps that span every value."""
+    values = np.asarray(values, dtype=float)
+    count, edges = np.histogram(values, bins=bins)
+    return {"edges": [float(e) for e in edges], "count": [int(c) for c in count]}
+
+
+def model_payload(tables: dict, order: list[str], names: dict[str, str]) -> dict:
+    scores = tables["scores"].merge(tables["verdicts"], on="key", how="left")
+    scores["first"], scores["last"] = scores["first"].astype(str).str[:10], scores["last"].astype(str).str[:10]
+    rows = {r["key"]: r for r in records(scores, FULL)}
+    for key, row in rows.items():
+        row["name"] = names.get(key.split("_")[0], key)
+    quarters = quarterly(tables["by_month"])
+    return {
+        "markets": [rows[k] for k in order],
+        "other": [rows[k] for k in sorted(rows) if k not in order],
+        "events": records(tables["events"], FULL),
+        "reliability": records(tables["reliability"], 6),
+        "quarters": sorted(quarters["quarter"].unique()),
+        "by_quarter": records(quarters[["key", "quarter", "n", "mae_da", "mae_model", "change"]], 6),
+        "by_hour": records(tables["by_hour"], 4),
+    }
+
+
+def trading_payload(tables: dict, profit: float, bankroll: float) -> dict:
+    daily = tables["daily"]
+    per_market = {c[4:]: clean(daily[c]) for c in daily.columns if c.startswith("cum_")}
+    return {
+        "days": [str(d)[:10] for d in daily["local_date"]],
+        "cum": clean(daily["cum"]),
+        "trades": [int(v) for v in daily["trades"]],
+        "band": {k: clean(daily[k]) for k in ("lo", "mid", "hi")},
+        "by_market": per_market,
+        "profit": float(profit),
+        "bankroll": float(bankroll),
+        "shuffles": histogram(tables["shuffles"]["profit"]),
+        "markets": records(tables["markets"], FULL),
+        "years": records(tables["years"], 2),
+        "costs": records(tables["costs"], FULL),
+    }
+
+
+def model(out: Path) -> None:
+    from . import markets as mk
+
+    from . import model as md
+    from .results import fmt_usd
+
+    tables = {name: store.read_table(f"t_model_{name}") for name in ("scores", "events", "reliability", "by_month", "by_hour", "verdicts")}
+    payload = model_payload(tables, mk.ORDER, {m.key: m.name for m in mk.MARKETS.values()})
+    payload["event_names"] = [
+        {"key": key, "label": "Real-time above day-ahead" if level == 0 else
+         f"More than {fmt_usd(abs(level), 0)} {'above' if kind == 'above' else 'below'}"}
+        for key, (kind, level) in md.EVENTS.items()]
+    dump(out / "model" / "model.json", payload)
+
+
+def trading(out: Path, res=None) -> None:
+    from . import markets as mk
+    from .results import Results
+
+    res = res or Results.load()
+    tables = {name: store.read_table(f"t_trading_{name}") for name in ("daily", "markets", "years", "shuffles", "costs")}
+    payload = trading_payload(tables, res.value("trading.total.profit"), res.value("trading.rules.bankroll"))
+    payload["names"] = {m.key: m.name for m in mk.MARKETS.values()}
+    payload["p95"], payload["median"] = res.value("trading.shuffle.p95"), res.value("trading.shuffle.median")
+    dump(out / "model" / "trading.json", payload)
+
+
 def build(out: Path | None = None, log=print) -> None:
     out = Path(out or (config.SITE_SRC / "data"))
-    for folder in ("nyiso", "markets", "cases"):
+    for folder in ("nyiso", "markets", "cases", "model"):
         if (out / folder).exists():
             shutil.rmtree(out / folder)
+    if (config.DERIVED / "t_model_scores.parquet").exists():
+        model(out)
+        log("site data: model")
+    if (config.DERIVED / "t_trading_daily.parquet").exists():
+        trading(out)
+        log("site data: trading test")
     markets(out)
     log("site data: seven markets")
     cases(out)

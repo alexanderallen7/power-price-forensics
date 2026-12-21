@@ -162,7 +162,8 @@ def scalar_row(key: str, ev: dict) -> dict:
     for name, value in ev.items():
         if isinstance(value, (int, float)):
             row[name] = value
-    row.update({"first": ev["first"], "last": ev["last"], "dm_mean": ev["dm"]["mean"], "dm_p": ev["dm"]["p"]})
+    row.update({"first": ev["first"], "last": ev["last"], "dm_mean": ev["dm"]["mean"], "dm_se": ev["dm"]["se"],
+                "dm_p": ev["dm"]["p"]})
     return row
 
 
