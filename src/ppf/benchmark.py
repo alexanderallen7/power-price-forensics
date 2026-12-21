@@ -90,6 +90,21 @@ def evaluate(market: str, preds: pd.DataFrame, hourly: pd.DataFrame) -> dict:
     return out
 
 
+def lag_check(hourly: pd.DataFrame, lags=(-1, 0, 1)) -> dict[int, float]:
+    """Correlation between hour-to-hour changes in the day-ahead price and in the real-time price
+    `k` hours later, averaged over locations. If both prices are stamped on the same clock the
+    daily shapes line up and lag zero is the highest. A premium built from misaligned prices would
+    be predictable from the hour of day alone, which is how a fake edge gets made."""
+    out = {k: [] for k in lags}
+    for _, g in hourly.groupby("zone", observed=True):
+        g = g.set_index("ts_utc").sort_index()
+        g = g.reindex(pd.date_range(g.index.min(), g.index.max(), freq="h"))
+        da, rt = np.log(g["da"].clip(lower=1.0)).diff(), np.log(g["rt"].clip(lower=1.0)).diff()
+        for k in lags:
+            out[k].append(da.corr(rt.shift(-k)))
+    return {k: float(np.nanmean(v)) for k, v in out.items()}
+
+
 def decide(evals: dict[str, dict]) -> dict[str, dict]:
     """The decision rule for each market. Rule 1 is tested across all the markets given."""
     names = list(evals)
@@ -205,6 +220,7 @@ def run(res: Results, log=print) -> dict:
             log(f"  {key}: {evals[key]['n_hours']:,} hours, day-ahead MAE {evals[key]['mae_da']:.2f}, "
                 f"model {evals[key]['mae_model']:.2f}, p {evals[key]['dm']['p']:.3f}")
     verdicts = decide({m: evals[m] for m in markets.ORDER})
+    checks = {m: lag_check(model.hourly(m, panel).query("local_date >= @model.FIRST_TEST")) for m in markets.ORDER}
 
     res.drop_prefix("model.")
     src = "ppf.benchmark.run"
@@ -259,6 +275,14 @@ def run(res: Results, log=print) -> dict:
     res.add("model.summary.price_ratio_low", min(ratios), fmt_num(min(ratios), 1), src,
             "smallest multiple by which the model's own price forecast misses more than the day-ahead price")
     res.add("model.summary.price_ratio_high", max(ratios), fmt_num(max(ratios), 1), src, "largest such multiple")
+    for market, check in checks.items():
+        label = markets.MARKETS[market].name
+        for lag, word in ((-1, "before"), (0, "same"), (1, "after")):
+            res.add(f"model.check.{market}.{word}", check[lag], fmt_num(check[lag], 2), src,
+                    f"{label}: correlation of hourly changes in day-ahead with real-time changes "
+                    f"{'in the same hour' if lag == 0 else 'an hour ' + word}")
+    aligned = int(sum(check[0] > max(check[-1], check[1]) for check in checks.values()))
+    res.add("model.check.aligned", aligned, fmt_int(aligned), src, "markets where the two prices line up best in the same hour")
     register_settings(res)
 
     store.write_table("t_model_scores", pd.DataFrame([scalar_row(k, e) for k, e in evals.items()]))

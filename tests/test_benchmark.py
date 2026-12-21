@@ -188,3 +188,23 @@ def test_register_writes_the_numbers_a_page_needs(skilled, tmp_path):
                 "corr", "pred_min", "pred_max", "mean_prem", "mean_pred", "down10.bss_level", "down10.bss_vs_level",
                 "up.bss_level"):
         assert f"model.pjm.{key}" in res.entries, key
+
+
+# --- do the two prices share a clock? -------------------------------------------------------------
+
+def shaped_market(shift_hours: int = 0):
+    frame = synth.hourly("pjm", "2022-01-01", 120, zones=("A", "B"), seed=2, premium=lambda f, rng: rng.normal(0, 3, len(f)))
+    if shift_hours:
+        frame["rt"] = frame.groupby("zone")["rt"].shift(shift_hours)
+    return frame
+
+
+def test_lag_check_peaks_at_the_same_hour_when_the_prices_line_up():
+    got = benchmark.lag_check(shaped_market())
+    assert set(got) == {-1, 0, 1}
+    assert got[0] > got[-1] and got[0] > got[1] and got[0] > 0.5
+
+
+def test_lag_check_catches_a_real_time_series_that_is_an_hour_late():
+    got = benchmark.lag_check(shaped_market(shift_hours=1))
+    assert got[1] > got[0]
