@@ -85,6 +85,7 @@ def cmd_site(args) -> None:
 def cmd_figures(args) -> None:
     from . import figures
     figures.build()
+    figures.build_replay()
 
 
 def cmd_readme(args) -> None:

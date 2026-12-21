@@ -362,6 +362,169 @@ def draw_premium(spec, home, study):
     return f.fig
 
 
+# ---------------------------------------------------------------------------------------------
+# Seven markets and the two storms
+# ---------------------------------------------------------------------------------------------
+
+SRC_MARKETS = ("Source: NYISO and ERCOT price files, and EIA's Wholesale Electricity Market Portal for PJM, MISO, SPP, "
+               "CAISO and ISO-NE.")
+SRC_URI = "Source: ERCOT settlement point prices and ERCOT's hourly load archive. Times are Central."
+SRC_ELLIOTT = "Source: PJM prices as republished by EIA, and NYISO zonal prices."
+GRAY = "#b8c0c8"
+RATE_BINS = [2, 5, 10, 15, 20, 30]
+RATE_COLORS = SEQ[1:] + ["#0e3d7e"]
+PRICE_STEPS = ["#dbe9fb", "#9dc8f7", "#519ced", "#1b64be", "#0e3d7e", "#17212b"]
+DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+
+def step_color(value, bins: list[float], colors: list[str]) -> str:
+    """Color of the step a value falls in. A value on an edge belongs to the step above it."""
+    return colors[int(np.searchsorted(bins, value, side="right"))]
+
+
+def daily_means(hours: list[str], values: list) -> list[tuple[str, float]]:
+    """Mean of the hourly values on each calendar day, in order. Missing hours are skipped."""
+    days: dict[str, list[float]] = {}
+    for stamp, value in zip(hours, values):
+        days.setdefault(stamp[:10], [])
+        if value is not None:
+            days[stamp[:10]].append(float(value))
+    return [(day, float(np.mean(vals))) for day, vals in days.items() if vals]
+
+
+def day_label(iso_day: str) -> str:
+    d = date.fromisoformat(iso_day)
+    return f"{MONTHS[d.month - 1]} {d.day}"
+
+
+def clock_label(stamp: str, clock: str) -> str:
+    d = date.fromisoformat(stamp[:10])
+    hour = int(stamp[11:13])
+    return f"{DAYS[d.weekday()]}, {MONTHS[d.month - 1]} {d.day}, {hour % 12 or 12} {'a.m.' if hour < 12 else 'p.m.'} {clock}"
+
+
+def midnight_ticks(ax, hours: list[str], every: int = 2) -> None:
+    ticks = [i for i, h in enumerate(hours) if h.endswith("T00:00")]
+    ax.set_xticks(ticks[::every])
+    ax.set_xticklabels([day_label(hours[i][:10]) for i in ticks[::every]])
+    ax.set_xlim(0, len(hours))
+    ax.xaxis.grid(False)
+
+
+def draw_markets(spec, data):
+    f = Frame(spec, height=4.6)
+    name = {m["key"]: m["name"] for m in data["markets"]}
+    rows = sorted(data["market"], key=lambda r: r["spike_rate"])
+    order = [r["market"] for r in rows]
+    values = [r["spike_rate"] for r in rows]
+    ax = f.axes(0.85, 4.75, 1.38, 0.95)
+    ax.barh(range(len(rows)), values, height=0.62, color=BLUE)
+    ax.set_yticks(range(len(rows)))
+    ax.set_yticklabels([name[k] for k in order], color=INK)
+    ax.yaxis.grid(False)
+    ax.spines["bottom"].set_visible(False)
+    ax.set_xlim(0, max(values) * 1.02)
+    ax.set_ylim(-0.6, len(rows) - 0.4)
+    for i, v in enumerate(values):
+        ax.text(v + max(values) * 0.02, i, f"{v:.1f}", va="center", fontsize=9, color=INK)
+    end = date.fromisoformat(data["window"]["end"])
+    f.note(f.left, f.h - 0.98, f"All of {data['window']['start'][:4]} to {MONTHS[end.month - 1]} {end.year}", va="center", color=INK)
+
+    years = data["years"]
+    by = {(r["market"], r["year"]): r["spike_rate"] for r in data["market_year"]}
+    grid = f.axes(3.75, 0.25, 1.38, 0.95)
+    for i, key in enumerate(order):
+        for j, year in enumerate(years):
+            v = by.get((key, year))
+            if v is None:
+                continue
+            step = int(np.searchsorted(RATE_BINS, v, side="right"))
+            grid.add_patch(plt.Rectangle((j + 0.03, i - 0.42), 0.94, 0.84, color=RATE_COLORS[step], linewidth=0))
+            grid.text(j + 0.5, i, f"{v:.1f}", ha="center", va="center", fontsize=9, color=INK if step < 4 else "white")
+    grid.set_xlim(0, len(years))
+    grid.set_ylim(-0.6, len(rows) - 0.4)
+    grid.set_xticks([j + 0.5 for j in range(len(years))])
+    grid.set_xticklabels([str(y) for y in years])
+    grid.xaxis.tick_top()
+    grid.set_yticks([])
+    grid.grid(False)
+    grid.spines["bottom"].set_visible(False)
+    f.note(3.75, f.h - 0.98, "By year", va="center", color=INK)
+    f.note(f.left, 0.45, f"Spike hours per 1,000 hours with a real-time price, average across each market's hubs and zones. "
+                         f"{end.year} runs through {MONTHS[end.month - 1]} {end.day}.", fontsize=8.5)
+    return f.fig
+
+
+def draw_uri(spec, data):
+    f = Frame(spec, height=5.3)
+    m = data["markets"][0]
+    hours, ref = m["hours"], m["reference"]
+    x = np.arange(len(hours)) + 0.5
+    rt = np.array([np.nan if v is None else v for v in m["rt"][ref]], dtype=float)
+    da = np.array([np.nan if v is None else v for v in m["da"][ref]], dtype=float)
+    top = f.axes(0.85, 0.3, 1.1, 2.35)
+    top.step(np.arange(len(hours)), da, where="post", color=BLUE, linewidth=1.2, label="Day-ahead")
+    top.plot(x, rt, color=INK, linewidth=1.5, label="Real-time")
+    top.set_ylim(min(0, np.nanmin(rt)), nice_step(np.nanmax(rt) / 4) * 4)
+    top.yaxis.set_major_formatter(FuncFormatter(usd))
+    top.legend(loc="upper left", ncol=2, fontsize=9, handlelength=1.6, borderaxespad=0.2)
+    midnight_ticks(top, hours)
+    top.set_xticklabels([])
+    label = next(loc["label"] for loc in m["locations"] if loc["key"] == ref)
+    f.note(f.left, f.h - 0.92, f"{label} price, $/MWh, hourly", va="center")
+
+    load = np.array([np.nan if v is None else v / 1000 for v in m["load"]], dtype=float)
+    low = f.axes(0.85, 0.3, 3.35, 0.75)
+    low.plot(x, load, color=INK, linewidth=1.5)
+    low.set_ylim(math.floor(np.nanmin(load) / 10) * 10, math.ceil(np.nanmax(load) / 10) * 10)
+    midnight_ticks(low, hours)
+    f.note(f.left, f.h - 3.17, f"{m['name']} load served, thousand MW, hourly", va="center")
+    return f.fig
+
+
+def draw_elliott(spec, data):
+    f = Frame(spec, height=4.6)
+    panels = []
+    for m in data["markets"]:
+        ref = m["reference"]
+        da, rt = daily_means(m["hours"], m["da"][ref]), daily_means(m["hours"], m["rt"][ref])
+        label = next(loc["label"] for loc in m["locations"] if loc["key"] == ref)
+        panels.append((m["name"], label, da, rt))
+    peak = max(v for _, _, da, rt in panels for _, v in da + rt)
+    top = nice_step(peak * 1.08 / 4) * 4
+    gap = top * 0.07          # two labels closer than this would sit on top of each other
+    width = (f.w - 0.85 - 0.3 - 0.55) / len(panels)
+    for k, (name, label, da, rt) in enumerate(panels):
+        left = 0.85 + k * (width + 0.55)
+        ax = f.axes(left, f.w - left - width, 1.35, 0.95)
+        pos = np.arange(len(rt))
+        ax.bar(pos - 0.21, [v for _, v in da], width=0.38, color=GRAY)
+        ax.bar(pos + 0.21, [v for _, v in rt], width=0.38, color=INK)
+        for i, ((_, d), (_, r)) in enumerate(zip(da, rt)):
+            yd, yr = d + top * 0.015, r + top * 0.015
+            if abs(yd - yr) < gap:
+                if d >= r:
+                    yd = yr + gap
+                else:
+                    yr = yd + gap
+            ax.text(i - 0.21, yd, usd(d), ha="center", va="bottom", fontsize=8, color=INK2)
+            ax.text(i + 0.21, yr, usd(r), ha="center", va="bottom", fontsize=8, color=INK, fontweight="bold")
+        ax.set_xticks(pos)
+        ax.set_xticklabels([day_label(day) for day, _ in rt])
+        ax.xaxis.grid(False)
+        ax.set_ylim(0, top)
+        ax.yaxis.set_major_formatter(FuncFormatter(usd))
+        if k:
+            ax.set_yticklabels([])
+        f.note(left, f.h - 1.13, f"{name}, {label}", va="center", color=INK, fontweight="bold")
+    for x, color, text in ((f.w - 2.35, GRAY, "Day-ahead"), (f.w - 1.2, INK, "Real-time")):
+        f.fig.patches.append(plt.Rectangle((x / f.w, (f.h - 0.7) / f.h), 0.12 / f.w, 0.12 / f.h, color=color,
+                                           transform=f.fig.transFigure))
+        f.note(x + 0.18, f.h - 0.64, text, va="center", color=INK)
+    f.note(f.left, 0.45, "Average price for each day, $/MWh. The day-ahead price for a day is set the morning before.", fontsize=8.5)
+    return f.fig
+
+
 FIGURES: dict[str, dict] = {
     "hero.png": {
         "title": "The highest 5-minute price in any New York zone, each day, 2021 to 2025",
@@ -398,7 +561,23 @@ FIGURES: dict[str, dict] = {
         "sub": "Running total of the daily average gap, day-ahead minus real-time, all zones",
         "source": SRC_BOTH, "draw": draw_premium,
     },
+    "markets_spike_rate.png": {
+        "title": "Texas prices spike most often, and the Midwest's least",
+        "sub": "One spike rule applied to hourly real-time prices in seven U.S. markets",
+        "source": SRC_MARKETS, "draw": draw_markets, "data": "markets/markets.json",
+    },
+    "uri_price_and_load.png": {
+        "title": "Winter Storm Uri: Texas prices sat at the cap for days while load was cut",
+        "sub": "ERCOT, February 10 to 20, 2021",
+        "source": SRC_URI, "draw": draw_uri, "data": "cases/uri.json",
+    },
+    "elliott_day_ahead_by_day.png": {
+        "title": "Winter Storm Elliott: the day-ahead price ran a day behind",
+        "sub": "PJM and New York, December 22 to 26, 2022",
+        "source": SRC_ELLIOTT, "draw": draw_elliott, "data": "cases/elliott.json",
+    },
 }
+REPLAY = "uri_replay.gif"
 
 
 def build(out: Path | None = None, data_dir: Path | None = None, log=print) -> list[Path]:
@@ -411,10 +590,125 @@ def build(out: Path | None = None, data_dir: Path | None = None, log=print) -> l
     written = []
     with plt.rc_context(STYLE):
         for name, spec in FIGURES.items():
-            fig = spec["draw"](spec, home, study)
+            if "data" in spec:
+                fig = spec["draw"](spec, json.loads((data_dir / spec["data"]).read_text(encoding="utf-8")))
+            else:
+                fig = spec["draw"](spec, home, study)
             path = out / name
             fig.savefig(path, dpi=DPI, metadata={"Software": None})
             plt.close(fig)
             written.append(path)
             log(f"figures: {name}")
     return written
+
+
+def build_replay(out: Path | None = None, data_dir: Path | None = None, log=print, step: int = 2) -> Path:
+    """An animated replay of Winter Storm Uri: the map, the reference price and load, one frame per `step` hours."""
+    from PIL import Image
+
+    out = Path(out) if out else config.FIGURES
+    data_dir = Path(data_dir) if data_dir else config.SITE_SRC / "data"
+    case = json.loads((data_dir / "cases" / "uri.json").read_text(encoding="utf-8"))
+    m = case["markets"][0]
+    hours, ref, bins = m["hours"], m["reference"], case["bins"]
+    n = len(hours)
+    width, height = 7.6, 4.3
+    images = []
+    with plt.rc_context(STYLE):
+        fig = plt.figure(figsize=(width, height), dpi=100)
+        fig.text(0.026, 0.955, f"{case['title']} in {m['name']}", fontsize=12.5, fontweight="bold", va="top")
+        stamp = fig.text(0.026, 0.885, "", fontsize=11, va="top", color=INK)
+        fig.text(0.026, 0.03, "Source: ERCOT settlement point prices and hourly load archive.", fontsize=7.5, color=INK2)
+
+        # the map: longitude squeezed by the cosine of the middle latitude, which is close enough at this size
+        lats = [loc["lat"] for loc in m["locations"]]
+        lons = [loc["lon"] for loc in m["locations"]]
+        squeeze = math.cos(math.radians((min(lats) + max(lats)) / 2))
+        chart = fig.add_axes([0.02, 0.2, 0.46, 0.6])
+        for shape in case["shapes"]:
+            for poly in shape["geometry"]["coordinates"]:
+                ring = np.asarray(poly[0], dtype=float)
+                chart.fill(ring[:, 0] * squeeze, ring[:, 1], facecolor="#f3f5f7", edgecolor="#cfd5db", linewidth=0.8)
+        pad = 1.6
+        chart.set_xlim((min(lons) - pad) * squeeze, (max(lons) + pad) * squeeze)
+        chart.set_ylim(min(lats) - pad, max(lats) + pad)
+        chart.set_aspect("equal")
+        chart.axis("off")
+        dots = chart.scatter([lon * squeeze for lon in lons], lats, s=95, c=[PRICE_STEPS[0]] * len(lats),
+                             edgecolors="white", linewidths=1.2, zorder=3)
+
+        # the key: six steps with the edges written between them
+        key = fig.add_axes([0.035, 0.115, 0.42, 0.035])
+        for i, color in enumerate(PRICE_STEPS):
+            key.add_patch(plt.Rectangle((i, 0), 1, 1, color=color, linewidth=0))
+        key.set_xlim(0, len(PRICE_STEPS))
+        key.set_ylim(0, 1)
+        key.set_yticks([])
+        key.set_xticks(range(1, len(PRICE_STEPS)))
+        key.set_xticklabels([usd(b) for b in bins], fontsize=8)
+        key.grid(False)
+        for side in key.spines.values():
+            side.set_visible(False)
+        fig.text(0.035, 0.165, "Real-time price, $/MWh", fontsize=8.5, color=INK2)
+
+        x = np.arange(n) + 0.5
+        rt = np.array([np.nan if v is None else v for v in m["rt"][ref]], dtype=float)
+        da = np.array([np.nan if v is None else v for v in m["da"][ref]], dtype=float)
+        load = np.array([np.nan if v is None else v / 1000 for v in m["load"]], dtype=float)
+        label = next(loc["label"] for loc in m["locations"] if loc["key"] == ref)
+        price = fig.add_axes([0.585, 0.5, 0.39, 0.3])
+        price.step(np.arange(n), da, where="post", color=BLUE, linewidth=1.1)
+        price.plot(x, rt, color=INK, linewidth=1.4)
+        price.set_ylim(min(0, np.nanmin(rt)), nice_step(np.nanmax(rt) / 4) * 4)
+        price.yaxis.set_major_formatter(FuncFormatter(usd))
+        midnight_ticks(price, hours, every=3)
+        price.set_xticklabels([])
+        fig.text(0.585, 0.835, f"{label}, $/MWh", fontsize=8.5, color=INK2)
+        fig.text(0.975, 0.835, "real-time", fontsize=8.5, color=INK, ha="right")
+        fig.text(0.865, 0.835, "day-ahead", fontsize=8.5, color=BLUE, ha="right")
+        demand = fig.add_axes([0.585, 0.13, 0.39, 0.24])
+        demand.plot(x, load, color=INK, linewidth=1.4)
+        demand.set_ylim(math.floor(np.nanmin(load) / 10) * 10, math.ceil(np.nanmax(load) / 10) * 10)
+        midnight_ticks(demand, hours, every=3)
+        fig.text(0.585, 0.4, f"{m['name']} load served, thousand MW", fontsize=8.5, color=INK2)
+        cursors = [ax.axvline(0, color=ORANGE, linewidth=1.4) for ax in (price, demand)]
+
+        for i in range(0, n, step):
+            stamp.set_text(clock_label(hours[i], m["clock"]))
+            dots.set_facecolors([PRICE_STEPS[0] if m["rt"][loc["key"]][i] is None
+                                 else step_color(m["rt"][loc["key"]][i], bins, PRICE_STEPS) for loc in m["locations"]])
+            for cursor in cursors:
+                cursor.set_xdata([i + 0.5, i + 0.5])
+            fig.canvas.draw()
+            images.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("RGB"))
+        plt.close(fig)
+
+    # One palette for every frame, taken from three frames side by side, so colors do not shimmer.
+    picks = [images[0], images[len(images) // 2], images[-1]]
+    sheet = Image.new("RGB", (picks[0].width * len(picks), picks[0].height))
+    for k, im in enumerate(picks):
+        sheet.paste(im, (k * im.width, 0))
+    palette = sheet.quantize(colors=64, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    # Median cut averages the page white with the pale grays next to it. Put the lightest entry back to white.
+    colors = palette.getpalette()[:64 * 3]
+    lightest = max(range(64), key=lambda k: sum(colors[3 * k:3 * k + 3]))
+    colors[3 * lightest:3 * lightest + 3] = [255, 255, 255]
+    table = np.asarray(colors, dtype=np.int32).reshape(-1, 3)
+
+    def to_palette(image):
+        """Exact nearest palette color for every pixel. Pillow's own mapping is approximate near white."""
+        pixels = np.asarray(image, dtype=np.uint8).reshape(-1, 3).astype(np.int32)
+        packed, where = np.unique((pixels[:, 0] << 16) | (pixels[:, 1] << 8) | pixels[:, 2], return_inverse=True)
+        seen = np.stack([packed >> 16, (packed >> 8) & 255, packed & 255], axis=1)
+        nearest = ((seen[:, None, :] - table[None, :, :]) ** 2).sum(axis=2).argmin(axis=1)
+        frame = Image.fromarray(nearest.astype(np.uint8)[where.reshape(-1)].reshape(image.height, image.width), mode="P")
+        frame.putpalette(colors)
+        return frame
+
+    frames = [to_palette(im) for im in images]
+    out.mkdir(parents=True, exist_ok=True)
+    path = out / REPLAY
+    frames[0].save(path, save_all=True, append_images=frames[1:], duration=[110] * (len(frames) - 1) + [1800], loop=0,
+                   optimize=False)
+    log(f"figures: {REPLAY}, {len(frames)} frames")
+    return path

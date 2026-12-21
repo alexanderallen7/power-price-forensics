@@ -50,7 +50,52 @@ def data_dir(tmp_path):
     out.mkdir(parents=True)
     (out / "home.json").write_text(json.dumps(home))
     (out / "study.json").write_text(json.dumps(study))
+    write_phase2(tmp_path / "data", rng)
     return tmp_path / "data"
+
+
+SQUARE = [{"type": "Feature", "properties": {"name": "Somewhere"},
+           "geometry": {"type": "MultiPolygon", "coordinates": [[[[-106, 26], [-93, 26], [-93, 36], [-106, 36], [-106, 26]]]]}}]
+
+
+def made_up_case(key, title, markets, days, rng, bins):
+    """A storm payload in the shape sitedata.cases writes: hourly prices that jump for the middle third."""
+    hours = [f"2021-02-{10 + h // 24:02d}T{h % 24:02d}:00" for h in range(days * 24)]
+    n = len(hours)
+    storm = (np.arange(n) > n // 3) & (np.arange(n) < 2 * n // 3)
+    out = []
+    for name, zones in markets:
+        rt = {z: np.where(storm, 3000.0, 30.0) + rng.uniform(0, 5, n) for z in zones}
+        out.append({
+            "key": name.lower(), "name": name, "region": "Somewhere", "clock": "Central", "reference": zones[0],
+            "locations": [{"key": z, "label": z.title(), "kind": "hub", "lat": 28 + 2 * i, "lon": -104 + 3 * i}
+                          for i, z in enumerate(zones)],
+            "hours": hours, "rt": {z: v.round(2).tolist() for z, v in rt.items()},
+            "da": {z: np.roll(v, 24).round(2).tolist() for z, v in rt.items()},
+            "load": (50000 + 8000 * np.sin(np.arange(n) / 4)).round().tolist(),
+            "fine": {"minutes": 60, "series": {}},
+        })
+    return {"key": key, "title": title, "start": "2021-02-10", "end": f"2021-02-{9 + days}", "cap": None, "bins": bins,
+            "shapes": SQUARE, "markets": out, "temps": {"hours": hours, "cities": []}}
+
+
+def write_phase2(data_dir, rng):
+    keys = ["nyiso", "ercot", "pjm", "miso", "spp", "caiso", "isone"]
+    rates = {k: float(r) for k, r in zip(keys, [9.9, 19.0, 6.6, 6.4, 11.6, 7.4, 10.9])}
+    markets = {
+        "window": {"start": "2021-01-01", "end": "2022-06-30"}, "years": [2021, 2022],
+        "markets": [{"key": k, "name": k.upper(), "region": "", "clock": "", "reference": "", "reference_label": ""} for k in keys],
+        "market": [{"market": k, "spike_rate": rates[k]} for k in keys],
+        "market_year": [{"market": k, "year": y, "spike_rate": rates[k] * f} for k in keys for y, f in ((2021, 0.6), (2022, 1.4))],
+    }
+    (data_dir / "markets").mkdir(parents=True)
+    (data_dir / "markets" / "markets.json").write_text(json.dumps(markets))
+    (data_dir / "cases").mkdir(parents=True)
+    uri = made_up_case("uri", "Winter Storm Uri", [("ERCOT", ["north", "south", "west"])], 3, rng, [50, 200, 1000, 5000, 8900])
+    elliott = made_up_case("elliott", "Winter Storm Elliott", [("PJM", ["western"]), ("NYISO", ["hudson"])], 3, rng,
+                           [50, 200, 500, 1000, 2000])
+    (data_dir / "cases" / "uri.json").write_text(json.dumps(uri))
+    (data_dir / "cases" / "elliott.json").write_text(json.dumps(elliott))
 
 
 def test_build_writes_every_named_figure_as_a_png(data_dir, tmp_path):
@@ -77,4 +122,29 @@ def test_same_data_gives_identical_figures(data_dir, tmp_path):
 
 
 def test_every_figure_carries_a_source_line():
-    assert all("NYISO" in spec["source"] for spec in figures.FIGURES.values())
+    assert all(spec["source"].startswith("Source") for spec in figures.FIGURES.values())
+
+
+def test_phase_two_figures_are_in_the_set():
+    assert {"markets_spike_rate.png", "uri_price_and_load.png", "elliott_day_ahead_by_day.png"} <= set(figures.FIGURES)
+
+
+def test_daily_means_group_hours_by_calendar_day():
+    hours = ["2021-02-10T22:00", "2021-02-10T23:00", "2021-02-11T00:00", "2021-02-11T01:00"]
+    assert figures.daily_means(hours, [10.0, 30.0, None, 50.0]) == [("2021-02-10", 20.0), ("2021-02-11", 50.0)]
+
+
+def test_replay_is_a_short_looping_gif_that_fits_in_a_readme(data_dir, tmp_path):
+    from PIL import Image
+    path = figures.build_replay(out=tmp_path / "figures", data_dir=data_dir, log=lambda *_: None)
+    assert path.name == "uri_replay.gif" and path.read_bytes().startswith(b"GIF89a")
+    with Image.open(path) as im:
+        assert im.n_frames == 36                      # 72 made-up hours, one frame for every two
+        assert 600 <= im.width <= 900 and im.info.get("loop") == 0
+    assert path.stat().st_size < 3_000_000
+
+
+def test_same_data_gives_an_identical_replay(data_dir, tmp_path):
+    one = figures.build_replay(out=tmp_path / "one", data_dir=data_dir, log=lambda *_: None)
+    two = figures.build_replay(out=tmp_path / "two", data_dir=data_dir, log=lambda *_: None)
+    assert one.read_bytes() == two.read_bytes()
