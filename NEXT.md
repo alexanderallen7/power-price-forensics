@@ -1,6 +1,6 @@
 # Where this stands
 
-Phase 1 (the New York study) and Phase 2 (seven markets and two storm case studies) were finished on 2026-12-21. Phase 3 was started the same day and is part-way: the rules, inputs, models, scoring code and trading engine are written and tested, and no forecast has been scored yet. Phase 4 has not been started. Nothing has been pushed.
+Phase 1 (the New York study), Phase 2 (seven markets and two storm case studies) and Phase 3 (the forecasting model and the paper trading test) were finished on 2026-12-21. Phase 4, the daily update, has not been started. Nothing has been pushed.
 
 ## What Phase 1 delivered
 
@@ -26,7 +26,19 @@ Phase 1 (the New York study) and Phase 2 (seven markets and two storm case studi
 
 `python -m ppf phase2` reruns Phase 2 from the stored data. `python -m ppf all` downloads anything missing first and runs both phases.
 
-The plan's amendment log has eight entries. Two were made after seeing results: the load forecast error baseline in Phase 1, and two descriptive spread numbers in Phase 2. One changes only how numbers are printed.
+## What Phase 3 delivered
+
+- `docs/plan.md`: the seven bidding deadlines rechecked and every open detail of Q8 to Q10 fixed before a model was fit.
+- `src/ppf/features.py`: model inputs that each carry the time they became public, with a check that refuses anything public at or after a market's deadline.
+- `src/ppf/model.py`: walk-forward LightGBM models, refit every three months. A prices model for all seven markets and a fuller one for New York. `python -m ppf model` stores forecasts under `data/derived/` and skips any market whose stored forecasts are current.
+- `src/ppf/scores.py` and `src/ppf/benchmark.py`: Q9. The model did not pass its test in any market. Its error was higher than the day-ahead price's in all seven, by more than chance in six.
+- `src/ppf/backtest.py`: Q10. The planned rule lost its whole bankroll in August 2023 and finished below 995 of 1,000 shuffled runs. A flat-size run, added after that result, also lost.
+- Site pages "Forecast model" and "Trading test", two more figures, and the README, home page, methods page and primer updated.
+- Checks made on the result: three days of the trading run recomputed by hand, and a test that day-ahead and real-time prices share a clock in every market.
+
+`python -m ppf phase3` reruns Phase 3 from the stored data. The first run fits every model and takes more than an hour on a 20-thread desktop. PJM is the longest at roughly 40 minutes.
+
+The plan's amendment log has fifteen entries. Four were made after seeing results: the load forecast error baseline in Phase 1, two descriptive spread numbers in Phase 2, and in Phase 3 the model's three descriptive checks and the flat-size trading run. One changes only how numbers are printed.
 
 ## Open items from Phase 2
 
@@ -43,42 +55,25 @@ The plan's amendment log has eight entries. Two were made after seeing results: 
 - The CI workflow has never run. It was written and checked by hand, and the same commands pass locally.
 - `site/data/` is committed and is about 29 MB, most of it the spike explorer's per-day files.
 
-## Phase 3: where it stopped (2026-12-21)
+## Open items from Phase 3
 
-Done and committed:
+1. **The planned sizing rule is the weak part of Q10.** The caps allow up to 8,400 megawatt-hours a day against a $100,000 bankroll, so both the real run and most shuffled runs went broke. The result is reported as planned. A second preregistered test with caps tied to the bankroll would need new data to mean anything, since every setting would now be chosen after seeing 2022 to 2025.
+2. **Six markets' models see only prices and the calendar.** Load, load forecasts and weather for the other six markets are not in the store. Adding them is the most direct way to give the model a fair second try, and it would be a new test on the same period, so it should be logged as exploratory.
+3. **The model's test period ends June 22, 2025 for the five EIA markets**, for the same reason the comparison does.
+4. **CAISO's evening hours are the one place the forecast tracked the gap.** That was seen after the results and is written up as unconfirmed.
 
-- `docs/plan.md`: the seven bidding deadlines rechecked (MISO corrected to Eastern prevailing time) and every open detail of Q8 to Q10 fixed before any model was fit. Two later log entries, both made before any forecast existed: the median-based error as one more reported number, and refits every three months in place of every month, for run time.
-- `src/ppf/features.py`: model inputs that each carry the time they became public, with a check that refuses anything public after the market's deadline. 38 tests.
-- `src/ppf/model.py`: walk-forward LightGBM models (price, mean premium and seven quantiles, three event probabilities). 15 tests. LightGBM is pinned to 4.6.0 because 4.7.0 crashes on this machine.
-- `src/ppf/scores.py` and `src/ppf/benchmark.py`: scoring rules, trailing benchmarks, the Diebold-Mariano test, the decision rule and the numbers to register. 17 and 11 tests.
-- `src/ppf/backtest.py`: the paper trading engine and the shuffle test. 23 tests. It has no `run(res)` yet.
+## Phase 4: where to start
 
-In the working tree and not committed:
-
-- `src/ppf/cli.py` and `tests/test_cli.py`: the `model`, `benchmark` and `backtest` commands and a `phase3` sequence. `test_readme_lists_every_command` fails until `docs/README.template.md` lists the new commands, and the `backtest` command fails until `backtest.run` exists.
-
-Running when the session ended:
-
-- Six background fits covering all seven markets, writing `data/derived/pred_<market>_<variant>.parquet` and logs under `data/logs/`. If they were cut off, `python -m ppf model` refits only the markets whose stored forecasts are missing or out of date. PJM is the longest at roughly 40 minutes.
-
-Next, in order:
-
-1. Check that all eight forecast files exist: `pred_nyiso_full` and `pred_<market>_prices` for each of the seven markets.
-2. Run `python -m ppf benchmark`. Nothing has been scored. If the model's error comes out more than 10% under the day-ahead price's, treat it as a bug and check timestamps and look-ahead first.
-3. Write `backtest.run(res)`, test first: build the book from each market's headline forecasts, run the rules, the two cost checks and 1,000 shuffles, and register the `trading.*` numbers. A Sharpe ratio above 3 gets the same audit.
-4. Site data, the Model and Trading pages, two figures, the README template and the methods page.
-5. Run the whole test suite. It has not been run since Phase 3 began. It had 330 passing tests at the end of Phase 2.
-
-## Phase 3: the starting notes, kept for reference
-
-1. Read `docs/plan.md` section 6 (Q8 to Q10). The forecast targets, the information cutoff for each market, the benchmark and every trading rule are already fixed there. Amend the plan before running anything if a rule has to change, and log it.
-2. Build the feature table with a hard rule that every input carries the time it became available, and a test that fails if any feature for operating day D was published after that market's day-ahead deadline on D-1.
-3. Start with New York, where load, load forecast, fuel mix and temperature are already stored. The other markets have prices and little else, so decide and log which inputs each one gets before modeling.
-4. Benchmark against the day-ahead price walk-forward (log loss, Brier score, calibration, pinball loss).
-5. Run the virtual trading test only after the model is frozen, and run the same code on shuffled data. A profitable result is a bug until timestamps and look-ahead have been checked.
+1. Read `docs/plan.md` for what the daily update has to produce and the "Yesterday on the grid" page.
+2. Confirm a daily source for each market before building on it. EIA's portal is frozen, so the update has to read each operator's own files. NYISO's daily CSVs are already handled by the Phase 1 ingest. PJM needs the free key described under Phase 2's open items. The other five are not checked yet.
+3. Write `.github/workflows/daily-refresh.yml`: fetch yesterday, rebuild the tables that changed, rerun the number check, build the site and deploy. Any key goes in a GitHub Actions secret and is read from the environment.
+4. Decide whether the daily run refits models. Refitting is too slow for a daily job. Scoring yesterday's stored forecast against yesterday's prices is cheap.
+5. `data/` is not committed, so the workflow needs the history it reads from somewhere. `site/data/` is committed and small. Work out what the daily job needs before choosing between a cache, a release asset and a slimmer history file.
 
 ## Things worth knowing
 
+- LightGBM is pinned to 4.6.0. Version 4.7.0 crashes with an access violation on this Windows machine.
+- `python -m ppf benchmark` takes about a minute and `python -m ppf backtest` about two, most of it the 2,000 shuffled runs.
 - NYISO's load forecast file dated day D is posted on the morning of D-1, after the 5 a.m. day-ahead deadline. The model has to use the file dated D-1 to stay clear of look-ahead.
 - EIA's bulk CSV server refuses requests that carry a browser-style user agent, so that source is fetched with none.
 - EIA's ERCOT load file has no rows for February 10 through 18, 2021. Uri load comes from ERCOT's own archive.
