@@ -1,8 +1,9 @@
 """Walk-forward models of the real-time price and the real-time premium (docs/plan.md, Q8).
 
-The premium is real-time minus day-ahead for one location and hour. Each test month is predicted
-by models trained only on operating days up to two days before the month starts. One model per
-market and target is fit on all of that market's locations, with the location as an input.
+The premium is real-time minus day-ahead for one location and hour. The test period is cut into
+three-month blocks, and each block is predicted by models trained only on operating days up to two
+days before the block starts. One model per market and target is fit on all of that market's
+locations, with the location as an input.
 """
 from __future__ import annotations
 
@@ -33,6 +34,7 @@ PARAMS = {
 }
 FIRST_TEST = pd.Timestamp("2022-01-01")
 TRAIN_GAP_DAYS = 2
+REFIT_MONTHS = 3
 VARIANTS = {"prices": features.PRICE_FEATURES, "full": features.PRICE_FEATURES + features.FULL_FEATURES}
 HEADLINE = {m: "full" if m == "nyiso" else "prices" for m in markets.ORDER}
 TARGETS = ["da", "rt", "prem"]
@@ -66,14 +68,17 @@ def add_targets(X: pd.DataFrame, hourly: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
-def splits(days: pd.DatetimeIndex, first: pd.Timestamp = FIRST_TEST):
-    """Each test month with the rows it is trained on and the rows it predicts."""
+def splits(days: pd.DatetimeIndex, first: pd.Timestamp = FIRST_TEST, refit_months: int = REFIT_MONTHS):
+    """Each block of test months with the rows it is trained on and the rows it predicts."""
     days = pd.DatetimeIndex(days)
-    months = sorted(set(days[days >= first].to_period("M").to_timestamp()))
-    for month in months:
-        train = np.asarray(days <= month - pd.Timedelta(days=TRAIN_GAP_DAYS))
-        test = np.asarray((days >= month) & (days < month + pd.offsets.MonthBegin(1)))
-        yield month, train, test
+    start, last = pd.Timestamp(first), days.max()
+    while start <= last:
+        end = start + pd.DateOffset(months=refit_months)
+        train = np.asarray(days <= start - pd.Timedelta(days=TRAIN_GAP_DAYS))
+        test = np.asarray((days >= start) & (days < end))
+        if test.any():
+            yield start, train, test
+        start = end
 
 
 def _settings(params: dict) -> dict:
@@ -112,14 +117,14 @@ def predict_month(X: pd.DataFrame, y: pd.DataFrame, X_new: pd.DataFrame, params:
 
 
 def walk_forward(table: pd.DataFrame, names: list[str], params: dict = PARAMS,
-                 first: pd.Timestamp = FIRST_TEST, log=None) -> pd.DataFrame:
-    """Predictions for every row from `first` on, each month from models that had not seen it."""
+                 first: pd.Timestamp = FIRST_TEST, log=None, refit_months: int = REFIT_MONTHS) -> pd.DataFrame:
+    """Predictions for every row from `first` on, each block from models that had not seen it."""
     table = table.reset_index(drop=True)
     days = pd.DatetimeIndex(table["local_date"])
     X = table[list(names)].copy()
     X["loc"] = pd.Categorical(table["zone"].astype(str), categories=sorted(table["zone"].astype(str).unique()))
     out = []
-    for month, train, test in splits(days, first):
+    for month, train, test in splits(days, first, refit_months):
         preds = predict_month(X[train], table.loc[train, TARGETS], X[test], params)
         out.append(pd.concat([table.loc[test, features.KEYS + TARGETS], preds], axis=1))
         if log:
@@ -133,7 +138,8 @@ def fingerprint(table: pd.DataFrame, names: list[str], params: dict) -> str:
     cols["zone"] = cols["zone"].astype(str)
     settings = {k: v for k, v in params.items() if k not in ("n_jobs", "verbose")}
     h = hashlib.sha256()
-    h.update(json.dumps([list(names), settings, lgb.__version__, str(FIRST_TEST.date()), TRAIN_GAP_DAYS],
+    h.update(json.dumps([list(names), settings, lgb.__version__, str(FIRST_TEST.date()), TRAIN_GAP_DAYS,
+                         REFIT_MONTHS],
                         sort_keys=True).encode())
     h.update(pd.util.hash_pandas_object(cols, index=False).to_numpy().tobytes())
     return h.hexdigest()
@@ -189,11 +195,12 @@ def load(market: str, variant: str | None = None) -> pd.DataFrame:
     return store.read_table(pred_name(market, variant or HEADLINE[market]))
 
 
-def run(only: list[str] | None = None, force: bool = False, log=print) -> None:
+def run(only: list[str] | None = None, force: bool = False, log=print, variant: str | None = None) -> None:
     """Fit and store predictions for every market, skipping any whose inputs have not changed."""
     panel = store.read_table("markets_hourly")
+    wanted = variant
     for market in only or markets.ORDER:
-        for variant in variants(market):
+        for variant in [v for v in variants(market) if wanted in (None, v)]:
             name = pred_name(market, variant)
             tab = table(market, variant, panel)
             mark = fingerprint(tab, VARIANTS[variant], PARAMS)

@@ -26,7 +26,7 @@ def table_from(frame: pd.DataFrame, market: str = "pjm") -> pd.DataFrame:
 def made_up():
     frame = synth.hourly("pjm", "2022-01-01", 150, premium=planted)
     table = table_from(frame)
-    preds = model.walk_forward(table, features.PRICE_FEATURES, FAST, first=FIRST)
+    preds = model.walk_forward(table, features.PRICE_FEATURES, FAST, first=FIRST, refit_months=1)
     return frame, table, preds
 
 
@@ -53,7 +53,7 @@ def test_targets_are_real_time_and_the_premium_over_day_ahead():
 
 def test_training_stops_two_days_before_the_test_month():
     days = pd.DatetimeIndex(pd.date_range("2021-01-01", "2022-03-20", freq="D").repeat(3))
-    got = list(model.splits(days, first=pd.Timestamp("2022-01-01")))
+    got = list(model.splits(days, first=pd.Timestamp("2022-01-01"), refit_months=1))
     assert [m for m, _, _ in got] == list(pd.to_datetime(["2022-01-01", "2022-02-01", "2022-03-01"]))
     for month, train, test in got:
         assert days[train].max() == month - pd.Timedelta(days=2)
@@ -62,6 +62,20 @@ def test_training_stops_two_days_before_the_test_month():
         assert not (train & test).any()
     # the last month is a part month and is still predicted
     assert days[got[-1][2]].max() == pd.Timestamp("2022-03-20")
+
+
+def test_models_are_refit_each_quarter_by_default():
+    assert model.REFIT_MONTHS == 3
+    days = pd.DatetimeIndex(pd.date_range("2021-01-01", "2022-08-10", freq="D"))
+    got = list(model.splits(days, first=pd.Timestamp("2022-01-01")))
+    assert [m for m, _, _ in got] == list(pd.to_datetime(["2022-01-01", "2022-04-01", "2022-07-01"]))
+    for start, train, test in got:
+        assert days[train].max() == start - pd.Timedelta(days=2)
+        assert days[test].min() == start
+    assert days[got[0][2]].max() == pd.Timestamp("2022-03-31")
+    assert days[got[-1][2]].max() == pd.Timestamp("2022-08-10")      # a part quarter is still predicted
+    covered = np.sum([test for _, _, test in got], axis=0)
+    assert (covered[days >= "2022-01-01"] == 1).all() and (covered[days < "2022-01-01"] == 0).all()
 
 
 def test_every_test_day_is_predicted_once(made_up):
@@ -108,7 +122,7 @@ def test_price_forecast_tracks_the_daily_shape(made_up):
 
 def test_same_input_gives_the_same_predictions(made_up):
     _, table, preds = made_up
-    again = model.walk_forward(table, features.PRICE_FEATURES, FAST, first=FIRST)
+    again = model.walk_forward(table, features.PRICE_FEATURES, FAST, first=FIRST, refit_months=1)
     pd.testing.assert_frame_equal(preds, again, check_exact=True)
 
 
@@ -121,7 +135,7 @@ def test_outcomes_from_the_test_month_on_cannot_change_its_forecast(made_up):
     rng = np.random.default_rng(5)
     changed.loc[late, "rt"] = rng.normal(500, 300, int(late.sum()))
     changed["prem"] = changed["rt"] - changed["da"]
-    again = model.walk_forward(changed, features.PRICE_FEATURES, FAST, first=FIRST)
+    again = model.walk_forward(changed, features.PRICE_FEATURES, FAST, first=FIRST, refit_months=1)
     first_month = preds["local_date"] < FIRST + pd.offsets.MonthBegin(1)
     pd.testing.assert_frame_equal(preds.loc[first_month, model.PRED_COLUMNS],
                                   again.loc[first_month, model.PRED_COLUMNS], check_exact=True)
@@ -133,7 +147,7 @@ def test_rows_without_an_outcome_are_predicted_but_not_trained_on():
     frame = synth.hourly("pjm", "2022-01-01", 130, premium=planted)
     frame.loc[frame["local_date"] == "2022-04-10", "rt"] = np.nan
     table = table_from(frame)
-    preds = model.walk_forward(table, features.PRICE_FEATURES, FAST, first=FIRST)
+    preds = model.walk_forward(table, features.PRICE_FEATURES, FAST, first=FIRST, refit_months=1)
     gap = preds[preds["local_date"] == "2022-04-10"]
     assert len(gap) == 48 and gap["prem"].isna().all()
     assert gap[model.PRED_COLUMNS].notna().all().all()
@@ -152,8 +166,8 @@ def test_full_model_uses_the_extra_inputs():
     frame["rt"] = (frame["da"] + 0.05 * frame["local_date"].map(shift) + rng.normal(0, 4, len(frame))).round(2)
     X, _ = features.build("nyiso", frame, extras=extras, forecasts=files)
     table = model.add_targets(X, frame)
-    full = model.walk_forward(table, model.VARIANTS["full"], FAST, first=FIRST)
-    prices = model.walk_forward(table, model.VARIANTS["prices"], FAST, first=FIRST)
+    full = model.walk_forward(table, model.VARIANTS["full"], FAST, first=FIRST, refit_months=1)
+    prices = model.walk_forward(table, model.VARIANTS["prices"], FAST, first=FIRST, refit_months=1)
     err_full = (full["prem"] - full["prem_mean"]).abs().mean()
     err_prices = (prices["prem"] - prices["prem_mean"]).abs().mean()
     assert err_full < 0.7 * err_prices

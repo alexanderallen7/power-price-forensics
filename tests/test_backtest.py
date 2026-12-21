@@ -258,7 +258,7 @@ FIRST = pd.Timestamp("2022-04-01")
 def pipeline(premium, days=210, seed=0):
     frame = synth.hourly("pjm", "2022-01-01", days, seed=seed, premium=premium)
     X, _ = features.build("pjm", frame)
-    preds = model.walk_forward(model.add_targets(X, frame), features.PRICE_FEATURES, FAST, first=FIRST)
+    preds = model.walk_forward(model.add_targets(X, frame), features.PRICE_FEATURES, FAST, first=FIRST, refit_months=1)
     frame["prem"] = frame["rt"] - frame["da"]
     book = backtest.make_book({"pjm": preds}, {"pjm": frame}, RULES)
     return book, backtest.simulate(book)
@@ -290,7 +290,7 @@ def test_pipeline_finds_a_premium_that_can_be_predicted():
     early = frame["local_hour"] < 8
     frame.loc[early, "rt"] = (frame.loc[early, "da"] + hint[early] + np.random.default_rng(1).normal(0, 2, int(early.sum()))).round(2)
     X, _ = features.build("pjm", frame)
-    preds = model.walk_forward(model.add_targets(X, frame), features.PRICE_FEATURES, FAST, first=FIRST)
+    preds = model.walk_forward(model.add_targets(X, frame), features.PRICE_FEATURES, FAST, first=FIRST, refit_months=1)
     frame["prem"] = frame["rt"] - frame["da"]
     book = backtest.make_book({"pjm": preds}, {"pjm": frame}, RULES)
     s = backtest.summary(book, backtest.simulate(book))

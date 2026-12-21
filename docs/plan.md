@@ -441,9 +441,11 @@ values itself, and nothing is filled.
 **Test months.** 2022-01 through 2025-12 for New York and ERCOT. 2022-01 through June 22, 2025 for
 the other five, where EIA's files end.
 
-**Training cut.** A model that predicts a month is trained on operating days up to two days before
-the month starts. The last day before the month is left out because its real-time prices are not
-known when the first forecast of the month is made.
+**Training cut.** The test period is cut into three-month blocks starting in January 2022. The
+models that predict a block are trained on operating days up to two days before the block starts.
+The last day before the block is left out because its real-time prices are not known when the
+block's first forecast is made. The inputs to each day's forecast still update every day. Only the
+fitted models wait three months.
 
 **Models.** One model per market and target, pooled across that market's locations with the
 location as a categorical input.
@@ -588,3 +590,4 @@ Fixed on 2026-12-21, before any backtest ran:
 | 2026-12-21 | Q8 | Publication times for each input, the feature list, the prices model for six markets and the full model for New York, test months by market, the two-day training cut, M-price cut to mean and median, LightGBM pinned to 4.6.0 with deterministic settings. | The plan left the feature list general and the other six markets have no load or weather in the store. The training cut closes a one-day look-ahead the plan's wording allowed. The M-price cut saves run time on output Q9 never scores. | Before any model was fit. |
 | 2026-12-21 | Q9, Q10 | Details the plan left open: pooled scoring by day, a two-sided test, the trailing benchmark windows, the bootstrap, one shared bankroll, the variance window, the Sharpe and drawdown definitions, how a day's signal is shuffled. | Needed to write the code. Chosen with no forecast or backtest result in hand. | Before any model was fit. |
 | 2026-12-21 | Q9 | One more number reported outside the decision rule: the MAE of day-ahead plus the predicted median premium. | The rule was written around the predicted mean, and the mean is not the forecast that minimizes absolute error. | Before any forecast was scored. The models were still being fit. |
+| 2026-12-21 | Q8 | Models are refit every three months, not every month. | Run time. Each refit is 13 models per market. Fitting monthly, PJM reached its ninth test month of 42 in 14 minutes with its fits getting slower as the training data grew, which put one full run at about two hours on a 20-thread desktop. Quarterly refits cut that by two thirds. A model up to three months old can only hurt the forecasts, so the change does not favor the model. | After the monthly fits were started and stopped part-way. None of them had finished a market, so no forecast had been stored, scored or looked at. |
