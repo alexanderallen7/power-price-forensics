@@ -112,14 +112,14 @@ def find_energy_disagreement(df: pd.DataFrame, tolerance: float = config.ENERGY_
     implied = df["lbmp"] - df["losses"] - df["congestion"]
     g = implied.groupby(df["ts_utc"])
     spread = (g.max() - g.min()).rename("spread")
-    return spread[spread > tolerance].reset_index()
+    return spread[spread > tolerance + 1e-6].reset_index()
 
 
 def compare_hourly(five_min: pd.DataFrame, hourly: pd.DataFrame,
                    tolerance: float = config.HOURLY_RECON_TOLERANCE) -> pd.DataFrame:
     """Hours where the plain mean of on-grid 5-minute prices is far from the published hourly price."""
     mine = (five_min.assign(hour=five_min["ts_utc"].dt.floor("h"))
-            .groupby(["zone", "hour"])["lbmp"].agg(["mean", "size"])
+            .groupby(["zone", "hour"], observed=True)["lbmp"].agg(["mean", "size"])
             .rename(columns={"mean": "mean_5min", "size": "n_5min"}))
     theirs = hourly.rename(columns={"ts_utc": "hour", "lbmp": "published"}).set_index(["zone", "hour"])["published"]
     both = mine.join(theirs, how="inner")

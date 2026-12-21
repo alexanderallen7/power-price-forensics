@@ -15,8 +15,34 @@ def cmd_ingest(args) -> None:
                          first_month=config.WARMUP_START.month)
 
 
+def cmd_panel(args) -> None:
+    from . import nyiso_study
+    from .results import Results
+    res = Results.load()
+    nyiso_study.build(res)
+    res.save()
+
+
+def cmd_nyiso(args) -> None:
+    from . import nyiso_study
+    from .results import Results
+    res = Results.load()
+    nyiso_study.analyze(res)
+    res.save()
+
+
+def cmd_results(args) -> None:
+    from .results import Results
+    res = Results.load()
+    path = res.write_markdown()
+    print(f"{len(res.entries)} numbers written to {path.name}")
+
+
 COMMANDS = {
     "ingest": (cmd_ingest, "download and parse source data (cached)"),
+    "panel": (cmd_panel, "build the NYISO analysis tables and the data quality log"),
+    "nyiso": (cmd_nyiso, "run the NYISO study (Q1 to Q4) and register its numbers"),
+    "results": (cmd_results, "write RESULTS.md from the registry"),
 }
 
 

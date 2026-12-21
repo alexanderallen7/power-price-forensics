@@ -1,0 +1,2318 @@
+{
+ "nyiso.data.partitions": {
+  "note": "Parquet partitions",
+  "source": "ppf.nyiso_study.q5",
+  "text": "366",
+  "value": 366
+ },
+ "nyiso.data.raw_files": {
+  "note": "source files downloaded and checksummed",
+  "source": "ppf.nyiso_study.q5",
+  "text": "432",
+  "value": 432
+ },
+ "nyiso.data.revisions": {
+  "note": "source files whose content changed between downloads",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.data.rows": {
+  "note": "rows in the NYISO store, six datasets, Dec 2020 to Dec 2025",
+  "source": "ppf.nyiso_study.q5",
+  "text": "17,050,478",
+  "value": 17050478
+ },
+ "nyiso.data.rows_millions": {
+  "note": "the same in millions",
+  "source": "ppf.nyiso_study.q5",
+  "text": "17.1",
+  "value": 17.050478
+ },
+ "nyiso.q1.bottom_zone": {
+  "note": "zone with the fewest spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "Genesee",
+  "value": "Genesee"
+ },
+ "nyiso.q1.evening_hours_share": {
+  "note": "those five hours as a share of the day",
+  "source": "ppf.nyiso_study.q1",
+  "text": "21%",
+  "value": 0.20833333333333334
+ },
+ "nyiso.q1.evening_share": {
+  "note": "share of spikes from 4 p.m. to 9 p.m.",
+  "source": "ppf.nyiso_study.q1",
+  "text": "48%",
+  "value": 0.47957400409266754
+ },
+ "nyiso.q1.event_longest_hours": {
+  "note": "longest event: Capital, starting 2022-12-23 12:35 local",
+  "source": "ppf.nyiso_study.q1",
+  "text": "48.6",
+  "value": 48.583333333333336
+ },
+ "nyiso.q1.event_longest_when": {
+  "note": "local start date of the longest event",
+  "source": "ppf.nyiso_study.q1",
+  "text": "December 23, 2022",
+  "value": "2022-12-23"
+ },
+ "nyiso.q1.event_longest_zone": {
+  "note": "zone of the longest event",
+  "source": "ppf.nyiso_study.q1",
+  "text": "Capital",
+  "value": "Capital"
+ },
+ "nyiso.q1.event_median_min": {
+  "note": "median event length in minutes",
+  "source": "ppf.nyiso_study.q1",
+  "text": "10",
+  "value": 10.0
+ },
+ "nyiso.q1.event_p90_min": {
+  "note": "90th percentile event length in minutes",
+  "source": "ppf.nyiso_study.q1",
+  "text": "45",
+  "value": 45.0
+ },
+ "nyiso.q1.event_share_le15": {
+  "note": "share of events lasting 15 minutes or less",
+  "source": "ppf.nyiso_study.q1",
+  "text": "73%",
+  "value": 0.7274318579644912
+ },
+ "nyiso.q1.event_share_single": {
+  "note": "share of events that are a single 5-minute interval",
+  "source": "ppf.nyiso_study.q1",
+  "text": "49%",
+  "value": 0.49149787446861715
+ },
+ "nyiso.q1.events": {
+  "note": "spike events (zone-level, merged at gaps up to 15 minutes)",
+  "source": "ppf.nyiso_study.q1",
+  "text": "15,996",
+  "value": 15996
+ },
+ "nyiso.q1.ge1000": {
+  "note": "S1 spike zone-intervals at or above $1,000",
+  "source": "ppf.nyiso_study.q1",
+  "text": "2,889",
+  "value": 2889
+ },
+ "nyiso.q1.ge500": {
+  "note": "S1 spike zone-intervals at or above $500",
+  "source": "ppf.nyiso_study.q1",
+  "text": "15,348",
+  "value": 15348
+ },
+ "nyiso.q1.intervals": {
+  "note": "distinct 5-minute intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "525,640",
+  "value": 525640
+ },
+ "nyiso.q1.max_price": {
+  "note": "highest 5-minute zonal price: Long Island, interval starting 2025-06-24 17:45 local",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$7,337.77",
+  "value": 7337.77
+ },
+ "nyiso.q1.max_price_congestion": {
+  "note": "congestion component of the highest price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$5,147.04",
+  "value": 5147.04
+ },
+ "nyiso.q1.max_price_when": {
+  "note": "local date of the highest price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "June 24, 2025",
+  "value": "2025-06-24 17:45"
+ },
+ "nyiso.q1.max_price_zone": {
+  "note": "zone of the highest price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "Long Island",
+  "value": "Long Island"
+ },
+ "nyiso.q1.min_price": {
+  "note": "lowest 5-minute zonal price: Long Island, interval starting 2021-08-11 07:55 local",
+  "source": "ppf.nyiso_study.q1",
+  "text": "-$3,855.86",
+  "value": -3855.86
+ },
+ "nyiso.q1.peak_hour": {
+  "note": "local hour with the most spikes",
+  "source": "ppf.nyiso_study.q1",
+  "text": "5 p.m.",
+  "value": 17
+ },
+ "nyiso.q1.peak_year": {
+  "note": "year with the most spikes",
+  "source": "ppf.nyiso_study.q1",
+  "text": "2022",
+  "value": 2022
+ },
+ "nyiso.q1.r1_intervals": {
+  "note": "robustness R1: zone-intervals at or above $200",
+  "source": "ppf.nyiso_study.q1",
+  "text": "81,548",
+  "value": 81548
+ },
+ "nyiso.q1.r1_minus_s1": {
+  "note": "at or above $200 but under 3x baseline (expensive-fuel periods)",
+  "source": "ppf.nyiso_study.q1",
+  "text": "14,599",
+  "value": 14599
+ },
+ "nyiso.q1.r2_intervals": {
+  "note": "robustness R2: above the zone-month 99th percentile",
+  "source": "ppf.nyiso_study.q1",
+  "text": "58,209",
+  "value": 58209
+ },
+ "nyiso.q1.raised_bar_share": {
+  "note": "share of zone-intervals where 3x baseline, not $200, set the bar",
+  "source": "ppf.nyiso_study.q1",
+  "text": "10.5%",
+  "value": 0.10495326908841862
+ },
+ "nyiso.q1.shoulder_share": {
+  "note": "share of spikes in spring and fall",
+  "source": "ppf.nyiso_study.q1",
+  "text": "23%",
+  "value": 0.22552988095415905
+ },
+ "nyiso.q1.spike_intervals": {
+  "note": "zone-intervals meeting rule S1",
+  "source": "ppf.nyiso_study.q1",
+  "text": "66,949",
+  "value": 66949
+ },
+ "nyiso.q1.spike_share": {
+  "note": "share of zone-intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1.16%",
+  "value": 0.011578785342197563
+ },
+ "nyiso.q1.spike_stamp_share": {
+  "note": "share of intervals with at least one zone in spike",
+  "source": "ppf.nyiso_study.q1",
+  "text": "3.5%",
+  "value": 0.03485465337493342
+ },
+ "nyiso.q1.spike_stamps": {
+  "note": "intervals with at least one zone in spike",
+  "source": "ppf.nyiso_study.q1",
+  "text": "18,321",
+  "value": 18321
+ },
+ "nyiso.q1.summer_share": {
+  "note": "share of spikes in Jun to Aug",
+  "source": "ppf.nyiso_study.q1",
+  "text": "28%",
+  "value": 0.2793768390864688
+ },
+ "nyiso.q1.top_to_bottom": {
+  "note": "most-spiking zone over least-spiking zone",
+  "source": "ppf.nyiso_study.q1",
+  "text": "3.2",
+  "value": 3.2387543252595155
+ },
+ "nyiso.q1.top_zone": {
+  "note": "zone with the most spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "Long Island",
+  "value": "Long Island"
+ },
+ "nyiso.q1.weekday_rate": {
+  "note": "spike rate Monday to Friday",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1.24%",
+  "value": 0.012369059983413295
+ },
+ "nyiso.q1.weekend_rate": {
+  "note": "spike rate Saturday and Sunday",
+  "source": "ppf.nyiso_study.q1",
+  "text": "0.96%",
+  "value": 0.00960547515712772
+ },
+ "nyiso.q1.winter_share": {
+  "note": "share of spikes in Dec to Feb",
+  "source": "ppf.nyiso_study.q1",
+  "text": "50%",
+  "value": 0.4950932799593721
+ },
+ "nyiso.q1.year.2021.share": {
+  "note": "share of all spikes in 2021",
+  "source": "ppf.nyiso_study.q1",
+  "text": "11%",
+  "value": 0.10851543712378078
+ },
+ "nyiso.q1.year.2021.spikes": {
+  "note": "S1 spike zone-intervals in 2021",
+  "source": "ppf.nyiso_study.q1",
+  "text": "7,265",
+  "value": 7265
+ },
+ "nyiso.q1.year.2022.share": {
+  "note": "share of all spikes in 2022",
+  "source": "ppf.nyiso_study.q1",
+  "text": "48%",
+  "value": 0.4762729839131279
+ },
+ "nyiso.q1.year.2022.spikes": {
+  "note": "S1 spike zone-intervals in 2022",
+  "source": "ppf.nyiso_study.q1",
+  "text": "31,886",
+  "value": 31886
+ },
+ "nyiso.q1.year.2023.share": {
+  "note": "share of all spikes in 2023",
+  "source": "ppf.nyiso_study.q1",
+  "text": "11%",
+  "value": 0.10548327831633034
+ },
+ "nyiso.q1.year.2023.spikes": {
+  "note": "S1 spike zone-intervals in 2023",
+  "source": "ppf.nyiso_study.q1",
+  "text": "7,062",
+  "value": 7062
+ },
+ "nyiso.q1.year.2024.share": {
+  "note": "share of all spikes in 2024",
+  "source": "ppf.nyiso_study.q1",
+  "text": "9%",
+  "value": 0.0856920939819863
+ },
+ "nyiso.q1.year.2024.spikes": {
+  "note": "S1 spike zone-intervals in 2024",
+  "source": "ppf.nyiso_study.q1",
+  "text": "5,737",
+  "value": 5737
+ },
+ "nyiso.q1.year.2025.share": {
+  "note": "share of all spikes in 2025",
+  "source": "ppf.nyiso_study.q1",
+  "text": "22%",
+  "value": 0.22403620666477467
+ },
+ "nyiso.q1.year.2025.spikes": {
+  "note": "S1 spike zone-intervals in 2025",
+  "source": "ppf.nyiso_study.q1",
+  "text": "14,999",
+  "value": 14999
+ },
+ "nyiso.q1.zone.A.events": {
+  "note": "West: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,038",
+  "value": 1038
+ },
+ "nyiso.q1.zone.A.hours_per_year": {
+  "note": "West: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "68",
+  "value": 67.5
+ },
+ "nyiso.q1.zone.A.mean_price": {
+  "note": "West: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$39.03",
+  "value": 39.0260661859828
+ },
+ "nyiso.q1.zone.A.share": {
+  "note": "West: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "0.77%",
+  "value": 0.00770489308271821
+ },
+ "nyiso.q1.zone.A.spikes": {
+  "note": "West: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "4,050",
+  "value": 4050
+ },
+ "nyiso.q1.zone.B.events": {
+  "note": "Genesee: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "946",
+  "value": 946
+ },
+ "nyiso.q1.zone.B.hours_per_year": {
+  "note": "Genesee: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "63",
+  "value": 62.61666666666666
+ },
+ "nyiso.q1.zone.B.mean_price": {
+  "note": "Genesee: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$39.50",
+  "value": 39.497098280191764
+ },
+ "nyiso.q1.zone.B.share": {
+  "note": "Genesee: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "0.71%",
+  "value": 0.007147477360931436
+ },
+ "nyiso.q1.zone.B.spikes": {
+  "note": "Genesee: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "3,757",
+  "value": 3757
+ },
+ "nyiso.q1.zone.C.events": {
+  "note": "Central: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,005",
+  "value": 1005
+ },
+ "nyiso.q1.zone.C.hours_per_year": {
+  "note": "Central: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "69",
+  "value": 68.91666666666666
+ },
+ "nyiso.q1.zone.C.mean_price": {
+  "note": "Central: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$41.15",
+  "value": 41.147153527128836
+ },
+ "nyiso.q1.zone.C.share": {
+  "note": "Central: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "0.79%",
+  "value": 0.007866600715318469
+ },
+ "nyiso.q1.zone.C.spikes": {
+  "note": "Central: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "4,135",
+  "value": 4135
+ },
+ "nyiso.q1.zone.D.events": {
+  "note": "North: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,009",
+  "value": 1009
+ },
+ "nyiso.q1.zone.D.hours_per_year": {
+  "note": "North: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "70",
+  "value": 69.78333333333333
+ },
+ "nyiso.q1.zone.D.mean_price": {
+  "note": "North: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$36.92",
+  "value": 36.91742251350734
+ },
+ "nyiso.q1.zone.D.share": {
+  "note": "North: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "0.80%",
+  "value": 0.007965527737615097
+ },
+ "nyiso.q1.zone.D.spikes": {
+  "note": "North: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "4,187",
+  "value": 4187
+ },
+ "nyiso.q1.zone.E.events": {
+  "note": "Mohawk Valley: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,064",
+  "value": 1064
+ },
+ "nyiso.q1.zone.E.hours_per_year": {
+  "note": "Mohawk Valley: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "74",
+  "value": 73.68333333333334
+ },
+ "nyiso.q1.zone.E.mean_price": {
+  "note": "Mohawk Valley: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$42.30",
+  "value": 42.30392867742181
+ },
+ "nyiso.q1.zone.E.share": {
+  "note": "Mohawk Valley: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "0.84%",
+  "value": 0.008410699337949927
+ },
+ "nyiso.q1.zone.E.spikes": {
+  "note": "Mohawk Valley: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "4,421",
+  "value": 4421
+ },
+ "nyiso.q1.zone.F.events": {
+  "note": "Capital: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,859",
+  "value": 1859
+ },
+ "nyiso.q1.zone.F.hours_per_year": {
+  "note": "Capital: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "142",
+  "value": 142.38333333333333
+ },
+ "nyiso.q1.zone.F.mean_price": {
+  "note": "Capital: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$55.16",
+  "value": 55.16164445247698
+ },
+ "nyiso.q1.zone.F.share": {
+  "note": "Capital: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1.63%",
+  "value": 0.01625256829769424
+ },
+ "nyiso.q1.zone.F.spikes": {
+  "note": "Capital: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "8,543",
+  "value": 8543
+ },
+ "nyiso.q1.zone.G.events": {
+  "note": "Hudson Valley: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,405",
+  "value": 1405
+ },
+ "nyiso.q1.zone.G.hours_per_year": {
+  "note": "Hudson Valley: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "96",
+  "value": 96.23333333333333
+ },
+ "nyiso.q1.zone.G.mean_price": {
+  "note": "Hudson Valley: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$50.96",
+  "value": 50.9645108439236
+ },
+ "nyiso.q1.zone.G.share": {
+  "note": "Hudson Valley: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1.10%",
+  "value": 0.010984704360398752
+ },
+ "nyiso.q1.zone.G.spikes": {
+  "note": "Hudson Valley: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "5,774",
+  "value": 5774
+ },
+ "nyiso.q1.zone.H.events": {
+  "note": "Millwood: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,517",
+  "value": 1517
+ },
+ "nyiso.q1.zone.H.hours_per_year": {
+  "note": "Millwood: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "105",
+  "value": 105.46666666666667
+ },
+ "nyiso.q1.zone.H.mean_price": {
+  "note": "Millwood: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$52.27",
+  "value": 52.270533083479194
+ },
+ "nyiso.q1.zone.H.share": {
+  "note": "Millwood: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1.20%",
+  "value": 0.012038657636405143
+ },
+ "nyiso.q1.zone.H.spikes": {
+  "note": "Millwood: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "6,328",
+  "value": 6328
+ },
+ "nyiso.q1.zone.I.events": {
+  "note": "Dunwoodie: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,532",
+  "value": 1532
+ },
+ "nyiso.q1.zone.I.hours_per_year": {
+  "note": "Dunwoodie: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "105",
+  "value": 105.08333333333333
+ },
+ "nyiso.q1.zone.I.mean_price": {
+  "note": "Dunwoodie: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$52.41",
+  "value": 52.41119842477742
+ },
+ "nyiso.q1.zone.I.share": {
+  "note": "Dunwoodie: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1.20%",
+  "value": 0.011994901453466251
+ },
+ "nyiso.q1.zone.I.spikes": {
+  "note": "Dunwoodie: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "6,305",
+  "value": 6305
+ },
+ "nyiso.q1.zone.J.events": {
+  "note": "New York City: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1,686",
+  "value": 1686
+ },
+ "nyiso.q1.zone.J.hours_per_year": {
+  "note": "New York City: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "121",
+  "value": 121.35
+ },
+ "nyiso.q1.zone.J.mean_price": {
+  "note": "New York City: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$53.90",
+  "value": 53.90224497755118
+ },
+ "nyiso.q1.zone.J.share": {
+  "note": "New York City: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "1.39%",
+  "value": 0.013851685564264516
+ },
+ "nyiso.q1.zone.J.spikes": {
+  "note": "New York City: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "7,281",
+  "value": 7281
+ },
+ "nyiso.q1.zone.K.events": {
+  "note": "Long Island: spike events",
+  "source": "ppf.nyiso_study.q1",
+  "text": "2,935",
+  "value": 2935
+ },
+ "nyiso.q1.zone.K.hours_per_year": {
+  "note": "Long Island: spike hours per year",
+  "source": "ppf.nyiso_study.q1",
+  "text": "203",
+  "value": 202.8
+ },
+ "nyiso.q1.zone.K.mean_price": {
+  "note": "Long Island: mean 5-minute real-time price",
+  "source": "ppf.nyiso_study.q1",
+  "text": "$61.13",
+  "value": 61.12604329959668
+ },
+ "nyiso.q1.zone.K.share": {
+  "note": "Long Island: share of intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "2.31%",
+  "value": 0.023148923217411157
+ },
+ "nyiso.q1.zone.K.spikes": {
+  "note": "Long Island: S1 spike intervals",
+  "source": "ppf.nyiso_study.q1",
+  "text": "12,168",
+  "value": 12168
+ },
+ "nyiso.q1.zone_intervals": {
+  "note": "zone-intervals analyzed, 2021 to 2025",
+  "source": "ppf.nyiso_study.q1",
+  "text": "5,782,040",
+  "value": 5782040
+ },
+ "nyiso.q2.breadth_all": {
+  "note": "share of spike intervals with all 11 zones in spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "14%",
+  "value": 0.14000327493040773
+ },
+ "nyiso.q2.breadth_le3": {
+  "note": "share of spike intervals with three or fewer zones in spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "64%",
+  "value": 0.6375197860378801
+ },
+ "nyiso.q2.breadth_one": {
+  "note": "share of spike intervals with exactly one zone in spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "58%",
+  "value": 0.5799901752087768
+ },
+ "nyiso.q2.cospike.A_given_J": {
+  "note": "P(West in spike | New York City in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "42%",
+  "value": 0.4195852218101909
+ },
+ "nyiso.q2.cospike.A_given_K": {
+  "note": "P(West in spike | Long Island in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "24%",
+  "value": 0.24391847468770544
+ },
+ "nyiso.q2.cospike.B_given_A": {
+  "note": "P(Genesee in spike | West in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "81%",
+  "value": 0.8108641975308643
+ },
+ "nyiso.q2.cospike.F_given_J": {
+  "note": "P(Capital in spike | New York City in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "70%",
+  "value": 0.6990797967312182
+ },
+ "nyiso.q2.cospike.I_given_H": {
+  "note": "P(Dunwoodie in spike | Millwood in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "97%",
+  "value": 0.9720290771175727
+ },
+ "nyiso.q2.cospike.J_given_A": {
+  "note": "P(New York City in spike | West in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "75%",
+  "value": 0.754320987654321
+ },
+ "nyiso.q2.cospike.J_given_F": {
+  "note": "P(New York City in spike | Capital in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "60%",
+  "value": 0.595809434624839
+ },
+ "nyiso.q2.cospike.J_given_K": {
+  "note": "P(New York City in spike | Long Island in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "49%",
+  "value": 0.49317882971729127
+ },
+ "nyiso.q2.cospike.K_given_J": {
+  "note": "P(Long Island in spike | New York City in spike)",
+  "source": "ppf.nyiso_study.q2",
+  "text": "82%",
+  "value": 0.8241999725312457
+ },
+ "nyiso.q2.dollar_share_congestion": {
+  "note": "congestion dollars as a share of all spike-interval price dollars",
+  "source": "ppf.nyiso_study.q2",
+  "text": "32%",
+  "value": 0.3175737240341552
+ },
+ "nyiso.q2.dollar_share_energy": {
+  "note": "energy dollars as a share of all spike-interval price dollars",
+  "source": "ppf.nyiso_study.q2",
+  "text": "65%",
+  "value": 0.6506923151245312
+ },
+ "nyiso.q2.dollar_share_losses": {
+  "note": "losses dollars as a share of all spike-interval price dollars",
+  "source": "ppf.nyiso_study.q2",
+  "text": "3%",
+  "value": 0.03173402104790553
+ },
+ "nyiso.q2.downstate_share_congestion": {
+  "note": "zones G to K: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "51%",
+  "value": 0.5137890955198647
+ },
+ "nyiso.q2.li_alone_share": {
+  "note": "share of Long Island spike intervals where no other zone is in spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "47%",
+  "value": 0.46918145956607493
+ },
+ "nyiso.q2.mean_congestion": {
+  "note": "mean congestion component in a spike interval",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$135",
+  "value": 134.72634692079043
+ },
+ "nyiso.q2.mean_energy": {
+  "note": "mean energy component in a spike interval",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$276",
+  "value": 276.0473929408953
+ },
+ "nyiso.q2.mean_losses": {
+  "note": "mean losses component in a spike interval",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$13",
+  "value": 13.462728196089559
+ },
+ "nyiso.q2.mean_price": {
+  "note": "mean price in a spike interval",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$424",
+  "value": 424.236442515945
+ },
+ "nyiso.q2.median_price": {
+  "note": "median price in a spike interval",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$300",
+  "value": 299.51
+ },
+ "nyiso.q2.share_congestion": {
+  "note": "share of spike zone-intervals classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "39%",
+  "value": 0.3931201362230952
+ },
+ "nyiso.q2.share_losses": {
+  "note": "share of spike zone-intervals classed losses-tipped",
+  "source": "ppf.nyiso_study.q2",
+  "text": "5.3%",
+  "value": 0.05320467818787435
+ },
+ "nyiso.q2.share_system": {
+  "note": "share of spike zone-intervals classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "55%",
+  "value": 0.5536751855890305
+ },
+ "nyiso.q2.upstate_share_system": {
+  "note": "zones A to E: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "88%",
+  "value": 0.8820924574209246
+ },
+ "nyiso.q2.zone.A.mean_congestion": {
+  "note": "West: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$26",
+  "value": 26.259246913580245
+ },
+ "nyiso.q2.zone.A.share_congestion": {
+  "note": "West: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "18%",
+  "value": 0.17802469135802468
+ },
+ "nyiso.q2.zone.A.share_system": {
+  "note": "West: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "82%",
+  "value": 0.8155555555555556
+ },
+ "nyiso.q2.zone.B.mean_congestion": {
+  "note": "Genesee: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$3",
+  "value": 3.262318339100346
+ },
+ "nyiso.q2.zone.B.share_congestion": {
+  "note": "Genesee: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "3%",
+  "value": 0.030609528879425075
+ },
+ "nyiso.q2.zone.B.share_system": {
+  "note": "Genesee: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "96%",
+  "value": 0.9611392068139473
+ },
+ "nyiso.q2.zone.C.mean_congestion": {
+  "note": "Central: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$14",
+  "value": 14.1973276904474
+ },
+ "nyiso.q2.zone.C.share_congestion": {
+  "note": "Central: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "7%",
+  "value": 0.07496977025392987
+ },
+ "nyiso.q2.zone.C.share_system": {
+  "note": "Central: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "92%",
+  "value": 0.9151148730350666
+ },
+ "nyiso.q2.zone.D.mean_congestion": {
+  "note": "North: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$29",
+  "value": 29.21970384523525
+ },
+ "nyiso.q2.zone.D.share_congestion": {
+  "note": "North: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "9%",
+  "value": 0.08812992596130881
+ },
+ "nyiso.q2.zone.D.share_system": {
+  "note": "North: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "88%",
+  "value": 0.8812992596130881
+ },
+ "nyiso.q2.zone.E.mean_congestion": {
+  "note": "Mohawk Valley: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$15",
+  "value": 14.90141596923773
+ },
+ "nyiso.q2.zone.E.share_congestion": {
+  "note": "Mohawk Valley: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "7%",
+  "value": 0.07486993892784438
+ },
+ "nyiso.q2.zone.E.share_system": {
+  "note": "Mohawk Valley: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "85%",
+  "value": 0.8457362587649853
+ },
+ "nyiso.q2.zone.F.mean_congestion": {
+  "note": "Capital: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$226",
+  "value": 225.56037925787194
+ },
+ "nyiso.q2.zone.F.share_congestion": {
+  "note": "Capital: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "59%",
+  "value": 0.5879667564087557
+ },
+ "nyiso.q2.zone.F.share_system": {
+  "note": "Capital: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "37%",
+  "value": 0.36696710757345197
+ },
+ "nyiso.q2.zone.G.mean_congestion": {
+  "note": "Hudson Valley: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$120",
+  "value": 119.57843089712505
+ },
+ "nyiso.q2.zone.G.share_congestion": {
+  "note": "Hudson Valley: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "36%",
+  "value": 0.35781087634222375
+ },
+ "nyiso.q2.zone.G.share_system": {
+  "note": "Hudson Valley: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "56%",
+  "value": 0.5639071700727398
+ },
+ "nyiso.q2.zone.H.mean_congestion": {
+  "note": "Millwood: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$146",
+  "value": 146.05177623261693
+ },
+ "nyiso.q2.zone.H.share_congestion": {
+  "note": "Millwood: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "41%",
+  "value": 0.4129266750948167
+ },
+ "nyiso.q2.zone.H.share_system": {
+  "note": "Millwood: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "50%",
+  "value": 0.5036346396965866
+ },
+ "nyiso.q2.zone.I.mean_congestion": {
+  "note": "Dunwoodie: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$154",
+  "value": 153.64065186360034
+ },
+ "nyiso.q2.zone.I.share_congestion": {
+  "note": "Dunwoodie: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "41%",
+  "value": 0.40666137985725614
+ },
+ "nyiso.q2.zone.I.share_system": {
+  "note": "Dunwoodie: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "51%",
+  "value": 0.507533703409992
+ },
+ "nyiso.q2.zone.J.mean_congestion": {
+  "note": "New York City: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$164",
+  "value": 164.4488916357643
+ },
+ "nyiso.q2.zone.J.share_congestion": {
+  "note": "New York City: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "49%",
+  "value": 0.48784507622579315
+ },
+ "nyiso.q2.zone.J.share_system": {
+  "note": "New York City: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "43%",
+  "value": 0.43428100535640707
+ },
+ "nyiso.q2.zone.K.mean_congestion": {
+  "note": "Long Island: mean congestion component in a spike",
+  "source": "ppf.nyiso_study.q2",
+  "text": "$242",
+  "value": 242.15805391190008
+ },
+ "nyiso.q2.zone.K.share_congestion": {
+  "note": "Long Island: share of spikes classed local congestion",
+  "source": "ppf.nyiso_study.q2",
+  "text": "71%",
+  "value": 0.7112919132149902
+ },
+ "nyiso.q2.zone.K.share_system": {
+  "note": "Long Island: share of spikes classed system-wide",
+  "source": "ppf.nyiso_study.q2",
+  "text": "25%",
+  "value": 0.24663050624589086
+ },
+ "nyiso.q3.da_elevated_base": {
+  "note": "share of all hours where day-ahead was above its trailing 30-day 90th percentile",
+  "source": "ppf.nyiso_study.q3",
+  "text": "13%",
+  "value": 0.13134977928241892
+ },
+ "nyiso.q3.da_elevated_share": {
+  "note": "share of real-time spike hours where day-ahead was above its trailing 30-day 90th percentile",
+  "source": "ppf.nyiso_study.q3",
+  "text": "77%",
+  "value": 0.7690480902434198
+ },
+ "nyiso.q3.da_hits": {
+  "note": "real-time spike hours the day-ahead price also flagged",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1,304",
+  "value": 1304
+ },
+ "nyiso.q3.da_miss": {
+  "note": "share of real-time spike hours where day-ahead was below spike level",
+  "source": "ppf.nyiso_study.q3",
+  "text": "74%",
+  "value": 0.7419354838709677
+ },
+ "nyiso.q3.da_over_rt": {
+  "note": "median day-ahead price as a share of the real-time price in spike hours",
+  "source": "ppf.nyiso_study.q3",
+  "text": "45%",
+  "value": 0.448421052631579
+ },
+ "nyiso.q3.da_precision": {
+  "note": "share of day-ahead spike-level hours that were real-time spike hours",
+  "source": "ppf.nyiso_study.q3",
+  "text": "46%",
+  "value": 0.4553072625698324
+ },
+ "nyiso.q3.da_recall": {
+  "note": "share of real-time spike hours where day-ahead was also at spike level",
+  "source": "ppf.nyiso_study.q3",
+  "text": "26%",
+  "value": 0.25806451612903225
+ },
+ "nyiso.q3.da_recall.2021": {
+  "note": "day-ahead recall of real-time spike hours in 2021",
+  "source": "ppf.nyiso_study.q3",
+  "text": "17%",
+  "value": 0.16802168021680217
+ },
+ "nyiso.q3.da_recall.2022": {
+  "note": "day-ahead recall of real-time spike hours in 2022",
+  "source": "ppf.nyiso_study.q3",
+  "text": "24%",
+  "value": 0.23920265780730898
+ },
+ "nyiso.q3.da_recall.2023": {
+  "note": "day-ahead recall of real-time spike hours in 2023",
+  "source": "ppf.nyiso_study.q3",
+  "text": "23%",
+  "value": 0.23413566739606126
+ },
+ "nyiso.q3.da_recall.2024": {
+  "note": "day-ahead recall of real-time spike hours in 2024",
+  "source": "ppf.nyiso_study.q3",
+  "text": "9%",
+  "value": 0.089058524173028
+ },
+ "nyiso.q3.da_recall.2025": {
+  "note": "day-ahead recall of real-time spike hours in 2025",
+  "source": "ppf.nyiso_study.q3",
+  "text": "40%",
+  "value": 0.4017777777777778
+ },
+ "nyiso.q3.da_spike_hours": {
+  "note": "zone-hours where the day-ahead price was at or above the H1 threshold",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2,864",
+  "value": 2864
+ },
+ "nyiso.q3.error_mean_abs": {
+  "note": "mean absolute statewide load forecast error, relative to the usual gap",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.7%",
+  "value": 1.737899364159134
+ },
+ "nyiso.q3.error_mean_in_spike": {
+  "note": "mean statewide load forecast error in spike hours, relative to the usual gap (positive: load above forecast)",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.0%",
+  "value": 0.9654303207596682
+ },
+ "nyiso.q3.error_mean_otherwise": {
+  "note": "mean statewide load forecast error in all other hours, relative to the usual gap",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.0%",
+  "value": -0.04328672381513624
+ },
+ "nyiso.q3.error_offset": {
+  "note": "median gap between published actual statewide load and the day-ahead forecast",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.3%",
+  "value": 2.3469845314568434
+ },
+ "nyiso.q3.h1_share": {
+  "note": "share of zone-hours meeting H1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.05%",
+  "value": 0.01048201068737761
+ },
+ "nyiso.q3.h1_spike_hours": {
+  "note": "zone-hours where the hourly real-time price met rule H1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5,053",
+  "value": 5053
+ },
+ "nyiso.q3.logit_events": {
+  "note": "spike hours in the regression",
+  "source": "ppf.nyiso_study.q3",
+  "text": "18,684",
+  "value": 18684
+ },
+ "nyiso.q3.logit_n": {
+  "note": "zone-hours in the logistic regression",
+  "source": "ppf.nyiso_study.q3",
+  "text": "482,009",
+  "value": 482009
+ },
+ "nyiso.q3.logit_pseudo_r2": {
+  "note": "McFadden pseudo R-squared",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.21",
+  "value": 0.2124162185436168
+ },
+ "nyiso.q3.median_da_in_spike": {
+  "note": "median day-ahead price in H1 spike hours",
+  "source": "ppf.nyiso_study.q3",
+  "text": "$152",
+  "value": 151.97
+ },
+ "nyiso.q3.median_rt_in_spike": {
+  "note": "median real-time price in H1 spike hours",
+  "source": "ppf.nyiso_study.q3",
+  "text": "$285",
+  "value": 284.7
+ },
+ "nyiso.q3.or.error_pct": {
+  "note": "odds ratio for error_pct (per one standard deviation)",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.29",
+  "value": 1.2861420393644878
+ },
+ "nyiso.q3.or.gas_share": {
+  "note": "odds ratio for gas_share (per one standard deviation)",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.50",
+  "value": 1.5008676043551592
+ },
+ "nyiso.q3.or.hour_block.10-15": {
+  "note": "odds ratio for hour_block=10-15",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.49",
+  "value": 1.4912215177263597
+ },
+ "nyiso.q3.or.hour_block.16-20": {
+  "note": "odds ratio for hour_block=16-20",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.66",
+  "value": 3.6632990097524183
+ },
+ "nyiso.q3.or.hour_block.21-23": {
+  "note": "odds ratio for hour_block=21-23",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.63",
+  "value": 1.6253984015979104
+ },
+ "nyiso.q3.or.hour_block.6-9": {
+  "note": "odds ratio for hour_block=6-9",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.51",
+  "value": 2.5139496400112615
+ },
+ "nyiso.q3.or.load_pct": {
+  "note": "odds ratio for load_pct (per one standard deviation)",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.60",
+  "value": 1.6019010086983465
+ },
+ "nyiso.q3.or.season.fall": {
+  "note": "odds ratio for season=fall",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.83",
+  "value": 0.8287296679426865
+ },
+ "nyiso.q3.or.season.summer": {
+  "note": "odds ratio for season=summer",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.34",
+  "value": 0.3437486012380338
+ },
+ "nyiso.q3.or.season.winter": {
+  "note": "odds ratio for season=winter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.89",
+  "value": 0.8857398469905194
+ },
+ "nyiso.q3.or.temp_bin.20-40": {
+  "note": "odds ratio for temp_bin=20-40",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.04",
+  "value": 2.0412701604822963
+ },
+ "nyiso.q3.or.temp_bin.75-85": {
+  "note": "odds ratio for temp_bin=75-85",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.54",
+  "value": 1.5371530800020592
+ },
+ "nyiso.q3.or.temp_bin.ge85": {
+  "note": "odds ratio for temp_bin=>=85",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.67",
+  "value": 4.674435419493723
+ },
+ "nyiso.q3.or.temp_bin.lt20": {
+  "note": "odds ratio for temp_bin=<20",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5.12",
+  "value": 5.1227096608926335
+ },
+ "nyiso.q3.or.wind_change_mw": {
+  "note": "odds ratio for wind_change_mw (per one standard deviation)",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.79",
+  "value": 0.7934229018749215
+ },
+ "nyiso.q3.or.wind_share": {
+  "note": "odds ratio for wind_share (per one standard deviation)",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.91",
+  "value": 0.9124128953273475
+ },
+ "nyiso.q3.or_ci.error_pct": {
+  "note": "95% interval for the error_pct odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.20 to 1.38",
+  "value": "1.201 to 1.377"
+ },
+ "nyiso.q3.or_ci.gas_share": {
+  "note": "95% interval for the gas_share odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.33 to 1.70",
+  "value": "1.326 to 1.699"
+ },
+ "nyiso.q3.or_ci.hour_block.10-15": {
+  "note": "95% interval for the hour_block=10-15 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.16 to 1.91",
+  "value": "1.163 to 1.912"
+ },
+ "nyiso.q3.or_ci.hour_block.16-20": {
+  "note": "95% interval for the hour_block=16-20 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.85 to 4.71",
+  "value": "2.851 to 4.707"
+ },
+ "nyiso.q3.or_ci.hour_block.21-23": {
+  "note": "95% interval for the hour_block=21-23 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.26 to 2.10",
+  "value": "1.26 to 2.096"
+ },
+ "nyiso.q3.or_ci.hour_block.6-9": {
+  "note": "95% interval for the hour_block=6-9 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.04 to 3.09",
+  "value": "2.044 to 3.092"
+ },
+ "nyiso.q3.or_ci.load_pct": {
+  "note": "95% interval for the load_pct odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.46 to 1.75",
+  "value": "1.463 to 1.754"
+ },
+ "nyiso.q3.or_ci.season.fall": {
+  "note": "95% interval for the season=fall odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.65 to 1.06",
+  "value": "0.6477 to 1.06"
+ },
+ "nyiso.q3.or_ci.season.summer": {
+  "note": "95% interval for the season=summer odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.26 to 0.46",
+  "value": "0.2555 to 0.4626"
+ },
+ "nyiso.q3.or_ci.season.winter": {
+  "note": "95% interval for the season=winter odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.68 to 1.16",
+  "value": "0.6759 to 1.161"
+ },
+ "nyiso.q3.or_ci.temp_bin.20-40": {
+  "note": "95% interval for the temp_bin=20-40 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.66 to 2.51",
+  "value": "1.663 to 2.506"
+ },
+ "nyiso.q3.or_ci.temp_bin.75-85": {
+  "note": "95% interval for the temp_bin=75-85 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.29 to 1.84",
+  "value": "1.286 to 1.837"
+ },
+ "nyiso.q3.or_ci.temp_bin.ge85": {
+  "note": "95% interval for the temp_bin=>=85 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.42 to 6.40",
+  "value": "3.416 to 6.397"
+ },
+ "nyiso.q3.or_ci.temp_bin.lt20": {
+  "note": "95% interval for the temp_bin=<20 odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.76 to 6.98",
+  "value": "3.76 to 6.98"
+ },
+ "nyiso.q3.or_ci.wind_change_mw": {
+  "note": "95% interval for the wind_change_mw odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.75 to 0.84",
+  "value": "0.7506 to 0.8387"
+ },
+ "nyiso.q3.or_ci.wind_share": {
+  "note": "95% interval for the wind_share odds ratio",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.82 to 1.01",
+  "value": "0.822 to 1.013"
+ },
+ "nyiso.q3.rate.error_bin.-1_to_1": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.18%",
+  "value": 0.03175131746560318
+ },
+ "nyiso.q3.rate.error_bin.-3_to_-1": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is -3 to -1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.65%",
+  "value": 0.026465886626119692
+ },
+ "nyiso.q3.rate.error_bin.1_to_3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is 1 to 3",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5.54%",
+  "value": 0.05541834772444478
+ },
+ "nyiso.q3.rate.error_bin.gt3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is >3",
+  "source": "ppf.nyiso_study.q3",
+  "text": "8.02%",
+  "value": 0.08022696435179474
+ },
+ "nyiso.q3.rate.error_bin.lt-3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is <-3",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.85%",
+  "value": 0.018453188602442334
+ },
+ "nyiso.q3.rate.error_raw_bin.-1_to_1": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.58%",
+  "value": 0.02583768369247752
+ },
+ "nyiso.q3.rate.error_raw_bin.-3_to_-1": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is -3 to -1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.82%",
+  "value": 0.018190259137334346
+ },
+ "nyiso.q3.rate.error_raw_bin.1_to_3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is 1 to 3",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.97%",
+  "value": 0.02971314231003007
+ },
+ "nyiso.q3.rate.error_raw_bin.gt3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is >3",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5.83%",
+  "value": 0.05834708688476408
+ },
+ "nyiso.q3.rate.error_raw_bin.lt-3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is <-3",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.86%",
+  "value": 0.018555257322908157
+ },
+ "nyiso.q3.rate.gas_bin.highest_quarter": {
+  "note": "spike-hour rate when Gas and dual-fuel share of statewide generation is highest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "6.16%",
+  "value": 0.06163496963058847
+ },
+ "nyiso.q3.rate.gas_bin.lowest_quarter": {
+  "note": "spike-hour rate when Gas and dual-fuel share of statewide generation is lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.25%",
+  "value": 0.01252115901623021
+ },
+ "nyiso.q3.rate.gas_bin.second_quarter": {
+  "note": "spike-hour rate when Gas and dual-fuel share of statewide generation is second quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.10%",
+  "value": 0.03102492615088453
+ },
+ "nyiso.q3.rate.gas_bin.third_quarter": {
+  "note": "spike-hour rate when Gas and dual-fuel share of statewide generation is third quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.99%",
+  "value": 0.049852301769059706
+ },
+ "nyiso.q3.rate.hour_block.0-5": {
+  "note": "spike-hour rate when Hour of day, local is 0-5",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.25%",
+  "value": 0.01252115901623021
+ },
+ "nyiso.q3.rate.hour_block.10-15": {
+  "note": "spike-hour rate when Hour of day, local is 10-15",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.96%",
+  "value": 0.029639218029141358
+ },
+ "nyiso.q3.rate.hour_block.16-20": {
+  "note": "spike-hour rate when Hour of day, local is 16-20",
+  "source": "ppf.nyiso_study.q3",
+  "text": "8.21%",
+  "value": 0.08209698297321517
+ },
+ "nyiso.q3.rate.hour_block.21-23": {
+  "note": "spike-hour rate when Hour of day, local is 21-23",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.85%",
+  "value": 0.02849414185668293
+ },
+ "nyiso.q3.rate.hour_block.6-9": {
+  "note": "spike-hour rate when Hour of day, local is 6-9",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.53%",
+  "value": 0.04531763417305586
+ },
+ "nyiso.q3.rate.load_bin.0-50": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 0-50",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.30%",
+  "value": 0.013031464701782337
+ },
+ "nyiso.q3.rate.load_bin.50-80": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 50-80",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.27%",
+  "value": 0.04274739484292995
+ },
+ "nyiso.q3.rate.load_bin.80-95": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 80-95",
+  "source": "ppf.nyiso_study.q3",
+  "text": "7.27%",
+  "value": 0.07274940182288425
+ },
+ "nyiso.q3.rate.load_bin.95-99": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 95-99",
+  "source": "ppf.nyiso_study.q3",
+  "text": "12.31%",
+  "value": 0.12311362339884872
+ },
+ "nyiso.q3.rate.load_bin.99-100": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 99-100",
+  "source": "ppf.nyiso_study.q3",
+  "text": "35.76%",
+  "value": 0.357630979498861
+ },
+ "nyiso.q3.rate.season.fall": {
+  "note": "spike-hour rate when Season is fall",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.76%",
+  "value": 0.02761805700020803
+ },
+ "nyiso.q3.rate.season.spring": {
+  "note": "spike-hour rate when Season is spring",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.53%",
+  "value": 0.025316142851258393
+ },
+ "nyiso.q3.rate.season.summer": {
+  "note": "spike-hour rate when Season is summer",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.33%",
+  "value": 0.03331686429512516
+ },
+ "nyiso.q3.rate.season.winter": {
+  "note": "spike-hour rate when Season is winter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "6.93%",
+  "value": 0.06925687025465296
+ },
+ "nyiso.q3.rate.temp_bin.20-40": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is 20-40",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5.10%",
+  "value": 0.05095471903982542
+ },
+ "nyiso.q3.rate.temp_bin.40-75": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is 40-75",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.77%",
+  "value": 0.017668921404125786
+ },
+ "nyiso.q3.rate.temp_bin.75-85": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is 75-85",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5.81%",
+  "value": 0.05813326800587947
+ },
+ "nyiso.q3.rate.temp_bin.ge85": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is >=85",
+  "source": "ppf.nyiso_study.q3",
+  "text": "19.16%",
+  "value": 0.19155107187894074
+ },
+ "nyiso.q3.rate.temp_bin.lt20": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is <20",
+  "source": "ppf.nyiso_study.q3",
+  "text": "16.48%",
+  "value": 0.16481823783117683
+ },
+ "nyiso.q3.rate.wind_bin.highest_quarter": {
+  "note": "spike-hour rate when Wind share of statewide generation is highest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.35%",
+  "value": 0.02353214510936307
+ },
+ "nyiso.q3.rate.wind_bin.lowest_quarter": {
+  "note": "spike-hour rate when Wind share of statewide generation is lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.69%",
+  "value": 0.046898337150253905
+ },
+ "nyiso.q3.rate.wind_bin.second_quarter": {
+  "note": "spike-hour rate when Wind share of statewide generation is second quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.38%",
+  "value": 0.04376182415612865
+ },
+ "nyiso.q3.rate.wind_bin.third_quarter": {
+  "note": "spike-hour rate when Wind share of statewide generation is third quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.08%",
+  "value": 0.04084105015101729
+ },
+ "nyiso.q3.rate.wind_change_bin.falling": {
+  "note": "spike-hour rate when Change in wind output from the previous hour is falling",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5.07%",
+  "value": 0.050668193016947465
+ },
+ "nyiso.q3.rate.wind_change_bin.rising": {
+  "note": "spike-hour rate when Change in wind output from the previous hour is rising",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.14%",
+  "value": 0.031396652684912166
+ },
+ "nyiso.q3.rate.wind_change_bin.steady": {
+  "note": "spike-hour rate when Change in wind output from the previous hour is steady",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.65%",
+  "value": 0.03647976111479761
+ },
+ "nyiso.q3.ratio.error_bin.-3_to_-1": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is -3 to -1, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.8",
+  "value": 0.8335366447326382
+ },
+ "nyiso.q3.ratio.error_bin.1_to_3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is 1 to 3, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.7",
+  "value": 1.745387346036288
+ },
+ "nyiso.q3.ratio.error_bin.gt3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is >3, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.5",
+  "value": 2.5267286763362233
+ },
+ "nyiso.q3.ratio.error_bin.lt-3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, relative to the usual gap is <-3, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.6",
+  "value": 0.5811786746308412
+ },
+ "nyiso.q3.ratio.error_raw_bin.-3_to_-1": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is -3 to -1, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.7",
+  "value": 0.7040205056241293
+ },
+ "nyiso.q3.ratio.error_raw_bin.1_to_3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is 1 to 3, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.1",
+  "value": 1.1499924940516577
+ },
+ "nyiso.q3.ratio.error_raw_bin.gt3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is >3, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.3",
+  "value": 2.258216625732262
+ },
+ "nyiso.q3.ratio.error_raw_bin.lt-3": {
+  "note": "spike-hour rate when Statewide load minus forecast, % of forecast, as published is <-3, relative to -1 to 1",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.7",
+  "value": 0.7181470887156345
+ },
+ "nyiso.q3.ratio.gas_bin.highest_quarter": {
+  "note": "spike-hour rate when Gas and dual-fuel share of statewide generation is highest quarter, relative to lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.9",
+  "value": 4.922465208747515
+ },
+ "nyiso.q3.ratio.gas_bin.second_quarter": {
+  "note": "spike-hour rate when Gas and dual-fuel share of statewide generation is second quarter, relative to lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.5",
+  "value": 2.4777998674618953
+ },
+ "nyiso.q3.ratio.gas_bin.third_quarter": {
+  "note": "spike-hour rate when Gas and dual-fuel share of statewide generation is third quarter, relative to lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "4.0",
+  "value": 3.9814446653412854
+ },
+ "nyiso.q3.ratio.hour_block.10-15": {
+  "note": "spike-hour rate when Hour of day, local is 10-15, relative to 0-5",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.4",
+  "value": 2.3671305500331346
+ },
+ "nyiso.q3.ratio.hour_block.16-20": {
+  "note": "spike-hour rate when Hour of day, local is 16-20, relative to 0-5",
+  "source": "ppf.nyiso_study.q3",
+  "text": "6.6",
+  "value": 6.556660039761431
+ },
+ "nyiso.q3.ratio.hour_block.21-23": {
+  "note": "spike-hour rate when Hour of day, local is 21-23, relative to 0-5",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.3",
+  "value": 2.2756792577866136
+ },
+ "nyiso.q3.ratio.hour_block.6-9": {
+  "note": "spike-hour rate when Hour of day, local is 6-9, relative to 0-5",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.6",
+  "value": 3.619284294234592
+ },
+ "nyiso.q3.ratio.load_bin.50-80": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 50-80, relative to 0-50",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.3",
+  "value": 3.280321577135018
+ },
+ "nyiso.q3.ratio.load_bin.80-95": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 80-95, relative to 0-50",
+  "source": "ppf.nyiso_study.q3",
+  "text": "5.6",
+  "value": 5.582595931287308
+ },
+ "nyiso.q3.ratio.load_bin.95-99": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 95-99, relative to 0-50",
+  "source": "ppf.nyiso_study.q3",
+  "text": "9.4",
+  "value": 9.447412567676315
+ },
+ "nyiso.q3.ratio.load_bin.99-100": {
+  "note": "spike-hour rate when Zone load, percentile of its own 2021 to 2025 range is 99-100, relative to 0-50",
+  "source": "ppf.nyiso_study.q3",
+  "text": "27.4",
+  "value": 27.443651783053
+ },
+ "nyiso.q3.ratio.season.fall": {
+  "note": "spike-hour rate when Season is fall, relative to spring",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.1",
+  "value": 1.0909267324992684
+ },
+ "nyiso.q3.ratio.season.summer": {
+  "note": "spike-hour rate when Season is summer, relative to spring",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.3",
+  "value": 1.3160324023637382
+ },
+ "nyiso.q3.ratio.season.winter": {
+  "note": "spike-hour rate when Season is winter, relative to spring",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.7",
+  "value": 2.73568018088547
+ },
+ "nyiso.q3.ratio.temp_bin.20-40": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is 20-40, relative to 40-75",
+  "source": "ppf.nyiso_study.q3",
+  "text": "2.9",
+  "value": 2.883861322057114
+ },
+ "nyiso.q3.ratio.temp_bin.75-85": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is 75-85, relative to 40-75",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.3",
+  "value": 3.2901424301035744
+ },
+ "nyiso.q3.ratio.temp_bin.ge85": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is >=85, relative to 40-75",
+  "source": "ppf.nyiso_study.q3",
+  "text": "10.8",
+  "value": 10.84112988550691
+ },
+ "nyiso.q3.ratio.temp_bin.lt20": {
+  "note": "spike-hour rate when Temperature at the zone's load center, deg F is <20, relative to 40-75",
+  "source": "ppf.nyiso_study.q3",
+  "text": "9.3",
+  "value": 9.328143697141066
+ },
+ "nyiso.q3.ratio.wind_bin.highest_quarter": {
+  "note": "spike-hour rate when Wind share of statewide generation is highest quarter, relative to lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.5",
+  "value": 0.5017692852087757
+ },
+ "nyiso.q3.ratio.wind_bin.second_quarter": {
+  "note": "spike-hour rate when Wind share of statewide generation is second quarter, relative to lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.9",
+  "value": 0.9331210191082804
+ },
+ "nyiso.q3.ratio.wind_bin.third_quarter": {
+  "note": "spike-hour rate when Wind share of statewide generation is third quarter, relative to lowest quarter",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.9",
+  "value": 0.8708421797593773
+ },
+ "nyiso.q3.ratio.wind_change_bin.falling": {
+  "note": "spike-hour rate when Change in wind output from the previous hour is falling, relative to steady",
+  "source": "ppf.nyiso_study.q3",
+  "text": "1.4",
+  "value": 1.3889398249484282
+ },
+ "nyiso.q3.ratio.wind_change_bin.rising": {
+  "note": "spike-hour rate when Change in wind output from the previous hour is rising, relative to steady",
+  "source": "ppf.nyiso_study.q3",
+  "text": "0.9",
+  "value": 0.8606594924267874
+ },
+ "nyiso.q3.spike_hour_rate": {
+  "note": "share of zone-hours with a spike",
+  "source": "ppf.nyiso_study.q3",
+  "text": "3.88%",
+  "value": 0.03875833914169073
+ },
+ "nyiso.q3.spike_hours": {
+  "note": "zone-hours containing at least one S1 spike interval",
+  "source": "ppf.nyiso_study.q3",
+  "text": "18,684",
+  "value": 18684
+ },
+ "nyiso.q3.zone_hours": {
+  "note": "zone-hours analyzed",
+  "source": "ppf.nyiso_study.q3",
+  "text": "482,064",
+  "value": 482064
+ },
+ "nyiso.q4.corr": {
+  "note": "correlation of hourly day-ahead and real-time prices",
+  "source": "ppf.nyiso_study.q4",
+  "text": "0.64",
+  "value": 0.6443826481400455
+ },
+ "nyiso.q4.grid_cells": {
+  "note": "zone-by-hour cells tested",
+  "source": "ppf.nyiso_study.q4",
+  "text": "264",
+  "value": 264
+ },
+ "nyiso.q4.grid_max": {
+  "note": "largest cell mean: Capital, hour 16",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$4.13",
+  "value": 4.12802300109529
+ },
+ "nyiso.q4.grid_min": {
+  "note": "smallest cell mean: Long Island, hour 17",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$8.65",
+  "value": -8.65395947426068
+ },
+ "nyiso.q4.grid_significant": {
+  "note": "cells whose mean spread differs from zero after Benjamini-Hochberg at 5%",
+  "source": "ppf.nyiso_study.q4",
+  "text": "2",
+  "value": 2
+ },
+ "nyiso.q4.grid_significant_negative": {
+  "note": "surviving cells with real-time above day-ahead",
+  "source": "ppf.nyiso_study.q4",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q4.grid_significant_positive": {
+  "note": "surviving cells with day-ahead above real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "2",
+  "value": 2
+ },
+ "nyiso.q4.mean": {
+  "note": "mean day-ahead minus real-time, all zone-hours",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$0.04",
+  "value": -0.04307440505824953
+ },
+ "nyiso.q4.mean_abs": {
+  "note": "mean absolute day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$13.60",
+  "value": 13.600996216270039
+ },
+ "nyiso.q4.mean_abs_share": {
+  "note": "mean absolute spread as a share of the mean real-time price",
+  "source": "ppf.nyiso_study.q4",
+  "text": "29%",
+  "value": 0.2851463491275934
+ },
+ "nyiso.q4.mean_da": {
+  "note": "mean day-ahead price",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$47.66",
+  "value": 47.655225986591
+ },
+ "nyiso.q4.mean_in_spike": {
+  "note": "mean day-ahead minus real-time in H1 spike hours",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$220.17",
+  "value": -220.16534336037998
+ },
+ "nyiso.q4.mean_outside_spike": {
+  "note": "mean day-ahead minus real-time in all other hours",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$2.29",
+  "value": 2.288691162258312
+ },
+ "nyiso.q4.mean_rt": {
+  "note": "mean hourly real-time price",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$47.70",
+  "value": 47.698300391649234
+ },
+ "nyiso.q4.median": {
+  "note": "median day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$1.71",
+  "value": 1.7099999999999937
+ },
+ "nyiso.q4.share_da_above": {
+  "note": "share of zone-hours with day-ahead above real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "59%",
+  "value": 0.5906373427594677
+ },
+ "nyiso.q4.share_da_above_outside_spike": {
+  "note": "share of non-spike hours with day-ahead above real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "60%",
+  "value": 0.5959652922050016
+ },
+ "nyiso.q4.spike_hours_share_of_shortfall": {
+  "note": "real-time excess in spike hours as a share of the day-ahead premium earned in all other hours",
+  "source": "ppf.nyiso_study.q4",
+  "text": "102%",
+  "value": 1.0190199075255602
+ },
+ "nyiso.q4.total_gap_sign": {
+  "note": "sign of the summed spread over all zone-hours",
+  "source": "ppf.nyiso_study.q4",
+  "text": "negative",
+  "value": "negative"
+ },
+ "nyiso.q4.widest_zone": {
+  "note": "zone with the largest mean spread in absolute terms",
+  "source": "ppf.nyiso_study.q4",
+  "text": "West",
+  "value": "West"
+ },
+ "nyiso.q4.year.2021.mean": {
+  "note": "mean spread in 2021",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.04",
+  "value": 0.042657638024076384
+ },
+ "nyiso.q4.year.2021.mean_abs": {
+  "note": "mean absolute spread in 2021",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$10.86",
+  "value": 10.859341531755916
+ },
+ "nyiso.q4.year.2022.mean": {
+  "note": "mean spread in 2022",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$1.95",
+  "value": -1.9532886052303862
+ },
+ "nyiso.q4.year.2022.mean_abs": {
+  "note": "mean absolute spread in 2022",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$23.82",
+  "value": 23.81793845994188
+ },
+ "nyiso.q4.year.2023.mean": {
+  "note": "mean spread in 2023",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.86",
+  "value": 0.8568808634288085
+ },
+ "nyiso.q4.year.2023.mean_abs": {
+  "note": "mean absolute spread in 2023",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$8.89",
+  "value": 8.888752801992528
+ },
+ "nyiso.q4.year.2024.mean": {
+  "note": "mean spread in 2024",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.77",
+  "value": 0.7741903667825798
+ },
+ "nyiso.q4.year.2024.mean_abs": {
+  "note": "mean absolute spread in 2024",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$8.59",
+  "value": 8.590886425732737
+ },
+ "nyiso.q4.year.2025.mean": {
+  "note": "mean spread in 2025",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.06",
+  "value": 0.06194863013698629
+ },
+ "nyiso.q4.year.2025.mean_abs": {
+  "note": "mean absolute spread in 2025",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$15.86",
+  "value": 15.86178819012038
+ },
+ "nyiso.q4.zone.A.mean": {
+  "note": "West: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.84",
+  "value": 0.8416951898503102
+ },
+ "nyiso.q4.zone.A.mean_abs": {
+  "note": "West: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$12.11",
+  "value": 12.112420363271266
+ },
+ "nyiso.q4.zone.A.t": {
+  "note": "West: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "1.7",
+  "value": 1.7372982144378668
+ },
+ "nyiso.q4.zone.B.mean": {
+  "note": "Genesee: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.06",
+  "value": 0.06454682365826946
+ },
+ "nyiso.q4.zone.B.mean_abs": {
+  "note": "Genesee: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$11.50",
+  "value": 11.497686199342825
+ },
+ "nyiso.q4.zone.B.t": {
+  "note": "Genesee: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "0.1",
+  "value": 0.1416898972843145
+ },
+ "nyiso.q4.zone.C.mean": {
+  "note": "Central: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$0.16",
+  "value": -0.15520605147864183
+ },
+ "nyiso.q4.zone.C.mean_abs": {
+  "note": "Central: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$11.73",
+  "value": 11.734466730558598
+ },
+ "nyiso.q4.zone.C.t": {
+  "note": "Central: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-0.3",
+  "value": -0.32507948309311285
+ },
+ "nyiso.q4.zone.D.mean": {
+  "note": "North: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$0.20",
+  "value": -0.20097275465498357
+ },
+ "nyiso.q4.zone.D.mean_abs": {
+  "note": "North: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$14.13",
+  "value": 14.12613704819277
+ },
+ "nyiso.q4.zone.D.t": {
+  "note": "North: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-0.4",
+  "value": -0.40825957552945774
+ },
+ "nyiso.q4.zone.E.mean": {
+  "note": "Mohawk Valley: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.04",
+  "value": 0.040388599853961295
+ },
+ "nyiso.q4.zone.E.mean_abs": {
+  "note": "Mohawk Valley: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$12.13",
+  "value": 12.132679581964222
+ },
+ "nyiso.q4.zone.E.t": {
+  "note": "Mohawk Valley: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "0.1",
+  "value": 0.08479117831415152
+ },
+ "nyiso.q4.zone.F.mean": {
+  "note": "Capital: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.61",
+  "value": 0.6101462668857247
+ },
+ "nyiso.q4.zone.F.mean_abs": {
+  "note": "Capital: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$16.16",
+  "value": 16.15836824571011
+ },
+ "nyiso.q4.zone.F.t": {
+  "note": "Capital: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "0.9",
+  "value": 0.8703801836683736
+ },
+ "nyiso.q4.zone.G.mean": {
+  "note": "Hudson Valley: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$0.29",
+  "value": 0.28508146221248637
+ },
+ "nyiso.q4.zone.G.mean_abs": {
+  "note": "Hudson Valley: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$12.71",
+  "value": 12.714085660825118
+ },
+ "nyiso.q4.zone.G.t": {
+  "note": "Hudson Valley: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "0.5",
+  "value": 0.4617748668619723
+ },
+ "nyiso.q4.zone.H.mean": {
+  "note": "Millwood: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$0.27",
+  "value": -0.272839311792625
+ },
+ "nyiso.q4.zone.H.mean_abs": {
+  "note": "Millwood: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$13.12",
+  "value": 13.119982429718876
+ },
+ "nyiso.q4.zone.H.t": {
+  "note": "Millwood: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-0.4",
+  "value": -0.4239942755165696
+ },
+ "nyiso.q4.zone.I.mean": {
+  "note": "Dunwoodie: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$0.28",
+  "value": -0.28485966593647316
+ },
+ "nyiso.q4.zone.I.mean_abs": {
+  "note": "Dunwoodie: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$13.14",
+  "value": 13.13747102044542
+ },
+ "nyiso.q4.zone.I.t": {
+  "note": "Dunwoodie: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-0.4",
+  "value": -0.4312505729349938
+ },
+ "nyiso.q4.zone.J.mean": {
+  "note": "New York City: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$0.75",
+  "value": -0.7450547645125958
+ },
+ "nyiso.q4.zone.J.mean_abs": {
+  "note": "New York City: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$13.55",
+  "value": 13.550496531580867
+ },
+ "nyiso.q4.zone.J.t": {
+  "note": "New York City: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-1.1",
+  "value": -1.1419194379731321
+ },
+ "nyiso.q4.zone.K.mean": {
+  "note": "Long Island: mean day-ahead minus real-time",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-$0.66",
+  "value": -0.6567442497261775
+ },
+ "nyiso.q4.zone.K.mean_abs": {
+  "note": "Long Island: mean absolute spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "$19.33",
+  "value": 19.327164567360352
+ },
+ "nyiso.q4.zone.K.t": {
+  "note": "Long Island: Newey-West t-statistic, daily means, 7 lags",
+  "source": "ppf.nyiso_study.q4",
+  "text": "-0.8",
+  "value": -0.7989138596236146
+ },
+ "nyiso.q4.zone_hours": {
+  "note": "zone-hours with both prices",
+  "source": "ppf.nyiso_study.q4",
+  "text": "482,064",
+  "value": 482064
+ },
+ "nyiso.q4.zones_positive": {
+  "note": "zones (of 11) with a positive mean spread",
+  "source": "ppf.nyiso_study.q4",
+  "text": "5",
+  "value": 5
+ },
+ "nyiso.q4.zones_significant": {
+  "note": "zones (of 11) whose mean spread differs from zero at 5%",
+  "source": "ppf.nyiso_study.q4",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.da.clock_change_days": {
+  "note": "5 days of 23 hours and 5 of 25",
+  "source": "ppf.nyiso_study.q5",
+  "text": "10",
+  "value": 10
+ },
+ "nyiso.q5.da.duplicates": {
+  "note": "0 duplicated keys, 0 with differing values",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.da.energy_disagreement": {
+  "note": "0 hours where zones imply energy prices more than $0.03 apart",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.da.extreme_prices": {
+  "note": "0 zone-hours at or beyond +/-$1,000 (min $-10.78, max $653.41)",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.da.missing_hours": {
+  "note": "0 missing zone-hours on 0 days",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.fuelmix.missing_fuel_mix": {
+  "note": "0 hours with no fuel mix",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.load.duplicates": {
+  "note": "0 duplicated keys, 0 with differing values",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.load.missing_load": {
+  "note": "0 zone-hours with a price and no load",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.load.non_positive_load": {
+  "note": "0 zone-hours with load at or below zero",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.loadfc.missing_forecast_files": {
+  "note": "0 operating days with no forecast file",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.rt5m.days_flagged_incomplete": {
+  "note": "22 zone-days missing more than 12 intervals",
+  "source": "ppf.nyiso_study.q5",
+  "text": "22",
+  "value": 22
+ },
+ "nyiso.q5.rt5m.duplicates": {
+  "note": "0 duplicated keys, 0 with differing values",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.rt5m.energy_disagreement": {
+  "note": "0 intervals where zones imply energy prices more than $0.03 apart",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.rt5m.extra_intervals": {
+  "note": "0 zone-days with more intervals than the calendar allows",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.rt5m.extreme_prices": {
+  "note": "3037 zone-intervals at or beyond +/-$1,000 (min $-3,855.86, max $7,337.77)",
+  "source": "ppf.nyiso_study.q5",
+  "text": "3,037",
+  "value": 3037
+ },
+ "nyiso.q5.rt5m.five_minute_vs_hourly": {
+  "note": "8651 zone-hours where the mean of on-grid 5-minute prices is more than $1 from NYISO's time-weighted hourly price",
+  "source": "ppf.nyiso_study.q5",
+  "text": "8,651",
+  "value": 8651
+ },
+ "nyiso.q5.rt5m.missing_intervals": {
+  "note": "2728 missing zone-intervals on 157 days",
+  "source": "ppf.nyiso_study.q5",
+  "text": "2,728",
+  "value": 2728
+ },
+ "nyiso.q5.rt5m.off_grid_rows": {
+  "note": "174165 rows at 11611 time stamps off the 5-minute grid",
+  "source": "ppf.nyiso_study.q5",
+  "text": "174,165",
+  "value": 174165
+ },
+ "nyiso.q5.rth.clock_change_days": {
+  "note": "5 days of 23 hours and 5 of 25",
+  "source": "ppf.nyiso_study.q5",
+  "text": "10",
+  "value": 10
+ },
+ "nyiso.q5.rth.duplicates": {
+  "note": "0 duplicated keys, 0 with differing values",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.rth.energy_disagreement": {
+  "note": "0 hours where zones imply energy prices more than $0.03 apart",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.rth.extreme_prices": {
+  "note": "200 zone-hours at or beyond +/-$1,000 (min $-1,086.21, max $4,522.13)",
+  "source": "ppf.nyiso_study.q5",
+  "text": "200",
+  "value": 200
+ },
+ "nyiso.q5.rth.missing_hours": {
+  "note": "0 missing zone-hours on 0 days",
+  "source": "ppf.nyiso_study.q5",
+  "text": "0",
+  "value": 0
+ },
+ "nyiso.q5.weather.missing_temperature": {
+  "note": "55 zone-hours with no temperature",
+  "source": "ppf.nyiso_study.q5",
+  "text": "55",
+  "value": 55
+ }
+}

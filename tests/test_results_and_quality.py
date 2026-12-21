@@ -124,3 +124,24 @@ def test_hourly_comparison_flags_only_hours_beyond_tolerance():
                           "lbmp": [30.5, 75.0]})
     out = clean.compare_hourly(fm, hours)
     assert len(out) == 1 and out["diff"].iloc[0] == pytest.approx(-15.0)
+
+
+def test_a_gap_of_exactly_three_cents_is_within_rounding():
+    a = five_min(zone="A").iloc[:1]
+    b = five_min(zone="B").iloc[:1].copy()
+    b["lbmp"] = 30.03
+    assert clean.find_energy_disagreement(pd.concat([a, b])).empty
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("temp_bin=>=85", "temp_bin.ge85"), ("temp_bin=<20", "temp_bin.lt20"), ("-3 to -1", "-3_to_-1"),
+    (">3", "gt3"), ("hour_block=16-20", "hour_block.16-20"), ("highest quarter", "highest_quarter"),
+])
+def test_result_key_slugs_are_readable(raw, expected):
+    assert results.slug(raw) == expected
+
+
+def test_formats_never_show_negative_zero():
+    assert results.fmt_pct(-0.0001, 1) == "0.0%"
+    assert results.fmt_usd(-0.001, 2) == "$0.00"
+    assert results.fmt_num(-0.01, 1) == "0.0"

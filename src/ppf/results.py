@@ -17,17 +17,29 @@ def fmt_int(value) -> str:
     return f"{int(round(value)):,}"
 
 
+def _clean(value: float, decimals: int) -> float:
+    """Round, and turn a negative zero into zero so nothing prints as -0.0."""
+    return round(float(value), decimals) + 0.0
+
+
 def fmt_pct(value: float, decimals: int = 1) -> str:
-    return f"{value * 100:.{decimals}f}%"
+    return f"{_clean(value * 100, decimals):.{decimals}f}%"
 
 
 def fmt_usd(value: float, decimals: int = 2) -> str:
+    value = _clean(value, decimals)
     sign = "-" if value < 0 else ""
     return f"{sign}${abs(value):,.{decimals}f}"
 
 
 def fmt_num(value: float, decimals: int = 1) -> str:
-    return f"{value:,.{decimals}f}"
+    return f"{_clean(value, decimals):,.{decimals}f}"
+
+
+def slug(text: str) -> str:
+    """Turn a bin or term label into a piece of a results key."""
+    out = str(text).replace(">=", "ge").replace("<=", "le").replace("<", "lt").replace(">", "gt")
+    return out.replace("=", ".").replace(" ", "_")
 
 
 class Results:
