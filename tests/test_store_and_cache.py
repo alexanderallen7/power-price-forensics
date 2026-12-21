@@ -121,3 +121,46 @@ def test_weather_request_asks_for_utc_and_fahrenheit():
     url = weather.request_url(40.71, -74.01, "2021-01-01", "2021-12-31")
     assert "timezone=UTC" in url and "temperature_unit=fahrenheit" in url
     assert "latitude=40.71" in url and "longitude=-74.01" in url
+
+
+def test_two_writers_on_one_folder_keep_both_entries(tmp_path):
+    """Two downloads running at once (two processes in practice) share one manifest."""
+    import threading
+
+    first = http.Cache(tmp_path, fetch=lambda url: b"a")
+    second = http.Cache(tmp_path, fetch=lambda url: b"b")
+    other = threading.Thread(target=lambda: second.get("http://x/b", "b.csv"))
+    plain_load = first._load
+
+    def slow_load():
+        manifest = plain_load()
+        if not other.is_alive() and not (tmp_path / "b.csv").exists():
+            other.start()          # the second writer arrives while the first is mid-update
+            other.join(timeout=0.5)
+        return manifest
+
+    first._load = slow_load
+    first.get("http://x/a", "a.csv")
+    other.join(timeout=10)
+    files = json.loads((tmp_path / "manifest.json").read_text())["files"]
+    assert set(files) == {"a.csv", "b.csv"}
+
+
+def test_a_lock_left_behind_by_a_dead_run_is_cleared(tmp_path):
+    import os
+    import time
+
+    lock = tmp_path / "manifest.lock"
+    lock.write_text("")
+    old = time.time() - 3600
+    os.utime(lock, (old, old))
+    http.Cache(tmp_path, fetch=lambda url: b"a").get("http://x/a", "a.csv")
+    assert not lock.exists()
+    assert "a.csv" in json.loads((tmp_path / "manifest.json").read_text())["files"]
+
+
+def test_manifest_is_replaced_whole_and_leaves_no_scratch_file(tmp_path):
+    cache = http.Cache(tmp_path, fetch=lambda url: b"a")
+    cache.get("http://x/a", "a.csv")
+    cache.get("http://x/b", "b.csv")
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["a.csv", "b.csv", "manifest.json"]
