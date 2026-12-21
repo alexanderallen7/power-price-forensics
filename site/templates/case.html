@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="opening shell">
+  <h1>{% block headline %}{% endblock %}</h1>
+  <p class="lede">{% block lede %}{% endblock %}</p>
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#replay">Replay</a>
+    <a href="#order">Who was hit first</a>
+    <a href="#dayahead">What the day-ahead market expected</a>
+    <a href="#fine">Every interval</a>
+    <a href="#locations">Every location</a>
+  </nav>
+</section>
+
+<section class="shell" id="replay">
+  <h2>Hour by hour</h2>
+  <div class="prose">
+    {% block replay_intro %}{% endblock %}
+  </div>
+  <div class="replay-bar">
+    <button type="button" id="play" aria-pressed="false">Play</button>
+    <p class="now" id="now"></p>
+    <input type="range" id="hour" step="1" aria-label="Hour shown">
+  </div>
+  <div class="two-col replay">
+    <figure>
+      <h3>{% block map_title %}{% endblock %}</h3>
+      <p class="figure-sub">Each dot is a hub or zone, colored by its average real-time price in the hour shown. Dots are nudged apart where locations overlap.</p>
+      <div class="chart" id="map"></div>
+      <ul class="legend" id="map-key"></ul>
+    </figure>
+    <figure>
+      <h3>{% block panel_title %}{% endblock %}</h3>
+      <p class="figure-sub">The vertical line marks the hour on the map. Click any chart to jump there.</p>
+      <ul class="legend" id="k-price"></ul>
+      <div class="chart" id="p-price"></div>
+      {% for name in case_markets %}
+      <div class="chart" id="p-load-{{ loop.index0 }}"></div>
+      {% endfor %}
+      <div class="chart" id="p-temp"></div>
+      <ul class="legend" id="k-temp"></ul>
+    </figure>
+  </div>
+  <p class="source">{% block replay_source %}{% endblock %} State outlines: U.S. Census Bureau, via us-atlas.</p>
+  <div class="prose">
+    {% block replay_prose %}{% endblock %}
+  </div>
+</section>
+
+<section class="shell" id="order">
+  <h2>Who was hit first</h2>
+  <div class="prose">
+    {% block order_intro %}{% endblock %}
+  </div>
+  {% for name in case_markets %}
+  <figure>
+    <h3>{{ name }}: when each location first reached spike level</h3>
+    <p class="figure-sub">First {{ interval }} real-time price at or above the location's spike threshold. The reference location is in orange.</p>
+    <div class="chart" id="c-first-{{ loop.index0 }}"></div>
+    <p class="source">{{ price_source[loop.index0] }}</p>
+  </figure>
+  {% endfor %}
+  <div class="prose">
+    {% block order_prose %}{% endblock %}
+  </div>
+</section>
+
+<section class="shell" id="dayahead">
+  <h2>What the day-ahead market expected</h2>
+  <div class="prose">
+    {% block days_intro %}{% endblock %}
+  </div>
+  {% for name in case_markets %}
+  <figure>
+    <h3>{{ name }}: {{ days_title[loop.index0] }}</h3>
+    <p class="figure-sub">Average price at {{ reference[loop.index0] }} for each day. The day-ahead price for a day was set the morning before.</p>
+    <ul class="legend" id="k-days-{{ loop.index0 }}"></ul>
+    <div class="chart" id="c-days-{{ loop.index0 }}"></div>
+    <p class="source">{{ price_source[loop.index0] }}</p>
+  </figure>
+  {% endfor %}
+  <div class="prose">
+    {% block days_prose %}{% endblock %}
+  </div>
+</section>
+
+<section class="shell" id="fine">
+  <h2>Every interval</h2>
+  <div class="prose">
+    {% block fine_intro %}{% endblock %}
+  </div>
+  <div class="controls">
+    <label>Location
+      <select id="loc"></select>
+    </label>
+  </div>
+  <figure>
+    <h3 id="fine-title">Every real-time price at one location</h3>
+    <p class="figure-sub">Dollars per megawatt-hour. The dashed line is the location's spike threshold.</p>
+    <div class="chart" id="c-fine"></div>
+    <p class="source">{{ price_source | join(" ") }}</p>
+  </figure>
+</section>
+
+<section class="shell" id="locations">
+  <h2>Every location</h2>
+  <div class="table-wrap"><table id="t-locations" class="fit"></table></div>
+  <p class="source">Times are {{ clock }} time. Hours count {{ interval }} intervals. {{ price_source | join(" ") }}</p>
+  <div class="prose">
+    {% block reading %}{% endblock %}
+  </div>
+  <p class="onward">
+    {% block onward %}{% endblock %}
+  </p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/case.js?v={{ v }}"></script>
+{% endblock %}

@@ -1,4 +1,4 @@
-/* Home: the five-year price trace and the zone map with a year slider. */
+/* Home: the five-year New York price trace and the seven-market map with a year slider. */
 (function () {
   const { C, fmt, frame, responsive, hover, showTip, hideTip } = PPF;
 
@@ -66,56 +66,73 @@
     });
   }
 
-  function initMap(data) {
-    const state = { metric: "spike_hours", year: 0 };
+  /* The seven markets on one map. Each dot is a hub or zone; the bars rank the markets. */
+  function initMarkets(data) {
+    const state = { metric: "spike_rate", year: 0 };
     const metrics = {
-      spike_hours: { name: "Spike hours", unit: "hours in spike", unitAll: "hours in spike per year", format: (v) => d3.format(",.0f")(v) },
-      mean_price: { name: "Average price", unit: "$/MWh, average real-time price", unitAll: "$/MWh, average real-time price", format: (v) => fmt.usd2(v) },
+      spike_rate: { name: "Spike hours", title: "Spike hours per 1,000 hours", unit: "Spike hours per 1,000 hours, average location",
+        format: (v) => d3.format(",.1f")(v), edge: (v) => String(v), bins: [2, 5, 10, 15, 20, 30] },
+      rt_mean: { name: "Average price", title: "Average real-time price", unit: "$/MWh, average real-time price, average location",
+        format: (v) => fmt.usd2(v), edge: (v) => fmt.usd(v), bins: [30, 40, 50, 60, 75, 100] },
     };
-    const byKey = d3.group(data.zone_year, (d) => d.year, (d) => d.zone);
-    const colorFor = {};
-    Object.keys(metrics).forEach((m) => {
-      const vals = data.zone_year.filter((d) => d.year !== 0).map((d) => d[m]);
-      colorFor[m] = d3.scaleQuantize().domain([m === "spike_hours" ? 0 : d3.min(vals), d3.max(vals)]).range(C.seq.slice(1));
-    });
-    const ny = data.shapes.find((s) => s.properties.name === "New York");
-    const others = data.shapes.filter((s) => s.properties.name !== "New York");
+    const colors = C.seq.slice(1);
+    // Label spots [longitude, latitude] for markets whose dots sit too close together for a label above them.
+    const PLACED = [
+      { m: "pjm", at: [-79.4, 35.3] }, { m: "nyiso", at: [-77.4, 45.5] }, { m: "isone", at: [-68.6, 46.6] },
+      { m: "miso", at: [-88.2, 30.7], extra: true },      // MISO's southern hubs sit far from its northern ones
+    ];
+    const market = new Map(data.markets.map((m) => [m.key, m]));
+    const byLoc = d3.group(data.loc_year, (d) => d.year, (d) => d.m + "|" + d.z);
+    const byMarket = d3.group(data.market_year, (d) => d.year, (d) => d.market);
+    const allYears = new Map(data.market.map((d) => [d.market, d]));
+    const lastYear = data.years[data.years.length - 1];
+    const endDate = new Date(data.window.end + "T00:00:00Z");
+    const partial = endDate.getUTCMonth() < 11;
+    const span = (y) => (y === 0 ? `2021 to ${PPF.MONTHS[endDate.getUTCMonth()]} ${lastYear}`
+      : y === lastYear && partial ? `${y} through ${PPF.MONTHS[endDate.getUTCMonth()]} ${endDate.getUTCDate()}` : String(y));
+    const land = { type: "FeatureCollection", features: data.shapes };
 
-    function value(zone) { return byKey.get(state.year).get(zone)[0][state.metric]; }
+    function value(loc) { const row = byLoc.get(state.year).get(loc.m + "|" + loc.z); return row ? row[0][state.metric] : null; }
+    function marketValue(key) { return state.year === 0 ? allYears.get(key)[state.metric] : (byMarket.get(state.year).get(key) || [{}])[0][state.metric]; }
 
     function draw() {
-      const m = metrics[state.metric], color = colorFor[state.metric];
-      const f = frame("#map", { height: (w) => Math.round(Math.min(520, w * 0.78)), margin: { top: 6, right: 6, bottom: 6, left: 6 },
-        label: `Map of New York's 11 electricity zones colored by ${m.name.toLowerCase()}` });
-      const proj = d3.geoMercator().fitExtent([[8, 8], [f.w - 8, f.h - 8]], ny);
+      const m = metrics[state.metric];
+      const color = d3.scaleThreshold().domain(m.bins).range(colors);
+      const f = frame("#map", { height: (w) => Math.round(w * 0.62), margin: { top: 4, right: 4, bottom: 4, left: 4 },
+        label: `Map of 79 hubs and zones in seven U.S. power markets colored by ${m.title.toLowerCase()}` });
+      const proj = d3.geoAlbersUsa().fitExtent([[2, 2], [f.w - 2, f.h - 2]], land);
       const geo = d3.geoPath(proj);
-      f.g.append("clipPath").attr("id", "mapclip").append("rect").attr("width", f.w).attr("height", f.h);
-      const land = f.g.append("g").attr("clip-path", "url(#mapclip)");
-      land.selectAll("path.other").data(others).join("path").attr("d", geo).attr("fill", "#f3f5f7").attr("stroke", "#d0d6dc").attr("stroke-width", 1);
-      land.append("path").attr("d", geo(ny)).attr("fill", "#ffffff").attr("stroke", "#8b96a1").attr("stroke-width", 1.2);
-      const r = f.w < 460 ? 12 : 15;
-      const nodes = data.zones.map((z) => { const [px, py] = proj([z.lon, z.lat]); return { z, px, py, x: px, y: py }; });
-      const sim = d3.forceSimulation(nodes).force("x", d3.forceX((d) => d.px).strength(0.35)).force("y", d3.forceY((d) => d.py).strength(0.35))
-        .force("collide", d3.forceCollide(r + 2.5)).stop();
-      for (let i = 0; i < 260; i++) sim.tick();
-      f.g.selectAll("line.lead").data(nodes).join("line").attr("class", "lead").attr("x1", (d) => d.px).attr("y1", (d) => d.py).attr("x2", (d) => d.x).attr("y2", (d) => d.y).attr("stroke", C.ink2).attr("stroke-width", 1);
-      f.g.selectAll("circle.pt").data(nodes).join("circle").attr("class", "pt").attr("cx", (d) => d.px).attr("cy", (d) => d.py).attr("r", 2).attr("fill", C.ink2);
-      const zg = f.g.selectAll("g.zone").data(nodes).join("g").attr("class", "zone").attr("transform", (d) => `translate(${d.x},${d.y})`);
-      zg.append("circle").attr("r", r).attr("fill", (d) => color(value(d.z.id))).attr("stroke", "#fff").attr("stroke-width", 2);
-      zg.append("text").attr("text-anchor", "middle").attr("dy", "0.35em").style("font-weight", 700).style("font-size", r < 14 ? "11px" : "13px")
-        .style("fill", (d) => (C.seq.indexOf(color(value(d.z.id))) >= 4 ? "#fff" : C.ink)).text((d) => d.z.id);
-      hover(zg, (d) => `<b>${d.z.label}</b> (zone ${d.z.id}, ${d.z.city})<br>${m.name}: ${m.format(value(d.z.id))}`);
+      f.g.selectAll("path.state").data(data.shapes).join("path").attr("class", "state").attr("d", geo).attr("fill", "#f3f5f7").attr("stroke", "#cfd5db").attr("stroke-width", 0.8);
+      const r = f.w < 460 ? 4 : f.w < 700 ? 5.5 : 7;
+      const nodes = data.locations.map((loc) => { const p = proj([loc.lon, loc.lat]); return { loc, px: p[0], py: p[1], x: p[0], y: p[1], v: value(loc) }; });
+      const sim = d3.forceSimulation(nodes).force("x", d3.forceX((d) => d.px).strength(0.4)).force("y", d3.forceY((d) => d.py).strength(0.4))
+        .force("collide", d3.forceCollide(r + 1)).stop();
+      for (let i = 0; i < 200; i++) sim.tick();
+      const dots = f.g.selectAll("circle.loc").data(nodes).join("circle").attr("class", "loc").attr("cx", (d) => d.x).attr("cy", (d) => d.y).attr("r", r)
+        .attr("fill", (d) => (d.v == null ? "#ffffff" : color(d.v))).attr("stroke", (d) => (d.v == null ? C.axis : "#fff")).attr("stroke-width", 1.5);
+      hover(dots, (d) => `<b>${d.loc.label}</b> (${market.get(d.loc.m).name} ${d.loc.kind})<br>${m.title}: ${d.v == null ? "no data" : m.format(d.v)}`);
+      // one name per market, above its dots, except where the eastern markets crowd each other
+      const groups = d3.group(nodes, (d) => d.loc.m);
+      const names = Array.from(groups, ([key, list]) => ({ key, x: d3.mean(list, (d) => d.x), y: d3.min(list, (d) => d.y) - r - 6 }))
+        .filter((d) => !PLACED.some((p) => p.m === d.key && !p.extra))
+        .concat(PLACED.map((p) => { const xy = proj(p.at); return { key: p.m, x: xy[0], y: xy[1] }; }));
+      f.g.selectAll("text.mk").data(names).join("text").attr("class", "mk label-strong").attr("x", (d) => d.x).attr("y", (d) => Math.max(11, d.y))
+        .attr("text-anchor", "middle").style("font-weight", 700).style("font-size", f.w < 460 ? "10px" : "12px")
+        .attr("paint-order", "stroke").attr("stroke", "#fff").attr("stroke-width", 3).attr("stroke-linejoin", "round").text((d) => market.get(d.key).name);
 
-      const rows = data.zones.map((z) => ({ z, v: value(z.id) })).sort((a, b) => d3.descending(a.v, b.v));
-      const domainMax = d3.max(data.zone_year.filter((d) => d.year !== 0), (d) => d[state.metric]);
-      PPF.hbar("#rank", rows, { label: (d) => d.z.label, value: (d) => d.v, format: m.format, max: domainMax, color: (d) => color(d.v),
-        unit: state.year === 0 ? m.unitAll : m.unit, left: 108, right: 58, aria: `${m.name} by zone` });
-      document.querySelector("#map-title").textContent = `${m.name} by zone, ${state.year === 0 ? "2021 to 2025" : state.year}`;
+      const rows = data.markets.map((mk) => ({ mk, v: marketValue(mk.key) })).filter((d) => d.v != null).sort((a, b) => d3.descending(a.v, b.v));
+      const top = d3.max(data.market_year, (d) => d[state.metric]);
+      PPF.hbar("#rank", rows, { label: (d) => d.mk.name, value: (d) => d.v, format: m.format, max: top, color: (d) => color(d.v), unit: m.unit,
+        left: 62, right: 58, aria: `${m.title} by market`,
+        tip: (d) => `<b>${d.mk.name}</b>, ${d.mk.region}<br>${m.title}: ${m.format(d.v)}<br>Average over its hubs and zones` });
+      document.querySelector("#map-title").textContent = `${m.title} by location, ${span(state.year)}`;
+      const edges = [null].concat(m.bins);
+      PPF.stepKey("#map-key", edges.map((lo, i) => (lo == null ? `Under ${m.edge(m.bins[0])}` : i === edges.length - 1 ? `${m.edge(lo)} and up` : `${m.edge(lo)} to ${m.edge(m.bins[i])}`)), colors);
     }
 
     const slider = document.querySelector("#year");
     const all = document.querySelector("#all-years");
-    slider.min = data.years[0]; slider.max = data.years[data.years.length - 1]; slider.value = slider.max;
+    slider.min = data.years[0]; slider.max = lastYear; slider.value = lastYear;
     document.querySelector("#year-ticks").innerHTML = data.years.map((y) => `<span>${y}</span>`).join("");
     slider.addEventListener("input", () => { state.year = +slider.value; all.setAttribute("aria-pressed", "false"); draw(); });
     all.addEventListener("click", () => { state.year = 0; all.setAttribute("aria-pressed", "true"); draw(); });
@@ -127,6 +144,8 @@
     responsive(draw);
   }
 
-  PPF.json("data/nyiso/home.json").then((data) => { drawTrace(data.trace); initMap(data); })
+  PPF.json("data/nyiso/home.json").then((data) => drawTrace(data.trace))
     .catch((err) => { document.querySelector("#trace").textContent = "The chart data did not load. Reload the page to try again."; console.error(err); });
+  PPF.json("data/markets/markets.json").then(initMarkets)
+    .catch((err) => { document.querySelector("#map").textContent = "The map data did not load. Reload the page to try again."; console.error(err); });
 })();

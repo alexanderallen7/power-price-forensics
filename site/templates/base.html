@@ -7,7 +7,7 @@
 <meta name="description" content="{% block description %}An atlas of U.S. wholesale electricity prices: where and why prices spike, and how well the day-ahead market predicts real-time prices.{% endblock %}">
 <link rel="stylesheet" href="assets/site.css?v={{ v }}">
 </head>
-<body>
+<body{% if case is defined %} data-case="{{ case }}"{% endif %}>
 <header class="masthead">
   <div class="shell">
     <a class="wordmark" href="index.html">{{ site.name }}</a>
@@ -23,7 +23,7 @@
 </main>
 <footer>
   <div class="shell">
-    <p>Prices, load, load forecasts and fuel mix are public reports from the New York Independent System Operator. Temperatures are ERA5 reanalysis from Open-Meteo. Every number on this site is listed in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> with the code that produced it.</p>
+    <p>Prices and load are public files from NYISO, ERCOT and SPP, and from the U.S. Energy Information Administration's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. Temperatures are ERA5 reanalysis from Open-Meteo. Every number on this site is listed in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> with the code that produced it.</p>
     <p>Built by {{ site.author }}. The code, the plan and the tests are in the <a href="{{ site.repo }}">GitHub repository</a>. Nothing here is trading or investment advice.</p>
   </div>
 </footer>

@@ -2,7 +2,7 @@
 {% block main %}
 <section class="opening shell">
   <h1>Day-ahead power prices are right on average and miss most spikes</h1>
-  <p class="lede">In New York from 2021 through 2025, the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price averaged {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level.</p>
+  <p class="lede">In New York from 2021 through 2025, the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price averaged {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level. The same comparison across seven U.S. markets, and two winter storms replayed hour by hour, are below.</p>
 </section>
 
 <section class="trace" aria-labelledby="trace-title">
@@ -19,16 +19,16 @@
 <section class="shell">
   <ul class="findings">
     <li>
-      <h3>Spikes are short, rare and bunched together</h3>
-      <p>{{ r('nyiso.q1.spike_share') }} of zone-intervals met the spike rule, and the typical spike was over in {{ r('nyiso.q1.event_median_min') }} minutes. {{ r('nyiso.q1.year.2022.share') }} of them came in 2022 alone, and {{ r('nyiso.q1.evening_share') }} came between 4 p.m. and 9 p.m.</p>
+      <h3>Texas spikes most often and the Midwest least</h3>
+      <p>Under one rule in seven markets, the average ERCOT location spent {{ r('markets.q6.ercot.spike_rate') }} of every 1,000 hours at spike level, against {{ r('markets.q6.miso.spike_rate') }} in MISO. One year carries most of each market's count: 2022 holds {{ r('markets.q6.nyiso.top_year_share') }} of New York's spike hours and {{ r('markets.q6.isone.top_year_share') }} of New England's.</p>
     </li>
     <li>
-      <h3>Long Island's spikes are local and upstate's are statewide</h3>
-      <p>Long Island spent {{ r('nyiso.q1.zone.K.hours_per_year') }} hours a year in spike, against {{ r('nyiso.q1.zone.B.hours_per_year') }} in Genesee. Congestion on the lines into Long Island explains {{ r('nyiso.q2.zone.K.share_congestion') }} of its spikes. In the five upstate zones, {{ r('nyiso.q2.upstate_share_system') }} of spikes came from the statewide energy price.</p>
+      <h3>In five of seven markets the two prices average out the same</h3>
+      <p>Only California and New England show a day-ahead price that runs above real-time by more than chance, by {{ r('markets.q6.caiso.test_all.mean') }} and {{ r('markets.q6.isone.test_all.mean') }}. In the median hour day-ahead is a little higher in every market, and a small number of real-time spikes take that back.</p>
     </li>
     <li>
-      <h3>The day-ahead market sees trouble coming and underprices it</h3>
-      <p>Day-ahead prices were elevated in {{ r('nyiso.q3.da_elevated_share') }} of real-time spike hours, against {{ r('nyiso.q3.da_elevated_base') }} of all hours. They reached spike level in {{ r('nyiso.q3.da_recall') }}. The median day-ahead price in a spike hour was {{ r('nyiso.q3.median_da_in_spike') }}, and the real-time price was {{ r('nyiso.q3.median_rt_in_spike') }}.</p>
+      <h3>In a storm the day-ahead price runs a day behind</h3>
+      <p>On December 24, 2022, in Winter Storm Elliott, PJM's day-ahead price at Western Hub was {{ r('cases.elliott.pjm.ref.day_1224.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. The next day it was {{ r('cases.elliott.pjm.ref.day_1225.da') }} against {{ r('cases.elliott.pjm.ref.day_1225.rt') }}. In Winter Storm Uri, Texas prices held near the {{ r('cases.uri.offer_cap') }} cap for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours straight.</p>
     </li>
   </ul>
 </section>
@@ -36,45 +36,49 @@
 <section class="shell" aria-labelledby="where">
   <h2 id="where">Where prices spike</h2>
   <div class="prose">
-    <p>New York's grid is priced in {{ r('plan.zones') }} zones. A price counts as a spike when it reaches the larger of {{ r('plan.spike_floor') }} per megawatt-hour and {{ r('plan.spike_mult') }} times the zone's median price over the prior {{ r('plan.baseline_days') }} days. That rule was written down before the data was examined.</p>
+    <p>The map shows {{ r('markets.data.locations') }} trading hubs and zones in the seven organized U.S. power markets. An hourly price counts as a spike when it reaches the larger of {{ r('plan.spike_floor') }} per megawatt-hour and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days. That rule was written down before the data was examined.</p>
   </div>
   <div class="controls">
     <div>
       <div class="seg" role="group" aria-label="What the map shows">
-        <button type="button" data-metric="spike_hours" aria-pressed="true">Spike hours</button>
-        <button type="button" data-metric="mean_price" aria-pressed="false">Average price</button>
+        <button type="button" data-metric="spike_rate" aria-pressed="true">Spike hours</button>
+        <button type="button" data-metric="rt_mean" aria-pressed="false">Average price</button>
       </div>
     </div>
     <label class="slider">Year
       <input type="range" id="year" step="1" aria-describedby="year-ticks">
       <span class="ticks" id="year-ticks" aria-hidden="true"></span>
     </label>
-    <button type="button" id="all-years" aria-pressed="true">All five years</button>
+    <button type="button" id="all-years" aria-pressed="true">All years</button>
   </div>
   <figure>
-    <h3 id="map-title">Spike hours by zone</h3>
-    <p class="figure-sub">Each circle sits at the zone's largest city, and darker means more. Letters are NYISO's zone codes.</p>
+    <h3 id="map-title">Spike hours per 1,000 hours by location</h3>
+    <p class="figure-sub">Each dot is a hub or zone, and darker means more. Dots are nudged apart where locations overlap. The bars average each market's locations.</p>
     <div class="two-col">
-      <div class="chart" id="map"></div>
+      <div>
+        <div class="chart" id="map"></div>
+        <ul class="legend" id="map-key"></ul>
+      </div>
       <div class="chart" id="rank"></div>
     </div>
-    <p class="source">Source: NYISO real-time zonal prices (report P-24A). State outlines: U.S. Census Bureau, via us-atlas. NYISO does not publish zone boundaries as open data, so zones are drawn as points.</p>
+    <p class="source">Sources: NYISO and ERCOT price files, and EIA's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. State outlines: U.S. Census Bureau, via us-atlas. Hubs are drawn at a representative point, since a hub is a set of nodes and has no single address. {{ r('markets.q6.partial_year') }} runs through {{ r('markets.q6.window_end') }}.</p>
   </figure>
   <div class="prose">
-    <p>Slide through the years and the order changes little. Counted in spike hours, Long Island leads in four of the five years, and the Capital zone edges past it in 2022. What changes most is the level: 2022 had {{ r('nyiso.q1.year.2022.spikes') }} spike intervals across the state and 2024 had {{ r('nyiso.q1.year.2024.spikes') }}.</p>
+    <p>Slide through the years and the picture changes more by year than by place. In 2021 the dark dots are in Texas and the Plains. In 2022 they spread to the Northeast and California. By 2024 most of the map is pale. The <a href="markets.html">seven-market comparison</a> has the tables behind the map, and the storm pages replay <a href="uri.html">February 2021 in Texas</a> and <a href="elliott.html">December 2022 in PJM and New York</a> hour by hour.</p>
   </div>
 
   <h2>What this is</h2>
   <div class="prose">
-    <p>Power Price Forensics is a study of U.S. wholesale electricity prices built from public market data. This first part covers New York. It reads {{ r('nyiso.data.rows_millions') }} million rows of NYISO prices, load, forecasts and fuel mix, and every number on these pages is traced to the code that produced it.</p>
+    <p>Power Price Forensics is a study of U.S. wholesale electricity prices built from public market data. The deepest part is the <a href="nyiso.html">New York study</a>, which reads {{ r('nyiso.data.rows_millions') }} million rows of 5-minute prices, load, forecasts and fuel mix. The seven-market comparison covers {{ r('markets.data.rows') }} location-hours of hourly prices. Every number on these pages is traced to the code that produced it.</p>
     <p>If you have never looked at a power market, start with the <a href="primer.html">primer</a>. It is one page.</p>
   </div>
   <p class="onward">
+    <a href="markets.html">Compare the seven markets</a>
+    <a href="uri.html">Replay Winter Storm Uri</a>
     <a href="explorer.html">Open the spike explorer</a>
-    <a href="nyiso.html">Read the New York study</a>
     <a href="methods.html">See the methods and limits</a>
   </p>
-  <p class="status">Still to come: the same analysis for all seven U.S. markets, replays of Winter Storm Uri and Winter Storm Elliott, a forecasting model tested against the day-ahead price, and a daily update.</p>
+  <p class="status">Still to come: a forecasting model tested against the day-ahead price, a paper trading test of that model, and a daily update.</p>
 </section>
 {% endblock %}
 {% block scripts %}

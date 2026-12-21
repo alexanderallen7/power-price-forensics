@@ -130,12 +130,34 @@ figcaption { font-size: 0.97rem; max-width: var(--measure); margin-top: 0.7rem; 
 .prose code, td code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: 0.88em; background: var(--wash); padding: 0.05em 0.3em; border-radius: 3px; }
 .prose table { margin: 0 0 1.2rem; }
 
+/* Storm replay */
+.replay-bar {
+  position: sticky; top: 0; z-index: 5; background: var(--page); border-bottom: 1px solid var(--rule);
+  display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.35rem 1rem;
+  margin: 1.2rem 0 0.4rem; padding: 0.6rem 0 0.4rem; font-family: var(--head);
+}
+.replay-bar button {
+  font: inherit; font-size: 1rem; min-width: 5.2rem; min-height: 2.5rem; padding: 0.3rem 0.9rem; cursor: pointer;
+  color: #fff; background: var(--ink); border: 1px solid var(--ink); border-radius: 4px;
+}
+.replay-bar button:hover { background: #2b3a48; }
+.replay-bar .now { margin: 0; font-size: clamp(1.1rem, 3.4vw, 1.5rem); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.replay-bar .now .zone { display: block; font-size: 0.86rem; font-weight: 400; color: var(--ink-2); }
+@media (min-width: 40rem) { .replay-bar .now .zone { display: inline; margin-left: 0.5rem; } }
+.replay-bar input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--ink); min-height: 2rem; margin: 0; }
+.replay figure { margin: 1rem 0 0.75rem; }
+@media (min-width: 52rem) { .replay > figure:first-child { position: sticky; top: 6.25rem; } }
+.replay .chart + .chart { margin-top: 0.5rem; }
+
 /* Tables */
 table { border-collapse: collapse; width: 100%; font-family: var(--head); font-size: 0.93rem; }
 th, td { text-align: left; padding: 0.4rem 0.75rem 0.4rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
 th { color: var(--ink-2); font-weight: 600; border-bottom-color: var(--axis); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.name, #t-locations td { white-space: nowrap; }
+table.fit th.num { white-space: normal; }
 .table-wrap { overflow-x: auto; }
+.source + .prose { margin-top: 1.4rem; }
 .table-wrap > table { width: calc(100% - 1px); }
 table.quality { max-width: 58rem; }
 table.quality td:first-child { width: 58%; }

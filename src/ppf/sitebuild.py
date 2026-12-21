@@ -24,6 +24,9 @@ from .results import Results
 
 PAGES = [
     ("index.html", "Home"),
+    ("markets.html", "Seven markets"),
+    ("uri.html", "Winter Storm Uri"),
+    ("elliott.html", "Winter Storm Elliott"),
     ("explorer.html", "Spike explorer"),
     ("nyiso.html", "New York study"),
     ("primer.html", "Primer"),
@@ -41,6 +44,8 @@ ALLOWED = [
     r"\b\d{4}-\d{2}-\d{2}\b",                      # ISO dates
     r"\b20[12]\d\b",                               # years
     r"\b\d{1,2}(?::\d{2})? ?(?:a\.m\.|p\.m\.)",     # clock times
+    r"\b(?:January|February|March|April|May|June|July|August|September|October|November|December) \d{1,2}\b",  # dates
+    r"\bper 1,000 hours\b", r"\bevery 1,000 hours\b",   # the unit of a spike rate
     r"\b5-minute\b", r"\b15-minute\b",
     r"\b(?:23|24|25)[- ]hours?\b",
     r"\bPhases? \d\b", r"\bQ\d{1,2}\b", r"\b[SHR]\d\b",
@@ -193,6 +198,11 @@ def tree_version(*folders: Path) -> str:
     return h.hexdigest()[:10]
 
 
+def tidy(html: str) -> str:
+    """A sentence that ends in "a.m." or "p.m." takes no second period."""
+    return re.sub(r"(?<=[ap]\.m\.</span>)\.(?=\s|<)", "", html)
+
+
 def default_context() -> dict:
     return {"primer": render_markdown(config.ROOT / "docs" / "primer.md")}
 
@@ -208,7 +218,7 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
     version = tree_version(src / "assets", src / "data")
     rendered, problems = {}, []
     for name, title in pages:
-        html = env.get_template(name).render(title=title, page=name, pages=pages, v=version, **(context or {}))
+        html = tidy(env.get_template(name).render(title=title, page=name, pages=pages, v=version, **(context or {})))
         rendered[name] = html
         for p in check_html(html, res) + style_problems(html):
             problems.append(f"{name}: {p}")

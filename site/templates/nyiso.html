@@ -30,6 +30,30 @@
     <p class="source">{{ src_rt }}</p>
   </figure>
 
+  <div class="controls">
+    <div>
+      <div class="seg" role="group" aria-label="What the map shows">
+        <button type="button" data-metric="spike_hours" aria-pressed="true">Spike hours</button>
+        <button type="button" data-metric="mean_price" aria-pressed="false">Average price</button>
+      </div>
+    </div>
+    <label class="slider">Year
+      <input type="range" id="year" step="1" aria-describedby="year-ticks">
+      <span class="ticks" id="year-ticks" aria-hidden="true"></span>
+    </label>
+    <button type="button" id="all-years" aria-pressed="true">All five years</button>
+  </div>
+  <figure>
+    <h3 id="map-title">Spike hours by zone</h3>
+    <p class="figure-sub">Each circle sits at the zone's largest city, and darker means more. Letters are NYISO's zone codes.</p>
+    <div class="two-col">
+      <div class="chart" id="map"></div>
+      <div class="chart" id="rank"></div>
+    </div>
+    <figcaption>Slide through the years and the order changes little. Counted in spike hours, Long Island leads in four of the five years, and the Capital zone edges past it in 2022. What changes most is the level: 2022 had {{ r('nyiso.q1.year.2022.spikes') }} spike intervals across the state and 2024 had {{ r('nyiso.q1.year.2024.spikes') }}.</figcaption>
+    <p class="source">{{ src_rt }} State outlines: U.S. Census Bureau, via us-atlas. NYISO does not publish zone boundaries as open data, so zones are drawn as points.</p>
+  </figure>
+
   <figure>
     <h3>Spikes cluster on winter evenings and summer afternoons</h3>
     <p class="figure-sub">Spike intervals by month and hour of day, all zones and years</p>
@@ -271,4 +295,5 @@
 <script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
 <script src="assets/charts.js?v={{ v }}"></script>
 <script src="assets/nyiso.js?v={{ v }}"></script>
+<script src="assets/nymap.js?v={{ v }}"></script>
 {% endblock %}

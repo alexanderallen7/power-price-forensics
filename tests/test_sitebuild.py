@@ -62,9 +62,15 @@ def test_registered_note_can_be_quoted_whole(res):
 @pytest.mark.parametrize("text", [
     "From 2021 through 2025.", "Each 5-minute interval.", "A 23-hour day and a 25-hour day.", "Around 5 p.m. or 7:15 a.m.",
     "Phase 2 adds six markets.", "See Q3 in the plan.", "A 95% interval.", "Posted on 2026-12-20.", "Report P-24A and EIA-930.",
+    "The window opens on February 10 and closes on December 26.", "Spike hours per 1,000 hours.", "Of every 1,000 hours.",
 ])
 def test_structural_numbers_are_allowed(res, text):
     assert sitebuild.check_html(page(f"<p>{text}</p>"), res) == []
+
+
+@pytest.mark.parametrize("text", ["Prices rose 10 times in February.", "A rate per 2,000 hours.", "February 300 megawatts."])
+def test_numbers_near_a_date_or_a_rate_are_still_checked(res, text):
+    assert sitebuild.check_html(page(f"<p>{text}</p>"), res) != []
 
 
 def test_numbers_inside_scripts_styles_and_example_boxes_are_ignored(res):
@@ -176,3 +182,10 @@ def test_check_text_still_checks_prose_after_a_fence_closes(res):
     text = "```\nports 8377\n```\n\nWe counted 987 spikes.\n"
     problems = sitebuild.check_text(text, res)
     assert len(problems) == 1 and "987" in problems[0]
+
+
+def test_sentence_ending_in_a_clock_time_gets_one_period():
+    html = '<p>Load peaked on <span class="n" data-k="k">February 14 at 7:00 p.m.</span>. Then it fell.</p>'
+    assert sitebuild.tidy(html) == '<p>Load peaked on <span class="n" data-k="k">February 14 at 7:00 p.m.</span> Then it fell.</p>'
+    kept = '<p>At <span class="n" data-k="k">7:00 p.m.</span>, load peaked at <span class="n" data-k="j">69,692</span>.</p>'
+    assert sitebuild.tidy(kept) == kept

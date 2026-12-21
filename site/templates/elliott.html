@@ -1,0 +1,49 @@
+{% extends "case.html" %}
+{% set case = "elliott" %}
+{% set case_markets = ["PJM", "NYISO"] %}
+{% set reference = ["Western Hub", "the Hudson Valley zone"] %}
+{% set interval = "5-minute" %}
+{% set clock = "Eastern" %}
+{% set days_title = ["the day-ahead price missed the two worst days and overshot the next two", "the same pattern, with smaller misses"] %}
+{% set price_source = ["Source: PJM real-time and day-ahead prices as republished by EIA.", "Source: NYISO real-time and day-ahead zonal prices."] %}
+{% block description %}Winter Storm Elliott in the PJM and New York power markets, December 2022, replayed hour by hour: prices at every hub and zone, load, temperature, and what the day-ahead market expected.{% endblock %}
+{% block headline %}On Christmas Eve 2022, the day-ahead price at PJM's Western Hub was {{ r('cases.elliott.pjm.ref.day_1224.da') }} and the real-time price averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}{% endblock %}
+{% block lede %}Winter Storm Elliott pushed cold air across the eastern United States just before Christmas. This page covers {{ r('cases.elliott.start') }} to {{ r('cases.elliott.end') }} in two neighboring markets. In PJM all {{ r('cases.elliott.pjm.locations') }} hubs and zones reached spike level within {{ r('cases.elliott.pjm.hit_spread_minutes') }} minutes of each other. In both markets the day-ahead price ran a day behind the real-time price.{% endblock %}
+{% block replay_intro %}
+    <p>Press play to run the {{ r('cases.elliott.days') }} days, or drag the slider. The map shows PJM's {{ r('cases.elliott.pjm.locations') }} hubs and zones and New York's {{ r('cases.elliott.nyiso.locations') }} zones. The charts beside it show the price at each market's reference location, each market's load, and the temperature in nine cities.</p>
+{% endblock %}
+{% block map_title %}Real-time price across PJM and New York{% endblock %}
+{% block panel_title %}Price, load and temperature{% endblock %}
+{% block replay_source %}Sources: PJM prices and load as republished by EIA, and NYISO prices and load. Temperatures are ERA5 reanalysis from Open-Meteo, one grid point per city.{% endblock %}
+{% block replay_prose %}
+    <p>The cold moved from west to east, and the temperature chart shows it. Chicago bottomed out at {{ r('cases.elliott.temp.chicago.low') }} degrees Fahrenheit on {{ r('cases.elliott.temp.chicago.low_at') }}. Columbus reached {{ r('cases.elliott.temp.columbus.low') }} on {{ r('cases.elliott.temp.columbus.low_at') }} and Pittsburgh {{ r('cases.elliott.temp.pittsburgh.low') }} on {{ r('cases.elliott.temp.pittsburgh.low_at') }}. New York City's low of {{ r('cases.elliott.temp.new_york_city.low') }} degrees came on {{ r('cases.elliott.temp.new_york_city.low_at') }}.</p>
+    <p>Prices followed the same path. PJM's load peaked at {{ r('cases.elliott.pjm.load_peak') }} megawatts on {{ r('cases.elliott.pjm.load_peak_at') }}, and its highest price, {{ r('cases.elliott.pjm.peak') }} at {{ r('cases.elliott.pjm.peak_zone') }}, came on {{ r('cases.elliott.pjm.peak_at') }}. New York's load peaked a day later at {{ r('cases.elliott.nyiso.load_peak') }} megawatts on {{ r('cases.elliott.nyiso.load_peak_at') }}. Its highest price was {{ r('cases.elliott.nyiso.peak') }} on {{ r('cases.elliott.nyiso.peak_zone') }} on {{ r('cases.elliott.nyiso.peak_at') }}.</p>
+{% endblock %}
+{% block order_intro %}
+    <p>A location is hit at its first {{ interval }} price at or above its own spike threshold. Every location in both markets was hit. The two markets got there in different ways.</p>
+{% endblock %}
+{% block order_prose %}
+    <p>PJM moved as one block. {{ r('cases.elliott.pjm.first_zone') }} was first on {{ r('cases.elliott.pjm.first_hit') }} and {{ r('cases.elliott.pjm.last_zone') }} was last on {{ r('cases.elliott.pjm.last_hit') }}. After that, time spent at {{ r('plan.extreme') }} or more ranged from {{ r('cases.elliott.pjm.hours_1000.min') }} to {{ r('cases.elliott.pjm.hours_1000.max') }} hours across PJM's locations.</p>
+    <p>New York was staggered. {{ r('cases.elliott.nyiso.first_zone') }} was first on {{ r('cases.elliott.nyiso.first_hit') }}, and the {{ r('cases.elliott.nyiso.last_zone') }} zone was last on {{ r('cases.elliott.nyiso.last_hit') }}, more than a day later. That fits the <a href="nyiso.html">New York study</a>, where most of Long Island's spikes come from congestion on the lines into it and upstate spikes come from the statewide price.</p>
+{% endblock %}
+{% block days_intro %}
+    <p>The day-ahead market clears each morning for every hour of the next day. In PJM it was at spike level in {{ r('cases.elliott.pjm.ref.da_caught') }} of the hours when the real-time price at Western Hub was. In New York's Hudson Valley zone the figure was {{ r('cases.elliott.nyiso.ref.da_caught') }}.</p>
+{% endblock %}
+{% block days_prose %}
+    <p>At PJM's Western Hub the day-ahead price for December 23 averaged {{ r('cases.elliott.pjm.ref.day_1223.da') }} and the real-time price averaged {{ r('cases.elliott.pjm.ref.day_1223.rt') }}. For December 24 the day-ahead market cleared at {{ r('cases.elliott.pjm.ref.day_1224.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. That market cleared on December 23, the day prices first spiked. Then it overshot. The day-ahead price for Christmas Day was {{ r('cases.elliott.pjm.ref.day_1225.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1225.rt') }}.</p>
+    <p>Over the five days the day-ahead price at Western Hub averaged {{ r('cases.elliott.pjm.ref.da_mean') }} and the real-time price {{ r('cases.elliott.pjm.ref.rt_mean') }}. In the Hudson Valley the two were {{ r('cases.elliott.nyiso.ref.da_mean') }} and {{ r('cases.elliott.nyiso.ref.rt_mean') }}, with the widest miss on December 24: {{ r('cases.elliott.nyiso.ref.day_1224.da') }} day-ahead against {{ r('cases.elliott.nyiso.ref.day_1224.rt') }} in real time.</p>
+    <p>Compare this with <a href="uri.html">Winter Storm Uri</a>, where the day-ahead price lagged at first and then came close to real-time once prices sat at the cap. Elliott's worst prices lasted about two days, and the day-ahead market was a day behind for both.</p>
+{% endblock %}
+{% block fine_intro %}
+    <p>Both markets publish a real-time price every five minutes. The chart below shows every one of them for the location you pick.</p>
+{% endblock %}
+{% block reading %}
+    <h3>What this page does and does not show</h3>
+    <p>Everything above is read from published prices and load and from reanalysis temperatures. It shows what prices did and when. For what failed and why, read the <a href="https://www.ferc.gov/news-events/news/ferc-nerc-release-final-report-lessons-winter-storm-elliott">final report by FERC and NERC</a>, published in November 2023.</p>
+    <p>PJM's prices here are the ones PJM published first, as EIA republished them. Any later corrections by PJM are not included. Temperatures are one reanalysis grid point per city and can differ from a station reading by a few degrees.</p>
+{% endblock %}
+{% block onward %}
+    <a href="uri.html">Replay Winter Storm Uri</a>
+    <a href="markets.html">Compare the seven markets</a>
+    <a href="methods.html">Methods and limits</a>
+{% endblock %}

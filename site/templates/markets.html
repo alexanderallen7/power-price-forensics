@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block description %}Seven U.S. wholesale electricity markets measured with one spike rule: how often prices spike in each, when, and whether the day-ahead price matches the real-time price on average.{% endblock %}
+{% set src_all = "Sources: NYISO price reports, ERCOT yearly settlement point price files, and EIA's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE, with SPP's repriced intervals from its own portal." %}
+{% block main %}
+<section class="opening shell">
+  <h1>Texas prices spike about three times as often as the Midwest's</h1>
+  <p class="lede">The same spike rule was applied to {{ r('markets.data.locations') }} hubs and zones in seven U.S. power markets from {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}. The average ERCOT location spent {{ r('markets.q6.ercot.spike_rate') }} of every 1,000 hours at spike level and the average MISO location spent {{ r('markets.q6.miso.spike_rate') }}. In {{ r('markets.q6.markets_without_gap') }} of the {{ r('markets.q6.markets') }} markets, the average day-ahead price cannot be told apart from the average real-time price.</p>
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#often">How often</a>
+    <a href="#when">Which years and seasons</a>
+    <a href="#where">Which locations</a>
+    <a href="#measures">Other measures</a>
+    <a href="#gap">Day-ahead against real-time</a>
+    <a href="#coverage">Coverage and checks</a>
+  </nav>
+</section>
+
+<section class="shell" id="often">
+  <h2>How often prices spike</h2>
+  <div class="prose">
+    <p>An hourly real-time price counts as a spike when it reaches the larger of {{ r('plan.spike_floor') }} per megawatt-hour and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days. This is the rule from the New York study, applied to hourly prices because hourly is the finest resolution all seven markets share. A market's figure is the plain average across its hubs and zones.</p>
+  </div>
+  <figure>
+    <h3>ERCOT leads, and PJM and MISO are nearly tied at the bottom</h3>
+    <p class="figure-sub">Spike hours per 1,000 hours with a real-time price, average location, {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}</p>
+    <div class="chart" id="c-rate"></div>
+    <figcaption>At {{ r('markets.q6.ercot.spike_rate') }} per 1,000 hours, the average ERCOT location spent about {{ r('markets.q6.ercot.spike_hours_per_year') }} hours a year at spike level. MISO's {{ r('markets.q6.miso.spike_rate') }} works out to about {{ r('markets.q6.miso.spike_hours_per_year') }}. The highest rate is {{ r('markets.q6.rank.ratio') }} times the lowest.</figcaption>
+    <p class="source">{{ src_all }}</p>
+  </figure>
+  <div class="prose">
+    <p>The rule measures each location against its own recent prices, so a market with high prices all year does not score higher for that reason. It does depend on each market's price cap, and the caps differ. ERCOT allowed prices up to {{ r('cases.uri.offer_cap') }} in 2021 and lowered the cap in 2022. ERCOT also has no separate capacity market and adds a scarcity charge to its energy price when reserves run short, which pushes more of its costs into a few expensive hours.</p>
+    <p>EIA's files are missing some days for five of the markets. Counting only the {{ r('markets.q6.common_days') }} days that all seven markets cover, {{ r('markets.q6.common_share') }} of the window, ERCOT's rate is {{ r('markets.q6.ercot.common.spike_rate') }} and it still leads. PJM and MISO trade places at the bottom, at {{ r('markets.q6.pjm.common.spike_rate') }} and {{ r('markets.q6.miso.common.spike_rate') }}. The gap between those two is too small to rank them.</p>
+  </div>
+</section>
+
+<section class="shell" id="when">
+  <h2>Which years and seasons</h2>
+  <figure>
+    <h3>One bad year carries most of each market's spikes</h3>
+    <p class="figure-sub">Spike hours per 1,000 hours by market and year. {{ r('markets.q6.partial_year') }} runs through {{ r('markets.q6.window_end') }}.</p>
+    <div class="chart" id="c-year"></div>
+    <ul class="legend" id="k-year"></ul>
+    <figcaption>2022 was the heaviest year in five markets. It holds {{ r('markets.q6.isone.top_year_share') }} of ISO-NE's spike hours, {{ r('markets.q6.nyiso.top_year_share') }} of NYISO's and {{ r('markets.q6.caiso.top_year_share') }} of CAISO's. ERCOT and SPP had their heaviest year in 2021, and {{ r('markets.q6.ercot.top_month') }} alone holds {{ r('markets.q6.ercot.top_month_share') }} of ERCOT's spike hours.</figcaption>
+    <p class="source">{{ src_all }}</p>
+  </figure>
+  <figure>
+    <h3>Winter is the heaviest season everywhere except Texas</h3>
+    <p class="figure-sub">Spike hours per 1,000 hours by market and season. Winter is December through February.</p>
+    <div class="chart" id="c-season"></div>
+    <figcaption>ISO-NE's winter rate is {{ r('markets.q6.isone.winter.spike_rate') }} per 1,000 hours and its summer rate is {{ r('markets.q6.isone.summer.spike_rate') }}. In ERCOT summer edges out winter, {{ r('markets.q6.ercot.summer.spike_rate') }} against {{ r('markets.q6.ercot.winter.spike_rate') }}, even with February 2021 in the winter count.</figcaption>
+    <p class="source">{{ src_all }}</p>
+  </figure>
+  <div class="prose">
+    <p>{{ r('markets.q6.pjm.top_month') }} was the heaviest single month in NYISO, PJM, CAISO and ISO-NE. In the East it ended with Winter Storm Elliott, and the <a href="elliott.html">Elliott page</a> replays that week in PJM and New York. {{ r('markets.q6.ercot.top_month') }} was the heaviest month in ERCOT, SPP and MISO, and the <a href="uri.html">Uri page</a> replays it in Texas.</p>
+  </div>
+</section>
+
+<section class="shell" id="where">
+  <h2>Which locations</h2>
+  <figure>
+    <h3>The most and least spike-prone of the {{ r('markets.data.locations') }} locations</h3>
+    <p class="figure-sub">Spike hours per 1,000 hours, the eight highest and the eight lowest</p>
+    <div class="chart" id="c-locations"></div>
+    <p class="source">{{ src_all }} The map on the <a href="index.html">home page</a> shows every location by year.</p>
+  </figure>
+</section>
+
+<section class="shell" id="measures">
+  <h2>Other measures of how rough prices are</h2>
+  <div class="prose">
+    <p>Spike counts are one view. The table adds four more for each market: the standard deviation of the hourly real-time price, the typical move from one hour to the next, the distance from the median hour to the hour that only one in a hundred exceeds, and the highest hourly price in the window.</p>
+  </div>
+  <div class="table-wrap"><table id="t-measures" class="fit"></table></div>
+  <p class="source">Each figure is the average across the market's locations. "Common days" counts only days that all seven markets cover in full. Typical hourly move is the mean absolute change from one hour to the next. {{ src_all }}</p>
+  <div class="prose">
+    <p>ERCOT's standard deviation of {{ r('markets.q6.ercot.rt_sd') }} is more than five times any other market's, and its highest hourly price of {{ r('markets.q6.ercot.rt_max') }} is more than twice any other's. Winter Storm Uri set both. SPP has the lowest average price of the seven at {{ r('markets.q6.spp.rt_mean') }} and the second-highest spike rate.</p>
+  </div>
+</section>
+
+<section class="shell" id="gap">
+  <h2>Day-ahead against real-time</h2>
+  <div class="prose">
+    <p>Each market sells power twice: once the day before, hour by hour, and again in real time. The gap here is the day-ahead price minus the real-time price for the same location and hour. If the day-ahead market is a fair forecast, the gap should average zero.</p>
+  </div>
+  <figure>
+    <h3>Only California and New England show a gap that holds up</h3>
+    <p class="figure-sub">Average day-ahead minus real-time price across each market's locations, with 95% intervals</p>
+    <div class="chart" id="c-gap"></div>
+    <ul class="legend" id="k-gap"></ul>
+    <figcaption>Day-ahead prices averaged {{ r('markets.q6.caiso.test_all.mean') }} above real-time in CAISO and {{ r('markets.q6.isone.test_all.mean') }} above in ISO-NE. Those are the {{ r('markets.q6.markets_with_gap') }} markets where the gap is distinguishable from zero. Of {{ r('markets.q6.tests') }} tests, two per market, {{ r('markets.q6.tests_significant') }} pass after a correction for running many tests at once.</figcaption>
+    <p class="source">Intervals use Newey-West standard errors on daily averages with {{ r('plan.hac_lags') }} lags. {{ src_all }}</p>
+  </figure>
+  <div class="prose">
+    <p>SPP has the largest average gap at {{ r('markets.q6.spp.test_all.mean') }} and the widest interval. Nearly all of it is {{ r('markets.q6.spp.top_month') }}, when SPP's day-ahead prices averaged far above its real-time prices. Averaged over hours with that one month left out, SPP's gap is {{ r('markets.q6.spp.spread_mean_ex_top_month') }}. That number was added after seeing the result and is not tested.</p>
+    <p>The median hour tells a second story. In all seven markets the day-ahead price is higher than the real-time price in the median hour, by amounts that run from {{ r('markets.q6.nyiso.spread_median') }} in NYISO to {{ r('markets.q6.spp.spread_median') }} in SPP. Most hours the day-ahead buyer pays a little extra, and a small number of real-time spikes take it back. In five markets the two effects cancel closely enough that the average cannot be told apart from zero.</p>
+  </div>
+  <div class="table-wrap"><table id="t-gap" class="fit"></table></div>
+  <p class="source">Averages over every location and hour. The chart and the p-value average by day first, which is what the test uses, so the chart's figures can differ from this table's by a few cents. {{ src_all }}</p>
+</section>
+
+<section class="shell" id="coverage">
+  <h2>Coverage and checks</h2>
+  <div class="prose">
+    <p>NYISO and ERCOT prices come from each operator's own files and have no missing hours in the window. The other five markets come from files EIA republished and then froze in June 2025. Those files are missing between {{ r('markets.data.eia_missing_low') }} and {{ r('markets.data.eia_missing_high') }} of location-hours, and the longest run of missing days is in the summer of 2023. Missing hours are left missing and never filled in.</p>
+  </div>
+  <div class="table-wrap"><table id="t-coverage" class="fit"></table></div>
+  <p class="source">Share of location-hours in the window with no price. {{ src_all }}</p>
+  <div class="prose">
+    <p>EIA's files hold the prices each operator published first. Operators sometimes correct prices later, and the corrected values are not in EIA's copy. Two checks measure how much that matters. EIA's New York day-ahead prices match this project's NYISO files within a cent in {{ r('markets.data.nyiso_day_ahead.share') }} of {{ r('markets.data.nyiso_day_ahead.n') }} hours, and its real-time prices match in {{ r('markets.data.nyiso_real_time.share') }}. EIA's ERCOT hub prices match ERCOT's own files in {{ r('markets.data.ercot_day_ahead.share') }} of day-ahead hours and {{ r('markets.data.ercot_real_time.share') }} of real-time hours. The mismatches fall on a small number of days, which is what later corrections would look like.</p>
+    <p>SPP is the one EIA market with a fix applied. In February 2021 EIA's copy shows SPP hub prices far above anything SPP settled. SPP later repriced those intervals and posts each one as a file, and those values replace EIA's here: {{ r('markets.data.spp_reprice.rt.replaced') }} real-time prices replaced, {{ r('markets.data.spp_reprice.rt.added') }} added that EIA's copy lacked, and the largest single change was {{ r('markets.data.spp_reprice.rt.largest') }}.</p>
+    <p>The window stops at {{ r('markets.q6.window_end') }} because that is where EIA's PJM file ends. PJM's own data service needs a free account, and the later months will be added once that is set up. The <a href="methods.html">methods page</a> lists every rule and each change made after the plan was written.</p>
+  </div>
+  <p class="onward">
+    <a href="uri.html">Replay Winter Storm Uri</a>
+    <a href="elliott.html">Replay Winter Storm Elliott</a>
+    <a href="nyiso.html">Read the New York study</a>
+  </p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/markets.js?v={{ v }}"></script>
+{% endblock %}

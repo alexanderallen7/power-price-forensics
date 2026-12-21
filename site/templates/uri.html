@@ -1,0 +1,48 @@
+{% extends "case.html" %}
+{% set case = "uri" %}
+{% set case_markets = ["ERCOT"] %}
+{% set reference = ["North Hub"] %}
+{% set interval = "15-minute" %}
+{% set clock = "Central" %}
+{% set days_title = ["the day-ahead price trailed on the way up and on the way down"] %}
+{% set price_source = ["Source: ERCOT settlement point prices, real-time and day-ahead, yearly files."] %}
+{% block description %}Winter Storm Uri in the Texas power market, February 2021, replayed hour by hour: prices at every hub and zone, load, temperature, and what the day-ahead market expected.{% endblock %}
+{% block headline %}In Winter Storm Uri, Texas power stayed at the {{ r('cases.uri.offer_cap') }} cap for more than three days{% endblock %}
+{% block lede %}From {{ r('cases.uri.start') }} to {{ r('cases.uri.end') }}, the real-time price at ERCOT's North Hub averaged {{ r('cases.uri.ercot.ref.rt_mean') }} per megawatt-hour. Its median over the month before was {{ r('cases.uri.ercot.ref.baseline') }}. The price held at or above {{ r('cases.uri.cap_level') }} for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours without a break.{% endblock %}
+{% block replay_intro %}
+    <p>Press play to run the {{ r('cases.uri.days') }} days, or drag the slider. The map shows ERCOT's {{ r('cases.uri.ercot.locations') }} hubs and load zones. The charts beside it show the price at North Hub, how much power ERCOT served, and the temperature in four Texas cities.</p>
+{% endblock %}
+{% block map_title %}Real-time price across ERCOT{% endblock %}
+{% block panel_title %}Price, load and temperature{% endblock %}
+{% block replay_source %}Sources: ERCOT settlement point prices and ERCOT's hourly load archive. Temperatures are ERA5 reanalysis from Open-Meteo, one grid point per city.{% endblock %}
+{% block replay_prose %}
+    <p>Load climbed as the cold arrived and peaked at {{ r('cases.uri.ercot.load_peak') }} megawatts on {{ r('cases.uri.ercot.load_peak_at') }}. Seven hours later it fell by {{ r('cases.uri.ercot.load_drop') }} megawatts in a single hour, the one beginning {{ r('cases.uri.ercot.load_drop_at') }}. ERCOT's load figure counts power that was delivered. A fall that large in the coldest hours of the storm is customers losing power. The <a href="https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations">joint federal report on the storm</a> says ERCOT ordered rolling blackouts to keep the grid from collapsing.</p>
+    <p>The first price at or above {{ r('cases.uri.cap_level') }} anywhere in ERCOT came on {{ r('cases.uri.ercot.first_cap') }}. At North Hub the price then sat at that level from {{ r('cases.uri.ercot.ref.cap_run_start') }} until {{ r('cases.uri.ercot.ref.cap_run_end') }}. Across the whole window it spent {{ r('cases.uri.ercot.ref.hours_cap') }} hours there. ERCOT's cap on offers was {{ r('cases.uri.offer_cap') }} at the time, and prices at single locations can land a little above or below it. The highest was {{ r('cases.uri.ercot.peak') }} at {{ r('cases.uri.ercot.peak_zone') }} on {{ r('cases.uri.ercot.peak_at') }}.</p>
+    <p>Dallas fell to {{ r('cases.uri.temp.dallas.low') }} degrees Fahrenheit on {{ r('cases.uri.temp.dallas.low_at') }} and spent {{ r('cases.uri.temp.dallas.hours_below_freezing') }} of the window's {{ r('cases.uri.ercot.window_hours') }} hours below freezing. Houston's low was {{ r('cases.uri.temp.houston.low') }} degrees.</p>
+{% endblock %}
+{% block order_intro %}
+    <p>A location is hit at its first {{ interval }} price at or above its own spike threshold, the same rule used across this site. All {{ r('cases.uri.ercot.locations_hit') }} of ERCOT's {{ r('cases.uri.ercot.locations') }} locations were hit.</p>
+{% endblock %}
+{% block order_prose %}
+    <p>{{ r('cases.uri.ercot.first_zone') }} was already at spike level on {{ r('cases.uri.ercot.first_hit') }}, minutes into the window, and it had {{ r('cases.uri.ercot.ref.spike_intervals_day_before') }} spike intervals the day before the window opens. The {{ r('cases.uri.ercot.last_zone') }} was last, on {{ r('cases.uri.ercot.last_hit') }}. This ordering describes the first cold days, well before the main event. Once prices reached four figures the locations moved together: time spent at {{ r('plan.extreme') }} or more runs from {{ r('cases.uri.ercot.hours_1000.min') }} hours at the least affected location to {{ r('cases.uri.ercot.hours_1000.max') }} at the most.</p>
+{% endblock %}
+{% block days_intro %}
+    <p>The day-ahead market clears each morning for every hour of the next day. During Uri it was at spike level in {{ r('cases.uri.ercot.ref.da_caught') }} of the hours when the real-time price at North Hub was. It trailed the real-time price as the storm built and again as it ended.</p>
+{% endblock %}
+{% block days_prose %}
+    <p>On February 11 the day-ahead price for North Hub averaged {{ r('cases.uri.ercot.ref.day_0211.da') }} and the real-time price averaged {{ r('cases.uri.ercot.ref.day_0211.rt') }}. By February 15 the two were close, at {{ r('cases.uri.ercot.ref.day_0215.da') }} and {{ r('cases.uri.ercot.ref.day_0215.rt') }}. On February 19, when the real-time price came off the cap at midmorning, the day-ahead price had been set at {{ r('cases.uri.ercot.ref.day_0219.da') }} and real-time averaged {{ r('cases.uri.ercot.ref.day_0219.rt') }}.</p>
+    <p>Over the whole window the day-ahead price averaged {{ r('cases.uri.ercot.ref.da_mean') }} and the real-time price {{ r('cases.uri.ercot.ref.rt_mean') }}, a gap of {{ r('cases.uri.ercot.ref.gap_mean') }}. For an event this size that is close. A buyer who bought day-ahead every day paid about the same as one who waited, and the days on which each came out ahead were very different.</p>
+{% endblock %}
+{% block fine_intro %}
+    <p>ERCOT settles real-time power every {{ r('cases.uri.ercot.interval_minutes') }} minutes. The chart below shows every one of those prices for the location you pick, {{ r('cases.uri.ercot.window_hours') }} hours of them.</p>
+{% endblock %}
+{% block reading %}
+    <h3>What this page does and does not show</h3>
+    <p>Everything above is read from ERCOT's published prices and load and from reanalysis temperatures. It shows what prices did and when. It does not show why plants failed or how the outages were managed. For that, read the <a href="https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations">final report by FERC, NERC and the regional entities</a>, published in November 2021.</p>
+    <p>Load is system-wide and is what was served. Demand that was cut off is not in it. Temperatures are one reanalysis grid point per city and can differ from a station reading by a few degrees.</p>
+{% endblock %}
+{% block onward %}
+    <a href="elliott.html">Replay Winter Storm Elliott</a>
+    <a href="markets.html">Compare the seven markets</a>
+    <a href="methods.html">Methods and limits</a>
+{% endblock %}
