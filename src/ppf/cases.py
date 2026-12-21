@@ -38,6 +38,7 @@ DAY_AHEAD = {"ercot": ["da"], "pjm": ["eia_da_hr_hubs", "eia_da_hr_zones"]}
 # EIA's copy of ERCOT load has no rows for February 10 to 18, 2021, so ERCOT's own archive is used.
 LOAD = {"ercot": ("load", "ERCOT"), "pjm": ("eia_load_act_hr", "PJM Total")}
 LEVELS = (1000.0, 5000.0)
+ERCOT_OFFER_CAP = 9000.0     # ERCOT's system-wide offer cap in February 2021
 
 
 def _in_window(df: pd.DataFrame, case: Case) -> pd.DataFrame:
@@ -355,6 +356,10 @@ def run(res: Results, log=print) -> dict:
                 "last operating day of the window")
         res.add(f"cases.{key}.days", (case.end - case.start).days + 1, fmt_int((case.end - case.start).days + 1), src,
                 "days in the window")
+        if case.cap is not None:
+            res.add(f"cases.{key}.cap_level", case.cap, fmt_usd(case.cap, 0), src, "a price at or above this counts as at the cap")
+            res.add(f"cases.{key}.offer_cap", ERCOT_OFFER_CAP, fmt_usd(ERCOT_OFFER_CAP, 0), src,
+                    "ERCOT's system-wide offer cap in February 2021")
         payload = {"key": key, "title": case.title, "start": str(case.start), "end": str(case.end),
                    "cap": case.cap, "markets": [build_market(case, mk, res, src) for mk in case.markets]}
         first_tz = markets.MARKETS[case.markets[0]].tz

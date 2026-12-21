@@ -305,3 +305,50 @@ def test_spread_without_the_heaviest_spike_month_is_registered(analyzed):
     assert value(res, "markets.q6.ercot.spread_mean_ex_top_month") == pytest.approx(2.0, abs=0.1)
     assert value(res, "markets.q6.ercot.spread_median") == pytest.approx(2.0, abs=0.1)
     assert "markets.q6.nyiso.spread_mean_ex_top_month" not in res.entries      # no spikes, so no month to leave out
+
+
+def test_markets_with_and_without_a_gap_add_up_to_seven(analyzed):
+    res, _ = analyzed
+    assert value(res, "markets.q6.markets") == 7
+    assert value(res, "markets.q6.markets_with_gap") == 6            # every market but ERCOT, whose spike swamps it
+    assert value(res, "markets.q6.markets_without_gap") == 1
+
+
+def test_site_file_for_the_comparison_lists_every_location_and_year(tmp_path, monkeypatch):
+    import json
+    from ppf import sitedata
+    derived = tmp_path / "derived"
+    monkeypatch.setattr(config, "DERIVED", derived)
+    store.write_table("markets_hourly", planted_markets())
+    res = Results(derived / "results.json")
+    compare.analyze(res, log=lambda *_: None)
+    store.write_table("t_markets_coverage", pd.DataFrame([{"market": "pjm", "price": "da", "missing_share": 0.04}]))
+    store.write_table("t_markets_quality", pd.DataFrame([{"check": "duplicates", "dataset": "pjm day-ahead", "found": "none",
+                                                          "action": "", "n": 0, "detail": ""}]))
+    sitedata.markets(tmp_path / "out", shapes=[], res=res)
+    data = json.loads((tmp_path / "out" / "markets" / "markets.json").read_text(encoding="utf-8"))
+    assert len(data["locations"]) == 79 and sum(1 for loc in data["locations"] if loc["ref"]) == 7
+    assert data["window"] == {"start": "2021-01-01", "end": "2021-02-28"} and data["years"] == [2021]
+    assert {(row["m"], row["year"]) for row in data["loc_year"]} == {(m, y) for m in markets.ORDER for y in (0, 2021)}
+    ercot = next(row for row in data["market"] if row["market"] == "ercot")
+    assert ercot["spike_rate"] == pytest.approx(1000 * 6 / (59 * 24), abs=1e-3)
+    assert [m["key"] for m in data["markets"]] == markets.ORDER
+
+
+def test_site_file_keeps_market_measures_unrounded_so_pages_round_like_the_registry(tmp_path, monkeypatch):
+    import json
+    from ppf import sitedata
+    derived = tmp_path / "derived"
+    monkeypatch.setattr(config, "DERIVED", derived)
+    store.write_table("markets_hourly", planted_markets())
+    res = Results(derived / "results.json")
+    compare.analyze(res, log=lambda *_: None)
+    store.write_table("t_markets_coverage", pd.DataFrame([{"market": "pjm", "price": "da", "missing_share": 0.04}]))
+    store.write_table("t_markets_quality", pd.DataFrame([{"check": "x", "dataset": "y", "found": "", "action": "", "n": 0, "detail": ""}]))
+    sitedata.markets(tmp_path / "out", shapes=[], res=res)
+    data = json.loads((tmp_path / "out" / "markets" / "markets.json").read_text(encoding="utf-8"))
+    for row in data["market"]:
+        for measure in ("rt_sd", "rt_mean", "spread_mean", "spike_rate"):
+            assert row[measure] == pytest.approx(res.value(f"markets.q6.{row['market']}.{measure}"), abs=1e-9)
+    for row in data["market_season"]:
+        assert row["spike_rate"] == pytest.approx(res.value(f"markets.q6.{row['market']}.{row['season']}.spike_rate"), abs=1e-9)

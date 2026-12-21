@@ -815,6 +815,12 @@
   "text": "December 24 at 6:00 a.m.",
   "value": "2022-12-24 11:00:00+00:00"
  },
+ "cases.uri.cap_level": {
+  "note": "a price at or above this counts as at the cap",
+  "source": "ppf.cases.run",
+  "text": "$8,900",
+  "value": 8900.0
+ },
  "cases.uri.days": {
   "note": "days in the window",
   "source": "ppf.cases.run",
@@ -860,7 +866,7 @@
  "cases.uri.ercot.hours_1000.max": {
   "note": "hours at or above $1,000, most at any location",
   "source": "ppf.cases.run",
-  "text": "154.2",
+  "text": "154.3",
   "value": 154.25
  },
  "cases.uri.ercot.hours_1000.mean": {
@@ -872,7 +878,7 @@
  "cases.uri.ercot.hours_1000.min": {
   "note": "hours at or above $1,000, fewest at any location",
   "source": "ppf.cases.run",
-  "text": "148.2",
+  "text": "148.3",
   "value": 148.25
  },
  "cases.uri.ercot.hours_5000.max": {
@@ -908,13 +914,13 @@
  "cases.uri.ercot.hours_cap.min": {
   "note": "hours at or above $8,900, counted as at the cap, fewest at any location",
   "source": "ppf.cases.run",
-  "text": "75.2",
+  "text": "75.3",
   "value": 75.25
  },
  "cases.uri.ercot.hours_spike.max": {
   "note": "hours at or above the spike threshold, most at any location",
   "source": "ppf.cases.run",
-  "text": "182.2",
+  "text": "182.3",
   "value": 182.25
  },
  "cases.uri.ercot.hours_spike.mean": {
@@ -1202,13 +1208,13 @@
  "cases.uri.ercot.ref.hours_1000": {
   "note": "hours at or above $1,000 at North Hub",
   "source": "ppf.cases.run",
-  "text": "152.2",
+  "text": "152.3",
   "value": 152.25
  },
  "cases.uri.ercot.ref.hours_5000": {
   "note": "hours at or above $5,000 at North Hub",
   "source": "ppf.cases.run",
-  "text": "101.2",
+  "text": "101.3",
   "value": 101.25
  },
  "cases.uri.ercot.ref.hours_cap": {
@@ -1264,6 +1270,12 @@
   "source": "ppf.cases.run",
   "text": "264",
   "value": 264
+ },
+ "cases.uri.offer_cap": {
+  "note": "ERCOT's system-wide offer cap in February 2021",
+  "source": "ppf.cases.run",
+  "text": "$9,000",
+  "value": 9000.0
  },
  "cases.uri.start": {
   "note": "first operating day of the window",
@@ -1343,6 +1355,66 @@
   "text": "February 16 at 5:00 a.m.",
   "value": "2021-02-16 11:00:00+00:00"
  },
+ "markets.data.caiso.da.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "73",
+  "value": 73
+ },
+ "markets.data.caiso.da.missing_share": {
+  "note": "CAISO day-ahead: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "4.5%",
+  "value": 0.04467678184368226
+ },
+ "markets.data.caiso.rt.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "78",
+  "value": 78
+ },
+ "markets.data.caiso.rt.missing_share": {
+  "note": "CAISO real-time: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "6.2%",
+  "value": 0.06222958901780781
+ },
+ "markets.data.eia_missing_high": {
+  "note": "highest share of missing location-hours among the series taken from EIA",
+  "source": "ppf.compare.build",
+  "text": "6.2%",
+  "value": 0.06222958901780781
+ },
+ "markets.data.eia_missing_low": {
+  "note": "lowest share of missing location-hours among the series taken from EIA",
+  "source": "ppf.compare.build",
+  "text": "3.3%",
+  "value": 0.032639738882088945
+ },
+ "markets.data.ercot.da.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "0",
+  "value": 0
+ },
+ "markets.data.ercot.da.missing_share": {
+  "note": "ERCOT day-ahead: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "0.0%",
+  "value": 0.0
+ },
+ "markets.data.ercot.rt.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "0",
+  "value": 0
+ },
+ "markets.data.ercot.rt.missing_share": {
+  "note": "ERCOT real-time: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "0.0%",
+  "value": 0.0
+ },
  "markets.data.ercot_day_ahead.max_gap": {
   "note": "largest difference between the two copies",
   "source": "ppf.compare.build",
@@ -1379,11 +1451,83 @@
   "text": "99.92%",
   "value": 0.9991792960345698
  },
+ "markets.data.isone.da.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "72",
+  "value": 72
+ },
+ "markets.data.isone.da.missing_share": {
+  "note": "ISO-NE day-ahead: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "4.4%",
+  "value": 0.04433677589357814
+ },
+ "markets.data.isone.rt.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "61",
+  "value": 61
+ },
+ "markets.data.isone.rt.missing_share": {
+  "note": "ISO-NE real-time: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "4.3%",
+  "value": 0.04325442361908
+ },
  "markets.data.locations": {
   "note": "hubs and zones across the seven markets",
   "source": "ppf.compare.build",
   "text": "79",
   "value": 79
+ },
+ "markets.data.miso.da.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "74",
+  "value": 74
+ },
+ "markets.data.miso.da.missing_share": {
+  "note": "MISO day-ahead: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "4.5%",
+  "value": 0.04528763769889841
+ },
+ "markets.data.miso.rt.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "52",
+  "value": 52
+ },
+ "markets.data.miso.rt.missing_share": {
+  "note": "MISO real-time: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "3.3%",
+  "value": 0.032639738882088945
+ },
+ "markets.data.nyiso.da.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "0",
+  "value": 0
+ },
+ "markets.data.nyiso.da.missing_share": {
+  "note": "NYISO day-ahead: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "0.0%",
+  "value": 0.0
+ },
+ "markets.data.nyiso.rt.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "0",
+  "value": 0
+ },
+ "markets.data.nyiso.rt.missing_share": {
+  "note": "NYISO real-time: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "0.0%",
+  "value": 0.0
  },
  "markets.data.nyiso_day_ahead.max_gap": {
   "note": "largest difference between the two copies",
@@ -1421,11 +1565,101 @@
   "text": "99.77%",
   "value": 0.9977085720237475
  },
+ "markets.data.own_missing_hours": {
+  "note": "missing location-hours in the two markets read from the operator's own files",
+  "source": "ppf.compare.build",
+  "text": "0",
+  "value": 0
+ },
+ "markets.data.pjm.da.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "73",
+  "value": 73
+ },
+ "markets.data.pjm.da.missing_share": {
+  "note": "PJM day-ahead: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "4.5%",
+  "value": 0.04467678184368226
+ },
+ "markets.data.pjm.rt.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "81",
+  "value": 81
+ },
+ "markets.data.pjm.rt.missing_share": {
+  "note": "PJM real-time: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "5.0%",
+  "value": 0.04957364026597738
+ },
  "markets.data.rows": {
   "note": "location-hours in the seven-market table, 2021 through 2025",
   "source": "ppf.compare.build",
   "text": "3,130,784",
   "value": 3130784
+ },
+ "markets.data.spp.da.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "100",
+  "value": 100
+ },
+ "markets.data.spp.da.missing_share": {
+  "note": "SPP day-ahead: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "6.1%",
+  "value": 0.06120107101874283
+ },
+ "markets.data.spp.rt.days_absent": {
+  "note": "days with no price at all at the reference location",
+  "source": "ppf.compare.build",
+  "text": "62",
+  "value": 62
+ },
+ "markets.data.spp.rt.missing_share": {
+  "note": "SPP real-time: share of location-hours in the shared window with no price",
+  "source": "ppf.compare.build",
+  "text": "4.9%",
+  "value": 0.04865485145990055
+ },
+ "markets.data.spp_reprice.da.added": {
+  "note": "repriced SPP day-ahead prices for times EIA's copy did not have",
+  "source": "ppf.compare.build",
+  "text": "0",
+  "value": 0
+ },
+ "markets.data.spp_reprice.da.largest": {
+  "note": "largest change SPP made to a day-ahead hub price",
+  "source": "ppf.compare.build",
+  "text": "$902.22",
+  "value": 902.2189000000001
+ },
+ "markets.data.spp_reprice.da.replaced": {
+  "note": "SPP day-ahead prices replaced by values SPP posted later",
+  "source": "ppf.compare.build",
+  "text": "96",
+  "value": 96
+ },
+ "markets.data.spp_reprice.rt.added": {
+  "note": "repriced SPP real-time prices for times EIA's copy did not have",
+  "source": "ppf.compare.build",
+  "text": "1,168",
+  "value": 1168
+ },
+ "markets.data.spp_reprice.rt.largest": {
+  "note": "largest change SPP made to a real-time hub price",
+  "source": "ppf.compare.build",
+  "text": "$49,247.63",
+  "value": 49247.631299999994
+ },
+ "markets.data.spp_reprice.rt.replaced": {
+  "note": "SPP real-time prices replaced by values SPP posted later",
+  "source": "ppf.compare.build",
+  "text": "4,348",
+  "value": 4348
  },
  "markets.q6.caiso.abs_change": {
   "note": "CAISO: mean absolute hour-to-hour change in the real-time price, mean across locations",
@@ -2212,6 +2446,24 @@
   "source": "ppf.compare.analyze",
   "text": "3.8",
   "value": 3.8221360895779495
+ },
+ "markets.q6.markets": {
+  "note": "markets compared",
+  "source": "ppf.compare.analyze",
+  "text": "7",
+  "value": 7
+ },
+ "markets.q6.markets_with_gap": {
+  "note": "markets whose mean day-ahead minus real-time gap differs from zero after Benjamini-Hochberg at 5%",
+  "source": "ppf.compare.analyze",
+  "text": "2",
+  "value": 2
+ },
+ "markets.q6.markets_without_gap": {
+  "note": "markets whose mean gap cannot be told apart from zero",
+  "source": "ppf.compare.analyze",
+  "text": "5",
+  "value": 5
  },
  "markets.q6.miso.abs_change": {
   "note": "MISO: mean absolute hour-to-hour change in the real-time price, mean across locations",

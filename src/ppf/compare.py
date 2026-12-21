@@ -86,6 +86,10 @@ def _read_prices(market: str, datasets: list[str], label: str, log: QualityLog, 
                 f"copy did not have; {int((moved > 1).sum()):,} moved by more than $1",
                 "SPP's latest revision is used", replaced + added,
                 f"largest change {fmt_usd(moved.max())}" if len(moved) else "")
+        log.counts[f"{label}.repriced"] = replaced
+        log.counts[f"{label}.reprice_added"] = added
+        log.counts[f"{label}.reprice_moved"] = int((moved > 1).sum())
+        log.counts[f"{label}.reprice_largest"] = float(moved.max()) if len(moved) else 0.0
     _check_parts(df, label, log)
     return df
 
@@ -358,6 +362,32 @@ def build(res: Results, log=print) -> None:
         res.add(f"markets.data.{slug}.share", share, fmt_pct(share, 2), src,
                 f"share of those within ${SOURCE_TOLERANCE:.2f}")
         res.add(f"markets.data.{slug}.max_gap", biggest, fmt_usd(biggest), src, "largest difference between the two copies")
+    for row in coverage.itertuples():
+        k = f"markets.data.{row.market}.{row.price}"
+        res.add(f"{k}.missing_share", float(row.missing_share), fmt_pct(row.missing_share, 1), src,
+                f"{markets.MARKETS[row.market].name} {'day-ahead' if row.price == 'da' else 'real-time'}: "
+                "share of location-hours in the shared window with no price")
+        res.add(f"{k}.days_absent", int(row.days_absent), fmt_int(row.days_absent), src,
+                "days with no price at all at the reference location")
+    eia = coverage[coverage["market"].map(SOURCE_NAME) == "EIA"]
+    res.add("markets.data.eia_missing_low", float(eia["missing_share"].min()), fmt_pct(eia["missing_share"].min(), 1), src,
+            "lowest share of missing location-hours among the series taken from EIA")
+    res.add("markets.data.eia_missing_high", float(eia["missing_share"].max()), fmt_pct(eia["missing_share"].max(), 1), src,
+            "highest share of missing location-hours among the series taken from EIA")
+    own = coverage[coverage["market"].map(SOURCE_NAME) != "EIA"]
+    res.add("markets.data.own_missing_hours", int(own["missing_hours"].sum()), fmt_int(own["missing_hours"].sum()), src,
+            "missing location-hours in the two markets read from the operator's own files")
+    for kind, name in (("day-ahead", "da"), ("real-time", "rt")):
+        if f"spp {kind}.repriced" in quality.counts:
+            k = f"markets.data.spp_reprice.{name}"
+            res.add(f"{k}.replaced", int(quality.counts[f"spp {kind}.repriced"]), fmt_int(quality.counts[f"spp {kind}.repriced"]),
+                    src, f"SPP {kind} prices replaced by values SPP posted later")
+            res.add(f"{k}.added", int(quality.counts[f"spp {kind}.reprice_added"]),
+                    fmt_int(quality.counts[f"spp {kind}.reprice_added"]), src,
+                    f"repriced SPP {kind} prices for times EIA's copy did not have")
+            res.add(f"{k}.largest", float(quality.counts[f"spp {kind}.reprice_largest"]),
+                    fmt_usd(quality.counts[f"spp {kind}.reprice_largest"]), src,
+                    f"largest change SPP made to a {kind} hub price")
     log(f"markets: {len(panel):,} location-hours, shared window ends {end.date()}")
 
 
@@ -503,6 +533,12 @@ def analyze(res: Results, log=print) -> dict:
         res.add(f"{k}.mean", float(row.mean), fmt_usd(row.mean), src, f"mean daily spread, {row.series}")
         res.add(f"{k}.p", float(row.p), f"{row.p:.3f}" if row.p >= 0.001 else "below 0.001", src,
                 f"Newey-West p-value, {row.series}")
+    pooled = tests[tests["series"] == "all locations"]
+    res.add("markets.q6.markets", int(len(pooled)), fmt_int(len(pooled)), src, "markets compared")
+    res.add("markets.q6.markets_with_gap", int(pooled["significant"].sum()), fmt_int(pooled["significant"].sum()), src,
+            "markets whose mean day-ahead minus real-time gap differs from zero after Benjamini-Hochberg at 5%")
+    res.add("markets.q6.markets_without_gap", int((~pooled["significant"]).sum()), fmt_int((~pooled["significant"]).sum()),
+            src, "markets whose mean gap cannot be told apart from zero")
     res.add("markets.q6.tests", int(len(tests)), fmt_int(len(tests)), src, "spread tests run")
     res.add("markets.q6.tests_significant", int(tests["significant"].sum()), fmt_int(tests["significant"].sum()), src,
             "spread tests significant after Benjamini-Hochberg at 5%")

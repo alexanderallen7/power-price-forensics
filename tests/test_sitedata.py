@@ -87,3 +87,47 @@ def test_dump_writes_compact_json_with_no_carriage_returns(tmp_path):
     sitedata.dump(tmp_path / "a" / "x.json", {"text": "line one\nline two", "n": [1, 2.5, None]})
     raw = (tmp_path / "a" / "x.json").read_bytes()
     assert raw == b'{"text":"line one\\nline two","n":[1,2.5,null]}'
+
+
+# ---------------------------------------------------------------------------------------------
+# Phase 2: state outlines, the seven-market file and the case study files
+# ---------------------------------------------------------------------------------------------
+
+def named(topo):
+    names = {"36": "New York", "42": "Pennsylvania", "99": "Nowhere"}
+    for geom in topo["objects"]["states"]["geometries"]:
+        geom["properties"] = {"name": names[geom["id"]]}
+    topo["objects"]["states"]["geometries"].append({"type": "Polygon", "id": "02", "arcs": [[0, 1]],
+                                                    "properties": {"name": "Alaska"}})
+    return topo
+
+
+def test_state_shapes_take_names_from_the_atlas_and_skip_alaska_by_default(topo):
+    feats = sitedata.state_shapes(named(topo), min_step=0)
+    assert [f["properties"]["name"] for f in feats] == ["New York", "Nowhere", "Pennsylvania"]
+
+
+def test_state_shapes_can_be_limited_to_named_states(topo):
+    feats = sitedata.state_shapes(named(topo), ids=["42"], min_step=0)
+    assert [f["properties"]["name"] for f in feats] == ["Pennsylvania"]
+
+
+def test_case_file_gets_its_color_bins_and_whole_dollar_detail(tmp_path, monkeypatch):
+    derived = tmp_path / "derived"
+    derived.mkdir()
+    monkeypatch.setattr(config, "DERIVED", derived)
+    payload = {"key": "uri", "title": "Winter Storm Uri", "start": "2021-02-10", "end": "2021-02-20", "cap": 8900.0,
+               "markets": [{"key": "ercot", "fine": {"minutes": 15, "series": {"HB_NORTH": [18.514, None, 9001.49]}}}],
+               "temps": {"hours": [], "cities": []}}
+    (derived / "case_uri.json").write_text(json.dumps(payload), encoding="utf-8")
+    sitedata.cases(tmp_path / "out", keys=["uri"], shapes={"uri": []})
+    out = json.loads((tmp_path / "out" / "cases" / "uri.json").read_text(encoding="utf-8"))
+    assert out["bins"] == sitedata.CASE_BINS["uri"] and out["shapes"] == []
+    assert out["markets"][0]["fine"]["series"]["HB_NORTH"] == [19, None, 9001]
+
+
+def test_every_case_has_bins_and_a_list_of_states():
+    from ppf import cases
+    assert set(sitedata.CASE_BINS) == set(sitedata.CASE_STATES) == set(cases.CASES)
+    for bins in sitedata.CASE_BINS.values():
+        assert bins == sorted(bins) and len(bins) == 5

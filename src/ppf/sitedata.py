@@ -104,10 +104,24 @@ def topo_to_features(topo: dict, object_name: str, keep: dict[str, str], min_ste
     return sorted(features, key=lambda f: f["properties"]["name"])
 
 
-def map_shapes(cache: http.Cache | None = None) -> list[dict]:
+def atlas(cache: http.Cache | None = None) -> dict:
     cache = cache or http.Cache(config.RAW)
-    topo = json.loads(cache.get(ATLAS_URL, "geo/us-atlas-states-10m.json"))
-    return topo_to_features(topo, "states", MAP_STATES)
+    return json.loads(cache.get(ATLAS_URL, "geo/us-atlas-states-10m.json"))
+
+
+def map_shapes(cache: http.Cache | None = None) -> list[dict]:
+    return topo_to_features(atlas(cache), "states", MAP_STATES)
+
+
+# FIPS codes left off the national map: Alaska, Hawaii and the territories.
+NOT_LOWER_48 = {"02", "15", "60", "66", "69", "72", "78"}
+
+
+def state_shapes(topo: dict, ids: list[str] | None = None, min_step: float = 0.05) -> list[dict]:
+    """State outlines by name. All of the lower 48 and DC unless `ids` (FIPS codes) is given."""
+    names = {g["id"]: g["properties"]["name"] for g in topo["objects"]["states"]["geometries"]}
+    keep = {i: n for i, n in names.items() if (i in ids if ids is not None else i not in NOT_LOWER_48)}
+    return topo_to_features(topo, "states", keep, min_step)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -316,10 +330,83 @@ def study(out: Path) -> None:
     })
 
 
+# ---------------------------------------------------------------------------------------------
+# Seven markets
+# ---------------------------------------------------------------------------------------------
+
+FULL = 12     # decimals kept where a page formats the value itself
+MARKET_COLUMNS = ["spike_rate", "ref_spike_rate", "rt_mean", "da_mean", "rt_sd", "abs_change", "tail", "rt_max",
+                  "spread_mean", "spread_median", "spread_mean_abs", "hours", "locations"]
+
+
+def markets(out: Path, shapes: list[dict] | None = None, res=None) -> None:
+    from . import markets as mk
+    from .results import Results
+
+    res = res or Results.load()
+    t = lambda name: store.read_table(f"t_markets_{name}")  # noqa: E731
+    start, end = res.value("markets.q6.window_start"), res.value("markets.q6.window_end")
+    loc = t("location").assign(year=0)
+    loc_year = t("location_year").rename(columns={"local_year": "year"})
+    cols = ["spike_rate", "rt_mean", "rt_sd", "spread_mean"]
+    by_loc = pd.concat([loc, loc_year], ignore_index=True)[["market", "zone", "year"] + cols]
+    by_loc = by_loc.rename(columns={"market": "m", "zone": "z"})
+    market_year = t("year").rename(columns={"local_year": "year"})[["market", "year", "spike_rate", "rt_mean", "rt_sd", "spread_mean"]]
+    dump(out / "markets" / "markets.json", {
+        "window": {"start": start, "end": end},
+        "years": sorted(int(y) for y in market_year["year"].unique()),
+        "markets": [{"key": m.key, "name": m.name, "region": m.region, "clock": m.clock, "reference": m.reference,
+                     "reference_label": m.location(m.reference).label}
+                    for m in mk.MARKETS.values()],
+        "locations": [{"m": m.key, "z": loc.key, "label": loc.label, "kind": loc.kind, "lat": loc.lat, "lon": loc.lon,
+                       "ref": loc.key == m.reference} for m in mk.MARKETS.values() for loc in m.locations],
+        # Not rounded here: the page rounds once, from the same value the registry formats.
+        "loc_year": records(by_loc, FULL),
+        "market": records(t("market")[["market"] + MARKET_COLUMNS], FULL),
+        "market_common": records(t("common")[["market"] + MARKET_COLUMNS], FULL),
+        "market_year": records(market_year, FULL),
+        "market_season": records(t("season")[["market", "season", "spike_rate"]], FULL),
+        "tests": records(t("tests"), FULL),
+        "coverage": records(t("coverage"), FULL),
+        "quality": records(t("quality")),
+        "shapes": state_shapes(atlas()) if shapes is None else shapes,
+    })
+
+
+# ---------------------------------------------------------------------------------------------
+# Case studies
+# ---------------------------------------------------------------------------------------------
+
+# Upper edges of the replay's price steps, dollars per megawatt-hour. One fixed scale per case.
+CASE_BINS = {"uri": [50, 200, 1000, 5000, 8900], "elliott": [50, 200, 500, 1000, 2000]}
+# States drawn behind each case's map (FIPS codes): the market's footprint and its neighbors.
+CASE_STATES = {
+    "uri": ["48", "40", "35", "22", "05"],
+    "elliott": ["17", "18", "39", "42", "34", "10", "24", "11", "51", "54", "21", "37", "26", "47", "36", "09", "25",
+                "50", "33", "44", "55"],
+}
+
+
+def cases(out: Path, keys: list[str] | None = None, shapes: dict[str, list] | None = None) -> None:
+    for key in keys or list(CASE_BINS):
+        payload = json.loads((config.DERIVED / f"case_{key}.json").read_text(encoding="utf-8"))
+        for market in payload["markets"]:
+            series = market["fine"]["series"]
+            market["fine"]["series"] = {z: [None if v is None else int(round(v)) for v in vals] for z, vals in series.items()}
+        payload["bins"] = CASE_BINS[key]
+        payload["shapes"] = shapes[key] if shapes is not None else state_shapes(atlas(), CASE_STATES[key], min_step=0.03)
+        dump(out / "cases" / f"{key}.json", payload)
+
+
 def build(out: Path | None = None, log=print) -> None:
     out = Path(out or (config.SITE_SRC / "data"))
-    if (out / "nyiso").exists():
-        shutil.rmtree(out / "nyiso")
+    for folder in ("nyiso", "markets", "cases"):
+        if (out / folder).exists():
+            shutil.rmtree(out / folder)
+    markets(out)
+    log("site data: seven markets")
+    cases(out)
+    log("site data: case studies")
     home(out)
     log("site data: home")
     study(out)
