@@ -88,18 +88,16 @@
       <div class="scroll-x"><div class="chart" id="c-cospike"></div></div>
       <p class="source">{{ src_rt }}</p>
     </figure>
-    <div>
-      <figure style="margin-top:1.75rem">
-        <h3>Most spike moments involve one zone</h3>
-        <p class="figure-sub">Share of spike intervals, by how many zones are in spike</p>
-        <div class="chart" id="c-breadth"></div>
-        <p class="source">{{ src_rt }}</p>
-      </figure>
-      <div class="prose">
+    <figure>
+      <h3>Most spike moments involve one zone</h3>
+      <p class="figure-sub">Share of spike intervals, by how many zones are in spike</p>
+      <div class="chart" id="c-breadth"></div>
+      <p class="source">{{ src_rt }}</p>
+    </figure>
+  </div>
+  <div class="prose">
         <p>{{ r('nyiso.q2.breadth_one') }} of spike intervals have a single zone in spike, and {{ r('nyiso.q2.breadth_all') }} have all {{ r('plan.zones') }}. There is little in between.</p>
         <p>When New York City spikes, Long Island spikes with it {{ r('nyiso.q2.cospike.K_given_J') }} of the time. The reverse holds only {{ r('nyiso.q2.cospike.J_given_K') }} of the time, and {{ r('nyiso.q2.li_alone_share') }} of Long Island's spike intervals are Long Island alone. Millwood and Dunwoodie, the two small zones north of the city, move as one: {{ r('nyiso.q2.cospike.I_given_H') }}.</p>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -112,7 +110,7 @@
   <div class="driver-grid">
     <figure>
       <h3>Load</h3>
-      <p class="figure-sub">Zone load, ranked against its own five years</p>
+      <p class="figure-sub">Zone load as a percentile of its own five years</p>
       <div class="chart" id="c-d-load"></div>
     </figure>
     <figure>
@@ -183,7 +181,7 @@
     <figure>
       <h3>In a spike hour, day-ahead is usually about half of real-time</h3>
       <p class="figure-sub">Real-time spike hours, by day-ahead price as a percent of the real-time price</p>
-      <div class="scroll-x"><div class="chart" id="c-ratio"></div></div>
+      <div class="chart" id="c-ratio"></div>
       <p class="source">{{ src_both }}</p>
     </figure>
     <figure>
@@ -239,13 +237,15 @@
     <p>The study reads {{ r('nyiso.data.rows') }} rows from {{ r('nyiso.data.raw_files') }} source files, each stored with a checksum. Every exception found is listed below with what was done about it. Nothing was filled in, smoothed or clipped.</p>
   </div>
   {% set datasets = {'rt5m': '5-minute real-time prices', 'rth': 'Hourly real-time prices', 'da': 'Day-ahead prices', 'load': 'Load', 'loadfc': 'Load forecast', 'weather': 'Temperature', 'fuelmix': 'Fuel mix'} %}
+  {% set first = ['off_grid_rows', 'duplicates', 'missing_intervals', 'missing_hours', 'days_flagged_incomplete', 'extra_intervals', 'clock_change_days', 'extreme_prices', 'energy_disagreement', 'five_minute_vs_hourly'] %}
   <div class="table-wrap">
-    <table>
-      <thead><tr><th>Data</th><th>What was found</th><th>What was done</th></tr></thead>
+    <table class="quality">
+      <thead><tr><th>What was found</th><th>What was done</th></tr></thead>
       <tbody>
         {% for ds, ds_name in datasets.items() %}
-        {% for key in keys('nyiso.q5.' ~ ds ~ '.') %}
-        <tr><td>{{ ds_name }}</td><td>{{ note(key) }}</td><td>{{ r(key | replace('nyiso.q5.', 'nyiso.q5action.')) }}</td></tr>
+        <tr class="group"><th colspan="2" scope="colgroup">{{ ds_name }}</th></tr>
+        {% for key in ordered('nyiso.q5.' ~ ds ~ '.', first) %}
+        <tr><td>{{ note(key) }}</td><td>{{ r(key | replace('nyiso.q5.', 'nyiso.q5action.')) }}</td></tr>
         {% endfor %}
         {% endfor %}
       </tbody>
@@ -267,7 +267,7 @@
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="assets/vendor/d3.v7.9.0.min.js"></script>
-<script src="assets/charts.js"></script>
-<script src="assets/nyiso.js"></script>
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/nyiso.js?v={{ v }}"></script>
 {% endblock %}

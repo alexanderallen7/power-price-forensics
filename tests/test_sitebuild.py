@@ -134,3 +134,34 @@ def test_same_inputs_build_the_same_site(tmp_path, res):
     sitebuild.build(res, src=src, out=tmp_path / "one", pages=[("index.html", "Home")])
     sitebuild.build(res, src=src, out=tmp_path / "two", pages=[("index.html", "Home")])
     assert _digest(tmp_path / "one") == _digest(tmp_path / "two")
+
+
+def test_ordered_keys_puts_named_checks_first_and_keeps_the_rest(res):
+    res.add("q.rt.zeta", 1, "1", source="s")
+    res.add("q.rt.alpha", 2, "2", source="s")
+    res.add("q.rt.mid", 3, "3", source="s")
+    res.add("q.da.alpha", 4, "4", source="s")
+    assert sitebuild.ordered_keys(res, "q.rt.", ["mid", "zeta"]) == ["q.rt.mid", "q.rt.zeta", "q.rt.alpha"]
+
+
+def test_tree_version_changes_when_any_file_changes(tmp_path):
+    (tmp_path / "a").mkdir()
+    (tmp_path / "a" / "x.js").write_text("one")
+    before = sitebuild.tree_version(tmp_path / "a")
+    assert before == sitebuild.tree_version(tmp_path / "a")
+    (tmp_path / "a" / "x.js").write_text("two")
+    assert sitebuild.tree_version(tmp_path / "a") != before
+
+
+def test_built_pages_link_assets_with_the_content_version(tmp_path, res):
+    src = make_site(tmp_path / "site", '<p>{{ r("a.count") }}</p><script src="assets/app.js?v={{ v }}"></script>')
+    sitebuild.build(res, src=src, out=tmp_path / "out", pages=[("index.html", "Home")])
+    version = sitebuild.tree_version(src / "assets", src / "data")
+    assert f"assets/app.js?v={version}" in (tmp_path / "out" / "index.html").read_text()
+
+
+def test_long_text_entries_are_allowed_to_wrap(res):
+    res.add("a.detail", "x", "2025-05-27 (11 zones, up to 51 missing); 2023-11-16 (11 zones)", source="s")
+    span = sitebuild.number_span(res, "a.detail")
+    assert 'class="n long"' in span
+    assert sitebuild.check_html(page(f"<p>{span}</p>"), res) == []

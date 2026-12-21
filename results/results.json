@@ -2364,7 +2364,7 @@
   "value": 0
  },
  "nyiso.q5.da.extreme_prices": {
-  "note": "0 zone-hours at or beyond +/-$1,000 (min $-10.78, max $653.41)",
+  "note": "0 zone-hours at or beyond $1,000 in either direction (lowest -$10.78, highest $653.41)",
   "source": "ppf.nyiso_study.q5",
   "text": "0",
   "value": 0
@@ -2430,13 +2430,13 @@
   "value": 0
  },
  "nyiso.q5.rt5m.extreme_prices": {
-  "note": "3,037 zone-intervals at or beyond +/-$1,000 (min $-3,855.86, max $7,337.77)",
+  "note": "3,037 zone-intervals at or beyond $1,000 in either direction (lowest -$3,855.86, highest $7,337.77)",
   "source": "ppf.nyiso_study.q5",
   "text": "3,037",
   "value": 3037
  },
  "nyiso.q5.rt5m.five_minute_vs_hourly": {
-  "note": "8,651 zone-hours where the mean of on-grid 5-minute prices is more than $1 from NYISO's time-weighted hourly price",
+  "note": "8,651 zone-hours where the average of the regular 5-minute prices is more than $1 from NYISO's own hourly price",
   "source": "ppf.nyiso_study.q5",
   "text": "8,651",
   "value": 8651
@@ -2448,7 +2448,7 @@
   "value": 2728
  },
  "nyiso.q5.rt5m.off_grid_rows": {
-  "note": "174,165 rows at 11,611 time stamps off the 5-minute grid",
+  "note": "174,165 rows at 11,611 time stamps between the regular 5-minute marks",
   "source": "ppf.nyiso_study.q5",
   "text": "174,165",
   "value": 174165
@@ -2472,7 +2472,7 @@
   "value": 0
  },
  "nyiso.q5.rth.extreme_prices": {
-  "note": "200 zone-hours at or beyond +/-$1,000 (min $-1,086.21, max $4,522.13)",
+  "note": "200 zone-hours at or beyond $1,000 in either direction (lowest -$1,086.21, highest $4,522.13)",
   "source": "ppf.nyiso_study.q5",
   "text": "200",
   "value": 200
@@ -2570,8 +2570,8 @@
  "nyiso.q5action.rt5m.extra_intervals": {
   "note": "what was done about it",
   "source": "ppf.nyiso_study.q5",
-  "text": "investigated",
-  "value": "investigated"
+  "text": "none found, nothing to do",
+  "value": "none found, nothing to do"
  },
  "nyiso.q5action.rt5m.extreme_prices": {
   "note": "what was done about it",
@@ -2594,8 +2594,8 @@
  "nyiso.q5action.rt5m.off_grid_rows": {
   "note": "what was done about it",
   "source": "ppf.nyiso_study.q5",
-  "text": "kept in the store and flagged, excluded from interval counts",
-  "value": "kept in the store and flagged, excluded from interval counts"
+  "text": "kept in the store and flagged, left out of interval counts",
+  "value": "kept in the store and flagged, left out of interval counts"
  },
  "nyiso.q5action.rth.clock_change_days": {
   "note": "what was done about it",

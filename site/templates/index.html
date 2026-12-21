@@ -9,7 +9,7 @@
   <div class="shell">
     <figure style="margin:0">
       <h3 id="trace-title">The highest 5-minute price in any New York zone, each day, 2021 to 2025</h3>
-      <p class="figure-sub">Dollars per megawatt-hour. The five highest days are labeled with the zone that set the price.</p>
+      <p class="figure-sub">Dollars per megawatt-hour. The highest days are labeled with the zone that set the price.</p>
       <div class="chart" id="trace"></div>
       <p class="source">Source: NYISO real-time zonal prices (report P-24A). Hover or tap for any day.</p>
     </figure>
@@ -61,7 +61,7 @@
     <p class="source">Source: NYISO real-time zonal prices (report P-24A). State outlines: U.S. Census Bureau, via us-atlas. NYISO does not publish zone boundaries as open data, so zones are drawn as points.</p>
   </figure>
   <div class="prose">
-    <p>Slide through the years and the order changes little. Long Island leads in four of the five years, and the Capital zone edges past it in 2022. What changes most is the level: 2022 had {{ r('nyiso.q1.year.2022.spikes') }} spike intervals across the state and 2024 had {{ r('nyiso.q1.year.2024.spikes') }}.</p>
+    <p>Slide through the years and the order changes little. Counted in spike hours, Long Island leads in four of the five years, and the Capital zone edges past it in 2022. What changes most is the level: 2022 had {{ r('nyiso.q1.year.2022.spikes') }} spike intervals across the state and 2024 had {{ r('nyiso.q1.year.2024.spikes') }}.</p>
   </div>
 
   <h2>What this is</h2>
@@ -78,7 +78,7 @@
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="assets/vendor/d3.v7.9.0.min.js"></script>
-<script src="assets/charts.js"></script>
-<script src="assets/home.js"></script>
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/home.js?v={{ v }}"></script>
 {% endblock %}

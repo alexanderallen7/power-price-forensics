@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} | {{ site.name }}</title>
 <meta name="description" content="{% block description %}An atlas of U.S. wholesale electricity prices: where and why prices spike, and how well the day-ahead market predicts real-time prices.{% endblock %}">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css?v={{ v }}">
 </head>
 <body>
 <header class="masthead">
@@ -28,6 +28,7 @@
   </div>
 </footer>
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
+<script>window.PPF_BUILD = "{{ v }}";</script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

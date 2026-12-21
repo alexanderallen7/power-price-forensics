@@ -10,6 +10,7 @@ from __future__ import annotations
 import pandas as pd
 
 from . import clean, config, store
+from .results import fmt_usd
 
 TZ = config.NYISO_TZ
 ZONES = config.NYISO_ZONE_ORDER
@@ -69,8 +70,8 @@ def build_rt5m(log: QualityLog) -> pd.DataFrame:
     raw = _ordered("rt5m", "ts_utc, zone, lbmp, losses, congestion, off_grid")
     n_off = int(raw["off_grid"].sum())
     off_stamps = raw.loc[raw["off_grid"], "ts_utc"].nunique()
-    log.add("off_grid_rows", "rt5m", f"{n_off:,} rows at {off_stamps:,} time stamps off the 5-minute grid",
-            "kept in the store and flagged, excluded from interval counts", n_off)
+    log.add("off_grid_rows", "rt5m", f"{n_off:,} rows at {off_stamps:,} time stamps between the regular 5-minute marks",
+            "kept in the store and flagged, left out of interval counts", n_off)
     df = raw[~raw["off_grid"]].drop(columns="off_grid")
     df = _dedupe(df, "rt5m", ["lbmp", "losses", "congestion"], log)
 
@@ -99,12 +100,12 @@ def build_rt5m(log: QualityLog) -> pd.DataFrame:
             "flagged, kept", len(flagged), _summarize_days(flagged))
     extra = missing[missing["missing"] < 0]
     log.add("extra_intervals", "rt5m", f"{len(extra)} zone-days with more intervals than the calendar allows",
-            "investigated", len(extra))
+            "investigated" if len(extra) else "none found, nothing to do", len(extra))
 
     extreme = clean.find_extreme_prices(report)
     log.add("extreme_prices", "rt5m",
-            f"{len(extreme):,} zone-intervals at or beyond +/-${config.EXTREME_PRICE:,.0f} "
-            f"(min ${report['lbmp'].min():,.2f}, max ${report['lbmp'].max():,.2f})",
+            f"{len(extreme):,} zone-intervals at or beyond {fmt_usd(config.EXTREME_PRICE, 0)} in either direction "
+            f"(lowest {fmt_usd(report['lbmp'].min())}, highest {fmt_usd(report['lbmp'].max())})",
             "logged, nothing clipped or removed", len(extreme))
     return df.sort_values(["zone", "ts_utc"], kind="stable").reset_index(drop=True)
 
@@ -145,15 +146,15 @@ def build_hourly(rt5m: pd.DataFrame, log: QualityLog) -> pd.DataFrame:
                 "kept as is: every hour is its own UTC interval", int(((counts == 23) | (counts == 25)).sum()))
         extreme = present[present[name].abs() >= config.EXTREME_PRICE]
         log.add("extreme_prices", "rth" if name == "rt" else "da",
-                f"{len(extreme):,} zone-hours at or beyond +/-${config.EXTREME_PRICE:,.0f} "
-                f"(min ${present[name].min():,.2f}, max ${present[name].max():,.2f})",
+                f"{len(extreme):,} zone-hours at or beyond {fmt_usd(config.EXTREME_PRICE, 0)} in either direction "
+                f"(lowest {fmt_usd(present[name].min())}, highest {fmt_usd(present[name].max())})",
                 "logged, nothing clipped or removed", len(extreme))
 
     recon = clean.compare_hourly(rt5m[rt5m["local_date"] >= pd.Timestamp(config.START)][["zone", "ts_utc", "lbmp"]],
                                  report[["zone", "ts_utc", "rt"]].rename(columns={"rt": "lbmp"}).dropna())
     log.add("five_minute_vs_hourly", "rt5m",
-            f"{len(recon):,} zone-hours where the mean of on-grid 5-minute prices is more than "
-            f"${config.HOURLY_RECON_TOLERANCE:.0f} from NYISO's time-weighted hourly price",
+            f"{len(recon):,} zone-hours where the average of the regular 5-minute prices is more than "
+            f"${config.HOURLY_RECON_TOLERANCE:.0f} from NYISO's own hourly price",
             "hourly analyses use NYISO's published hourly price", len(recon),
             f"largest gap ${recon['diff'].abs().max():,.2f}" if len(recon) else "")
 

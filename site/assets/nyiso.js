@@ -86,25 +86,32 @@
 
     // Q3: drivers
     const drivers = d3.group(S.driver_rates, (d) => d.driver);
+    const BIN = {
+      load_bin: { "0-50": "Bottom half", "50-80": "50th to 80th", "80-95": "80th to 95th", "95-99": "95th to 99th", "99-100": "Top 1%" },
+      temp_bin: { "<20": "Below 20\u00b0F", "20-40": "20 to 40\u00b0F", "40-75": "40 to 75\u00b0F", "75-85": "75 to 85\u00b0F", ">=85": "85\u00b0F and up" },
+      hour_block: { "0-5": "12 to 6 a.m.", "6-9": "6 to 10 a.m.", "10-15": "10 a.m. to 4 p.m.", "16-20": "4 to 9 p.m.", "21-23": "9 p.m. to 12 a.m." },
+      error_bin: { "<-3": "Over 3% below", "-3 to -1": "1 to 3% below", "-1 to 1": "Within 1%", "1 to 3": "1 to 3% above", ">3": "Over 3% above" },
+    };
+    const binName = (d) => { const m = BIN[d.driver]; const s = (m && m[d.bin]) || d.bin; return s.charAt(0).toUpperCase() + s.slice(1); };
     const shownDrivers = ["load_bin", "temp_bin", "hour_block", "error_bin", "gas_bin", "wind_bin"];
     const driverMax = d3.max(S.driver_rates.filter((d) => shownDrivers.includes(d.driver)), (d) => d.rate);
     [["load_bin", "#c-d-load"], ["temp_bin", "#c-d-temp"], ["hour_block", "#c-d-hour"], ["error_bin", "#c-d-error"], ["gas_bin", "#c-d-gas"], ["wind_bin", "#c-d-wind"]].forEach(([key, el]) => {
       const rows = drivers.get(key);
       responsive(() => PPF.hbar(el, rows, {
-        label: (d) => d.bin, value: (d) => d.rate, format: (v) => d3.format(".1%")(v), tickFormat: d3.format(".0%"), left: 104, right: 50, max: driverMax,
+        label: binName, value: (d) => d.rate, format: (v) => d3.format(".1%")(v), tickFormat: d3.format(".0%"), left: 116, right: 50, max: driverMax,
         unit: "Share of zone-hours with a spike", aria: rows[0].title,
-        tip: (d) => `<b>${d.bin}</b><br>${fmt.int(d.spikes)} spike hours in ${fmt.int(d.n)} zone-hours<br>${d.bin === d.base ? "Base group" : d3.format(".1f")(d.ratio_to_base) + " times the base group (" + d.base + ")"}`,
+        tip: (d) => `<b>${binName(d)}</b><br>${fmt.int(d.spikes)} spike hours in ${fmt.int(d.n)} zone-hours<br>${d.bin === d.base ? "This is the comparison group" : d3.format(".1f")(d.ratio_to_base) + " times the rate of the comparison group (" + binName({ driver: d.driver, bin: d.base }).toLowerCase() + ")"}`,
       }));
     });
 
     // Q3: day-ahead against real-time in spike hours
     const ratios = S.da_vs_rt.da.map((da, i) => da / S.da_vs_rt.rt[i]);
-    const rBins = d3.range(0, 10).map((i) => ({ name: `${i * 10} to ${i * 10 + 10}`, lo: i / 10, hi: (i + 1) / 10 }));
-    rBins.push({ name: "over 100", lo: 1, hi: Infinity });
+    const rBins = d3.range(0, 10).map((i) => ({ name: `${i * 10} to ${i * 10 + 10}`, tick: `${i * 10}`, lo: i / 10, hi: (i + 1) / 10 }));
+    rBins.push({ name: "over 100", tick: "100+", lo: 1, hi: Infinity });
     rBins.forEach((b) => { b.share = ratios.filter((r) => r >= b.lo && r < b.hi).length / ratios.length; });
     responsive(() => PPF.columns("#c-ratio", rBins, {
-      x: (d) => d.name, height: 250, minWidth: 520, yTitle: "Share of real-time spike hours", yFormat: d3.format(".0%"),
-      xTitle: "Day-ahead price as a percent of the real-time price in the same hour",
+      x: (d) => d.tick, height: 250, yTitle: "Share of real-time spike hours", yFormat: d3.format(".0%"),
+      xTitle: "Day-ahead as % of real-time (each bar starts at its label)",
       parts: [{ value: (d) => d.share, color: (d) => (d.lo >= 1 ? C.gray : C.blue) }], valueLabel: (d) => d3.format(".0%")(d.share),
       aria: "Day-ahead price as a percent of real-time price in spike hours",
       tip: (d) => `<b>Day-ahead at ${d.name}% of real-time</b><br>${d3.format(".1%")(d.share)} of spike hours`,
@@ -112,7 +119,7 @@
     const byYear = S.da_warning.filter((d) => d.by === "year");
     responsive(() => PPF.hbar("#c-recall", byYear, {
       label: (d) => d.value, value: (d) => d.recall, format: (v) => d3.format(".0%")(v), tickFormat: d3.format(".0%"), left: 48, max: 1,
-      unit: "Share of real-time spike hours where day-ahead was also at spike level", aria: "Day-ahead recall of real-time spike hours by year",
+      unit: "Share of real-time spike hours", aria: "Share of real-time spike hours where day-ahead was also at spike level, by year",
       tip: (d) => `<b>${d.value}</b><br>${fmt.int(d.rt_spike_hours)} real-time spike hours<br>${fmt.int(d.hits)} also at spike level day-ahead`,
     }));
 

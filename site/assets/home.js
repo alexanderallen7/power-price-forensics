@@ -19,12 +19,31 @@
       days.forEach((d) => { if (d.v == null) return; const px = x(d.date) + 0.5; path.moveTo(px, y(0)); path.lineTo(px, y(Math.max(0, d.v))); });
       f.g.append("path").attr("d", path.toString()).attr("stroke", C.ink).attr("stroke-width", Math.max(0.6, f.w / days.length)).attr("fill", "none");
       const narrow = f.w < 560;
-      const labels = trace.labels.filter((l, i) => !narrow || l.price >= 4000 || i === 0);
-      const lab = f.g.selectAll("g.lab").data(labels).join("g").attr("class", "lab").attr("transform", (d) => `translate(${x(new Date(d.date + "T00:00:00Z"))},${y(d.price)})`);
+      const labels = narrow ? trace.labels.slice().sort((a, b) => b.price - a.price).slice(0, 2) : trace.labels;
+      // Place the tallest labels first. A label that would sit on another one moves beside its dot instead.
+      const placed = [];
+      const hits = (b) => placed.some((p) => b.x0 < p.x1 + 6 && b.x1 > p.x0 - 6 && b.y0 < p.y1 + 2 && b.y1 > p.y0 - 2);
+      labels.map((d) => Object.assign({}, d)).sort((a, b) => b.price - a.price).forEach((d) => {
+        d.text = `${fmt.usd(d.price)}, ${d.zone}`;
+        const px = x(new Date(d.date + "T00:00:00Z")), py = y(d.price), wd = d.text.length * 6.6;
+        const above = px > f.w - wd / 2 ? { anchor: "end", dx: 4, dy: -9, x0: px + 4 - wd, x1: px + 4 }
+          : px < wd / 2 ? { anchor: "start", dx: -4, dy: -9, x0: px - 4, x1: px - 4 + wd }
+          : { anchor: "middle", dx: 0, dy: -9, x0: px - wd / 2, x1: px + wd / 2 };
+        const options = [above,
+          { anchor: "start", dx: 9, dy: 4, x0: px + 9, x1: px + 9 + wd },
+          { anchor: "end", dx: -9, dy: 4, x0: px - 9 - wd, x1: px - 9 },
+          Object.assign({}, above, { dy: -24 })].filter((o) => o.x0 >= -f.m.left && o.x1 <= f.w + f.m.right);
+        options.forEach((o) => { o.y0 = py + o.dy - 11; o.y1 = py + o.dy + 3; });
+        const pick = options.find((o) => !hits(o)) || null;   // no free spot: keep the dot, drop the text
+        if (pick) placed.push(pick);
+        Object.assign(d, { px, py, pick });
+        placed.d = (placed.d || []).concat([d]);
+      });
+      const lab = f.g.selectAll("g.lab").data(placed.d || []).join("g").attr("class", "lab").attr("transform", (d) => `translate(${d.px},${d.py})`);
       lab.append("circle").attr("r", 4).attr("fill", C.orange).attr("stroke", "#f3f5f7").attr("stroke-width", 2);
-      lab.append("text").attr("class", "label-strong").attr("y", -9)
-        .attr("text-anchor", (d) => { const px = x(new Date(d.date + "T00:00:00Z")); return px > f.w - 110 ? "end" : px < 90 ? "start" : "middle"; })
-        .text((d) => `${fmt.usd(d.price)}, ${d.zone}`);
+      lab.filter((d) => d.pick).append("text").attr("class", "label-strong").attr("x", (d) => d.pick.dx).attr("y", (d) => d.pick.dy)
+        .attr("text-anchor", (d) => d.pick.anchor).attr("paint-order", "stroke").attr("stroke", "#f3f5f7").attr("stroke-width", 3)
+        .text((d) => d.text);
       const focus = f.g.append("line").attr("y1", 0).attr("y2", f.h).attr("stroke", C.orange).attr("stroke-width", 1).style("display", "none");
       f.g.append("rect").attr("width", f.w).attr("height", f.h).attr("fill", "transparent")
         .on("pointermove", (event) => {

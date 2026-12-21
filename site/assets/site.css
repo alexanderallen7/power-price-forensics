@@ -53,6 +53,7 @@ h2 { font-size: clamp(1.5rem, 3vw, 2.05rem); margin-top: 3.5rem; margin-bottom: 
 h3 { font-size: 1.2rem; margin-top: 2rem; margin-bottom: 0.45rem; }
 .lede { font-size: 1.22rem; line-height: 1.5; max-width: 38rem; margin: 1.1rem 0 0; }
 .n { font-variant-numeric: lining-nums; white-space: nowrap; }
+.n.long { white-space: normal; }
 .note { color: var(--ink-2); font-size: 0.95rem; }
 
 .opening { padding-top: clamp(2rem, 6vw, 4.25rem); }
@@ -91,7 +92,8 @@ figcaption { font-size: 0.97rem; max-width: var(--measure); margin-top: 0.7rem; 
 .trace .chart text { font-size: 11.5px; }
 
 /* Findings */
-.findings { display: grid; grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr)); gap: 1.5rem 2.75rem; margin: 2.75rem 0 1rem; padding: 0; list-style: none; }
+.findings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 2.5rem; margin: 2.75rem 0 1rem; padding: 0; list-style: none; }
+@media (max-width: 58rem) { .findings { grid-template-columns: 1fr; max-width: var(--measure); } }
 .findings li { border-top: 3px solid var(--ink); padding-top: 0.8rem; }
 .findings h3 { font-size: 1.28rem; margin: 0 0 0.5rem; }
 .findings p { margin: 0; font-size: 1rem; line-height: 1.55; }
@@ -134,6 +136,11 @@ th, td { text-align: left; padding: 0.4rem 0.75rem 0.4rem 0; border-bottom: 1px 
 th { color: var(--ink-2); font-weight: 600; border-bottom-color: var(--axis); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .table-wrap { overflow-x: auto; }
+.table-wrap > table { width: calc(100% - 1px); }
+table.quality { max-width: 58rem; }
+table.quality td:first-child { width: 58%; }
+tr.group th { color: var(--ink); font-size: 1rem; font-weight: 700; padding-top: 1.1rem; border-bottom-color: var(--ink); }
+.two-col > .prose { margin-top: 1.75rem; }
 
 .onward { margin: 3rem 0 0; padding: 1.2rem 0 0; border-top: 1px solid var(--rule); font-family: var(--head); font-size: 1.05rem; display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }
 .status { background: var(--wash); border-left: 3px solid var(--ink); padding: 0.8rem 1rem; max-width: var(--measure); font-size: 0.98rem; margin: 2.5rem 0 0; }

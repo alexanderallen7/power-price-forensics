@@ -10,6 +10,7 @@ Charts are drawn in the browser from JSON written by ppf.sitedata, which reads t
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import shutil
 from html.parser import HTMLParser
@@ -56,11 +57,13 @@ class SiteError(Exception):
 
 
 def number_span(res: Results, key: str) -> Markup:
-    return Markup(f'<span class="n" data-k="{escape(key)}">{escape(res.text(key))}</span>')
+    text = str(res.text(key))
+    cls = "n" if len(text) <= 24 else "n long"          # short figures never break across lines
+    return Markup(f'<span class="{cls}" data-k="{escape(key)}">{escape(text)}</span>')
 
 
 def note_span(res: Results, key: str) -> Markup:
-    return Markup(f'<span class="n" data-note="{escape(key)}">{escape(res._get(key)["note"])}</span>')
+    return Markup(f'<span class="n long" data-note="{escape(key)}">{escape(res._get(key)["note"])}</span>')
 
 
 def _strip_allowed(text: str) -> str:
@@ -153,18 +156,36 @@ def style_problems(text: str) -> list[str]:
     return [f"{name}: {needle!r}" for needle, name in BANNED if needle in low]
 
 
+def ordered_keys(res: Results, prefix: str, first: list[str]) -> list[str]:
+    """Registry keys under a prefix: the named ones first, in that order, then any others by name."""
+    found = [k for k in res.entries if k.startswith(prefix)]
+    rank = {name: i for i, name in enumerate(first)}
+    return sorted(found, key=lambda k: (rank.get(k[len(prefix):], len(first)), k))
+
+
 def environment(res: Results, src: Path) -> Environment:
     env = Environment(loader=FileSystemLoader(str(src / "templates")), undefined=StrictUndefined,
                       autoescape=True, trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
     env.globals.update(r=lambda key: number_span(res, key), note=lambda key: note_span(res, key),
                        has=lambda key: key in res.entries, site=SITE,
-                       keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)])
+                       keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
+                       ordered=lambda prefix, first: ordered_keys(res, prefix, first))
     return env
 
 
 def render_markdown(path: Path) -> Markup:
     import markdown
     return Markup(markdown.markdown(path.read_text(encoding="utf-8"), extensions=["tables", "md_in_html", "sane_lists"]))
+
+
+def tree_version(*folders: Path) -> str:
+    """Short hash of every file under the folders. Asset links carry it so browsers drop stale copies."""
+    h = hashlib.sha256()
+    for folder in folders:
+        for f in sorted(p for p in Path(folder).rglob("*") if p.is_file()):
+            h.update(f.relative_to(folder).as_posix().encode())
+            h.update(f.read_bytes())
+    return h.hexdigest()[:10]
 
 
 def default_context() -> dict:
@@ -179,9 +200,10 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
         context = default_context()
     pages = pages or PAGES
     env = environment(res, src)
+    version = tree_version(src / "assets", src / "data")
     rendered, problems = {}, []
     for name, title in pages:
-        html = env.get_template(name).render(title=title, page=name, pages=pages, **(context or {}))
+        html = env.get_template(name).render(title=title, page=name, pages=pages, v=version, **(context or {}))
         rendered[name] = html
         for p in check_html(html, res) + style_problems(html):
             problems.append(f"{name}: {p}")

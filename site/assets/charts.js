@@ -173,12 +173,12 @@
 
   /* Vertical columns, optionally stacked. opts: {x, parts:[{key|value,color,name}], xTicks, xFormat, yFormat, yTitle, xTitle, tip, height} */
   function columns(el, data, opts) {
-    const f = frame(el, { height: opts.height || 250, margin: Object.assign({ top: 22, right: 10, bottom: 40, left: 50 }, opts.margin || {}), label: opts.aria, minWidth: opts.minWidth });
+    const f = frame(el, { height: opts.height || 250, margin: Object.assign({ top: opts.valueLabel ? 38 : 22, right: 10, bottom: 40, left: 50 }, opts.margin || {}), label: opts.aria, minWidth: opts.minWidth });
     const x = d3.scaleBand().domain(data.map(opts.x)).range([0, f.w]).paddingInner(data.length > 40 ? 0.12 : 0.28).paddingOuter(0.1);
     const total = (d) => d3.sum(opts.parts, (p) => p.value(d));
     const y = d3.scaleLinear().domain([0, opts.max || d3.max(data, total)]).nice().range([f.h, 0]);
     axisLeft(f.g, y, f.w, { ticks: 4, format: opts.yFormat });
-    if (opts.yTitle) f.g.append("text").attr("x", -f.m.left + 2).attr("y", -10).text(opts.yTitle);
+    if (opts.yTitle) f.g.append("text").attr("x", -f.m.left + 2).attr("y", -f.m.top + 12).text(opts.yTitle);
     const shown = opts.xTicks ? data.map(opts.x).filter(opts.xTicks) : data.map(opts.x);
     f.g.append("g").selectAll("text").data(shown).join("text").attr("x", (d) => x(d) + x.bandwidth() / 2).attr("y", f.h + 16).attr("text-anchor", "middle").text(opts.xFormat || ((d) => d));
     f.g.append("line").attr("x1", 0).attr("x2", f.w).attr("y1", f.h + 0.5).attr("y2", f.h + 0.5).attr("stroke", C.axis);
@@ -234,5 +234,5 @@
   }
 
   window.PPF = { C, MONTHS, fmt, frame, responsive, axisBottom, axisLeft, hbar, stackedShare, matrix, columns, lines, legend, stepKey, hover, showTip, hideTip,
-    json: (path) => fetch(path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); }) };
+    json: (path) => fetch(window.PPF_BUILD ? `${path}?v=${window.PPF_BUILD}` : path).then((r) => { if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); }) };
 })();
