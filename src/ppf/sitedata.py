@@ -177,6 +177,15 @@ def _slots(day: pd.Timestamp) -> int:
     return _clean.expected_intervals(pd.Timestamp(day).date(), TZ, 5)
 
 
+def energy_detail_name(year: int, month: int) -> str:
+    """Statewide energy price, 5-minute, for the spike days of one month. Not a zone letter: zone E exists."""
+    return f"energy_{year}-{month:02d}.json"
+
+
+def zone_detail_name(zone_letter: str, year: int, month: int) -> str:
+    return f"{zone_letter}_{year}-{month:02d}.json"
+
+
 def explorer(out: Path) -> dict:
     rt = store.read_table("nyiso_rt5m")
     rt = rt[rt["local_date"] >= START]
@@ -202,7 +211,7 @@ def explorer(out: Path) -> dict:
             payload = {}
             for d in wanted:
                 payload[f"{d.day:02d}"] = clean(energy.loc[d].reindex(range(_slots(d))).to_numpy(), scale=10)
-            dump(out / "nyiso" / "min5" / f"E_{year}-{month:02d}.json", payload)
+            dump(out / "nyiso" / "min5" / energy_detail_name(year, month), payload)
 
     for zone in ZONES:
         z = letter(zone)
@@ -235,7 +244,7 @@ def explorer(out: Path) -> dict:
                         "c": clean(one["congestion"].reindex(range(n)).to_numpy(), scale=10),
                         "l": clean(one["losses"].reindex(range(n)).to_numpy(), scale=10),
                     }
-                dump(out / "nyiso" / "min5" / f"{z}_{year}-{month:02d}.json", payload)
+                dump(out / "nyiso" / "min5" / zone_detail_name(z, year, month), payload)
 
     files = list((out / "nyiso").rglob("*.json"))
     index["files"] = len(files)

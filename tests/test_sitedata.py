@@ -1,0 +1,83 @@
+"""The JSON the site draws from: file naming, number packing and the map shape decoder."""
+import json
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from ppf import config, sitedata
+
+
+def test_energy_file_never_shares_a_name_with_a_zone_file():
+    letters = [config.zone_letter(z) for z in config.NYISO_ZONE_ORDER]
+    zone_names = {sitedata.zone_detail_name(z, 2025, 6) for z in letters}
+    assert sitedata.energy_detail_name(2025, 6) not in zone_names
+    assert len(zone_names) == len(letters)
+
+
+def test_detail_names_carry_year_and_month():
+    assert sitedata.energy_detail_name(2022, 12) == "energy_2022-12.json"
+    assert sitedata.zone_detail_name("K", 2022, 3) == "K_2022-03.json"
+
+
+def test_clean_rounds_scales_and_marks_missing_as_null():
+    assert sitedata.clean([1.26, np.nan, -3.5], decimals=1) == [1.3, None, -3.5]
+    assert sitedata.clean([12.34, 0.04], scale=10) == [123, 0]
+
+
+def test_clean_output_is_valid_json_without_nan():
+    text = json.dumps(sitedata.clean([np.nan, 2.0]), allow_nan=False)
+    assert text == "[null, 2]"
+
+
+def test_records_converts_numpy_types_and_missing_values():
+    df = pd.DataFrame({"zone": ["A"], "n": np.array([3], dtype="int64"), "rate": [0.123456], "gap": [np.nan],
+                       "flag": np.array([True]), "when": [pd.Timestamp("2022-12-24")]})
+    row = sitedata.records(df)[0]
+    assert row == {"zone": "A", "n": 3, "rate": 0.1235, "gap": None, "flag": True, "when": "2022-12-24T00:00:00"}
+    json.dumps(row, allow_nan=False)
+
+
+@pytest.fixture
+def topo():
+    # Two unit squares side by side that share one edge (arc 1), delta-encoded as TopoJSON does.
+    return {
+        "transform": {"scale": [0.5, 0.5], "translate": [10.0, 40.0]},
+        "arcs": [
+            [[2, 0], [-2, 0], [0, 2], [2, 0]],      # left square, three outer sides: (11,40)>(10,40)>(10,41)>(11,41)
+            [[2, 2], [0, -2]],                      # shared edge: (11,41)>(11,40)
+            [[2, 0], [2, 0], [0, 2], [-2, 0]],      # right square, three outer sides: (11,40)>(12,40)>(12,41)>(11,41)
+        ],
+        "objects": {"states": {"geometries": [
+            {"type": "Polygon", "id": "36", "arcs": [[0, 1]]},
+            {"type": "Polygon", "id": "42", "arcs": [[2, 1]]},
+            {"type": "Polygon", "id": "99", "arcs": [[0, 1]]},
+        ]}},
+    }
+
+
+def test_topojson_decoder_rebuilds_closed_rings_in_degrees(topo):
+    feats = sitedata.topo_to_features(topo, "states", {"36": "New York", "42": "Pennsylvania"}, min_step=0)
+    ny = next(f for f in feats if f["properties"]["name"] == "New York")
+    ring = ny["geometry"]["coordinates"][0][0]
+    assert ring[0] == ring[-1]
+    assert {tuple(p) for p in ring} == {(11.0, 40.0), (10.0, 40.0), (10.0, 41.0), (11.0, 41.0)}
+
+
+def test_topojson_decoder_keeps_only_requested_shapes_sorted_by_name(topo):
+    feats = sitedata.topo_to_features(topo, "states", {"36": "New York", "42": "Pennsylvania"}, min_step=0)
+    assert [f["properties"]["name"] for f in feats] == ["New York", "Pennsylvania"]
+
+
+def test_topojson_decoder_reverses_arcs_given_as_negative_indices(topo):
+    topo["objects"]["states"]["geometries"][1]["arcs"] = [[2, ~1]]
+    topo["arcs"][1] = [[2, 0], [0, 2]]              # shared edge now stored upward: (11,40)>(11,41)
+    feats = sitedata.topo_to_features(topo, "states", {"42": "Pennsylvania"}, min_step=0)
+    ring = feats[0]["geometry"]["coordinates"][0][0]
+    assert ring[0] == ring[-1] == [11.0, 40.0]
+
+
+def test_zone_meta_lists_eleven_zones_west_to_southeast():
+    meta = sitedata.zone_meta()
+    assert [z["id"] for z in meta] == list("ABCDEFGHIJK")
+    assert all(40 < z["lat"] < 45.5 and -80 < z["lon"] < -71.5 for z in meta)

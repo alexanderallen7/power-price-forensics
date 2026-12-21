@@ -74,7 +74,7 @@
     const h = state.hours, date = dayDate(d), ym = iso(date).slice(0, 7), dd = iso(date).slice(8, 10);
     const da = h.da.slice(d * 24, d * 24 + 24);
     if (h.day_spikes[d] > 0) {
-      const [E, Z] = await Promise.all([load(`data/nyiso/min5/E_${ym}.json`), load(`data/nyiso/min5/${state.zone}_${ym}.json`)]);
+      const [E, Z] = await Promise.all([load(`data/nyiso/min5/energy_${ym}.json`), load(`data/nyiso/min5/${state.zone}_${ym}.json`)]);
       if (E[dd] && Z[dd]) {
         const pts = E[dd].map((e, i) => {
           const c = Z[dd].c[i], l = Z[dd].l[i];
@@ -110,9 +110,10 @@
         label: `Real-time price by component for ${zoneLabel()} on ${fmt.date(dayDate(d))}` });
       const x = d3.scaleLinear().domain([0, 24]).range([0, f.w]);
       const lo = Math.min(0, d3.min(pts, (p) => p.down) || 0), hi = Math.max(d3.max(pts, (p) => Math.max(p.up, p.p)) || 1, d3.max(data.da.filter((v) => v != null)) || 0, thr <= 2 * (d3.max(pts, (p) => p.p) || 0) ? thr : 0);
-      const y = d3.scaleLinear().domain([lo, hi]).nice().range([f.h, 0]);
+      const top = d3.nice(0, hi, 5)[1];
+      const y = d3.scaleLinear().domain([lo < -0.08 * top ? d3.nice(lo, 0, 4)[0] : Math.min(lo, 0), top]).range([f.h, 0]);
       PPF.axisLeft(f.g, y, f.w, { ticks: 5, format: (v) => fmt.usd(v) });
-      PPF.axisBottom(f.g, x, f.h, { values: [0, 3, 6, 9, 12, 15, 18, 21, 24], format: (v) => (v === 24 ? "12 a.m." : fmt.hour(v)), title: "Hour of day, Eastern time" });
+      PPF.axisBottom(f.g, x, f.h, { values: f.w < 520 ? [0, 6, 12, 18, 24] : [0, 3, 6, 9, 12, 15, 18, 21, 24], format: (v) => (v === 24 ? "12 a.m." : fmt.hour(v)), title: "Hour of day, Eastern time" });
       comps.forEach(({ k, color }) => {
         const area = d3.area().defined(Boolean).curve(d3.curveStepAfter).x((p) => x(p.t)).y0((p) => y(p[k + "0"])).y1((p) => y(p[k + "1"]));
         const series = [];
@@ -126,7 +127,7 @@
       f.g.append("path").attr("d", step((p) => p.p, data.pts, data.step)).attr("fill", "none").attr("stroke", C.ink).attr("stroke-width", 1.5);
       if (thr != null && thr <= y.domain()[1]) {
         f.g.append("line").attr("x1", 0).attr("x2", f.w).attr("y1", y(thr)).attr("y2", y(thr)).attr("stroke", C.ink2).attr("stroke-width", 1.5).attr("stroke-dasharray", "6 4");
-        f.g.append("text").attr("x", f.w).attr("y", y(thr) - 5).attr("text-anchor", "end").text(`Spike threshold ${fmt.usd(thr)}`);
+        f.g.append("text").attr("x", 6).attr("y", y(thr) - 6).attr("paint-order", "stroke").attr("stroke", "#fff").attr("stroke-width", 3).text(`Spike threshold ${fmt.usd(thr)}`);
       }
       const focus = f.g.append("line").attr("y1", 0).attr("y2", f.h).attr("stroke", C.ink).attr("stroke-width", 1).style("display", "none");
       f.g.append("rect").attr("width", f.w).attr("height", f.h).attr("fill", "transparent")
@@ -189,5 +190,5 @@
     let timer, last = window.innerWidth;
     window.addEventListener("resize", () => { if (window.innerWidth === last) return; last = window.innerWidth; clearTimeout(timer); timer = setTimeout(() => { drawHeat(); if (responsive.current) responsive.current(); }, 150); });
     return setView(...start);
-  }).catch((err) => { document.querySelector("#heat").textContent = "The chart data did not load. Reload the page to try again."; console.error(err); });
+  }).catch((err) => { document.querySelector("#day-note").textContent = "The chart data did not load. Reload the page to try again."; console.error(err); });
 })();
