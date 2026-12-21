@@ -1,0 +1,345 @@
+# Analysis plan
+
+Written 2026-12-20, before any analysis code. The only data opened before writing this were sample
+files used to learn each source's layout: column names, time stamp conventions, the sign of the
+congestion column, and file posting times. No price distribution, spike count or spread was
+computed first.
+
+Rules for this document:
+
+- Questions, definitions, thresholds and trading rules are fixed here before the code that answers
+  them runs.
+- A section for a later phase may be amended before that phase's analysis runs. Every amendment
+  goes in the log at the bottom with a date and a reason.
+- A change made after seeing results is marked "post hoc" wherever its result is reported.
+
+## 1. What the project asks
+
+1. Where and when do U.S. wholesale electricity prices spike, and what are the spikes made of?
+2. How well does the day-ahead market predict the real-time price?
+3. Can a forecasting model built on public data add anything to the day-ahead price?
+
+Scope: 2021-01-01 through 2025-12-31, hubs and zones (no individual nodes), day-ahead and
+real-time, seven markets: NYISO, ERCOT, PJM, MISO, SPP, CAISO, ISO New England. December 2020 is
+loaded as warm-up for trailing baselines and is never reported.
+
+## 2. Sources and what was confirmed
+
+| Source | Used for | Access | Status on 2026-12-20 |
+|---|---|---|---|
+| NYISO MIS, `csv/realtime/` monthly zips (P-24A) | 5-minute real-time zonal prices | no account | confirmed |
+| NYISO MIS, `csv/damlbmp/` (P-2A) | hourly day-ahead zonal prices | no account | confirmed |
+| NYISO MIS, `csv/rtlbmp/` (P-4A) | hourly time-weighted real-time zonal prices | no account | confirmed |
+| NYISO MIS, `csv/palIntegrated/` (P-58C) | hourly integrated real-time load by zone | no account | confirmed |
+| NYISO MIS, `csv/isolf/` (P-7) | ISO zonal load forecast, six days per file | no account | confirmed |
+| NYISO MIS, `csv/rtfuelmix/` (P-63) | 5-minute generation by fuel category | no account | confirmed |
+| Open-Meteo historical weather API | hourly temperature at load centers | no key | confirmed |
+| gridstatus (open-source Python package) | the other six markets | some need free keys | check at start of Phase 2 |
+| EIA-930 hourly grid monitor | load and generation cross-check | free key | check at start of Phase 2 |
+| U.S. Census boundaries via us-atlas | state outlines for maps | public domain | used from Phase 1 |
+
+No clean public file of NYISO zone boundaries was found, so maps show a point at each zone's main
+load center on a state outline.
+
+### NYISO file conventions (checked on sample months 2022-03 and 2022-11)
+
+- Price columns: `LBMP`, `Marginal Cost Losses`, `Marginal Cost Congestion`, all in $/MWh.
+- **Sign convention: LBMP = energy + losses - congestion.** NYISO publishes congestion with the
+  sign flipped, so a negative value raises the price. Under this convention the implied energy
+  price is the same in every zone to within $0.02. Under the opposite sign the zones disagree by
+  up to $625. This project stores `congestion = -(published congestion)` so that
+  `price = energy + losses + congestion` and a positive number always means "adds to the price."
+- NYISO does not publish the energy component for zones. It is computed as
+  `LBMP - losses + published congestion` and taken as the median across zones for each interval.
+- 5-minute real-time rows are stamped at the **end** of the interval. Day-ahead, hourly real-time
+  and load rows are stamped at the **start** of the hour.
+- All stamps are Eastern prevailing time. Price files carry no time zone marker. On the fall-back
+  day the 1 a.m. hour appears twice and the first occurrence is daylight time. Load and fuel mix
+  files carry an EDT/EST column.
+- Real-time files include extra rows stamped off the 5-minute grid (for example 14:02:18). These
+  come from extra dispatch runs between the regular ones.
+- The 15 names in the price files are the 11 load zones plus four proxy buses for neighboring
+  areas (H Q, NPX, O H, PJM). Analyses use the 11 load zones.
+- The load forecast file dated D is posted about 7:15 a.m. Eastern on D-1 and covers D through
+  D+5. Day-ahead prices for D are posted about 9:30 a.m. on D-1. Both times were read from the
+  HTTP Last-Modified headers of current files.
+
+## 3. Storage
+
+- Downloads are cached under `data/raw/` and never fetched twice. Each file's URL, size, SHA-256
+  and download time go into `data/raw/manifest.json`.
+- Parsed rows are written to `data/lake/<market>/<dataset>/year=YYYY/month=MM/part.parquet`.
+- Every time stamp is stored in UTC as the start of its interval, with the interval length next
+  to it. Local time is derived for reporting. An "operating day" is the local calendar day.
+- Analysis queries run in DuckDB over the Parquet files.
+- `data/` is not committed. Small pre-aggregated files for the site are.
+
+## 4. Phase 1: NYISO
+
+### Q1. Spikes: how often, where, when
+
+**Primary definition (S1).** A 5-minute real-time interval in a zone is a spike when
+
+    price >= max($200, 3 x baseline)
+
+where baseline is the median of that zone's on-grid 5-minute real-time prices over the 30
+operating days before the day in question.
+
+Reasons:
+
+- A percentile rule for each zone and month (for example the top 1%) labels the same share of
+  intervals as spikes everywhere by construction. It cannot say which zones or months spike more,
+  which is the question.
+- A fixed dollar level alone confuses spikes with expensive fuel. In the winters of 2022 and 2025
+  gas prices put ordinary downstate prices in the hundreds of dollars for days. The 3x condition
+  moves the bar up when the usual price is high.
+- A multiple alone fires on trivial prices when the usual price is near zero. The $200 floor
+  stops that. $200 is several times the typical energy price in these years and is a round number
+  chosen before looking.
+- The baseline looks only backward, so a spike cannot raise its own bar.
+
+**Severity tiers**, counted within S1: at least $500, at least $1,000.
+
+**Robustness definitions**, reported next to S1 and never substituted for it:
+
+- R1: price >= $200 (fixed level only).
+- R2: price above the zone's 99th percentile for that calendar month. Used for composition
+  comparisons only, since its frequency is fixed by construction.
+
+**Events.** Spike intervals in the same zone are merged into one event when consecutive spike
+intervals are at most 15 minutes apart. Reported for each event: start, length, peak price, mean
+price.
+
+**Hourly version (H1).** The same rule on hourly time-weighted real-time prices with a 30-day
+trailing median of hourly prices. H1 is used wherever real-time is compared with day-ahead, and
+for every cross-market comparison in Phase 2.
+
+**Reported:** spike intervals and events by zone, year, month, hour of day and day of week; share
+of all intervals; events per year; duration distribution; the same tables under R1.
+
+Only on-grid intervals count. Off-grid rows are kept and flagged.
+
+### Q2. Anatomy
+
+For every S1 spike interval:
+
+- energy, congestion and losses in dollars and as shares of the price, summarized by zone and
+  year (mean and median).
+- **Classification rule**, with T the zone's spike threshold on that day:
+  - *system-wide*: energy >= T. The system energy price alone is at spike level.
+  - *local congestion*: energy + losses < T. The zone is only in spike because of congestion.
+  - *losses-tipped*: energy < T <= energy + losses. Expected to be rare.
+- **Breadth:** the number of the 11 zones in spike at the same time stamp, as a distribution.
+- **Which zones spike together:** an 11 by 11 table of P(zone j in spike | zone i in spike), and
+  the Jaccard overlap for each pair.
+
+Known limit, stated wherever this is reported: the split between energy and congestion depends on
+NYISO's choice of reference bus. A different reference would move dollars between the two.
+
+### Q3. Causes
+
+Unit: zone-hour. Outcome: the hour contains at least one S1 spike interval.
+
+Drivers, defined before looking:
+
+- zone load, as a percentile rank within that zone over 2021 to 2025
+- statewide load forecast error: (actual - forecast) / forecast, using the forecast file dated
+  the operating day (posted the morning before)
+- temperature at the zone's load center in degrees F, binned: below 20, 20 to 40, 40 to 75
+  (base), 75 to 85, above 85
+- hour block: 0-5, 6-9, 10-15, 16-20, 21-23 local
+- season: winter (Dec-Feb), spring (Mar-May), summer (Jun-Aug), fall (Sep-Nov)
+- fuel mix, statewide hourly average: wind share of generation, gas plus dual-fuel share, and the
+  change in wind output from the previous hour
+
+Method:
+
+1. Spike rate by bin of each driver, with the ratio to the base bin.
+2. One pooled logistic regression with zone and year fixed effects and standard errors clustered
+   by operating day. Odds ratios with 95% intervals.
+3. These are associations. Nothing here is called a cause without that caveat.
+
+**Did the day-ahead price see it coming?** For each zone-hour that is an H1 spike in real time:
+
+- *day-ahead hit*: the day-ahead price for that hour was also at or above the H1 threshold.
+- *elevated*: the day-ahead price was above the 90th percentile of that zone's day-ahead prices
+  over the prior 30 days. Chance would be about 10%.
+- the median ratio of day-ahead to real-time price in spike hours.
+- the reverse error: hours where day-ahead was at or above the threshold and real-time was not.
+  Together these give recall and precision of the day-ahead price as a spike warning.
+
+### Q4. Convergence
+
+Spread = day-ahead minus real-time (hourly time-weighted), by zone and local hour.
+
+- Mean, median, standard deviation, mean absolute spread, share of hours with day-ahead above
+  real-time; by zone, hour, year and season.
+- Test of mean = 0 for each zone: Newey-West standard error on the series of daily mean spreads,
+  7 lags.
+- Zone by hour grid (264 cells): the same test in each cell, with Benjamini-Hochberg control of
+  the false discovery rate at 5% across the grid. Only cells that survive are called nonzero.
+- The spread in H1 spike hours against all other hours.
+
+### Q5. Data quality
+
+Each check writes to `data/quality/nyiso_exceptions.csv` with what was found and what was done.
+
+| Check | Action fixed in advance |
+|---|---|
+| Missing on-grid intervals (expect 288, or 276 and 300 on clock-change days) | Left missing, never filled. Zone-days missing more than 12 intervals are flagged. |
+| Duplicate (time, zone) rows after clock-change handling | Identical rows: keep one. Different values: keep the last in file order and log both. |
+| Clock changes | First repeated 1 a.m. hour is daylight time. Every year must show one 23-hour and one 25-hour day. |
+| Off-grid rows | Kept and flagged, excluded from interval counts. |
+| Price caps and floors | Every price at or beyond +/- $1,000 is logged. Nothing is clipped or removed. |
+| Component check | Implied energy must agree across zones within $0.03 (three rounded numbers). Exceptions logged. |
+| 5-minute against hourly | The mean of on-grid 5-minute prices is compared with NYISO's hourly time-weighted price. Hours differing by more than $1 are logged. |
+| Load | Missing hours and non-positive loads logged. Missing forecast files logged. |
+| Revisions | The first download cannot see revisions. Each file's checksum is stored, and a refresh that finds a changed file logs it. |
+
+## 5. Phase 2: seven markets on one footing
+
+### Q6. Comparison
+
+- Locations: each market's main trading hubs plus its load zones. The list is fixed at the start
+  of Phase 2 once each source is confirmed, and logged below.
+- Resolution: hourly, day-ahead and real-time, in each market's local prevailing time.
+- Spikes: rule H1, identical in every market.
+- Measures: H1 spike hours per 1,000 hours; standard deviation of the hourly real-time price;
+  mean absolute hour-to-hour change; 99th percentile minus median; mean and mean absolute
+  day-ahead minus real-time spread with the same Newey-West test; all by year and season.
+- Market-level numbers are the equal-weighted mean across that market's locations, with the main
+  hub reported next to it.
+- Known limit: ERCOT has no loss component and prices scarcity through an adder, and price caps
+  differ by market ($9,000 in ERCOT until 2022, then $5,000). The comparison says so where it
+  matters.
+
+### Q7. Case studies
+
+- Winter Storm Uri, ERCOT, 2021-02-10 through 2021-02-20.
+- Winter Storm Elliott, PJM and NYISO, 2022-12-22 through 2022-12-26.
+
+For each: prices at the finest resolution the source has, load, temperature at load centers,
+which zones were hit and in what order, and what the day-ahead market cleared for those hours the
+day before. Captions describe what the data show. Explanations of why come from the operators'
+and regulators' published reports and are cited.
+
+## 6. Phase 3: model against the market
+
+### Q8. Forecasts
+
+Target: hourly real-time price for every hour of operating day D, by market and location.
+
+Information rule: a feature may be used only if it was published before that market's day-ahead
+bidding deadline on D-1. Each feature carries its publication time, and a test asserts
+publication < deadline for every row.
+
+| Market | Day-ahead deadline on D-1 (local) |
+|---|---|
+| NYISO | 5:00 a.m. Eastern |
+| PJM | 11:00 a.m. Eastern |
+| ISO New England | 10:30 a.m. Eastern |
+| MISO | 10:30 a.m. Eastern Standard |
+| SPP | 9:30 a.m. Central |
+| ERCOT | 10:00 a.m. Central |
+| CAISO | 10:00 a.m. Pacific |
+
+Deadlines other than NYISO's are rechecked against each market's current manual at the start of
+Phase 3.
+
+Features:
+
+- calendar: hour, day of week, month, holiday flag
+- prices: real-time and day-ahead prices through the last hour published at least one hour before
+  the deadline; day-ahead prices for D-1; trailing means and volatility
+- load: the newest ISO load forecast for D posted before the deadline. For NYISO that is the file
+  dated D-1, since the file dated D posts after the 5 a.m. deadline. Recent actual load.
+- weather: observed temperatures up to the deadline. Archived weather forecasts are not available
+  free for all of 2021 to 2025, so the ISO load forecast stands in for the weather forecast.
+  Observed weather for day D is never a feature in the headline model.
+
+Models (LightGBM, settings fixed here, no tuning on test data): 400 trees, learning rate 0.05,
+31 leaves, minimum 50 rows per leaf, row and column sampling 0.8, fixed seed.
+
+- M-price: quantiles of the real-time price (5, 10, 25, 50, 75, 90, 95%) and its mean, made
+  before the day-ahead price is known.
+- M-spread: mean and the same quantiles of (real-time minus day-ahead), made before the deadline.
+- M-prob: probability that real-time minus day-ahead exceeds $0, exceeds +$10, and is below -$10.
+
+Walk-forward: train on everything before the test month, predict the month, add it, repeat. First
+test month 2022-01, last 2025-12.
+
+### Q9. Benchmark
+
+| Forecast | Model | Market benchmark |
+|---|---|---|
+| Real-time price, point | M-price mean and median | the day-ahead price |
+| Real-time price, point | day-ahead price + M-spread mean | the day-ahead price |
+| Quantiles | day-ahead price + M-spread quantiles | day-ahead price + trailing 365-day empirical quantiles of the spread |
+| Probabilities | M-prob | trailing 365-day base rate of the event for that location |
+
+Scores: MAE and RMSE for points, pinball loss for quantiles, log loss and Brier score for
+probabilities, and reliability curves in ten equal-count bins.
+
+**Decision rule, fixed now.** The model "adds to the market" in a market only if both hold:
+
+1. day-ahead + M-spread has lower MAE than the day-ahead price alone, by a Diebold-Mariano test on
+   daily loss differences (Newey-West, 7 lags), p < 0.05 after Benjamini-Hochberg across the seven
+   markets;
+2. the Brier skill score of M-prob for "real-time above day-ahead" is above zero with a
+   day-block bootstrap 95% interval that excludes zero.
+
+Anything else is reported as "no measurable improvement over the day-ahead price." A loss is
+reported as plainly as a win.
+
+**Tripwire.** If MAE improves on the day-ahead price by more than 10%, or the backtest Sharpe is
+above 3, the result is treated as a bug until time stamps, publication times and joins have been
+audited, and the audit is written up.
+
+### Q10. Virtual trading test
+
+All rules fixed here before any backtest runs.
+
+- Trades: one-hour virtual positions at hubs and zones. *Buy day-ahead, sell real-time* earns
+  (real-time - day-ahead) per MWh. *Sell day-ahead, buy real-time* earns the reverse. Positions
+  are assumed to clear at the published prices with no effect on them.
+- Signal: M-spread's predicted mean spread, made before the deadline.
+- Entry: trade the direction of the predicted spread when |predicted spread| - cost >= $2.00.
+- Cost: $1.00 per MWh on every trade, covering market fees, uplift charges and the cost of posted
+  collateral. Sensitivity runs at $0.50 and $2.50 are reported and never promoted to the headline.
+- Sizing: quarter Kelly. MWh = 0.25 x bankroll x (predicted edge after cost) / variance, where
+  variance is that location's realized spread variance over the 60 days ending D-2, with the
+  standard deviation floored at $5.
+- Limits: 25 MWh per location-hour; 50 MWh per market-hour across locations, scaled down pro
+  rata. Bankroll starts at $100,000 and is taken as of the end of D-2. Trading stops for good if
+  the bankroll reaches zero.
+- Period: the walk-forward test months only.
+- Reported: net profit, annualized Sharpe ratio of daily profit, worst peak-to-trough drawdown in
+  dollars and percent, hit rate, trade count, MWh, and profit per MWh; in total and by market.
+- **Shuffle test.** Within each location the model's daily signal vectors are reassigned to
+  random operating days, 1,000 times, and the same rules are run. This keeps each location's mix
+  of buys and sells but breaks any link to the right day. The real result is reported as a
+  percentile of that distribution. The rule is called profitable only if net profit is positive
+  and above the 95th percentile of the shuffles.
+- A second check runs the full backtest on synthetic prices where the spread is pure noise. It
+  must find nothing.
+
+## 7. Phase 4: live site
+
+- Q11. A GitHub Actions job runs once a day, pulls the previous operating day for every market,
+  appends it to the store, recomputes the published numbers and rebuilds the site.
+- Q12. "Yesterday on the grid": each market's average real-time price, its largest spike, and the
+  model's forecast next to what happened. Forecasts on that page are made by the same walk-forward
+  code under the same information rule.
+
+## 8. Reporting rules
+
+- Every number in the README and on the site is registered in `RESULTS.md` with the function that
+  produced it. The site build fails on a number that is not registered.
+- Nulls are reported as plainly as positives. "Beats the market" is used only if the decision rule
+  in Q9 is met.
+- All charts carry units on each axis and a source line.
+
+## Amendment log
+
+| Date | Section | Change | Reason | Before or after results |
+|---|---|---|---|---|
