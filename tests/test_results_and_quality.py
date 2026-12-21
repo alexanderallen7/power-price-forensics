@@ -55,7 +55,7 @@ def test_percent_format(value, decimals, expected):
     assert results.fmt_pct(value, decimals) == expected
 
 
-@pytest.mark.parametrize("value,decimals,expected", [(1234.5, 0, "$1,234"), (-3.456, 2, "-$3.46"), (42.0, 2, "$42.00")])
+@pytest.mark.parametrize("value,decimals,expected", [(1234.5, 0, "$1,235"), (-3.456, 2, "-$3.46"), (42.0, 2, "$42.00")])
 def test_dollar_format(value, decimals, expected):
     assert results.fmt_usd(value, decimals) == expected
 
@@ -166,3 +166,20 @@ def test_results_file_bytes_do_not_depend_on_the_order_numbers_were_registered(t
     one.save()
     two.save()
     assert (tmp_path / "one.json").read_bytes() == (tmp_path / "two.json").read_bytes()
+
+
+def test_exact_halves_round_away_from_zero_the_way_the_browser_rounds_them():
+    from ppf.results import fmt_int, fmt_num, fmt_pct, fmt_usd
+    assert fmt_num(152.25, 1) == "152.3"          # a count of quarter-hours lands on exact halves
+    assert fmt_num(0.125, 2) == "0.13"
+    assert fmt_usd(-0.125, 2) == "-$0.13"
+    assert fmt_usd(2.5, 0) == "$3"
+    assert fmt_pct(0.5, 0) == "50%"
+    assert fmt_int(2.5) == "3" and fmt_int(1234.5) == "1,235"
+
+
+def test_rounding_leaves_ordinary_values_and_negative_zero_alone():
+    from ppf.results import fmt_num, fmt_usd
+    assert fmt_num(152.24, 1) == "152.2" and fmt_num(152.26, 1) == "152.3"
+    assert fmt_usd(47.664, 2) == "$47.66"
+    assert fmt_num(-0.04, 1) == "0.0" and fmt_usd(-0.001, 2) == "$0.00"

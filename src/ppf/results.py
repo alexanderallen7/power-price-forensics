@@ -8,18 +8,27 @@ from __future__ import annotations
 
 import json
 import math
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from . import config
 
 
-def fmt_int(value) -> str:
-    return f"{int(round(value)):,}"
-
-
 def _clean(value: float, decimals: int) -> float:
-    """Round, and turn a negative zero into zero so nothing prints as -0.0."""
-    return round(float(value), decimals) + 0.0
+    """Round, and turn a negative zero into zero so nothing prints as -0.0.
+
+    An exact half rounds away from zero, which is what the browser does when a chart formats the
+    same value. Python's own round() sends halves to the even digit, so 152.25 hours would read
+    152.2 in RESULTS.md and 152.3 on the page.
+    """
+    value = float(value)
+    if not math.isfinite(value):
+        return value
+    return float(Decimal(value).quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)) + 0.0
+
+
+def fmt_int(value) -> str:
+    return f"{int(_clean(value, 0)):,}"
 
 
 def fmt_pct(value: float, decimals: int = 1) -> str:
