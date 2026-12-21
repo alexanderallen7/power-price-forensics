@@ -398,7 +398,11 @@ def test_register_writes_the_numbers_a_page_needs(study, tmp_path):
                 "cost_high.sharpe", "long.trades", "long.profit", "short.hit_rate", "pjm.profit", "pjm.trades",
                 "pjm.hit_rate", "pjm.shuffle_percentile", "ercot.profit_per_mwh", "year.2022.profit",
                 "summary.markets_positive", "rules.kelly", "rules.cap_location", "rules.cap_market",
-                "rules.var_days", "rules.shuffles", "rules.cost_low", "rules.cost_high"):
+                "rules.var_days", "rules.shuffles", "rules.cost_low", "rules.cost_high", "rules.max_daily_mwh",
+                "total.peak", "total.peak_day", "total.worst_day", "total.worst_day_profit", "total.last_trade_day",
+                "flat.profit", "flat.trades", "flat.hit_rate", "flat.profit_per_mwh", "flat.sharpe", "flat.p",
+                "flat.shuffle_percentile", "flat.shuffle_p95", "flat.profitable", "flat.pjm.profit_per_mwh",
+                "flat.pjm.shuffle_percentile", "flat.long.profit_per_mwh", "flat.short.trades"):
         assert f"trading.{key}" in res.entries, key
 
 
@@ -415,3 +419,64 @@ def test_register_copes_with_a_run_that_never_trades(tmp_path):
     assert res.text("trading.total.trades") == "0"
     assert res.text("trading.total.sharpe") == "none"
     assert res.text("trading.total.hit_rate") == "none"
+
+
+# --- a flat size, added after the first results --------------------------------------------------
+
+def test_flat_size_trades_one_megawatt_hour_and_never_stops():
+    rows = [dict(day="2022-01-01", signal=10.0, prem=-5000.0),            # the planned rule loses everything here
+            dict(day="2022-01-04", signal=4.0, prem=6.0),
+            dict(day="2022-01-04", hour=1, signal=-4.0, prem=6.0),
+            dict(day="2022-01-04", hour=2, signal=1.0, prem=6.0)]         # under the entry threshold
+    _, planned = run(rows)
+    assert planned.stopped[0] and planned.trades[0] == 1
+    book, flat = run(rows, Rules(flat_mwh=1.0))
+    assert list(flat.mwh[0]) == [1.0, 1.0, 1.0, 0.0]
+    assert list(flat.profit_rows[0]) == pytest.approx([-5001.0, 5.0, -7.0, 0.0])
+    assert not flat.stopped[0]
+    s = backtest.summary(book, flat, Rules(flat_mwh=1.0))
+    assert s["profit"] == pytest.approx(-5003.0) and s["profit_per_mwh"] == pytest.approx(-5003.0 / 3)
+    assert s["drawdown"] == pytest.approx(5003.0)
+
+
+def test_flat_size_ignores_the_caps_and_the_variance_level():
+    rows = [dict(zone=z, signal=5.0, prem=3.0, sd=sd) for z, sd in (("A", 5.0), ("B", 50.0), ("C", 500.0))]
+    _, flat = run(rows, Rules(flat_mwh=1.0))
+    assert list(flat.mwh[0]) == [1.0, 1.0, 1.0]
+    _, none = run([dict(signal=5.0, prem=3.0, sd=np.nan)], Rules(flat_mwh=1.0))
+    assert none.trades[0] == 0                       # the same hours are open to trade as under the planned rule
+
+
+def test_study_reports_the_flat_size_run_next_to_the_planned_one(study):
+    preds, hourly, s = study
+    flat = s["flat"]
+    assert flat["total"]["trades"] >= s["total"]["trades"]             # it never stops and is never crowded out
+    assert flat["total"]["mwh"] == pytest.approx(flat["total"]["trades"])
+    assert flat["by_market"]["profit"].sum() == pytest.approx(flat["total"]["profit"])
+    assert set(flat["sides"]) == {"long", "short"}
+    assert flat["shuffle"]["profitable"] and len(flat["shuffle"]["profits"]) == 60
+    assert 0 <= flat["test"]["p"] <= 1 and flat["test"]["mean"] == pytest.approx(flat["total"]["profit"] / flat["total"]["days"])
+    daily = s["daily"]
+    assert daily["flat_cum"].iloc[-1] == pytest.approx(flat["total"]["profit"])
+    assert (daily["flat_lo"] <= daily["flat_hi"]).all()
+    assert daily["flat_hi"].iloc[-1] == pytest.approx(flat["shuffle"]["p95"])
+
+
+def test_study_marks_the_peak_the_worst_day_and_the_last_trade(study):
+    _, _, s = study
+    daily, total = s["daily"], s["total"]
+    assert total["peak"] == pytest.approx(daily["cum"].max())
+    assert total["peak_day"] == daily.loc[daily["cum"].idxmax(), "local_date"]
+    assert total["worst_day_profit"] == pytest.approx(daily["profit"].min())
+    assert total["worst_day"] == daily.loc[daily["profit"].idxmin(), "local_date"]
+    assert total["last_trade_day"] == daily.loc[daily["trades"] > 0, "local_date"].max()
+    assert total["max_day_mwh"] > 0
+
+
+def test_study_compares_each_market_with_selling_day_ahead_in_every_hour(study):
+    _, _, s = study
+    book, flat = s["book"], s["flat"]["by_market"].set_index("market")
+    for market in ("pjm", "ercot"):
+        rows = book.tradable & (book.rows["market"] == market).to_numpy()
+        assert flat.loc[market, "always_short_per_mwh"] == pytest.approx(-book.prem[rows].mean() - RULES.cost)
+    assert s["flat"]["markets_above_95"] == int((flat["shuffle_percentile"] > 0.95).sum())
