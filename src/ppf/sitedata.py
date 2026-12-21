@@ -1,0 +1,320 @@
+"""Pre-aggregated JSON for the site. Everything the pages draw comes from these files."""
+from __future__ import annotations
+
+import json
+import shutil
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from . import config, spreads, store
+from .ingest import http
+
+ZONES = config.NYISO_ZONE_ORDER
+START = pd.Timestamp(config.START)
+TZ = config.NYISO_TZ
+ATLAS_URL = "https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-10m.json"
+MAP_STATES = {"36": "New York", "42": "Pennsylvania", "34": "New Jersey", "09": "Connecticut",
+              "25": "Massachusetts", "50": "Vermont", "33": "New Hampshire", "44": "Rhode Island"}
+
+
+def letter(zone: str) -> str:
+    return config.zone_letter(zone)
+
+
+def dump(path: Path, obj) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, separators=(",", ":"), allow_nan=False), encoding="utf-8")
+
+
+def clean(values, decimals: int | None = 0, scale: float = 1.0) -> list:
+    """Numbers to a compact JSON list. Missing values become null."""
+    arr = np.asarray(values, dtype=float) * scale
+    out = []
+    for v in arr:
+        if np.isnan(v):
+            out.append(None)
+        elif decimals in (0, None):
+            out.append(int(round(v)))
+        else:
+            out.append(round(float(v), decimals))
+    return out
+
+
+def records(df: pd.DataFrame, decimals: int = 4) -> list[dict]:
+    out = []
+    for row in df.to_dict("records"):
+        item = {}
+        for k, v in row.items():
+            if isinstance(v, (np.floating, float)):
+                item[k] = None if np.isnan(v) else round(float(v), decimals)
+            elif isinstance(v, (np.integer,)):
+                item[k] = int(v)
+            elif isinstance(v, (np.bool_,)):
+                item[k] = bool(v)
+            elif isinstance(v, pd.Timestamp):
+                item[k] = v.isoformat()
+            else:
+                item[k] = v
+        out.append(item)
+    return out
+
+
+# ---------------------------------------------------------------------------------------------
+# Map shapes
+# ---------------------------------------------------------------------------------------------
+
+def topo_to_features(topo: dict, object_name: str, keep: dict[str, str], min_step: float = 0.012) -> list[dict]:
+    """Decode a TopoJSON object into GeoJSON features, thinned to about one point per kilometer."""
+    sx, sy = topo["transform"]["scale"]
+    tx, ty = topo["transform"]["translate"]
+    arcs = []
+    for arc in topo["arcs"]:
+        x = y = 0
+        pts = []
+        for dx, dy in arc:
+            x += dx
+            y += dy
+            pts.append((x * sx + tx, y * sy + ty))
+        arcs.append(pts)
+
+    def ring(indices):
+        pts = []
+        for i in indices:
+            seg = arcs[i] if i >= 0 else arcs[~i][::-1]
+            pts.extend(seg if not pts else seg[1:])
+        thin = [pts[0]]
+        for p in pts[1:-1]:
+            if abs(p[0] - thin[-1][0]) + abs(p[1] - thin[-1][1]) >= min_step:
+                thin.append(p)
+        thin.append(pts[-1])
+        return [[round(p[0], 3), round(p[1], 3)] for p in thin]
+
+    features = []
+    for geom in topo["objects"][object_name]["geometries"]:
+        if geom["id"] not in keep:
+            continue
+        polys = [geom["arcs"]] if geom["type"] == "Polygon" else geom["arcs"]
+        coords = [[ring(r) for r in poly] for poly in polys]
+        coords = [[r for r in poly if len(r) >= 4] for poly in coords]
+        coords = [poly for poly in coords if poly]
+        features.append({"type": "Feature", "properties": {"name": keep[geom["id"]]},
+                         "geometry": {"type": "MultiPolygon", "coordinates": coords}})
+    return sorted(features, key=lambda f: f["properties"]["name"])
+
+
+def map_shapes(cache: http.Cache | None = None) -> list[dict]:
+    cache = cache or http.Cache(config.RAW)
+    topo = json.loads(cache.get(ATLAS_URL, "geo/us-atlas-states-10m.json"))
+    return topo_to_features(topo, "states", MAP_STATES)
+
+
+# ---------------------------------------------------------------------------------------------
+# Home
+# ---------------------------------------------------------------------------------------------
+
+def zone_meta() -> list[dict]:
+    return [{"id": letter(z), "name": z, "label": config.NYISO_ZONES[z][1], "city": config.NYISO_ZONES[z][2],
+             "lat": config.NYISO_ZONES[z][3], "lon": config.NYISO_ZONES[z][4]} for z in ZONES]
+
+
+def home(out: Path) -> None:
+    days = store.read_table("nyiso_flagged_days")
+    rt = store.read_table("nyiso_rt5m")
+    rt = rt[rt["local_date"] >= START]
+    by = rt.groupby(["zone", "local_year"], observed=True)["lbmp"].agg(["mean", "max"]).reset_index()
+    spikes = (days.assign(year=days["local_date"].dt.year).groupby(["zone", "year"], observed=True)["spikes"]
+              .sum().reset_index())
+    table = []
+    for r in by.itertuples():
+        n = int(spikes[(spikes["zone"] == r.zone) & (spikes["year"] == r.local_year)]["spikes"].iloc[0])
+        table.append({"zone": letter(r.zone), "year": int(r.local_year), "mean_price": round(float(r.mean), 2),
+                      "max_price": round(float(r.max), 2), "spike_intervals": n, "spike_hours": round(n * 5 / 60, 1)})
+    all_years = rt.groupby("zone", observed=True)["lbmp"].agg(["mean", "max"])
+    total_spikes = days.groupby("zone", observed=True)["spikes"].sum()
+    n_years = config.END.year - config.START.year + 1
+    for zone in ZONES:
+        n = int(total_spikes[zone])
+        table.append({"zone": letter(zone), "year": 0, "mean_price": round(float(all_years.loc[zone, "mean"]), 2),
+                      "max_price": round(float(all_years.loc[zone, "max"]), 2), "spike_intervals": n,
+                      "spike_hours": round(n * 5 / 60 / n_years, 1)})
+
+    daily = days.groupby("local_date").agg(max_price=("max_price", "max"), spikes=("spikes", "sum")).sort_index()
+    top_zone = days.loc[days.groupby("local_date")["max_price"].idxmax()].set_index("local_date")["zone"]
+    peaks = daily.nlargest(400, "max_price")
+    picked: list[pd.Timestamp] = []
+    for d in peaks.index:                      # label the tallest days, at least 120 days apart
+        if all(abs((d - p).days) >= 120 for p in picked):
+            picked.append(d)
+        if len(picked) == 5:
+            break
+    dump(out / "nyiso" / "home.json", {
+        "zones": zone_meta(),
+        "years": list(range(config.START.year, config.END.year + 1)),
+        "zone_year": table,
+        "trace": {"start": daily.index[0].strftime("%Y-%m-%d"), "max_price": clean(daily["max_price"]),
+                  "spikes": clean(daily["spikes"]),
+                  "labels": [{"date": d.strftime("%Y-%m-%d"), "price": round(float(daily.loc[d, "max_price"])),
+                              "zone": config.zone_label(top_zone[d])} for d in sorted(picked)]},
+        "shapes": map_shapes(),
+    })
+
+
+# ---------------------------------------------------------------------------------------------
+# Spike explorer
+# ---------------------------------------------------------------------------------------------
+
+def _local_matrix(df: pd.DataFrame, col: str, days: pd.DatetimeIndex, how: str) -> np.ndarray:
+    """Day by local-hour matrix. The repeated fall-back hour is combined; the skipped hour is missing."""
+    grid = df.pivot_table(index="local_date", columns="local_hour", values=col, aggfunc=how)
+    return grid.reindex(index=days, columns=range(24)).to_numpy()
+
+
+def _slots(day: pd.Timestamp) -> int:
+    """Number of 5-minute intervals in a local day: 288, or 276 and 300 on clock-change days."""
+    from . import clean as _clean
+    return _clean.expected_intervals(pd.Timestamp(day).date(), TZ, 5)
+
+
+def explorer(out: Path) -> dict:
+    rt = store.read_table("nyiso_rt5m")
+    rt = rt[rt["local_date"] >= START]
+    hourly = store.read_table("nyiso_hourly")
+    hourly = hourly[hourly["local_date"] >= START]
+    days_tbl = store.read_table("nyiso_flagged_days")
+    spikes = store.read_table("nyiso_spikes")[["zone", "ts_utc"]].assign(spike=1)
+    rt = rt.merge(spikes, on=["zone", "ts_utc"], how="left")
+    rt["spike"] = rt["spike"].fillna(0)
+    # Slot = 5-minute intervals elapsed since local midnight, so clock-change days have 276 or 300 slots.
+    day_start = rt["local_date"].dt.tz_localize(TZ).dt.tz_convert("UTC")
+    rt["slot"] = ((rt["ts_utc"] - day_start) / pd.Timedelta(minutes=5)).astype(int)
+
+    spike_days_any = sorted(days_tbl.loc[days_tbl["spikes"] > 0, "local_date"].unique())
+    energy = rt[rt["zone"] == ZONES[0]].set_index(["local_date", "slot"])["energy"]
+    index = {"zones": zone_meta(), "years": list(range(config.START.year, config.END.year + 1)),
+             "scale": 0.1, "files": 0, "bytes": 0}
+
+    for year in index["years"]:
+        days = pd.date_range(f"{year}-01-01", f"{year}-12-31", freq="D")
+        for month in range(1, 13):
+            wanted = [d for d in spike_days_any if d.year == year and d.month == month]
+            payload = {}
+            for d in wanted:
+                payload[f"{d.day:02d}"] = clean(energy.loc[d].reindex(range(_slots(d))).to_numpy(), scale=10)
+            dump(out / "nyiso" / "min5" / f"E_{year}-{month:02d}.json", payload)
+
+    for zone in ZONES:
+        z = letter(zone)
+        rz = rt[rt["zone"] == zone]
+        hz = hourly[hourly["zone"] == zone]
+        dz = days_tbl[days_tbl["zone"] == zone].set_index("local_date")
+        for year in index["years"]:
+            days = pd.date_range(f"{year}-01-01", f"{year}-12-31", freq="D")
+            ry, hy = rz[rz["local_year"] == year], hz[hz["local_year"] == year]
+            dump(out / "nyiso" / "hours" / f"{z}_{year}.json", {
+                "zone": z, "year": year, "days": len(days),
+                "peak": clean(_local_matrix(ry, "lbmp", days, "max").ravel()),
+                "spikes": clean(np.nan_to_num(_local_matrix(ry, "spike", days, "sum")).ravel()),
+                "rt": clean(_local_matrix(hy, "rt", days, "mean").ravel(), 1),
+                "e": clean(_local_matrix(hy, "rt_energy", days, "mean").ravel(), 1),
+                "c": clean(_local_matrix(hy, "rt_congestion", days, "mean").ravel(), 1),
+                "l": clean(_local_matrix(hy, "rt_losses", days, "mean").ravel(), 1),
+                "da": clean(_local_matrix(hy, "da", days, "mean").ravel(), 1),
+                "threshold": clean(dz["threshold"].reindex(days).to_numpy(), 1),
+                "day_spikes": clean(dz["spikes"].reindex(days).to_numpy()),
+            })
+            for month in range(1, 13):
+                rm = ry[ry["local_month"] == month]
+                wanted = dz.index[(dz.index.year == year) & (dz.index.month == month) & (dz["spikes"] > 0)]
+                payload = {}
+                for d in wanted:
+                    one = rm[rm["local_date"] == d].set_index("slot")
+                    n = _slots(d)
+                    payload[f"{d.day:02d}"] = {
+                        "c": clean(one["congestion"].reindex(range(n)).to_numpy(), scale=10),
+                        "l": clean(one["losses"].reindex(range(n)).to_numpy(), scale=10),
+                    }
+                dump(out / "nyiso" / "min5" / f"{z}_{year}-{month:02d}.json", payload)
+
+    files = list((out / "nyiso").rglob("*.json"))
+    index["files"] = len(files)
+    index["bytes"] = sum(f.stat().st_size for f in files)
+    return index
+
+
+# ---------------------------------------------------------------------------------------------
+# Deep dive
+# ---------------------------------------------------------------------------------------------
+
+def study(out: Path) -> None:
+    t = lambda name: store.read_table(f"t_{name}")
+    sp = store.read_table("nyiso_spikes")
+    zone_ids = {z: letter(z) for z in ZONES}
+
+    def z(df, cols=("zone",)):
+        df = df.copy()
+        for c in cols:
+            df[c] = df[c].astype(str).map(zone_ids)
+        return df
+
+    monthly = (sp.assign(ym=sp["local_date"].dt.strftime("%Y-%m")).groupby(["ym", "cls"]).size()
+               .unstack(fill_value=0).reindex(pd.period_range("2021-01", "2025-12", freq="M").astype(str), fill_value=0))
+    for cls in ("system", "congestion", "losses"):
+        if cls not in monthly:
+            monthly[cls] = 0
+
+    hourly = store.read_table("nyiso_hourly")
+    hourly = hourly[hourly["local_date"] >= START].dropna(subset=["da", "rt"])
+    s = spreads.spread(hourly)
+    edges = np.arange(-100, 105, 5)
+    hist, _ = np.histogram(s.clip(-100, 100 - 1e-9), bins=edges)
+    daily = s.groupby(hourly["local_date"]).mean().sort_index()
+    flagged = store.read_table("nyiso_hourly_flagged")
+    fs = spreads.spread(flagged)
+    daily_spike = fs.where(flagged["rt_spike"], 0.0).groupby(flagged["local_date"]).sum() / len(ZONES) / 24
+    daily_other = fs.where(~flagged["rt_spike"], 0.0).groupby(flagged["local_date"]).sum() / len(ZONES) / 24
+    in_spike = flagged[flagged["rt_spike"]]
+
+    dump(out / "nyiso" / "study.json", {
+        "zones": zone_meta(),
+        "spike_zone": records(z(t("spike_zone"))),
+        "spike_zone_year": records(z(t("spike_zone_year"))),
+        "spike_month_hour": records(t("spike_month_hour")),
+        "spike_hour": records(t("spike_hour")),
+        "spike_month": records(t("spike_month")),
+        "monthly_class": {"months": list(monthly.index), "system": clean(monthly["system"]),
+                          "congestion": clean(monthly["congestion"]), "losses": clean(monthly["losses"])},
+        "event_minutes": records(t("event_minutes")),
+        "anatomy_zone": records(z(t("anatomy_zone"))),
+        "anatomy_year": records(t("anatomy_year")),
+        "breadth": records(t("breadth")),
+        "co_spike": records(z(t("co_spike"), ("given", "other"))),
+        "driver_rates": records(t("driver_rates"), 5),
+        "logit": records(t("logit")),
+        "da_warning": records(t("da_warning")),
+        "da_vs_rt": {"da": clean(in_spike["da"], 0), "rt": clean(in_spike["rt"], 0)},
+        "spread_zone": records(z(t("spread_zone"))),
+        "spread_grid": records(z(t("spread_grid"))),
+        "spread_year": records(t("spread_year")),
+        "spread_hour": records(t("spread_hour")),
+        "spread_hist": {"edges": [int(e) for e in edges], "counts": [int(c) for c in hist]},
+        "spread_cumulative": {"start": daily.index[0].strftime("%Y-%m-%d"),
+                              "all": clean(daily.cumsum() / 1.0, 1),
+                              "outside_spikes": clean(daily_other.sort_index().cumsum(), 1),
+                              "in_spikes": clean(daily_spike.sort_index().cumsum(), 1)},
+        "quality": records(t("quality")),
+    })
+
+
+def build(out: Path | None = None, log=print) -> None:
+    out = Path(out or (config.SITE_SRC / "data"))
+    if (out / "nyiso").exists():
+        shutil.rmtree(out / "nyiso")
+    home(out)
+    log("site data: home")
+    study(out)
+    log("site data: study")
+    index = explorer(out)
+    dump(out / "nyiso" / "index.json", index)
+    log(f"site data: explorer, {index['files']} files, {index['bytes'] / 1e6:.1f} MB")
