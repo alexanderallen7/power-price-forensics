@@ -267,6 +267,7 @@ def shuffle_test(book: Book, rules: Rules = Rules(), n: int = SHUFFLES, seed: in
         "p95": p95,
         "median": float(band[1, -1]),
         "profitable": bool(profit > 0 and profit > p95),
+        "lost_all": float((profits <= -rules.bankroll).mean()),
     }
 
 
@@ -306,7 +307,11 @@ def study(preds: dict[str, pd.DataFrame], hourly: dict[str, pd.DataFrame], rules
           shuffles: int = SHUFFLES, seed: int = SHUFFLE_SEED) -> dict:
     """Everything the trading page reports, from stored forecasts and prices."""
     hourly = {m: (h if "prem" in h else h.assign(prem=h["rt"] - h["da"])) for m, h in hourly.items()}
-    book = make_book(preds, hourly, rules)
+    return study_book(make_book(preds, hourly, rules), rules, shuffles, seed)
+
+
+def study_book(book: Book, rules: Rules = Rules(), shuffles: int = SHUFFLES, seed: int = SHUFFLE_SEED) -> dict:
+    """The study for location-hours that are already laid out."""
     res = simulate(book, rules)
     total = summary(book, res, rules)
     size = res.mwh[0]
@@ -338,6 +343,12 @@ def study(preds: dict[str, pd.DataFrame], hourly: dict[str, pd.DataFrame], rules
         "last_trade_day": traded.max() if len(traded) else None,
         "max_day_mwh": float(day_mwh.max()) if len(day_mwh) else 0.0,
     })
+    # which market the money went out through after the peak
+    later = market_daily(book, res)
+    later = later[later["local_date"] > total["peak_day"]].groupby("market")["profit"].sum()
+    falls = len(later) > 0 and later.min() < 0
+    total["fall_market"] = later.idxmin() if falls else None
+    total["fall_market_profit"] = float(later.min()) if falls else None
 
     # The same signals at one megawatt-hour a trade, with no bankroll to lose. Added after the
     # first results: it separates what the forecasts were worth from how the planned rule sized them.
@@ -365,8 +376,7 @@ def study(preds: dict[str, pd.DataFrame], hourly: dict[str, pd.DataFrame], rules
     costs = {}
     for cost in COST_CHECKS:
         other = replace(rules, cost=cost)
-        other_book = make_book(preds, hourly, other)
-        costs[cost] = summary(other_book, simulate(other_book, other), other)
+        costs[cost] = summary(book, simulate(book, other), other)
 
     return {"rules": rules, "book": book, "result": res, "total": total, "by_market": by_market, "sides": side_summary(book, res),
             "daily": daily, "by_year": years, "costs": costs, "shuffle": shuffle, "shuffles": shuffles, "flat": flat}
@@ -438,12 +448,19 @@ def register(res: Results, s: dict) -> None:
     add("total.best_day", str(total["best_day"].date()), _date_text(total["best_day"]), "day with the largest gain")
     add("total.best_day_profit", total["best_day_profit"], fmt_usd(total["best_day_profit"], 0), "profit on that day")
     add("total.max_day_mwh", total["max_day_mwh"], fmt_int(total["max_day_mwh"]), "most megawatt-hours traded in one day")
+    if total["fall_market"] is not None:
+        market = total["fall_market"]
+        add("total.fall_market", market, markets.MARKETS[market].name if market in markets.MARKETS else market,
+            "market with the largest loss after the day of the highest cumulative profit")
+        add("total.fall_market_profit", total["fall_market_profit"], fmt_usd(total["fall_market_profit"], 0),
+            "that market's profit after the day of the highest cumulative profit")
     if total["last_trade_day"] is not None:
         add("total.last_trade_day", str(total["last_trade_day"].date()), _date_text(total["last_trade_day"]), "last day with a trade")
     tripwire = bool(total["sharpe"] > TRIPWIRE_SHARPE)
     add("total.tripwire", tripwire, _yes_no(tripwire), "Sharpe ratio high enough to be audited as a bug")
 
     add("shuffle.runs", len(shuffle["profits"]), fmt_int(len(shuffle["profits"])), "shuffled runs")
+    add("shuffle.lost_all", shuffle["lost_all"], fmt_pct(shuffle["lost_all"], 1), "share of shuffled runs that lost the whole bankroll or more")
     add("shuffle.percentile", shuffle["percentile"], fmt_pct(shuffle["percentile"], 1), "share of shuffled runs the real run made more than")
     add("shuffle.beaten_by", shuffle["beaten_by"], fmt_int(shuffle["beaten_by"]), "shuffled runs that made at least as much as the real run")
     add("shuffle.p05", shuffle["p05"], fmt_usd(shuffle["p05"], 0), "5th percentile of shuffled profit")

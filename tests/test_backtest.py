@@ -5,6 +5,7 @@ import pytest
 
 import synth
 from ppf import backtest, features, model
+from ppf.results import Results
 from ppf.backtest import Rules
 
 RULES = Rules()
@@ -480,3 +481,28 @@ def test_study_compares_each_market_with_selling_day_ahead_in_every_hour(study):
         rows = book.tradable & (book.rows["market"] == market).to_numpy()
         assert flat.loc[market, "always_short_per_mwh"] == pytest.approx(-book.prem[rows].mean() - RULES.cost)
     assert s["flat"]["markets_above_95"] == int((flat["shuffle_percentile"] > 0.95).sum())
+
+
+def test_study_says_which_market_lost_most_after_the_peak_and_how_many_shuffles_went_broke(study):
+    _, _, s = study
+    total, daily = s["total"], backtest.market_daily(s["book"], s["result"])
+    after = daily[daily["local_date"] > total["peak_day"]].groupby("market")["profit"].sum()
+    if len(after) and after.min() < 0:
+        assert total["fall_market"] == after.idxmin()
+        assert total["fall_market_profit"] == pytest.approx(after.min())
+    else:
+        assert total["fall_market"] is None
+    broke = s["shuffle"]["lost_all"]
+    assert broke == pytest.approx(float((s["shuffle"]["profits"] <= -RULES.bankroll).mean()))
+
+
+def test_register_names_the_market_behind_the_fall(tmp_path):
+    rows = [dict(day="2022-01-01", signal=10.0, prem=30.0), dict(day="2022-01-04", signal=10.0, prem=-9000.0),
+            dict(day="2022-01-04", market="ercot", zone="H", signal=10.0, prem=-20.0)]
+    s = backtest.study_book(backtest.Book(book_of(rows)), RULES, shuffles=20)
+    assert s["total"]["fall_market"] == "pjm"
+    res = Results(tmp_path / "results.json")
+    backtest.register(res, s)
+    assert res.text("trading.total.fall_market") == "PJM"
+    assert res.value("trading.total.fall_market_profit") < 0
+    assert 0 <= res.value("trading.shuffle.lost_all") <= 1
