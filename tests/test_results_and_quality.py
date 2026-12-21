@@ -1,0 +1,126 @@
+"""The results registry behind RESULTS.md, and the data quality checks."""
+from datetime import date
+
+import pandas as pd
+import pytest
+
+from ppf import clean, results
+
+
+def test_registered_number_appears_in_results_markdown_with_its_source(tmp_path):
+    res = results.Results(tmp_path / "results.json")
+    res.add("nyiso.spikes.intervals", 1234, "1,234", source="ppf.spikes.flag")
+    md = res.to_markdown()
+    assert "`nyiso.spikes.intervals`" in md and "1,234" in md and "ppf.spikes.flag" in md
+
+
+def test_registering_the_same_key_with_a_different_value_fails(tmp_path):
+    res = results.Results(tmp_path / "results.json")
+    res.add("k", 1.0, "1.0", source="s")
+    res.add("k", 1.0, "1.0", source="s")
+    with pytest.raises(ValueError):
+        res.add("k", 2.0, "2.0", source="s")
+
+
+def test_results_round_trip_through_disk(tmp_path):
+    res = results.Results(tmp_path / "results.json")
+    res.add("a.b", 0.25, "25%", source="s", note="share")
+    res.save()
+    again = results.Results.load(tmp_path / "results.json")
+    assert again.text("a.b") == "25%"
+    assert again.value("a.b") == 0.25
+
+
+def test_missing_key_raises_a_clear_error(tmp_path):
+    res = results.Results(tmp_path / "results.json")
+    with pytest.raises(KeyError, match="not in RESULTS"):
+        res.text("nope")
+
+
+def test_markdown_is_sorted_so_reruns_produce_identical_files(tmp_path):
+    a = results.Results(tmp_path / "a.json")
+    a.add("z.one", 1, "1", source="s"); a.add("a.two", 2, "2", source="s")
+    b = results.Results(tmp_path / "b.json")
+    b.add("a.two", 2, "2", source="s"); b.add("z.one", 1, "1", source="s")
+    assert a.to_markdown() == b.to_markdown()
+
+
+@pytest.mark.parametrize("value,expected", [(1234567, "1,234,567"), (12, "12")])
+def test_integer_format(value, expected):
+    assert results.fmt_int(value) == expected
+
+
+@pytest.mark.parametrize("value,decimals,expected", [(0.1234, 1, "12.3%"), (0.5, 0, "50%"), (0.00042, 2, "0.04%")])
+def test_percent_format(value, decimals, expected):
+    assert results.fmt_pct(value, decimals) == expected
+
+
+@pytest.mark.parametrize("value,decimals,expected", [(1234.5, 0, "$1,234"), (-3.456, 2, "-$3.46"), (42.0, 2, "$42.00")])
+def test_dollar_format(value, decimals, expected):
+    assert results.fmt_usd(value, decimals) == expected
+
+
+def five_min(day="2022-07-01", zone="Z", n=288):
+    start = pd.Timestamp(day, tz="America/New_York").tz_convert("UTC")
+    ts = pd.date_range(start, periods=n, freq="5min")
+    return pd.DataFrame({"zone": zone, "ts_utc": ts, "lbmp": 30.0, "losses": 1.0, "congestion": 2.0})
+
+
+def test_complete_day_has_no_missing_intervals():
+    out = clean.find_missing_intervals(five_min(), "America/New_York", 5, ["Z"], date(2022, 7, 1), date(2022, 7, 1))
+    assert out.empty
+
+
+def test_missing_intervals_are_counted_per_zone_day():
+    df = five_min().drop(index=[10, 11, 12])
+    out = clean.find_missing_intervals(df, "America/New_York", 5, ["Z"], date(2022, 7, 1), date(2022, 7, 1))
+    assert out.iloc[0]["missing"] == 3 and out.iloc[0]["found"] == 285
+
+
+def test_a_wholly_absent_day_is_reported():
+    out = clean.find_missing_intervals(five_min(), "America/New_York", 5, ["Z"], date(2022, 7, 1), date(2022, 7, 2))
+    assert len(out) == 1 and out.iloc[0]["missing"] == 288
+
+
+def test_fallback_day_expects_300_intervals():
+    df = five_min("2022-11-06", n=300)
+    out = clean.find_missing_intervals(df, "America/New_York", 5, ["Z"], date(2022, 11, 6), date(2022, 11, 6))
+    assert out.empty
+
+
+def test_identical_duplicates_are_not_conflicts_but_differing_ones_are():
+    df = pd.concat([five_min().iloc[:3], five_min().iloc[[0]], five_min().iloc[[1]].assign(lbmp=99.0)])
+    out = clean.find_duplicates(df, ["zone", "ts_utc"], ["lbmp"]).sort_values("ts_utc").reset_index(drop=True)
+    assert len(out) == 2
+    assert list(out["conflict"]) == [False, True]
+
+
+def test_deduplication_keeps_the_last_row_in_file_order():
+    df = pd.concat([five_min().iloc[:2], five_min().iloc[[1]].assign(lbmp=99.0)], ignore_index=True)
+    out = clean.drop_duplicates(df, ["zone", "ts_utc"])
+    assert len(out) == 2 and out["lbmp"].iloc[-1] == 99.0
+
+
+def test_extreme_prices_are_listed_on_both_sides_and_nothing_is_clipped():
+    df = five_min().iloc[:4].copy()
+    df["lbmp"] = [999.99, 1000.0, -1000.0, 2500.0]
+    out = clean.find_extreme_prices(df)
+    assert sorted(out["lbmp"]) == [-1000.0, 1000.0, 2500.0]
+    assert df["lbmp"].max() == 2500.0
+
+
+def test_energy_disagreement_beyond_rounding_is_flagged():
+    a = five_min(zone="A").iloc[:2]
+    b = five_min(zone="B").iloc[:2].copy()
+    b.loc[b.index[1], "lbmp"] = 30.5
+    out = clean.find_energy_disagreement(pd.concat([a, b]))
+    assert len(out) == 1 and out["spread"].iloc[0] == pytest.approx(0.5)
+
+
+def test_hourly_comparison_flags_only_hours_beyond_tolerance():
+    fm = five_min().iloc[:24].copy()
+    fm.loc[fm.index[12:], "lbmp"] = 60.0
+    hours = pd.DataFrame({"zone": "Z", "ts_utc": [fm["ts_utc"].iloc[0], fm["ts_utc"].iloc[12]],
+                          "lbmp": [30.5, 75.0]})
+    out = clean.compare_hourly(fm, hours)
+    assert len(out) == 1 and out["diff"].iloc[0] == pytest.approx(-15.0)

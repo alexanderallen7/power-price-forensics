@@ -114,5 +114,5 @@ def test_local_parts_give_operating_day_and_hour_in_market_time():
     ts = pd.Series(pd.to_datetime(["2022-07-02 03:30", "2022-01-02 04:30"], utc=True))
     parts = clean.local_parts(ts, TZ)
     # 03:30 UTC in July is 23:30 EDT the day before. 04:30 UTC in January is 23:30 EST the day before.
-    assert list(parts["local_date"]) == [date(2022, 7, 1), date(2022, 1, 1)]
+    assert list(parts["local_date"]) == [pd.Timestamp("2022-07-01"), pd.Timestamp("2022-01-01")]
     assert list(parts["local_hour"]) == [23, 23]

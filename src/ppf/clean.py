@@ -52,10 +52,11 @@ def expected_intervals(day: date, tz: str, minutes: int) -> int:
 
 
 def local_parts(ts_utc: pd.Series, tz: str) -> pd.DataFrame:
-    """Operating day, hour, month, year and day of week in market local time."""
+    """Operating day (as a midnight time stamp with no zone), hour, month, year and day of week
+    in market local time."""
     local = ts_utc.dt.tz_convert(tz)
     return pd.DataFrame({
-        "local_date": local.dt.date,
+        "local_date": local.dt.tz_localize(None).dt.normalize(),
         "local_hour": local.dt.hour,
         "local_month": local.dt.month,
         "local_year": local.dt.year,
@@ -90,14 +91,14 @@ def find_missing_intervals(df: pd.DataFrame, tz: str, minutes: int, zones: list[
     parts = local_parts(df["ts_utc"], tz)
     found = (df.assign(local_date=parts["local_date"])
              .groupby(["zone", "local_date"])["ts_utc"].nunique())
-    days = [d.date() for d in pd.date_range(start, end, freq="D")]
-    expected = {d: expected_intervals(d, tz, minutes) for d in days}
+    days = list(pd.date_range(start, end, freq="D"))
+    expected = {d: expected_intervals(d.date(), tz, minutes) for d in days}
     rows = []
     for zone in zones:
         for d in days:
             n = int(found.get((zone, d), 0))
             if n != expected[d]:
-                rows.append({"zone": zone, "local_date": d, "expected": expected[d], "found": n,
+                rows.append({"zone": zone, "local_date": d.date(), "expected": expected[d], "found": n,
                              "missing": expected[d] - n})
     return pd.DataFrame(rows, columns=["zone", "local_date", "expected", "found", "missing"])
 
