@@ -50,3 +50,20 @@ def ingest_nyiso(cache: http.Cache, start_year: int, end_year: int, first_month:
             frames.append(parse(json.loads(content), zone))
         store.write_partition("nyiso", "weather", year, 1, pd.concat(frames, ignore_index=True))
         log(f"weather {year}: {sum(len(f) for f in frames):,} rows{'' if fetched else ' (cached)'}")
+
+
+def ingest_case(cache: http.Cache, key: str, cities, start, end, pause: float = 1.0, log=print) -> None:
+    """Hourly temperature at a case study's fixed cities, from two days before its window to two
+    days after. One request per city, cached. `cities` is (name, lat, lon) triples."""
+    from datetime import timedelta
+    first, last = start - timedelta(days=2), end + timedelta(days=2)
+    frames = []
+    for name, lat, lon in cities:
+        rel = f"weather/cases/{key}_{name.replace(' ', '_')}_{first}_{last}.json"
+        was_cached = cache.has(rel)
+        content = cache.get(request_url(lat, lon, str(first), str(last)), rel)
+        if not was_cached:
+            time.sleep(pause)
+        frames.append(parse(json.loads(content), name))
+    store.write_partition("cases", f"weather_{key}", start.year, start.month, pd.concat(frames, ignore_index=True))
+    log(f"weather for {key}: {sum(len(f) for f in frames):,} rows at {len(frames)} cities")
