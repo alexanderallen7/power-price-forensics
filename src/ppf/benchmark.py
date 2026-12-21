@@ -208,26 +208,21 @@ def scalar_row(key: str, ev: dict) -> dict:
     return row
 
 
-def run(res: Results, log=print) -> dict:
-    panel = store.read_table("markets_hourly")
-    evals, labels = {}, {}
-    for market in markets.ORDER:
-        hourly = model.hourly(market, panel)
-        for variant in model.variants(market):
-            key = key_of(market, variant)
-            evals[key] = evaluate(market, model.load(market, variant), hourly)
-            labels[key] = markets.MARKETS[market].name + ("" if key == market else f", {variant} model")
-            log(f"  {key}: {evals[key]['n_hours']:,} hours, day-ahead MAE {evals[key]['mae_da']:.2f}, "
-                f"model {evals[key]['mae_model']:.2f}, p {evals[key]['dm']['p']:.3f}")
-    verdicts = decide({m: evals[m] for m in markets.ORDER})
-    checks = {m: lag_check(model.hourly(m, panel).query("local_date >= @model.FIRST_TEST")) for m in markets.ORDER}
+def quarters_worse(ev: dict) -> tuple[int, int]:
+    """Calendar quarters where day-ahead plus the model missed by more than day-ahead alone, and
+    how many quarters there were. Months are weighted by their hours."""
+    m = ev["by_month"]
+    quarter = pd.DatetimeIndex(m["month"]).to_period("Q")
+    da = (m["mae_da"] * m["n"]).groupby(quarter).sum()
+    mine = (m["mae_model"] * m["n"]).groupby(quarter).sum()
+    return int((mine > da).sum()), int(len(da))
 
-    res.drop_prefix("model.")
+
+def register_summary(res: Results, evals: dict[str, dict], verdicts: dict[str, dict]) -> None:
+    """Numbers that sum up every headline market."""
     src = "ppf.benchmark.run"
-    for key, ev in evals.items():
-        register(res, f"model.{key}", labels[key], ev, verdicts.get(key))
-    head = [evals[m] for m in markets.ORDER]
-    count = lambda flag: int(sum(verdicts[m][flag] for m in markets.ORDER))
+    head = list(evals.values())
+    count = lambda flag: int(sum(verdicts[m][flag] for m in evals))  # noqa: E731
     res.add("model.summary.markets", len(head), fmt_int(len(head)), src, "markets scored")
     res.add("model.summary.hours", int(sum(e["n_hours"] for e in head)), fmt_int(sum(e["n_hours"] for e in head)), src,
             "location-hours scored across the seven markets")
@@ -275,6 +270,38 @@ def run(res: Results, log=print) -> dict:
     res.add("model.summary.price_ratio_low", min(ratios), fmt_num(min(ratios), 1), src,
             "smallest multiple by which the model's own price forecast misses more than the day-ahead price")
     res.add("model.summary.price_ratio_high", max(ratios), fmt_num(max(ratios), 1), src, "largest such multiple")
+    corrs = [e["corr"] for e in head if not np.isnan(e["corr"])]
+    if corrs:
+        res.add("model.summary.corr_low", min(corrs), fmt_num(min(corrs), 2), src, "lowest correlation between predicted and actual premium across markets")
+        res.add("model.summary.corr_high", max(corrs), fmt_num(max(corrs), 2), src, "highest such correlation")
+    tallies = [quarters_worse(e) for e in head]
+    worse, quarters = sum(t[0] for t in tallies), sum(t[1] for t in tallies)
+    res.add("model.summary.quarters", quarters, fmt_int(quarters), src, "market-quarters scored")
+    res.add("model.summary.quarters_worse", worse, fmt_int(worse), src, "market-quarters where the model's error was above day-ahead error")
+    res.add("model.summary.quarters_worse_share", worse / quarters, fmt_pct(worse / quarters, 0), src, "share of market-quarters where the model's error was above day-ahead error")
+    every = int(sum(t[0] == t[1] for t in tallies))
+    res.add("model.summary.markets_worse_every_quarter", every, fmt_int(every), src, "markets where the model's error was above day-ahead error in every quarter")
+
+
+def run(res: Results, log=print) -> dict:
+    panel = store.read_table("markets_hourly")
+    evals, labels = {}, {}
+    for market in markets.ORDER:
+        hourly = model.hourly(market, panel)
+        for variant in model.variants(market):
+            key = key_of(market, variant)
+            evals[key] = evaluate(market, model.load(market, variant), hourly)
+            labels[key] = markets.MARKETS[market].name + ("" if key == market else f", {variant} model")
+            log(f"  {key}: {evals[key]['n_hours']:,} hours, day-ahead MAE {evals[key]['mae_da']:.2f}, "
+                f"model {evals[key]['mae_model']:.2f}, p {evals[key]['dm']['p']:.3f}")
+    verdicts = decide({m: evals[m] for m in markets.ORDER})
+    checks = {m: lag_check(model.hourly(m, panel).query("local_date >= @model.FIRST_TEST")) for m in markets.ORDER}
+
+    res.drop_prefix("model.")
+    src = "ppf.benchmark.run"
+    for key, ev in evals.items():
+        register(res, f"model.{key}", labels[key], ev, verdicts.get(key))
+    register_summary(res, {m: evals[m] for m in markets.ORDER}, verdicts)
     for market, check in checks.items():
         label = markets.MARKETS[market].name
         for lag, word in ((-1, "before"), (0, "same"), (1, "after")):
@@ -291,7 +318,7 @@ def run(res: Results, log=print) -> dict:
     for name in ("reliability", "by_month", "by_hour"):
         store.write_table(f"t_model_{name}", pd.concat([ev[name].assign(key=k) for k, ev in evals.items()], ignore_index=True))
     store.write_table("t_model_verdicts", pd.DataFrame([{"key": k, **v} for k, v in verdicts.items()]))
-    log(f"benchmark: rule met in {count('adds')} of {len(head)} markets")
+    log(f"benchmark: rule met in {sum(v['adds'] for v in verdicts.values())} of {len(verdicts)} markets")
     return evals
 
 
@@ -315,6 +342,10 @@ def register_settings(res: Results) -> None:
     res.add("model.settings.quantiles", len(model.QUANTILES), fmt_int(len(model.QUANTILES)), src, "quantiles of the premium predicted")
     n_models = 3 + len(model.QUANTILES) + len(model.EVENTS)
     res.add("model.settings.models", n_models, fmt_int(n_models), src, "models fit for each market and test month")
+    res.add("model.settings.refit_months", model.REFIT_MONTHS, fmt_int(model.REFIT_MONTHS), src, "months of forecasts made by each refit")
+    level = max(abs(v) for _, v in model.EVENTS.values())
+    res.add("model.settings.event_level", level, fmt_usd(level, 0), src, "size of the gap in the two large-move events")
+    res.add("model.settings.first_test", str(model.FIRST_TEST.date()), f"{model.FIRST_TEST:%B} {model.FIRST_TEST.year}", src, "first month forecast")
     res.add("model.settings.gap_days", model.TRAIN_GAP_DAYS, fmt_int(model.TRAIN_GAP_DAYS), src,
             "days between the last training day and the first day predicted")
     res.add("model.settings.bench_days", scores.BENCH_DAYS, fmt_int(scores.BENCH_DAYS), src, "days in the trailing benchmark window")

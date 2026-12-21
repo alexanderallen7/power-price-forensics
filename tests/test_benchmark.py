@@ -208,3 +208,36 @@ def test_lag_check_peaks_at_the_same_hour_when_the_prices_line_up():
 def test_lag_check_catches_a_real_time_series_that_is_an_hour_late():
     got = benchmark.lag_check(shaped_market(shift_hours=1))
     assert got[1] > got[0]
+
+
+# --- the numbers that sum up all the markets --------------------------------------------------------
+
+def test_summary_counts_markets_and_quarters(skilled, clueless, tmp_path):
+    evals = {"pjm": skilled[2], "ercot": clueless[2]}
+    res = Results(tmp_path / "results.json")
+    benchmark.register_summary(res, evals, benchmark.decide(evals))
+    assert res.value("model.summary.markets") == 2
+    assert res.value("model.summary.adds") == 1
+    assert res.value("model.summary.corr_low") == pytest.approx(min(e["corr"] for e in evals.values()))
+    assert res.value("model.summary.corr_high") == pytest.approx(max(e["corr"] for e in evals.values()))
+    quarters = sum(benchmark.quarters_worse(e)[1] for e in evals.values())
+    worse = sum(benchmark.quarters_worse(e)[0] for e in evals.values())
+    assert res.value("model.summary.quarters") == quarters and quarters >= 2
+    assert res.value("model.summary.quarters_worse") == worse
+    assert benchmark.quarters_worse(skilled[2])[0] == 0             # a forecast that knows the swing helps every quarter
+
+
+def test_quarters_worse_weights_months_by_their_hours():
+    by_month = pd.DataFrame({"month": pd.to_datetime(["2022-01-01", "2022-02-01", "2022-04-01"]), "n": [100, 300, 50],
+                             "mae_da": [10.0, 10.0, 5.0], "mae_model": [14.0, 9.0, 6.0]})
+    # first quarter: (1400 + 2700) / 400 = 10.25 against 10; second quarter: 6 against 5
+    assert benchmark.quarters_worse({"by_month": by_month}) == (2, 2)
+    by_month.loc[0, "mae_model"] = 12.0                             # (1200 + 2700) / 400 = 9.75
+    assert benchmark.quarters_worse({"by_month": by_month}) == (1, 2)
+
+
+def test_settings_name_the_refit_interval_and_the_event_level(tmp_path):
+    res = Results(tmp_path / "results.json")
+    benchmark.register_settings(res)
+    assert res.value("model.settings.refit_months") == model.REFIT_MONTHS
+    assert res.text("model.settings.event_level") == "$10"

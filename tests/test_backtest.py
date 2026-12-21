@@ -504,5 +504,10 @@ def test_register_names_the_market_behind_the_fall(tmp_path):
     res = Results(tmp_path / "results.json")
     backtest.register(res, s)
     assert res.text("trading.total.fall_market") == "PJM"
+    # what the model expected in that market's trades after the peak, and what happened
+    assert s["total"]["fall_pred"] == pytest.approx(10.0) and s["total"]["fall_prem"] == pytest.approx(-9000.0)
+    assert s["total"]["fall_long_share"] == pytest.approx(1.0)
+    assert res.value("trading.total.fall_pred") == pytest.approx(10.0)
+    assert res.text("trading.total.fall_prem") == "-$9,000.00"
     assert res.value("trading.total.fall_market_profit") < 0
     assert 0 <= res.value("trading.shuffle.lost_all") <= 1

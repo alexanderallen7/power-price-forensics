@@ -349,6 +349,13 @@ def study_book(book: Book, rules: Rules = Rules(), shuffles: int = SHUFFLES, see
     falls = len(later) > 0 and later.min() < 0
     total["fall_market"] = later.idxmin() if falls else None
     total["fall_market_profit"] = float(later.min()) if falls else None
+    total["fall_pred"] = total["fall_prem"] = total["fall_long_share"] = None
+    if falls:
+        mine = ((book.rows["market"] == total["fall_market"]) & (book.rows["local_date"] > total["peak_day"])).to_numpy() & placed
+        weight = size[mine]
+        total["fall_pred"] = float(np.average(book.signal[mine], weights=weight))
+        total["fall_prem"] = float(np.average(book.prem[mine], weights=weight))
+        total["fall_long_share"] = float(weight[book.signal[mine] > 0].sum() / weight.sum())
 
     # The same signals at one megawatt-hour a trade, with no bankroll to lose. Added after the
     # first results: it separates what the forecasts were worth from how the planned rule sized them.
@@ -454,6 +461,12 @@ def register(res: Results, s: dict) -> None:
             "market with the largest loss after the day of the highest cumulative profit")
         add("total.fall_market_profit", total["fall_market_profit"], fmt_usd(total["fall_market_profit"], 0),
             "that market's profit after the day of the highest cumulative profit")
+        add("total.fall_pred", total["fall_pred"], fmt_usd(total["fall_pred"]),
+            "average predicted premium in that market's trades after the peak, weighted by megawatt-hours")
+        add("total.fall_prem", total["fall_prem"], fmt_usd(total["fall_prem"]),
+            "average actual premium in those trades, weighted by megawatt-hours")
+        add("total.fall_long_share", total["fall_long_share"], fmt_pct(total["fall_long_share"], 0),
+            "share of those megawatt-hours that bet real-time would be above day-ahead")
     if total["last_trade_day"] is not None:
         add("total.last_trade_day", str(total["last_trade_day"].date()), _date_text(total["last_trade_day"]), "last day with a trade")
     tripwire = bool(total["sharpe"] > TRIPWIRE_SHARPE)
