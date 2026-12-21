@@ -173,3 +173,66 @@ def test_daily_loss_is_the_mean_over_a_days_rows():
     got = scores.daily_mean(np.array([1.0, 3.0, 5.0]), days)
     assert list(got.index) == list(pd.to_datetime(["2022-01-01", "2022-01-02"]))
     assert list(got) == [2.0, 5.0]
+
+
+# --- a base rate that knows yesterday's price level (added after the first results) --------------
+
+def level_market(days=400, seed=0):
+    """Day-ahead is $20 or $80 for a whole day. Real time lands $15 under day-ahead on the day
+    after an $80 day and $2 over it otherwise, so yesterday's price says which is coming."""
+    frame = synth.hourly("pjm", "2022-01-01", days, zones=("A",), seed=seed)
+    day = (frame["local_date"] - frame["local_date"].min()).dt.days.to_numpy()
+    high = np.random.default_rng(seed).random(days + 1) < 0.5
+    frame["da"] = np.where(high[day], 80.0, 20.0)
+    frame["after_high"] = np.r_[False, high][day]
+    frame["prem"] = np.where(frame["after_high"], -15.0, 2.0)
+    frame["rt"] = frame["da"] + frame["prem"]
+    return frame
+
+
+FIRST_LEVEL = pd.Timestamp("2022-08-01")
+
+
+def test_level_rates_follow_yesterdays_price():
+    frame = level_market()
+    rates = scores.level_rates(frame, first=FIRST_LEVEL)
+    assert rates["local_date"].min() == FIRST_LEVEL and len(rates) == (frame["local_date"] >= FIRST_LEVEL).sum()
+    got = frame.merge(rates, on=["zone", "ts_utc", "local_date"])
+    assert got.loc[got["after_high"], "level_down10"].min() > 0.99
+    assert got.loc[~got["after_high"], "level_down10"].max() < 0.01
+    assert got.loc[~got["after_high"], "level_up"].min() > 0.99
+    assert got["level_up10"].max() == 0.0
+    # a rate that ignores the level sits near a half all the time
+    flat = scores.trailing_benchmark("pjm", frame, only_from=FIRST_LEVEL)
+    assert flat["base_down10"].dropna().between(0.35, 0.65).all()
+
+
+def test_level_rates_for_a_block_ignore_what_happened_from_the_day_before_it():
+    frame = level_market()
+    base = scores.level_rates(frame, first=FIRST_LEVEL)
+    changed = frame.copy()
+    changed.loc[changed["local_date"] >= FIRST_LEVEL - pd.Timedelta(days=1), "prem"] = 99.0
+    again = scores.level_rates(changed, first=FIRST_LEVEL)
+    first_block = (base["local_date"] < "2022-11-01").to_numpy()
+    pd.testing.assert_frame_equal(base[first_block], again[first_block])
+    assert not base[~first_block].equals(again[~first_block])
+
+
+def test_level_rates_fall_back_to_the_plain_rate_without_yesterdays_price():
+    frame = level_market()
+    frame.loc[frame["local_date"] == "2022-08-09", "da"] = np.nan
+    rates = scores.level_rates(frame, first=FIRST_LEVEL)
+    day = rates[rates["local_date"] == "2022-08-10"]
+    cut = FIRST_LEVEL - pd.Timedelta(days=2)
+    window = frame[(frame["local_date"] <= cut) & (frame["local_date"] > cut - pd.Timedelta(days=scores.BENCH_DAYS))]
+    assert day["level_down10"].nunique() == 1
+    assert day["level_down10"].iloc[0] == pytest.approx((window["prem"] < -10).mean())
+
+
+def test_level_rates_use_five_buckets_of_the_trailing_year():
+    assert scores.LEVEL_BUCKETS == 5
+    frame = synth.hourly("pjm", "2022-01-01", 300, zones=("A",), seed=3)
+    frame["prem"] = frame["rt"] - frame["da"]
+    rates = scores.level_rates(frame, first=FIRST_LEVEL)
+    assert rates["level_up"].nunique() <= 5 + 1          # five buckets, plus the fallback
+    assert rates[["level_up", "level_up10", "level_down10"]].notna().all().all()

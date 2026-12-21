@@ -22,6 +22,8 @@ def evaluate(market: str, preds: pd.DataFrame, hourly: pd.DataFrame) -> dict:
     hourly = hourly.assign(prem=hourly["rt"] - hourly["da"])
     bench = scores.trailing_benchmark(market, hourly, only_from=preds["local_date"].min())
     rows = preds.merge(bench, on=["zone", "local_date"], how="left")
+    level = scores.level_rates(hourly, first=preds["local_date"].min()).drop(columns="local_date")
+    rows = rows.merge(level, on=["zone", "ts_utc"], how="left")
     r = rows[rows[NEEDED].notna().all(axis=1)].reset_index(drop=True)
     if r.empty:
         raise ValueError(f"{market}: nothing to score")
@@ -31,6 +33,7 @@ def evaluate(market: str, preds: pd.DataFrame, hourly: pd.DataFrame) -> dict:
         "da": np.abs(prem),
         "model": np.abs(prem - r["prem_mean"].to_numpy()),
         "median": np.abs(prem - r["prem_q50"].to_numpy()),
+        "shift": np.abs(prem - r["bench_q50"].to_numpy()),      # day-ahead moved by last year's median gap
         "price_mean": np.abs(r["rt"].to_numpy() - r["price_mean"].to_numpy()),
         "price_median": np.abs(r["rt"].to_numpy() - r["price_q50"].to_numpy()),
     }
@@ -46,6 +49,11 @@ def evaluate(market: str, preds: pd.DataFrame, hourly: pd.DataFrame) -> dict:
     for name, e in errors.items():
         out[f"mae_{name}"] = float(e.mean())
     out["mae_change"] = out["mae_model"] / out["mae_da"] - 1.0
+    out["mae_shift_change"] = out["mae_shift"] / out["mae_da"] - 1.0
+    predicted = r["prem_mean"].to_numpy()
+    moves = predicted.std() > 0 and prem.std() > 0
+    out.update({"corr": float(np.corrcoef(prem, predicted)[0, 1]) if moves else float("nan"), "pred_min": float(predicted.min()),
+                "pred_max": float(predicted.max()), "mean_prem": float(prem.mean()), "mean_pred": float(predicted.mean())})
     out["dm"] = scores.diebold_mariano(scores.daily_mean(errors["da"], days), scores.daily_mean(errors["model"], days))
 
     q_model = r[model.QUANTILE_COLUMNS].to_numpy()
@@ -61,9 +69,12 @@ def evaluate(market: str, preds: pd.DataFrame, hourly: pd.DataFrame) -> dict:
     for name in model.EVENTS:
         y, p, base = model.event(prem, name), r[f"p_{name}"].to_numpy(), r[f"base_{name}"].to_numpy()
         skill = scores.brier_skill(y, p, base, days)
+        by_level = float(scores.brier(y, r[f"level_{name}"].fillna(r[f"base_{name}"]).to_numpy()).mean())
         out["events"][name] = {**skill, "rate": float(y.mean()),
                                "logloss_model": float(scores.log_loss(y, p).mean()),
-                               "logloss_base": float(scores.log_loss(y, base).mean())}
+                               "logloss_base": float(scores.log_loss(y, base).mean()),
+                               "brier_level": by_level, "bss_level": 1.0 - by_level / skill["brier_base"],
+                               "bss_vs_level": 1.0 - skill["brier_model"] / by_level}
         curves.append(scores.reliability(p, y).assign(event=name))
     out["reliability"] = pd.concat(curves, ignore_index=True)[["event", "bin", "n", "mean_p", "share"]]
 
@@ -89,6 +100,7 @@ def decide(evals: dict[str, dict]) -> dict[str, dict]:
         rule1 = bool(significant and ev["dm"]["mean"] > 0)
         rule2 = bool(ev["events"]["up"]["lo"] > 0)
         out[name] = {"rule1": rule1, "rule2": rule2, "adds": rule1 and rule2,
+                     "worse": bool(significant and ev["dm"]["mean"] < 0),
                      "tripwire": bool(ev["mae_change"] < -TRIPWIRE_MAE)}
     return out
 
@@ -118,6 +130,15 @@ def register(res: Results, prefix: str, name: str, ev: dict, verdict: dict | Non
     add("mae_change", ev["mae_change"], fmt_pct(ev["mae_change"], 1), "model error relative to day-ahead error, negative is better")
     add("mae_median_change", ev["mae_median"] / ev["mae_da"] - 1, fmt_pct(ev["mae_median"] / ev["mae_da"] - 1, 1),
         "median-based error relative to day-ahead error")
+    add("mae_shift", ev["mae_shift"], fmt_usd(ev["mae_shift"]),
+        "mean absolute error of day-ahead moved by the trailing year's median premium, with no model")
+    add("mae_shift_change", ev["mae_shift_change"], fmt_pct(ev["mae_shift_change"], 1), "that error relative to day-ahead error")
+    if not np.isnan(ev["corr"]):
+        add("corr", ev["corr"], fmt_num(ev["corr"], 2), "correlation between the predicted mean premium and what happened")
+    add("pred_min", ev["pred_min"], fmt_usd(ev["pred_min"], 0), "lowest predicted mean premium")
+    add("pred_max", ev["pred_max"], fmt_usd(ev["pred_max"], 0), "highest predicted mean premium")
+    add("mean_prem", ev["mean_prem"], fmt_usd(ev["mean_prem"]), "average premium, real-time minus day-ahead")
+    add("mean_pred", ev["mean_pred"], fmt_usd(ev["mean_pred"]), "average predicted mean premium")
     add("mae_price_mean", ev["mae_price_mean"], fmt_usd(ev["mae_price_mean"]),
         "mean absolute error of the model's own price forecast (mean), made without the day-ahead price")
     add("mae_price_median", ev["mae_price_median"], fmt_usd(ev["mae_price_median"]),
@@ -146,10 +167,15 @@ def register(res: Results, prefix: str, name: str, ev: dict, verdict: dict | Non
         add(f"{event}.bss_hi", e["hi"], fmt_pct(e["hi"], 1), "upper end of its 95% interval")
         add(f"{event}.logloss_model", e["logloss_model"], fmt_num(e["logloss_model"], 4), f"log loss of the model for {what}")
         add(f"{event}.logloss_base", e["logloss_base"], fmt_num(e["logloss_base"], 4), f"log loss of the trailing-year rate for {what}")
+        add(f"{event}.bss_level", e["bss_level"], fmt_pct(e["bss_level"], 1),
+            f"Brier skill of a rate that knows only yesterday's day-ahead price for the hour, for {what}")
+        add(f"{event}.bss_vs_level", e["bss_vs_level"], fmt_pct(e["bss_vs_level"], 1),
+            f"Brier skill of the model against that price-level rate, for {what}")
     if verdict is not None:
         add("rule1", verdict["rule1"], yes_no(verdict["rule1"]), "lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets")
         add("rule2", verdict["rule2"], yes_no(verdict["rule2"]), "Brier skill above zero with an interval that excludes zero")
         add("adds", verdict["adds"], yes_no(verdict["adds"]), "both parts of the decision rule met")
+        add("worse", verdict["worse"], yes_no(verdict["worse"]), "higher error than day-ahead, significant after the same correction")
         add("tripwire", verdict["tripwire"], yes_no(verdict["tripwire"]), "improvement large enough to be audited as a bug")
 
 
@@ -194,6 +220,30 @@ def run(res: Results, log=print) -> dict:
     res.add("model.summary.rule2", count("rule2"), fmt_int(count("rule2")), src, "markets where rule 2 is met")
     res.add("model.summary.tripwire", count("tripwire"), fmt_int(count("tripwire")), src,
             "markets where the improvement is large enough to be audited as a bug")
+    res.add("model.summary.worse", count("worse"), fmt_int(count("worse")), src,
+            "markets where the model's error is the higher one, significant after Benjamini-Hochberg")
+    events = lambda name: [e["events"][name] for e in head]  # noqa: E731
+    for name in model.EVENTS:
+        above = int(sum(e["lo"] > 0 for e in events(name)))
+        below = int(sum(e["hi"] < 0 for e in events(name)))
+        res.add(f"model.summary.{name}.above", above, fmt_int(above), src, f"markets with Brier skill above zero and an interval that excludes zero, event {name}")
+        res.add(f"model.summary.{name}.below", below, fmt_int(below), src, f"markets with Brier skill below zero and an interval that excludes zero, event {name}")
+        low, high = min(e["bss"] for e in events(name)), max(e["bss"] for e in events(name))
+        res.add(f"model.summary.{name}.bss_low", low, fmt_pct(low, 1), src, f"lowest Brier skill across markets, event {name}")
+        res.add(f"model.summary.{name}.bss_high", high, fmt_pct(high, 1), src, f"highest Brier skill across markets, event {name}")
+        most = int(sum(e["bss_level"] >= 0.5 * e["bss"] for e in events(name) if e["bss"] > 0))
+        res.add(f"model.summary.{name}.level_most", most, fmt_int(most), src,
+                f"markets where the price-level rate has at least half the model's skill, event {name}")
+    shift_lower = int(sum(e["mae_shift"] < e["mae_da"] for e in head))
+    res.add("model.summary.shift_lower_mae", shift_lower, fmt_int(shift_lower), src,
+            "markets where day-ahead moved by the trailing median has lower error than day-ahead")
+    median_beats_shift = int(sum(e["mae_median"] < e["mae_shift"] for e in head))
+    res.add("model.summary.median_beats_shift", median_beats_shift, fmt_int(median_beats_shift), src,
+            "markets where the model's median has lower error than the trailing-median shift")
+    covers = [e["cover90_model"] for e in head]
+    res.add("model.summary.cover90_low", min(covers), fmt_pct(min(covers), 1), src, "lowest share of outcomes inside the model's 90% band")
+    res.add("model.summary.cover90_high", max(covers), fmt_pct(max(covers), 1), src, "highest share of outcomes inside the model's 90% band")
+    res.add("model.settings.level_buckets", scores.LEVEL_BUCKETS, fmt_int(scores.LEVEL_BUCKETS), src, "groups of yesterday's price in the price-level rate")
     lower = int(sum(e["mae_model"] < e["mae_da"] for e in head))
     res.add("model.summary.lower_mae", lower, fmt_int(lower), src, "markets where the model's error is the lower one, significant or not")
     lower_median = int(sum(e["mae_median"] < e["mae_da"] for e in head))

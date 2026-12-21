@@ -122,6 +122,23 @@ def test_rows_without_an_outcome_or_a_benchmark_are_left_out():
         benchmark.evaluate("pjm", preds, frame[frame["local_date"] >= "2022-07-15"])
 
 
+def test_numbers_added_after_the_first_results(skilled):
+    _, preds, ev = skilled
+    assert ev["corr"] == pytest.approx(np.corrcoef(preds["prem"], preds["prem_mean"])[0, 1])
+    assert ev["pred_min"] == pytest.approx(preds["prem_mean"].min())
+    assert ev["pred_max"] == pytest.approx(preds["prem_mean"].max())
+    assert ev["mean_prem"] == pytest.approx(preds["prem"].mean())
+    assert ev["mean_pred"] == pytest.approx(preds["prem_mean"].mean())
+    # day-ahead moved by last year's median gap: a forecast with no model in it
+    assert ev["mae_shift"] > 0 and ev["mae_shift"] != ev["mae_da"]
+    for name in model.EVENTS:
+        assert {"bss_level", "bss_vs_level"} <= set(ev["events"][name])
+    # this made-up premium has nothing to do with yesterday's price, so a rate that knows the
+    # price level is no better than one that does not, and the skilled forecast beats both
+    assert abs(ev["events"]["up"]["bss_level"]) < 0.03
+    assert ev["events"]["up"]["bss_vs_level"] > 0.02
+
+
 # --- the decision rule ----------------------------------------------------------------------------
 
 def fake(mean, p, lo, change=-0.02):
@@ -132,7 +149,8 @@ def fake(mean, p, lo, change=-0.02):
 def test_rule_needs_both_parts():
     got = benchmark.decide({"a": fake(0.5, 0.001, 0.01), "b": fake(0.5, 0.001, -0.01),
                             "c": fake(0.5, 0.6, 0.01), "d": fake(-0.5, 0.001, 0.01)})
-    assert got["a"] == {"rule1": True, "rule2": True, "adds": True, "tripwire": False}
+    assert got["a"] == {"rule1": True, "rule2": True, "adds": True, "worse": False, "tripwire": False}
+    assert got["d"]["worse"] and not got["c"]["worse"]          # worse needs the test to pass too
     assert got["b"]["rule1"] and not got["b"]["rule2"] and not got["b"]["adds"]
     assert not got["c"]["rule1"] and got["c"]["rule2"] and not got["c"]["adds"]
     assert not got["d"]["rule1"] and not got["d"]["adds"]       # significant, but the model is the worse one
@@ -166,5 +184,7 @@ def test_register_writes_the_numbers_a_page_needs(skilled, tmp_path):
     for key in ("n_hours", "n_days", "first", "last", "mae_model", "mae_median", "mae_price_mean", "mae_price_median",
                 "rmse_da", "rmse_model", "dm_p", "pinball_model", "pinball_bench", "pinball_change", "cover90_model",
                 "cover50_model", "rule1", "rule2", "up.rate", "up.brier_model", "up.brier_base", "up.bss_lo",
-                "up.bss_hi", "up10.bss", "down10.bss", "up.logloss_model", "up.logloss_base"):
+                "up.bss_hi", "up10.bss", "down10.bss", "up.logloss_model", "up.logloss_base", "mae_shift", "mae_shift_change",
+                "corr", "pred_min", "pred_max", "mean_prem", "mean_pred", "down10.bss_level", "down10.bss_vs_level",
+                "up.bss_level"):
         assert f"model.pjm.{key}" in res.entries, key

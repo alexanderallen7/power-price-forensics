@@ -13,6 +13,7 @@ BOOT_DRAWS = 2000
 BOOT_SEED = 20261221
 CLIP = 1e-6
 BINS = 10
+LEVEL_BUCKETS = 5         # groups of yesterday's price for the price-level base rate
 
 
 def pinball(y, pred, q: float) -> np.ndarray:
@@ -112,3 +113,50 @@ def trailing_benchmark(market: str, hourly: pd.DataFrame, days: int = BENCH_DAYS
     for name in model.EVENTS:
         out[f"base_{name}"] = rates[name][zi.ravel(), ti.ravel()]
     return out
+
+
+def level_rates(hourly: pd.DataFrame, first: pd.Timestamp | None = None, buckets: int = LEVEL_BUCKETS,
+                days: int = BENCH_DAYS, need: int = BENCH_MIN_DAYS) -> pd.DataFrame:
+    """Event rates that know one thing: yesterday's day-ahead price for the same hour.
+
+    Added after the first results, to see how much of a probability forecast's skill is the price
+    level alone. It runs on the models' own schedule. For each block of test months, a location's
+    last `days` days of history, ending two days before the block, are cut into `buckets` equal
+    groups by yesterday's price, and each event's rate is taken per group. A test hour gets the
+    rate of the group its own yesterday's price falls in, or the plain rate when that price is
+    missing. `hourly` needs zone, ts_utc, local_date, local_hour, da and prem.
+    """
+    first = model.FIRST_TEST if first is None else pd.Timestamp(first)
+    df = hourly[["zone", "ts_utc", "local_date", "local_hour", "da", "prem"]].reset_index(drop=True)
+    before = df.groupby(["zone", "local_date", "local_hour"], observed=True)["da"].mean().rename("level").reset_index()
+    before["local_date"] = before["local_date"] + pd.Timedelta(days=1)
+    df = df.merge(before, on=["zone", "local_date", "local_hour"], how="left")
+
+    dates = pd.DatetimeIndex(df["local_date"])
+    code, zones = pd.factorize(df["zone"].astype(str))
+    level, prem = df["level"].to_numpy(dtype=float), df["prem"].to_numpy(dtype=float)
+    names = list(model.EVENTS)
+    cuts = np.arange(1, buckets) / buckets
+    out = np.full((len(df), len(names)), np.nan)
+    for start, train, test in model.splits(dates, first):
+        recent = train & np.asarray(dates > start - pd.Timedelta(days=model.TRAIN_GAP_DAYS + days)) & ~np.isnan(prem)
+        for z in range(len(zones)):
+            past, rows = recent & (code == z), test & (code == z)
+            if not rows.any() or dates[past].nunique() < need:
+                continue
+            happened = np.column_stack([model.event(prem[past], name) for name in names])
+            plain = happened.mean(axis=0)
+            known = ~np.isnan(level[past])
+            table, edges = np.tile(plain, (buckets, 1)), np.zeros(buckets - 1)
+            if known.sum() >= buckets:
+                edges = np.quantile(level[past][known], cuts)
+                group = np.searchsorted(edges, level[past][known])
+                for k in range(buckets):
+                    if (group == k).any():
+                        table[k] = happened[known][group == k].mean(axis=0)
+            mine = level[rows]
+            out[rows] = np.where(np.isnan(mine)[:, None], plain[None, :], table[np.searchsorted(edges, np.nan_to_num(mine))])
+    result = df[["zone", "ts_utc", "local_date"]].copy()
+    for i, name in enumerate(names):
+        result[f"level_{name}"] = out[:, i]
+    return result[np.asarray(dates >= first)].reset_index(drop=True)
