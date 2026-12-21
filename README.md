@@ -1,6 +1,6 @@
 # Power Price Forensics
 
-Day-ahead power prices are right on average and miss the worst hours. Across 7 U.S. wholesale markets from 2021 to mid-2025, the average gap between the day-ahead price and the real-time price can be told apart from zero in 2 of them. In New York, the day-ahead price was below spike level in 74% of the hours when the real-time price spiked.
+Day-ahead power prices are right on average and miss the worst hours. Across 7 U.S. wholesale markets from 2021 to mid-2025, the average gap between the day-ahead price and the real-time price can be told apart from zero in 2 of them. In New York, the day-ahead price was below spike level in 74% of the hours when the real-time price spiked. A forecasting model built from public data did not improve on the day-ahead price in any of the seven markets, and a paper trading rule built on it lost its whole bankroll.
 
 ![The highest 5-minute price in any New York zone, each day, 2021 to 2025](docs/figures/hero.png)
 
@@ -8,7 +8,7 @@ Day-ahead power prices are right on average and miss the worst hours. Across 7 U
 
 This project studies U.S. wholesale electricity prices using free public data. It asks where and why prices spike, how well the day-ahead market predicts the real-time price, and whether a forecasting model can do better than the day-ahead price.
 
-The New York study, the seven-market comparison and the replays of Winter Storm Uri and Winter Storm Elliott are finished, and this page reports them. The forecasting model, the paper trading test and the daily update are specified in [docs/plan.md](docs/plan.md) and are not built yet.
+The New York study, the seven-market comparison, the replays of Winter Storm Uri and Winter Storm Elliott, the forecasting model and the paper trading test are finished, and this page reports them. The daily update is specified in [docs/plan.md](docs/plan.md) and is not built yet.
 
 If power markets are new to you, [docs/primer.md](docs/primer.md) explains the terms in one page.
 
@@ -37,6 +37,32 @@ In the median hour the day-ahead price is above real-time in all seven markets, 
 NYISO and ERCOT prices come from each operator's own files. The other five markets come from files EIA republished, which are missing between 3.3% and 6.2% of location-hours. Nothing is filled in. Every market number is also computed on the 1,397 days that all seven markets cover, and on those days ERCOT's rate is 16.1 and it still leads.
 
 EIA's copy holds the prices each operator published first. Checked against the operators' own files, EIA's New York day-ahead prices match to the cent in 100.00% of hours and its real-time prices in 99.77%. For ERCOT's hubs the figures are 98.48% and 99.92%.
+
+## Findings: a forecasting model against the day-ahead price
+
+The last question was whether a model built from public data could forecast the real-time price better than the day-ahead price already does. A gradient-boosted model forecast the gap between the two for every hour at the same 79 hubs and zones. Each forecast used only data published before that market stopped taking day-ahead bids. The model was refit every 3 months on past days only and scored on 2,398,592 location-hours from January 2022 on. The test it had to pass and every trading rule were written in [docs/plan.md](docs/plan.md) before a model was fit.
+
+### The model made the forecast worse in every market
+
+Adding the model's forecast of the gap to the day-ahead price raised the average error in all 7 markets, by 9.6% to 49.7%. The increase is more than chance would explain in 6 of them. CAISO is the exception, with a p-value of 0.070. Counted by market and calendar quarter, the model's error was the higher one in 89 of 102.
+
+The model also gave a probability that the real-time price would land above the day-ahead price. That call scored below a plain rate from the prior year in every market, with Brier skill between -7.6% and -1.1%.
+
+Some of it held up. The model's ranges for the gap scored better than ranges taken from the prior year in 6 of the 7 markets, though they were too narrow. The band meant to hold nine outcomes in ten held 77.7% to 84.4% of them. Its probability that real-time would land more than $10 below day-ahead had skill in all 7 markets, and a rate that knows only yesterday's day-ahead price has at least half of that skill in 6 of them. One adjustment with no model in it did lower the error. Moving the day-ahead price by the prior year's median gap helped in all 7 markets, by 1.4% to 5.9%. The last two checks were added after the first scores were in and are logged that way.
+
+![Change in forecast error and skill at calling direction, by market](docs/figures/model_vs_day_ahead.png)
+
+### The paper trading rule lost its whole bankroll
+
+The rule traded the model's forecasts on paper. It entered when the predicted gap cleared a $1.00 cost by $2.00 per megawatt-hour, sized each trade at 0.25 of the Kelly fraction under fixed caps, and started with $100,000 shared across the seven markets. It was up $1,867,816 on August 12, 2023. By August 27, 2023 it had lost that and its starting money, and it finished at -$684,575.
+
+Most of the fall came through ERCOT, where the trades after the peak came to -$2,624,364. The model's forecast of the gap in those trades averaged $218.14 per megawatt-hour and the gap that arrived averaged -$182.60.
+
+The plan's check was to deal the same signals to random days and rerun the rules 1,000 times. The real run finished below 995 of them. 76.1% of the shuffled runs lost the whole bankroll too, so that comparison says more about the sizing rule than about the forecasts. The caps allowed far more megawatt-hours in a day than the bankroll could carry.
+
+A second run at a flat one megawatt-hour per trade was added after that result and is logged as added after. Over 800,437 trades its total was -$827,409. That is -$1.03 per megawatt-hour. The same signals shuffled across days lost less, with a middle run of -$325,648. CAISO and SPP made money at a flat size, $3.45 and $1.28 per megawatt-hour. Selling day-ahead in every hour with no forecast made $3.20 and $1.81 in the same two markets.
+
+![Cumulative profit of the paper trading rule against shuffled signals](docs/figures/paper_trading.png)
 
 ## Findings: two winter storms
 
@@ -121,8 +147,11 @@ These are associations in five years of data. Cold days are also high-load days 
 - **Price parts.** NYISO publishes a price as energy plus losses minus congestion. This project stores congestion with the sign flipped so the three parts add up to the price, and a test checks that they do.
 - **Spike types.** A spike is system-wide when the energy part alone is at the zone's spike level. It is local congestion when energy plus losses is below that level. Anything else is counted as tipped over by losses.
 - **Tests of the average gap.** Daily average gaps, Newey-West standard errors with 7 lags, and Benjamini-Hochberg control of the false discovery rate at 5% across the New York zone-and-hour cells and across the 14 market tests.
+- **Forecasts.** LightGBM models for the gap between real-time and day-ahead: its average, 7 quantiles and the probability of three events. Every input is stored with the time it became public, and the code refuses any input from at or after a market's day-ahead bidding deadline. Models are refit every 3 months on days up to 2 days before the quarter they forecast. New York's model also sees load, the load forecast and temperature. The other six see prices and the calendar.
+- **Scoring.** Average absolute error against the day-ahead price with a Diebold-Mariano test, Brier score and log loss against rates from the trailing 365 days, and pinball loss against trailing quantiles. Skill intervals resample whole days.
+- **Trading test.** Entry threshold, cost, Kelly fraction, caps, bankroll and stop were fixed in the plan. The shuffle test keeps each location's signals in whole days and deals them to random days, 1,000 times with a fixed seed. Three days of the result were recomputed by hand outside the trading code.
 - **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was filled in, smoothed or clipped. The logs are on the site's New York and seven-market pages.
-- **Changes after the plan.** The plan's amendment log lists every change and whether it was made before or after seeing results. Two were made after. The site's methods page describes each one.
+- **Changes after the plan.** The plan's amendment log lists every change and whether it was made before or after seeing results. Four were made after, two of them for the model and the trading test. The site's methods page describes each one.
 - **Numbers.** The analysis code writes every number in this README and on the site to a registry, and [RESULTS.md](RESULTS.md) lists each one with the function that produced it. The README and site builds fail if a page shows a number that is not in the registry.
 
 ## Limitations
@@ -136,7 +165,9 @@ These are associations in five years of data. Cold days are also high-load days 
 - **Associations only.** Nothing here isolates a cause.
 - **Temperature is coarse.** One city per zone, from a weather model's reanalysis instead of station readings.
 - **Load forecast error needed an adjustment made after seeing results.** NYISO's published actual load runs 2.3% above its day-ahead forecast in the typical hour, so forecast error is measured against that usual gap. The change is logged in the plan as made after the fact, and the as-published version is reported next to it on the site.
-- **No model and no trading result.** The gaps between day-ahead and real-time are averages before any cost. The forecasting model and the trading test belong to a later phase, and their rules are already fixed in the plan.
+- **One model, fixed in advance.** It did not improve on the day-ahead price, and that says nothing about what a different model could do. Six of the seven markets' models see only prices and the calendar. Outage schedules, transmission limits, fuel prices and weather forecasts are in none of them.
+- **The trading test is on paper.** A flat cost per megawatt-hour stands in for each market's fees and collateral rules, and a trade is assumed not to move the price. The planned rule's caps were too loose for its bankroll, and it was left as written.
+- **The flat-size run came after the results.** So did the comparison with selling every hour and two of the model's descriptive checks. The plan's amendment log marks each one.
 - **Maps draw zones and hubs as points.** No clean public file of NYISO zone boundaries was found, and a hub is a set of nodes with no single address.
 
 ## Run it yourself
@@ -151,18 +182,22 @@ python -m pytest
 python -m ppf all
 ```
 
-`python -m ppf all` downloads the source files into `data/` (cached after the first run), rebuilds the analysis, and rewrites RESULTS.md, the figures, the site and this README. The steps can be run one at a time:
+`python -m ppf all` downloads the source files into `data/` (cached after the first run), rebuilds the analysis, and rewrites RESULTS.md, the figures, the site and this README. Fitting the models is the slow part, more than an hour on a desktop the first time, and later runs skip any market whose stored forecasts are current. The steps can be run one at a time:
 
 | Command | What it does |
 |---|---|
 | `python -m ppf ingest` | Download and parse the source data |
 | `python -m ppf phase1` | The New York study and every output, in order |
 | `python -m ppf phase2` | The seven-market comparison, the two storm case studies and every output, in order |
+| `python -m ppf phase3` | The forecasting model, its scores, the paper trading test and every output, in order |
 | `python -m ppf panel` | Build the New York analysis tables and the data quality log |
 | `python -m ppf nyiso` | Run the New York study and register its numbers |
 | `python -m ppf markets` | Build the seven-market hourly table and its data quality log |
 | `python -m ppf compare` | Run the seven-market comparison and register its numbers |
 | `python -m ppf cases` | Run the Uri and Elliott case studies and register their numbers |
+| `python -m ppf model` | Fit the walk-forward models and store their forecasts |
+| `python -m ppf benchmark` | Score the forecasts against the day-ahead price and register the numbers |
+| `python -m ppf backtest` | Run the paper trading test and its shuffle check and register the numbers |
 | `python -m ppf results` | Write RESULTS.md from the registry |
 | `python -m ppf sitedata` | Write the small JSON files the site draws from |
 | `python -m ppf figures` | Draw the static figures in `docs/figures/` |
@@ -180,7 +215,7 @@ The figures and the site are drawn from the JSON in `site/data/`, which is commi
 | `docs/primer.md` | Power markets in one page |
 | `RESULTS.md` | Every number cited here and on the site, with its source function |
 | `docs/figures/` | The charts on this page and the Uri replay |
-| `src/ppf/` | Ingest, cleaning, spike rule, price parts, spreads, the New York study, the market comparison, the storm studies, site build |
+| `src/ppf/` | Ingest, cleaning, spike rule, price parts, spreads, the New York study, the market comparison, the storm studies, the forecasting model, its scoring, the paper trading test, site build |
 | `site/` | Page templates, chart scripts and the pre-aggregated data |
 | `tests/` | The test suite |
 
