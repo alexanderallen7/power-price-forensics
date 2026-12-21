@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block description %}How the New York electricity price study was done: data sources, the spike rule, the tests, the amendments and the limits.{% endblock %}
+{% block description %}How the study was done: data sources, the spike rule, the tests, the changes made after the plan was written and the limits.{% endblock %}
 {% block main %}
 <section class="opening shell">
   <h1>Methods and limits</h1>
@@ -7,7 +7,7 @@
 
   <div class="prose">
     <h2>Data</h2>
-    <p>All of it is public and free, and none of it needs an account.</p>
+    <p>All of it is public and free, and none of it needs an account. The New York study uses NYISO's own reports.</p>
   </div>
   <div class="table-wrap">
     <table>
@@ -24,40 +24,89 @@
     </table>
   </div>
   <div class="prose">
-    <p>The study covers 2021 through 2025 and the {{ r('plan.zones') }} New York load zones. The price files also carry {{ r('plan.proxies') }} border points for trade with neighbors, which are stored and left out of the analysis. Raw files are kept with checksums and never downloaded twice. Parsed data is stored as Parquet files split by month, {{ r('nyiso.data.rows') }} rows in {{ r('nyiso.data.partitions') }} files, and queried with DuckDB.</p>
+    <p>The New York study covers 2021 through 2025 and the {{ r('plan.zones') }} New York load zones. The price files also carry {{ r('plan.proxies') }} border points for trade with neighbors, which are stored and left out of the analysis. Raw files are kept with checksums and never downloaded twice. Parsed data is stored as Parquet files split by month, {{ r('nyiso.data.rows') }} rows in {{ r('nyiso.data.partitions') }} files, and queried with DuckDB.</p>
+    <p>The seven-market comparison and the two storm pages add these.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Market</th><th>Source</th><th>Locations</th><th>Real-time price as published</th></tr></thead>
+      <tbody>
+        <tr><td class="name">NYISO</td><td>NYISO's reports, as above</td><td>{{ r('markets.q6.nyiso.locations') }} load zones</td><td>Hourly</td></tr>
+        <tr><td class="name">ERCOT</td><td>ERCOT's yearly settlement point price files</td><td>{{ r('markets.q6.ercot.locations') }} hubs and load zones</td><td>Every {{ r('cases.uri.ercot.interval_minutes') }} minutes</td></tr>
+        <tr><td class="name">PJM</td><td>EIA's Wholesale Electricity Market Portal</td><td>{{ r('markets.q6.pjm.locations') }} hubs and zones</td><td>Hourly, and every five minutes for the storm page</td></tr>
+        <tr><td class="name">MISO</td><td>EIA's portal</td><td>{{ r('markets.q6.miso.locations') }} hubs</td><td>Hourly</td></tr>
+        <tr><td class="name">SPP</td><td>EIA's portal, with repriced intervals from SPP's own portal</td><td>{{ r('markets.q6.spp.locations') }} hubs</td><td>Every five minutes</td></tr>
+        <tr><td class="name">CAISO</td><td>EIA's portal</td><td>{{ r('markets.q6.caiso.locations') }} trading hubs</td><td>Every five minutes</td></tr>
+        <tr><td class="name">ISO-NE</td><td>EIA's portal</td><td>The Internal Hub and its load zones, {{ r('markets.q6.isone.locations') }} in all</td><td>Hourly</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>EIA republished each operator's price files and stopped updating them in June 2025. PJM's own data service needs a free account, so PJM comes from EIA's copy and the comparison ends where that file ends, on {{ r('markets.q6.window_end') }}. Load for the storm pages comes from ERCOT's hourly load archive, EIA's copy of PJM's load and NYISO's own report. Storm temperatures are Open-Meteo's ERA5 values at fixed cities.</p>
 
     <h2>Time and units</h2>
-    <p>Prices are in dollars per megawatt-hour. Every time stamp is converted to UTC and stored as the start of its interval. Charts show Eastern time. NYISO stamps 5-minute prices at the end of the interval and hourly prices at the start, and the pipeline puts both on the same footing. Days with 23 hours and 25 hours at the clock changes are kept as they are.</p>
+    <p>Prices are in dollars per megawatt-hour. Every time stamp is converted to UTC and stored as the start of its interval. NYISO stamps 5-minute prices at the end of the interval and hourly prices at the start, and the pipeline puts both on the same footing. Days with 23 hours and 25 hours at the clock changes are kept as they are.</p>
+    <p>Charts show each market's own clock: Eastern for NYISO, PJM and ISO-NE, Central for ERCOT and SPP, and Pacific for CAISO. MISO runs its market on Eastern Standard Time all year, and its days and hours follow that clock.</p>
 
     <h2>The parts of a price</h2>
     <p>NYISO's convention is that price equals energy plus losses minus congestion. This study stores congestion with the sign flipped, so price equals energy plus losses plus congestion and a positive number always means a higher price. Energy is not published directly. It is taken as price minus the other two parts, and the zones agree on it to within {{ r('plan.energy_tol') }} in every interval.</p>
 
     <h2>The spike rule</h2>
     <p>A 5-minute zonal price is a spike when it is at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times the zone's median real-time price over the prior {{ r('plan.baseline_days') }} operating days. The plan calls this rule S1. The median uses only days before the one being judged, and it needs at least {{ r('plan.baseline_min_days') }} of them. Spike intervals in the same zone are joined into one event when they are {{ r('plan.event_gap') }} minutes apart or less.</p>
-    <p>Two checks were set in advance. R1 is a flat {{ r('plan.spike_floor') }}. R2 is each zone's own {{ r('plan.r2_pct') }} percentile for the month. For comparing day-ahead with real-time, the same rule is applied to hourly prices in both markets, and the plan calls that H1.</p>
+    <p>Two checks were set in advance. R1 is a flat {{ r('plan.spike_floor') }}. R2 is each zone's own {{ r('plan.r2_pct') }} percentile for the month. For comparing day-ahead with real-time, and for comparing markets, the same rule is applied to hourly prices. The plan calls that H1.</p>
 
     <h2>Sorting spikes by type</h2>
-    <p>A spike is system-wide when the energy part alone is at or above the zone's threshold. It is local congestion when energy plus losses is below the threshold. Anything else was tipped over by losses.</p>
+    <p>A spike is system-wide when the energy part alone is at or above the zone's threshold. It is local congestion when energy plus losses is below the threshold. Anything else was tipped over by losses. This sorting is done for New York only.</p>
 
     <h2>Day-ahead against real-time</h2>
-    <p>The gap is the day-ahead price minus the hourly real-time price for the same zone and hour. Averages are tested against zero with Newey-West standard errors on daily means, using {{ r('plan.hac_lags') }} lags, because one bad day moves many hours at once. The zone-by-hour table runs {{ r('nyiso.q4.grid_cells') }} tests, so it uses Benjamini-Hochberg control of the false discovery rate at {{ r('plan.fdr') }}.</p>
+    <p>The gap is the day-ahead price minus the hourly real-time price for the same location and hour. Averages are tested against zero with Newey-West standard errors on daily means, using {{ r('plan.hac_lags') }} lags, because one bad day moves many hours at once. The New York zone-by-hour table runs {{ r('nyiso.q4.grid_cells') }} tests, so it uses Benjamini-Hochberg control of the false discovery rate at {{ r('plan.fdr') }}.</p>
 
     <h2>What comes with a spike</h2>
-    <p>Zone-hours are grouped by load, temperature, hour, season, fuel mix and load forecast error, and the spike rate in each group is compared with a base group. A logistic regression then includes all of them, with a separate baseline for each zone and year and standard errors grouped by day. Results are reported as associations.</p>
+    <p>New York zone-hours are grouped by load, temperature, hour, season, fuel mix and load forecast error, and the spike rate in each group is compared with a base group. A logistic regression then includes all of them, with a separate baseline for each zone and year and standard errors grouped by day. Results are reported as associations.</p>
+
+    <h2>Comparing seven markets</h2>
+    <p>The comparison covers {{ r('markets.data.locations') }} hubs and zones over {{ r('markets.q6.window_days') }} days, from {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}. The list of locations was fixed once each source was confirmed and before any comparison was run.</p>
+    <ul>
+      <li><strong>Hourly real-time price.</strong> The source's own hourly price where it publishes one, which is NYISO, PJM, MISO and ISO-NE. Elsewhere it is the plain average of the settlement intervals in the hour: four in ERCOT, twelve in SPP and CAISO. An hour with fewer than half of its intervals is dropped and counted.</li>
+      <li><strong>Spikes.</strong> Rule H1, the same in every market. Rates are spike hours per 1,000 hours that have a real-time price and a baseline.</li>
+      <li><strong>Market numbers.</strong> Each market's number is the plain average across its locations, so every hub and zone counts the same. One reference location per market is reported next to it: Hudson Valley for NYISO, North Hub for ERCOT, Western Hub for PJM, Indiana Hub for MISO, South Hub for SPP, the southern California hub for CAISO and the Internal Hub for ISO-NE.</li>
+      <li><strong>Tests.</strong> The average gap is tested per market at the reference location and across all locations, {{ r('markets.q6.tests') }} tests in all, with the same Newey-West errors and Benjamini-Hochberg control at {{ r('plan.fdr') }}.</li>
+      <li><strong>Missing days.</strong> A missing hour is left missing and never filled. Because EIA's files have gaps that NYISO's and ERCOT's do not, every market number is computed a second time on only the {{ r('markets.q6.common_days') }} days that all seven markets cover in full.</li>
+      <li><strong>Second source.</strong> EIA's copy of NYISO and ERCOT prices is compared, hour by hour, with each operator's own files. The <a href="markets.html">comparison page</a> reports the share that match to the cent and the largest difference.</li>
+      <li><strong>SPP repricing.</strong> SPP reprices some intervals after the fact and posts each one as a file. Those values replace EIA's first-published prices, latest revision first.</li>
+    </ul>
+
+    <h2>The storm pages</h2>
+    <p>The windows were fixed before either was opened: {{ r('cases.uri.start') }} to {{ r('cases.uri.end') }} for Uri in ERCOT, and {{ r('cases.elliott.start') }} to {{ r('cases.elliott.end') }} for Elliott in PJM and NYISO.</p>
+    <ul>
+      <li><strong>Resolution.</strong> The finest each source has: ERCOT's {{ r('cases.uri.ercot.interval_minutes') }}-minute settlement point prices, and 5-minute prices for PJM and NYISO.</li>
+      <li><strong>When a location was hit.</strong> Its first interval at or above the spike threshold, computed from that location's own prior {{ r('plan.baseline_days') }} days.</li>
+      <li><strong>At the cap.</strong> ERCOT's offer cap during Uri was {{ r('cases.uri.offer_cap') }}, and settled prices sit a little above or below it. A price at or above {{ r('cases.uri.cap_level') }} is counted as at the cap.</li>
+      <li><strong>Day-ahead.</strong> The price cleared the day before for that same hour.</li>
+      <li><strong>Load.</strong> What was served. During Uri much of the demand was cut off, so the series falls while the need for power did not.</li>
+      <li><strong>Replay.</strong> One step per hour, each location colored by its average real-time price in that hour on a scale that stays fixed for the whole storm.</li>
+      <li><strong>Explanations.</strong> The charts describe what the prices did. Statements about why come from the joint FERC and NERC reports linked on each page.</li>
+    </ul>
 
     <h2>Changes made after the plan</h2>
-    <p>The plan has an amendment log. It has three entries so far, and one of them was made after seeing results.</p>
+    <p>The plan has an amendment log with eight entries. Two were made after seeing results, two after a first look at the data and before any result, three before any data was examined, and one changes only how numbers are printed.</p>
     <ul>
       <li><strong>After results.</strong> Load forecast error is measured against the usual gap between published actual load and the forecast, {{ r('nyiso.q3.error_offset') }}, instead of against zero. The as-published version is reported next to it.</li>
+      <li><strong>After results.</strong> Two descriptive numbers were added for each market: the median gap, and the average gap with the market's heaviest spike month left out. The first run showed SPP's day-ahead price far above real-time, nearly all of it from one month, and these show how much of an average is a single month. Neither is tested.</li>
+      <li><strong>After the data quality log, before any comparison number.</strong> SPP's repriced intervals replace EIA's first-published ones, and every market number is also computed on the days all seven markets cover.</li>
+      <li><strong>After the first run, before any storm number was written up.</strong> Load for Uri comes from ERCOT's own archive, because EIA's copy has no ERCOT load for the days of the storm.</li>
+      <li><strong>Before results.</strong> The sources for the six new markets were replaced and confirmed, and the locations, reference locations, market clocks, hourly price rule, window, quality checks and storm measures were fixed.</li>
       <li><strong>Before results.</strong> No spike is flagged when fewer than {{ r('plan.baseline_min_days') }} of the prior {{ r('plan.baseline_days') }} days have data. This never applies inside the study window.</li>
       <li><strong>Before results.</strong> The plan left the group boundaries for load, forecast error, wind and gas open. They were set without looking at spike outcomes.</li>
+      <li><strong>Printing only.</strong> A number that ends in an exact half now rounds away from zero, the way a browser does it. Before that, a page and RESULTS.md could differ by one in the last digit. Six hour counts on the Uri page moved by a tenth of an hour and no stored value changed.</li>
     </ul>
 
     <h2>How the numbers are kept honest</h2>
-    <p>Analysis code writes each number it reports into a registry, with the function that produced it. <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> is printed from that registry. Pages pull their numbers from it by name. The build reads every finished page and stops if it finds a number that did not come from the registry. Years, clock times and the worked examples in the primer are the only exceptions.</p>
-    <p>Charts are drawn from summary files written by the same code from the same tables. Automated tests cover the file parsers, the clock-change days, the price identity, the spike rule and the build check.</p>
+    <p>Analysis code writes each number it reports into a registry, with the function that produced it. <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> is printed from that registry. Pages pull their numbers from it by name. The build reads every finished page and stops if it finds a number that did not come from the registry. Years, calendar dates, clock times, the phrase "per 1,000 hours" and the worked examples in the primer are the only exceptions.</p>
+    <p>Charts are drawn from summary files written by the same code from the same tables. Automated tests cover each source's file parser, the clock-change days, the price identity, the spike rule, the SPP repricing, the market and storm measures, and the build check.</p>
 
     <h2>Limits</h2>
+    <p>For the New York study:</p>
     <ul>
       <li>This is zones, and prices at single plants or substations can behave differently.</li>
       <li>Five years is a short record and 2022 dominates it. A different five years could rank the causes differently.</li>
@@ -68,6 +117,17 @@
       <li>The day-ahead comparison uses hourly prices. A spike that lasts ten minutes can vanish in an hourly average, so that comparison covers {{ r('nyiso.q3.h1_spike_hours') }} spike hours and leaves short spikes out.</li>
       <li>Everything in the causes section is an association.</li>
       <li>The files were downloaded once. Later corrections by NYISO will only show up once the daily update is running.</li>
+    </ul>
+    <p>For the seven markets and the storms:</p>
+    <ul>
+      <li>Five markets come from EIA's copy, which holds the prices each operator published first. Later corrections are missing, except SPP's repriced intervals.</li>
+      <li>EIA's files are missing between {{ r('markets.data.eia_missing_low') }} and {{ r('markets.data.eia_missing_high') }} of location-hours. Nothing is filled in, and the version on common days is shown next to the full one.</li>
+      <li>The comparison stops on {{ r('markets.q6.window_end') }}, so 2025 is a part year.</li>
+      <li>Markets have different numbers of locations, from {{ r('markets.q6.spp.locations') }} in SPP to {{ r('markets.q6.pjm.locations') }} in PJM, and each market's number weights its locations equally. It is an average of places and says nothing about how much power is bought at each.</li>
+      <li>Price caps differ by market and have changed over time. ERCOT's was {{ r('cases.uri.offer_cap') }} during Uri and was lowered afterward, so the highest price ERCOT can reach is lower in the later years.</li>
+      <li>ERCOT prices have no separate losses part, and scarcity enters through an adder. The comparison uses the full price everywhere and does not split it.</li>
+      <li>A hub is a set of nodes with no single address. Maps draw each hub at a representative point.</li>
+      <li>Two storms are two events. The pages describe them and do not generalize from them.</li>
     </ul>
 
     <h2>Running it yourself</h2>
