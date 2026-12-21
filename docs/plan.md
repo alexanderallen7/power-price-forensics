@@ -34,9 +34,21 @@ loaded as warm-up for trailing baselines and is never reported.
 | NYISO MIS, `csv/isolf/` (P-7) | ISO zonal load forecast, six days per file | no account | confirmed |
 | NYISO MIS, `csv/rtfuelmix/` (P-63) | 5-minute generation by fuel category | no account | confirmed |
 | Open-Meteo historical weather API | hourly temperature at load centers | no key | confirmed |
-| gridstatus (open-source Python package) | the other six markets | some need free keys | check at start of Phase 2 |
-| EIA-930 hourly grid monitor | load and generation cross-check | free key | check at start of Phase 2 |
 | U.S. Census boundaries via us-atlas | state outlines for maps | public domain | used from Phase 1 |
+
+Checked on 2026-12-21, at the start of Phase 2, with one small request to each:
+
+| Source | Used for | Access | Status on 2026-12-21 |
+|---|---|---|---|
+| EIA Wholesale Electricity Market Portal, bulk CSV files (`eia.gov/electricity/wholesalemarkets/csv/`) | hourly day-ahead and real-time prices at hubs and zones for PJM, MISO, SPP, CAISO and ISO-NE; 5-minute prices for the Elliott days; hourly load; a second copy of NYISO and ERCOT prices to check against | no key | confirmed, with two limits. EIA stopped updating the files on 2025-06-24, so they end on 2025-06-22 or 2025-06-23. EIA publishes them as-is and they have missing hours. |
+| ERCOT yearly settlement point price files (report types 13060 and 13061) | ERCOT hourly day-ahead and 15-minute real-time prices at hubs and load zones, every year | no account | confirmed |
+| MISO daily market report files (`docs.misoenergy.org/marketreports/`) | MISO after June 2025 | no account | reachable, not yet loaded |
+| SPP portal monthly files of hourly prices by settlement location | SPP after June 2025 and to fill missing days | no account | reachable, not yet loaded |
+| CAISO OASIS (`PRC_LMP`, `PRC_INTVL_LMP`) | CAISO after June 2025 | no key | reachable, not yet loaded |
+| ISO-NE daily hourly price reports | ISO-NE after June 2025 | no account | reachable, not yet loaded |
+| PJM Data Miner API | PJM after June 2025 | free account and key | needs a sign-up. Not registered yet, so PJM ends on 2025-06-22 until it is. |
+| gridstatus (open-source Python package) | not used | | dropped. Every source above is read directly, which keeps the parsers and their tests in this repository. |
+| EIA-930 hourly grid monitor | not used | free key | dropped. The portal files above already carry hourly load. |
 
 No clean public file of NYISO zone boundaries was found, so maps show a point at each zone's main
 load center on a state outline.
@@ -63,6 +75,27 @@ load center on a state outline.
 - The load forecast file dated D is posted about 7:15 a.m. Eastern on D-1 and covers D through
   D+5. Day-ahead prices for D are posted about 9:30 a.m. on D-1. Both times were read from the
   HTTP Last-Modified headers of current files.
+
+### Phase 2 file conventions (read from sample files on 2026-12-21, before any analysis)
+
+Only layouts, column names, row counts and first and last time stamps were read. No price
+distribution, spike count or spread was computed for any of the six new markets first.
+
+- EIA files: three title lines, then a header. Each row has a UTC stamp at the **end** of the
+  interval, the local start and end, the local date and the hour number. Each location has a
+  price column and, where EIA carries them, congestion, energy and loss columns. MISO has no
+  energy column. ERCOT has the price only.
+- The stored time stamp is EIA's UTC stamp minus the interval length. Local time is derived from
+  it, so clock-change days need no special handling for these files. The check on that is the
+  NYISO comparison below, which covers every clock change in the window.
+- EIA's server turns away requests whose client name it does not know. Requests to EIA go out
+  under the HTTP library's own default name. Everything else keeps the project's name.
+- ERCOT's own files are one spreadsheet per year. Each row has the delivery date, the hour ending
+  (1 to 24), the 15-minute interval (real-time only), a repeated-hour flag for the fall clock
+  change, the settlement point name and type, and the settlement point price. Settlement point
+  prices include ERCOT's real-time scarcity adders. They have no congestion or loss parts.
+- ERCOT comes from ERCOT's own files rather than EIA's because they add the load zones and cover
+  all of 2025.
 
 ## 3. Storage
 
@@ -213,6 +246,48 @@ Each check writes to `data/quality/nyiso_exceptions.csv` with what was found and
   differ by market ($9,000 in ERCOT until 2022, then $5,000). The comparison says so where it
   matters.
 
+Fixed on 2026-12-21, after the sources were confirmed and before any comparison was run:
+
+| Market | Locations | Reference location | Market clock |
+|---|---|---|---|
+| NYISO | the 11 load zones of Phase 1 | Hudson Valley (zone G) | Eastern |
+| ERCOT | 5 hubs (Houston, North, South, West, Panhandle) and 8 load zones (AEN, CPS, Houston, LCRA, North, Rayburn, South, West) | North Hub | Central |
+| PJM | 12 hubs and 21 zones as EIA lists them | Western Hub | Eastern |
+| MISO | 8 hubs (Arkansas, Illinois, Indiana, Louisiana, Michigan, Minnesota, Mississippi, Texas) | Indiana Hub | Eastern Standard Time all year |
+| SPP | North Hub and South Hub | South Hub | Central |
+| CAISO | NP-15, SP-15 and ZP-26 | SP-15 | Pacific |
+| ISO-NE | the Internal Hub and 8 load zones | Internal Hub | Eastern |
+
+- Averages that a source publishes next to its locations are left out: PJM Total, and ERCOT's
+  hub average and bus average.
+- MISO runs its market on Eastern Standard Time with no daylight time. Its operating day and local
+  hour follow that clock. Every other market uses its prevailing local time.
+- Hourly real-time price: the source's own hourly price where it publishes one (NYISO, PJM, MISO,
+  ISO-NE). Where it does not, the plain mean of the settlement intervals in the hour: ERCOT's four
+  15-minute prices, SPP's and CAISO's twelve 5-minute prices. An hour with fewer than half of its
+  intervals is dropped and counted in the quality log.
+- CAISO runs a 15-minute and a 5-minute real-time market. This study uses the 5-minute one, the
+  nearest match to the 5-minute dispatch behind the other markets' real-time prices.
+- Window: 2021-01-01 through the last operating day on which every market has both a day-ahead and
+  a real-time price. That date is computed from the data and registered. While PJM ends in June
+  2025 the window ends there for all seven, and 2025 is labeled a part year.
+- A location-hour enters a spread only when both prices exist. Missing hours are never filled.
+- Rates are per 1,000 hours that have a real-time price and a defined baseline.
+- The Newey-West test is run per market on the daily mean spread at the reference location and on
+  the daily mean across the market's locations. Seven markets by two series is 14 tests, with
+  Benjamini-Hochberg at 5% across them.
+
+Quality checks for the new markets, with the action fixed in advance:
+
+| Check | Action |
+|---|---|
+| Missing hours per market, location and price | Left missing, counted and reported. Days missing entirely are listed. |
+| Duplicate (time, location) rows | Identical rows: keep one. Different values: keep the last in file order and log both. |
+| Prices at or beyond +/- $1,000 | Logged. Nothing is clipped or removed. |
+| Parts against price, where a source gives energy, congestion and loss | Rows where price differs from the sum of its parts by more than $0.03 are logged. |
+| Second source, NYISO | EIA's hourly NYISO prices against this project's NYISO store, every zone and hour. Share within $0.01 and the largest difference are reported. |
+| Second source, ERCOT | EIA's ERCOT hub prices against ERCOT's own files, every hub and hour. Same two numbers. |
+
 ### Q7. Case studies
 
 - Winter Storm Uri, ERCOT, 2021-02-10 through 2021-02-20.
@@ -222,6 +297,28 @@ For each: prices at the finest resolution the source has, load, temperature at l
 which zones were hit and in what order, and what the day-ahead market cleared for those hours the
 day before. Captions describe what the data show. Explanations of why come from the operators'
 and regulators' published reports and are cited.
+
+Fixed on 2026-12-21, before either window was opened:
+
+- Resolution: ERCOT's 15-minute settlement point prices for Uri. EIA's 5-minute PJM prices and
+  this project's 5-minute NYISO prices for Elliott.
+- A location is "hit" at its first interval at or above the spike threshold of Q1, computed from
+  that location's own prior 30 days. Order is by that first time.
+- Reported for each location: first hit, hours at or above the threshold, hours at or above
+  $1,000 and at or above $5,000, the peak and when, and the mean real-time and day-ahead price
+  over the window.
+- For Uri, hours at or above $8,900 are counted as hours at the cap. ERCOT's cap was $9,000 and
+  settlement point prices sit a little above or below it.
+- Day-ahead for each hour is the price cleared the day before for that hour. The gap is day-ahead
+  minus real-time, as in Q4.
+- Load is each operator's hourly load as EIA republished it (NYISO's from this project's store).
+  During Uri much of the demand was cut off, so the load series is what was served, and the page
+  says so.
+- Temperature is Open-Meteo's hourly ERA5 value at fixed cities: Dallas, Houston, San Antonio and
+  Austin for Uri; Chicago, Columbus, Pittsburgh, Philadelphia, Washington and Richmond for PJM;
+  the Phase 1 load centers for New York.
+- The replay steps through the window one hour at a time, each location colored by its mean
+  real-time price in that hour on one fixed color scale per case.
 
 ## 6. Phase 3: model against the market
 
@@ -346,3 +443,4 @@ All rules fixed here before any backtest runs.
 | 2026-12-20 | Q3, load forecast error | The error is measured relative to the median gap between published actual load and the forecast (about 2.3%), not relative to zero. The as-published version stays in RESULTS.md next to it. | Published actual statewide load runs a steady 2.0 to 2.6% above the forecast in every hour of the day and every year, and by very different amounts across zones. A gap that steady points to the two series counting different things. The reason could not be confirmed from NYISO documents. Left alone, the base bin of "-1 to 1%" would sit well below the typical hour. | After. Post hoc: made after the first run of Q3, on seeing the gap. It moves the error bins and leaves the regression unchanged, since that standardizes the error. |
 | 2026-12-20 | Q1, baseline | The baseline is undefined, and no spike is flagged, when fewer than 15 of the prior 30 days have data. | Implementation detail the plan left open. December 2020 warm-up means it never binds in the study window. | Before |
 | 2026-12-20 | Q3, driver bins | Bins the plan left open: load percentile 0-50, 50-80, 80-95, 95-99, 99-100; forecast error below -3, -3 to -1, -1 to 1, 1 to 3, above 3 percent; wind and gas shares in quarters; wind change as bottom quarter, middle half, top quarter. | Needed to compute the tables. Chosen without reference to spike outcomes. | Before |
+| 2026-12-21 | Section 2, Q6, Q7 | Phase 2 sources replaced and confirmed. Locations, reference locations, market clocks, the hourly real-time rule, the comparison window, the quality checks and the case study measures were fixed. | The plan left the location list open until sources were confirmed. gridstatus and EIA-930 were dropped for EIA's portal files and each operator's own files, which need no key except PJM after June 2025. | Before. Only file layouts and row counts had been read. |
