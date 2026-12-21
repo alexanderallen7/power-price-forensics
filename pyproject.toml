@@ -19,7 +19,7 @@ dependencies = [
     "lightgbm",
     "matplotlib",
     "pillow",
-    "jinja2",
+    "jinja2", "markdown",
     "tzdata",
 ]
 

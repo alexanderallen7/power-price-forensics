@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block description %}How the New York electricity price study was done: data sources, the spike rule, the tests, the amendments and the limits.{% endblock %}
+{% block main %}
+<section class="opening shell">
+  <h1>Methods and limits</h1>
+  <p class="lede">Every rule and threshold was written down before the data was examined. Every number on this site is stored in one registry, and the site will not build if a page shows a number that is not in it.</p>
+
+  <div class="prose">
+    <h2>Data</h2>
+    <p>All of it is public and free, and none of it needs an account.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>What</th><th>Source</th><th>Detail</th></tr></thead>
+      <tbody>
+        <tr><td>Real-time prices</td><td>NYISO report P-24A</td><td>Every five minutes, by zone, with the losses and congestion parts</td></tr>
+        <tr><td>Day-ahead prices</td><td>NYISO report P-2A</td><td>Hourly, by zone, same parts</td></tr>
+        <tr><td>Hourly real-time prices</td><td>NYISO report P-4A</td><td>NYISO's own time-weighted hourly figure</td></tr>
+        <tr><td>Load</td><td>NYISO report P-58C</td><td>Hourly, by zone</td></tr>
+        <tr><td>Load forecast</td><td>NYISO report P-7</td><td>Hourly, by zone, as posted the morning before</td></tr>
+        <tr><td>Fuel mix</td><td>NYISO report P-63</td><td>Every five minutes, statewide, by fuel</td></tr>
+        <tr><td>Temperature</td><td>Open-Meteo archive (ERA5)</td><td>Hourly, at each zone's largest city</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>The study covers 2021 through 2025 and the {{ r('plan.zones') }} New York load zones. The price files also carry {{ r('plan.proxies') }} border points for trade with neighbors, which are stored and left out of the analysis. Raw files are kept with checksums and never downloaded twice. Parsed data is stored as Parquet files split by month, {{ r('nyiso.data.rows') }} rows in {{ r('nyiso.data.partitions') }} files, and queried with DuckDB.</p>
+
+    <h2>Time and units</h2>
+    <p>Prices are in dollars per megawatt-hour. Every time stamp is converted to UTC and stored as the start of its interval. Charts show Eastern time. NYISO stamps 5-minute prices at the end of the interval and hourly prices at the start, and the pipeline puts both on the same footing. Days with 23 hours and 25 hours at the clock changes are kept as they are.</p>
+
+    <h2>The parts of a price</h2>
+    <p>NYISO's convention is that price equals energy plus losses minus congestion. This study stores congestion with the sign flipped, so price equals energy plus losses plus congestion and a positive number always means a higher price. Energy is not published directly. It is taken as price minus the other two parts, and the zones agree on it to within {{ r('plan.energy_tol') }} in every interval.</p>
+
+    <h2>The spike rule</h2>
+    <p>A 5-minute zonal price is a spike when it is at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times the zone's median real-time price over the prior {{ r('plan.baseline_days') }} operating days. The plan calls this rule S1. The median uses only days before the one being judged, and it needs at least {{ r('plan.baseline_min_days') }} of them. Spike intervals in the same zone are joined into one event when they are {{ r('plan.event_gap') }} minutes apart or less.</p>
+    <p>Two checks were set in advance. R1 is a flat {{ r('plan.spike_floor') }}. R2 is each zone's own {{ r('plan.r2_pct') }} percentile for the month. For comparing day-ahead with real-time, the same rule is applied to hourly prices in both markets, and the plan calls that H1.</p>
+
+    <h2>Sorting spikes by type</h2>
+    <p>A spike is system-wide when the energy part alone is at or above the zone's threshold. It is local congestion when energy plus losses is below the threshold. Anything else was tipped over by losses.</p>
+
+    <h2>Day-ahead against real-time</h2>
+    <p>The gap is the day-ahead price minus the hourly real-time price for the same zone and hour. Averages are tested against zero with Newey-West standard errors on daily means, using {{ r('plan.hac_lags') }} lags, because one bad day moves many hours at once. The zone-by-hour table runs {{ r('nyiso.q4.grid_cells') }} tests, so it uses Benjamini-Hochberg control of the false discovery rate at {{ r('plan.fdr') }}.</p>
+
+    <h2>What comes with a spike</h2>
+    <p>Zone-hours are grouped by load, temperature, hour, season, fuel mix and load forecast error, and the spike rate in each group is compared with a base group. A logistic regression then includes all of them, with a separate baseline for each zone and year and standard errors grouped by day. Results are reported as associations.</p>
+
+    <h2>Changes made after the plan</h2>
+    <p>The plan has an amendment log. It has three entries so far, and one of them was made after seeing results.</p>
+    <ul>
+      <li><strong>After results.</strong> Load forecast error is measured against the usual gap between published actual load and the forecast, {{ r('nyiso.q3.error_offset') }}, instead of against zero. The as-published version is reported next to it.</li>
+      <li><strong>Before results.</strong> No spike is flagged when fewer than {{ r('plan.baseline_min_days') }} of the prior {{ r('plan.baseline_days') }} days have data. This never applies inside the study window.</li>
+      <li><strong>Before results.</strong> The plan left the group boundaries for load, forecast error, wind and gas open. They were set without looking at spike outcomes.</li>
+    </ul>
+
+    <h2>How the numbers are kept honest</h2>
+    <p>Analysis code writes each number it reports into a registry, with the function that produced it. <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> is printed from that registry. Pages pull their numbers from it by name. The build reads every finished page and stops if it finds a number that did not come from the registry. Years, clock times and the worked examples in the primer are the only exceptions.</p>
+    <p>Charts are drawn from summary files written by the same code from the same tables. Automated tests cover the file parsers, the clock-change days, the price identity, the spike rule and the build check.</p>
+
+    <h2>Limits</h2>
+    <ul>
+      <li>This is zones, and prices at single plants or substations can behave differently.</li>
+      <li>Five years is a short record and 2022 dominates it. A different five years could rank the causes differently.</li>
+      <li>Temperature is one reanalysis grid point per zone. It is not a weather-station reading and not a population-weighted average.</li>
+      <li>Fuel mix is statewide. It says nothing about which plants were running inside a congested zone.</li>
+      <li>Plant and transmission outages are not in the data, and they are behind many spikes.</li>
+      <li>The steady gap between NYISO's published load and its forecast is unexplained.</li>
+      <li>The day-ahead comparison uses hourly prices. A spike that lasts ten minutes can vanish in an hourly average, so that comparison covers {{ r('nyiso.q3.h1_spike_hours') }} spike hours and leaves short spikes out.</li>
+      <li>Everything in the causes section is an association.</li>
+      <li>The files were downloaded once. Later corrections by NYISO will only show up once the daily update is running.</li>
+    </ul>
+
+    <h2>Running it yourself</h2>
+    <p>The <a href="{{ site.repo }}">repository</a> has the code, the plan, the tests and instructions. One command downloads the data and rebuilds every number, figure and page.</p>
+  </div>
+</section>
+{% endblock %}

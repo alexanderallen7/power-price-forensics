@@ -38,11 +38,32 @@ def cmd_results(args) -> None:
     print(f"{len(res.entries)} numbers written to {path.name}")
 
 
+def cmd_sitedata(args) -> None:
+    from . import sitedata
+    sitedata.build()
+
+
+def cmd_site(args) -> None:
+    from . import sitebuild
+    sitebuild.build()
+
+
+def cmd_serve(args) -> None:
+    import functools
+    import http.server
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(config.SITE_OUT))
+    print("serving _site at http://127.0.0.1:8377 (Ctrl+C to stop)")
+    http.server.ThreadingHTTPServer(("127.0.0.1", 8377), handler).serve_forever()
+
+
 COMMANDS = {
     "ingest": (cmd_ingest, "download and parse source data (cached)"),
     "panel": (cmd_panel, "build the NYISO analysis tables and the data quality log"),
     "nyiso": (cmd_nyiso, "run the NYISO study (Q1 to Q4) and register its numbers"),
     "results": (cmd_results, "write RESULTS.md from the registry"),
+    "sitedata": (cmd_sitedata, "write the pre-aggregated JSON the site draws from"),
+    "site": (cmd_site, "build the static site into _site/ and check every number against RESULTS"),
+    "serve": (cmd_serve, "serve _site/ locally for a look"),
 }
 
 

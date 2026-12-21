@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} | {{ site.name }}</title>
+<meta name="description" content="{% block description %}An atlas of U.S. wholesale electricity prices: where and why prices spike, and how well the day-ahead market predicts real-time prices.{% endblock %}">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="shell">
+    <a class="wordmark" href="index.html">{{ site.name }}</a>
+    <nav aria-label="Pages">
+      {% for name, label in pages %}
+      <a href="{{ name }}"{% if name == page %} aria-current="page"{% endif %}>{{ label }}</a>
+      {% endfor %}
+    </nav>
+  </div>
+</header>
+<main>
+{% block main %}{% endblock %}
+</main>
+<footer>
+  <div class="shell">
+    <p>Prices, load, load forecasts and fuel mix are public reports from the New York Independent System Operator. Temperatures are ERA5 reanalysis from Open-Meteo. Every number on this site is listed in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> with the code that produced it.</p>
+    <p>Built by {{ site.author }}. The code, the plan and the tests are in the <a href="{{ site.repo }}">GitHub repository</a>. Nothing here is trading or investment advice.</p>
+  </div>
+</footer>
+<div class="tip" id="tip" role="status" aria-live="polite"></div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

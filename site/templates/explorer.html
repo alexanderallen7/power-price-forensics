@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block description %}Pick a New York electricity zone and a year, see every hour of real-time prices, and open any day to see the price split into energy, congestion and losses.{% endblock %}
+{% block main %}
+<section class="opening shell">
+  <h1>Spike explorer</h1>
+  <p class="lede">Pick a zone and a year. Each column is a day and each row is an hour. Click any day to see its price split into energy, congestion and losses.</p>
+  <div class="controls">
+    <label>Zone <select id="zone"></select></label>
+    <label>Year <select id="yr"></select></label>
+    <label>Day <input type="date" id="day"></label>
+    <button type="button" id="prev">Previous day</button>
+    <button type="button" id="next">Next day</button>
+    <button type="button" id="busiest">Highest-priced day</button>
+  </div>
+
+  <figure>
+    <h3 id="heat-title">Peak 5-minute real-time price in each hour</h3>
+    <p class="figure-sub">Rows are hours of the day in Eastern time, midnight at the top. Columns are days. The selected day is outlined.</p>
+    <div class="legend" id="heat-key"></div>
+    <div class="scroll-x"><div id="heat"></div></div>
+    <p class="source">Source: NYISO real-time zonal prices (report P-24A). On a phone, swipe sideways to move through the year.</p>
+  </figure>
+
+  <figure>
+    <h3 id="day-title">Pick a day above</h3>
+    <p class="figure-sub" id="day-sub">Real-time price by component, dollars per megawatt-hour</p>
+    <div class="legend" id="day-key"></div>
+    <div class="chart" id="daychart"></div>
+    <figcaption id="day-note"></figcaption>
+    <p class="source">Source: NYISO real-time and day-ahead zonal prices (reports P-24A, P-4A and P-2A). Hours are Eastern time.</p>
+  </figure>
+
+  <div class="prose">
+    <h2>How to read it</h2>
+    <p>A zone's price has three parts. <strong>Energy</strong> is the statewide price of the next megawatt-hour and is the same in every zone. <strong>Congestion</strong> is what a full transmission line adds on the importing side and takes away on the exporting side. <strong>Losses</strong> is the cost of the power that turns to heat on the way. When the blue area carries a spike, the whole state was short. When the orange area carries it, the zone was cut off from cheaper power next door.</p>
+    <p>The gray line is the day-ahead price, set the morning before. The gap between it and the black real-time line is how wrong the day-ahead market was about that hour.</p>
+    <p>Days with at least one spike in the chosen zone are drawn from 5-minute prices. Quiet days are drawn from hourly averages to keep the page fast. A negative component is drawn below zero, so on some days the areas reach below the axis.</p>
+    <p>For a first look, try Long Island on its highest-priced day of 2025, then switch the zone to Genesee for the same day.</p>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/vendor/d3.v7.9.0.min.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/explorer.js"></script>
+{% endblock %}

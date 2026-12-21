@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+{% block description %}Five years of New York wholesale electricity prices: how often prices spike, where, why, and whether the day-ahead market saw it coming.{% endblock %}
+{% set src_rt = "Source: NYISO real-time zonal prices (report P-24A), 2021 to 2025." %}
+{% set src_both = "Source: NYISO day-ahead and hourly real-time zonal prices (reports P-2A and P-4A), 2021 to 2025." %}
+{% block main %}
+<section class="opening shell">
+  <h1>New York, 2021 to 2025</h1>
+  <p class="lede">Real-time prices spiked in {{ r('nyiso.q1.spike_share') }} of zone-intervals. {{ r('nyiso.q2.share_system') }} of those spikes were statewide and the rest were local, most of them on Long Island and around Albany. The day-ahead market priced the average hour correctly and reached spike level in {{ r('nyiso.q3.da_recall') }} of the hours that went on to spike.</p>
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#q1">How often, where and when</a>
+    <a href="#q2">What a spike is made of</a>
+    <a href="#q3">What comes with a spike</a>
+    <a href="#q4">Day-ahead against real-time</a>
+    <a href="#q5">Data quality</a>
+  </nav>
+</section>
+
+<section class="shell" id="q1">
+  <h2>How often prices spike, where and when</h2>
+  <div class="prose">
+    <p>A zone's 5-minute price counts as a spike when it is at or above the larger of {{ r('plan.spike_floor') }} per megawatt-hour and {{ r('plan.spike_mult') }} times that zone's median real-time price over the prior {{ r('plan.baseline_days') }} days. The second half of the rule keeps a month of expensive fuel from counting as one long spike. It set the bar in {{ r('nyiso.q1.raised_bar_share') }} of zone-intervals. The rule was fixed in the <a href="{{ site.repo }}/blob/main/docs/plan.md">plan</a> before any prices were examined.</p>
+    <p>Of {{ r('nyiso.q1.zone_intervals') }} zone-intervals, {{ r('nyiso.q1.spike_intervals') }} met the rule. At least one zone was in spike in {{ r('nyiso.q1.spike_stamp_share') }} of all intervals.</p>
+  </div>
+
+  <figure>
+    <h3>Long Island spends the most time in spike</h3>
+    <p class="figure-sub">Hours in spike per year, by zone, averaged over 2021 to 2025</p>
+    <div class="chart" id="c-zone"></div>
+    <figcaption>Long Island averaged {{ r('nyiso.q1.zone.K.hours_per_year') }} hours a year in spike, {{ r('nyiso.q1.top_to_bottom') }} times as many as Genesee. The Capital zone around Albany is second at {{ r('nyiso.q1.zone.F.hours_per_year') }}.</figcaption>
+    <p class="source">{{ src_rt }}</p>
+  </figure>
+
+  <figure>
+    <h3>Spikes cluster on winter evenings and summer afternoons</h3>
+    <p class="figure-sub">Spike intervals by month and hour of day, all zones and years</p>
+    <div class="legend" id="k-month-hour"></div>
+    <div class="scroll-x"><div class="chart" id="c-month-hour"></div></div>
+    <figcaption>{{ r('nyiso.q1.winter_share') }} of spikes came in December, January and February, and {{ r('nyiso.q1.summer_share') }} came in summer. {{ r('nyiso.q1.evening_share') }} fell between 4 p.m. and 9 p.m., a window that is {{ r('nyiso.q1.evening_hours_share') }} of the day. The busiest single hour starts at {{ r('nyiso.q1.peak_hour') }}</figcaption>
+    <p class="source">{{ src_rt }} Hours are Eastern time.</p>
+  </figure>
+
+  <figure>
+    <h3>Nearly half of all spikes came in 2022</h3>
+    <p class="figure-sub">Spike intervals per month, all zones, by type of spike</p>
+    <div class="legend" id="k-monthly"></div>
+    <div class="scroll-x"><div class="chart" id="c-monthly"></div></div>
+    <figcaption>2022 had {{ r('nyiso.q1.year.2022.spikes') }} spike intervals, {{ r('nyiso.q1.year.2022.share') }} of the five-year total. It was a year of high natural gas prices, and it ended with Winter Storm Elliott. 2024 was the quietest year with {{ r('nyiso.q1.year.2024.spikes') }}, and 2025 climbed back to {{ r('nyiso.q1.year.2025.spikes') }}.</figcaption>
+    <p class="source">{{ src_rt }} The three types are defined in the next section.</p>
+  </figure>
+
+  <div class="two-col">
+    <figure>
+      <h3>Most spikes are over within minutes</h3>
+      <p class="figure-sub">Share of spike events by length</p>
+      <div class="chart" id="c-events"></div>
+      <p class="source">{{ src_rt }} Spike intervals in the same zone are joined into one event when they are {{ r('plan.event_gap') }} minutes apart or less.</p>
+    </figure>
+    <div class="prose">
+      <p>Joined into events, the spike intervals make {{ r('nyiso.q1.events') }} events. The median event lasts {{ r('nyiso.q1.event_median_min') }} minutes, and {{ r('nyiso.q1.event_share_single') }} are a single 5-minute interval. One event in ten runs {{ r('nyiso.q1.event_p90_min') }} minutes or longer.</p>
+      <p>The longest ran {{ r('nyiso.q1.event_longest_hours') }} hours in the {{ r('nyiso.q1.event_longest_zone') }} zone, starting {{ r('nyiso.q1.event_longest_when') }}, during Winter Storm Elliott.</p>
+      <p>{{ r('nyiso.q1.ge500') }} spike intervals were at or above {{ r('plan.tier1') }} and {{ r('nyiso.q1.ge1000') }} were at or above {{ r('plan.tier2') }}. The highest price in the five years was {{ r('nyiso.q1.max_price') }} on {{ r('nyiso.q1.max_price_zone') }} on {{ r('nyiso.q1.max_price_when') }}. Congestion made up {{ r('nyiso.q1.max_price_congestion') }} of it.</p>
+      <p>Two other definitions were set in advance as checks. A flat rule of {{ r('plan.spike_floor') }} counts {{ r('nyiso.q1.r1_intervals') }} intervals. A rule based on each zone's own {{ r('plan.r2_pct') }} percentile for the month counts {{ r('nyiso.q1.r2_intervals') }}. Both tell the same story about where and when.</p>
+    </div>
+  </div>
+</section>
+
+<section class="shell" id="q2">
+  <h2>What a spike is made of</h2>
+  <div class="prose">
+    <p>NYISO splits every zone's price into energy, losses and congestion. Energy is the same in every zone at a given moment, so a spike in the energy part is a statewide event. Congestion differs by zone, so a spike in the congestion part is local. NYISO publishes congestion with the opposite sign, and this study flips it so that the three parts add up to the price.</p>
+    <p>The rule, also fixed in advance: a spike is <strong>system-wide</strong> when the energy part alone clears the zone's spike threshold. It is <strong>local congestion</strong> when energy and losses together fall short of the threshold, so there would be no spike without congestion. In the few cases in between, losses tip the price over, and those are counted on their own.</p>
+    <p>By that rule, {{ r('nyiso.q2.share_system') }} of spikes were system-wide, {{ r('nyiso.q2.share_congestion') }} were local congestion and {{ r('nyiso.q2.share_losses') }} were tipped by losses. The average spike price was {{ r('nyiso.q2.mean_price') }}: {{ r('nyiso.q2.mean_energy') }} of energy, {{ r('nyiso.q2.mean_congestion') }} of congestion and {{ r('nyiso.q2.mean_losses') }} of losses.</p>
+  </div>
+
+  <figure>
+    <h3>Upstate spikes are statewide events and downstate spikes are often local</h3>
+    <p class="figure-sub">Share of each zone's spike intervals, by type. Zones run west to east, then south.</p>
+    <div class="legend" id="k-class"></div>
+    <div class="chart" id="c-class"></div>
+    <figcaption>In the five upstate zones, {{ r('nyiso.q2.upstate_share_system') }} of spikes were system-wide. From the Hudson Valley south, {{ r('nyiso.q2.downstate_share_congestion') }} were local congestion. Long Island is the extreme at {{ r('nyiso.q2.zone.K.share_congestion') }}, and the Capital zone is next at {{ r('nyiso.q2.zone.F.share_congestion') }}. The mix has shifted: local congestion made {{ r('nyiso.q2.year.2021.share_congestion') }} of spikes in 2021 and {{ r('nyiso.q2.year.2025.share_congestion') }} in 2025.</figcaption>
+    <p class="source">{{ src_rt }}</p>
+  </figure>
+
+  <div class="two-col">
+    <figure>
+      <h3>Which zones spike together</h3>
+      <p class="figure-sub">When the row zone is in spike, how often the column zone is too, in percent</p>
+      <div class="scroll-x"><div class="chart" id="c-cospike"></div></div>
+      <p class="source">{{ src_rt }}</p>
+    </figure>
+    <div>
+      <figure style="margin-top:1.75rem">
+        <h3>Most spike moments involve one zone</h3>
+        <p class="figure-sub">Share of spike intervals, by how many zones are in spike</p>
+        <div class="chart" id="c-breadth"></div>
+        <p class="source">{{ src_rt }}</p>
+      </figure>
+      <div class="prose">
+        <p>{{ r('nyiso.q2.breadth_one') }} of spike intervals have a single zone in spike, and {{ r('nyiso.q2.breadth_all') }} have all {{ r('plan.zones') }}. There is little in between.</p>
+        <p>When New York City spikes, Long Island spikes with it {{ r('nyiso.q2.cospike.K_given_J') }} of the time. The reverse holds only {{ r('nyiso.q2.cospike.J_given_K') }} of the time, and {{ r('nyiso.q2.li_alone_share') }} of Long Island's spike intervals are Long Island alone. Millwood and Dunwoodie, the two small zones north of the city, move as one: {{ r('nyiso.q2.cospike.I_given_H') }}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="shell" id="q3">
+  <h2>What comes with a spike</h2>
+  <div class="prose">
+    <p>This part works in zone-hours. {{ r('nyiso.q3.spike_hours') }} of {{ r('nyiso.q3.zone_hours') }} zone-hours held at least one spike interval, a rate of {{ r('nyiso.q3.spike_hour_rate') }}. Each chart below splits the hours by one condition and shows how often a spike came with it.</p>
+  </div>
+
+  <div class="driver-grid">
+    <figure>
+      <h3>Load</h3>
+      <p class="figure-sub">Zone load, ranked against its own five years</p>
+      <div class="chart" id="c-d-load"></div>
+    </figure>
+    <figure>
+      <h3>Temperature</h3>
+      <p class="figure-sub">At the zone's largest city, degrees Fahrenheit</p>
+      <div class="chart" id="c-d-temp"></div>
+    </figure>
+    <figure>
+      <h3>Hour of day</h3>
+      <p class="figure-sub">Eastern time</p>
+      <div class="chart" id="c-d-hour"></div>
+    </figure>
+    <figure>
+      <h3>Load against the forecast</h3>
+      <p class="figure-sub">Statewide load compared with the day-ahead forecast</p>
+      <div class="chart" id="c-d-error"></div>
+    </figure>
+    <figure>
+      <h3>Gas on the margin</h3>
+      <p class="figure-sub">Gas and dual-fuel share of statewide generation</p>
+      <div class="chart" id="c-d-gas"></div>
+    </figure>
+    <figure>
+      <h3>Wind</h3>
+      <p class="figure-sub">Wind share of statewide generation</p>
+      <div class="chart" id="c-d-wind"></div>
+    </figure>
+  </div>
+  <p class="source">Sources: NYISO real-time prices, integrated load, load forecast and fuel mix (reports P-24A, P-58C, P-7 and P-63). Temperature: ERA5 reanalysis from Open-Meteo. All six charts share one scale.</p>
+
+  <div class="prose">
+    <p>Load is the strongest single signal. In the top hundredth of a zone's load hours, {{ r('nyiso.q3.rate.load_bin.99-100') }} had a spike, {{ r('nyiso.q3.ratio.load_bin.99-100') }} times the rate in the bottom half. Temperature works at both ends: hours below {{ r('plan.cold') }} degrees spiked {{ r('nyiso.q3.ratio.temp_bin.lt20') }} times as often as mild hours, and hours at {{ r('plan.hot') }} degrees or above spiked {{ r('nyiso.q3.ratio.temp_bin.ge85') }} times as often.</p>
+    <p>The hours from 4 p.m. to 9 p.m. spiked {{ r('nyiso.q3.ratio.hour_block.16-20') }} times as often as the hours after midnight. Spikes were {{ r('nyiso.q3.ratio.gas_bin.highest_quarter') }} times as common when gas plants supplied the largest share of power, and about half as common ({{ r('nyiso.q3.ratio.wind_bin.highest_quarter') }}) when wind was strongest.</p>
+    <p>When statewide load came in more than {{ r('plan.error_big') }} percent above the forecast, spikes were {{ r('nyiso.q3.ratio.error_bin.gt3') }} times as common as when the forecast was close. One caution on this number. NYISO's published actual load runs {{ r('nyiso.q3.error_offset') }} above its day-ahead forecast in the typical hour, at every hour of the day and in every year. A gap that steady suggests the two series count slightly different things, and I could not confirm the reason from NYISO's documents. So forecast error here is measured against that usual gap. I made that choice after seeing the data, and it is logged as an amendment to the plan. Measured exactly as published, the figure is {{ r('nyiso.q3.ratio.error_raw_bin.gt3') }}.</p>
+  </div>
+
+  <h3>All of them at once</h3>
+  <div class="prose">
+    <p>These conditions overlap. Cold evenings have high load and a lot of gas running. A logistic regression puts them in one model, with a separate baseline for each zone and year and standard errors grouped by day. An odds ratio above one means spikes were more likely with that condition, holding the others fixed.</p>
+  </div>
+  <div class="table-wrap prose">
+    <table>
+      <thead><tr><th>Condition</th><th class="num">Odds ratio</th><th class="num">95% interval</th></tr></thead>
+      <tbody>
+        {% for term in ['load_pct', 'error_pct', 'gas_share', 'wind_share', 'wind_change_mw'] %}
+        <tr><td>{{ r('nyiso.q3.term.' ~ term) }}</td><td class="num">{{ r('nyiso.q3.or.' ~ term) }}</td><td class="num">{{ r('nyiso.q3.or_ci.' ~ term) }}</td></tr>
+        {% endfor %}
+        {% for group, terms in [('temp_bin', ['lt20', '20-40', '75-85', 'ge85']), ('hour_block', ['6-9', '10-15', '16-20', '21-23']), ('season', ['winter', 'summer', 'fall'])] %}
+        {% for term in terms %}
+        <tr><td>{{ r('nyiso.q3.term.' ~ group ~ '.' ~ term) }}{% if loop.first %}, {{ r('nyiso.q3.term_base.' ~ group) }}{% endif %}</td><td class="num">{{ r('nyiso.q3.or.' ~ group ~ '.' ~ term) }}</td><td class="num">{{ r('nyiso.q3.or_ci.' ~ group ~ '.' ~ term) }}</td></tr>
+        {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p class="note">{{ r('nyiso.q3.logit_n') }} zone-hours, {{ r('nyiso.q3.logit_events') }} with a spike. McFadden pseudo R-squared {{ r('nyiso.q3.logit_pseudo_r2') }}.</p>
+    <p>Load, temperature, the evening hours and gas all keep their effect. Wind's share fades once the others are in, though a rising wind still lowers the odds. Summer by itself has lower odds once heat and load are accounted for, which says the heat is what matters. These are associations. Five years of hourly data can't separate a cause from something that tends to arrive with it.</p>
+  </div>
+
+  <h3>Did the day-ahead market see it coming?</h3>
+  <div class="prose">
+    <p>The day-ahead market sets a price for every hour of tomorrow. To compare the two markets, the same spike rule is applied to hourly prices in both. {{ r('nyiso.q3.h1_spike_hours') }} zone-hours had an hourly real-time price at spike level. The day-ahead price for the same hour was also at spike level in {{ r('nyiso.q3.da_hits') }} of them, or {{ r('nyiso.q3.da_recall') }}.</p>
+    <p>The market was rarely caught fully off guard. In {{ r('nyiso.q3.da_elevated_share') }} of those hours the day-ahead price was above its own {{ r('plan.da_pctl') }} percentile for the prior {{ r('plan.baseline_days') }} days, which is true of {{ r('nyiso.q3.da_elevated_base') }} of hours in general. It saw a tight hour and priced it at {{ r('nyiso.q3.median_da_in_spike') }}. The real-time price came in at {{ r('nyiso.q3.median_rt_in_spike') }}. In the typical spike hour the day-ahead price was {{ r('nyiso.q3.da_over_rt') }} of the real-time price.</p>
+    <p>The warning also ran the other way. When the day-ahead price itself reached spike level, real-time followed {{ r('nyiso.q3.da_precision') }} of the time.</p>
+  </div>
+  <div class="two-col">
+    <figure>
+      <h3>In a spike hour, day-ahead is usually about half of real-time</h3>
+      <p class="figure-sub">Real-time spike hours, by day-ahead price as a percent of the real-time price</p>
+      <div class="scroll-x"><div class="chart" id="c-ratio"></div></div>
+      <p class="source">{{ src_both }}</p>
+    </figure>
+    <figure>
+      <h3>How often day-ahead also reached spike level, by year</h3>
+      <p class="figure-sub">Share of real-time spike hours</p>
+      <div class="chart" id="c-recall"></div>
+      <figcaption>The share ranged from {{ r('nyiso.q3.da_recall.2024') }} in 2024 to {{ r('nyiso.q3.da_recall.2025') }} in 2025.</figcaption>
+      <p class="source">{{ src_both }}</p>
+    </figure>
+  </div>
+</section>
+
+<section class="shell" id="q4">
+  <h2>Day-ahead against real-time</h2>
+  <div class="prose">
+    <p>Over all {{ r('nyiso.q4.zone_hours') }} zone-hours, the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} and the real-time price averaged {{ r('nyiso.q4.mean_rt') }}. The mean gap is {{ r('nyiso.q4.mean') }}. On average the day-ahead market is neither high nor low.</p>
+    <p>Hour by hour it is a different story. The typical miss is {{ r('nyiso.q4.mean_abs') }}, which is {{ r('nyiso.q4.mean_abs_share') }} of the average price. The day-ahead price was above real-time in {{ r('nyiso.q4.share_da_above') }} of hours, and the median gap was {{ r('nyiso.q4.median') }} in day-ahead's favor.</p>
+  </div>
+
+  <figure>
+    <h3>A small premium in most hours, given back in the spikes</h3>
+    <p class="figure-sub">Running total of the daily average gap, day-ahead minus real-time, all zones</p>
+    <div class="chart" id="c-cum"></div>
+    <figcaption>Outside spike hours, the day-ahead price ran {{ r('nyiso.q4.mean_outside_spike') }} above real-time on average. In spike hours the average gap was {{ r('nyiso.q4.mean_in_spike') }}. Spike hours are {{ r('nyiso.q3.h1_share') }} of all hours and they give back {{ r('nyiso.q4.spike_hours_share_of_shortfall') }} of the premium collected in the rest.</figcaption>
+    <p class="source">{{ src_both }}</p>
+  </figure>
+
+  <figure>
+    <h3>No zone and almost no hour shows a lasting gap</h3>
+    <p class="figure-sub">Mean day-ahead minus real-time, dollars per megawatt-hour, by zone and hour of day</p>
+    <div class="legend" id="k-grid"></div>
+    <div class="scroll-x"><div class="chart" id="c-grid"></div></div>
+    <figcaption>None of the {{ r('plan.zones') }} zones has an average gap that can be told apart from zero ({{ r('nyiso.q4.zones_significant') }} at the {{ r('plan.fdr') }} level). Of {{ r('nyiso.q4.grid_cells') }} zone-and-hour cells, {{ r('nyiso.q4.grid_significant') }} pass after correcting for the number of tests, both in the Capital zone in the afternoon with day-ahead higher. The largest gaps the other way are at 5 p.m. downstate, led by Long Island at {{ r('nyiso.q4.grid_min') }}. Those are averages pulled down by a few very large spikes, and they do not pass the test.</figcaption>
+    <p class="source">{{ src_both }} Tests use Newey-West standard errors on daily averages with {{ r('plan.hac_lags') }} lags, and Benjamini-Hochberg control of the false discovery rate.</p>
+  </figure>
+
+  <figure>
+    <h3>The gap is lopsided</h3>
+    <p class="figure-sub">Share of zone-hours by size of the gap</p>
+    <div class="legend" id="k-hist"></div>
+    <div class="scroll-x"><div class="chart" id="c-hist"></div></div>
+    <p class="source">{{ src_both }}</p>
+  </figure>
+
+  <div class="prose">
+    <p>For a trader this looks like insurance. Selling power day-ahead and buying it back in real time collects a small premium in most hours and pays out heavily in a few. Over five years the two sides came out even, before any trading costs. Whether a model can tell the two kinds of hours apart in advance is the question for the forecasting part of this project.</p>
+  </div>
+</section>
+
+<section class="shell" id="q5">
+  <h2>Data quality</h2>
+  <div class="prose">
+    <p>The study reads {{ r('nyiso.data.rows') }} rows from {{ r('nyiso.data.raw_files') }} source files, each stored with a checksum. Every exception found is listed below with what was done about it. Nothing was filled in, smoothed or clipped.</p>
+  </div>
+  {% set datasets = {'rt5m': '5-minute real-time prices', 'rth': 'Hourly real-time prices', 'da': 'Day-ahead prices', 'load': 'Load', 'loadfc': 'Load forecast', 'weather': 'Temperature', 'fuelmix': 'Fuel mix'} %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Data</th><th>What was found</th><th>What was done</th></tr></thead>
+      <tbody>
+        {% for ds, ds_name in datasets.items() %}
+        {% for key in keys('nyiso.q5.' ~ ds ~ '.') %}
+        <tr><td>{{ ds_name }}</td><td>{{ note(key) }}</td><td>{{ r(key | replace('nyiso.q5.', 'nyiso.q5action.')) }}</td></tr>
+        {% endfor %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <h3>Notes on the main ones</h3>
+    <p><strong>Clock changes.</strong> Every time stamp is converted to UTC. NYISO's price files carry no marker for the repeated 1 a.m. hour in November, so the order of rows in the file decides which is which. The spring day has 23 hours and the fall day has 25 hours, and both are kept as they are.</p>
+    <p><strong>Off-schedule intervals.</strong> NYISO sometimes posts an extra real-time price between the regular 5-minute marks. Those {{ r('nyiso.q5.rt5m.off_grid_rows') }} rows stay in the store and are left out of interval counts so that every hour has the same weight.</p>
+    <p><strong>Missing intervals.</strong> {{ r('nyiso.q5.rt5m.missing_intervals') }} zone-intervals are missing. {{ r('nyiso.q5.rt5m.days_flagged_incomplete') }} zone-days are missing more than {{ r('plan.missing_flag') }} and are flagged: {{ r('nyiso.q5detail.rt5m.days_flagged_incomplete') }}.</p>
+    <p><strong>Extreme prices.</strong> Offer caps under FERC Order 831 limit what a generator can bid. Congestion and shortage pricing can still push a zone's price far above the cap or far below zero, so the {{ r('nyiso.q5.rt5m.extreme_prices') }} zone-intervals at or beyond {{ r('plan.extreme') }} in either direction are real prices and are kept. The lowest was {{ r('nyiso.q1.min_price') }}.</p>
+    <p><strong>Two versions of the hourly price.</strong> NYISO publishes its own hourly real-time price, weighted by time. In {{ r('nyiso.q5.rt5m.five_minute_vs_hourly') }} zone-hours it differs by more than {{ r('plan.recon_tol') }} from a plain average of the regular 5-minute prices, mostly because of the off-schedule intervals. Hourly comparisons use NYISO's own figure.</p>
+    <p><strong>Revisions.</strong> Each download is checksummed, and a file whose content changes on a later download is logged. So far {{ r('nyiso.data.revisions') }} files have changed. The files were downloaded once, so this check starts to mean something when the daily update begins.</p>
+  </div>
+  <p class="onward">
+    <a href="explorer.html">Look at any day in the explorer</a>
+    <a href="methods.html">Methods and limits</a>
+  </p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/vendor/d3.v7.9.0.min.js"></script>
+<script src="assets/charts.js"></script>
+<script src="assets/nyiso.js"></script>
+{% endblock %}
