@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ppf"
+version = "0.1.0"
+description = "Power price forensics: U.S. wholesale electricity price spikes, day-ahead accuracy and a model benchmarked against the market"
+requires-python = ">=3.11"
+dependencies = [
+    "pandas>=2.2,<3",
+    "numpy",
+    "pyarrow",
+    "duckdb",
+    "requests",
+    "scipy",
+    "statsmodels",
+    "scikit-learn",
+    "lightgbm",
+    "matplotlib",
+    "pillow",
+    "jinja2",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+markets = ["gridstatus"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
