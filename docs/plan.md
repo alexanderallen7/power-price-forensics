@@ -501,6 +501,9 @@ Fixed on 2026-12-21, before any model was fit:
 - The Brier skill score is one minus the model's Brier score over the benchmark's. Its interval
   comes from 2,000 resamples of whole days with a fixed seed.
 - Rule 2 and the Benjamini-Hochberg step use each market's headline model.
+- Reported next to the rule and not part of it: the MAE of the day-ahead price plus M-spread's
+  median. The median is the forecast that minimizes absolute error, so it shows whether a miss by
+  the mean comes from the model or from the choice of the mean.
 
 ### Q10. Virtual trading test
 
@@ -584,3 +587,4 @@ Fixed on 2026-12-21, before any backtest ran:
 | 2026-12-21 | Q8, deadlines | MISO's deadline changed from 10:30 a.m. Eastern Standard all year to 10:30 a.m. Eastern prevailing time. The other six were confirmed. | The plan said the deadlines would be rechecked. FERC's order on MISO's timeline states the deadline in prevailing time, an hour earlier on MISO's clock during daylight time. | Before any model was fit. |
 | 2026-12-21 | Q8 | Publication times for each input, the feature list, the prices model for six markets and the full model for New York, test months by market, the two-day training cut, M-price cut to mean and median, LightGBM pinned to 4.6.0 with deterministic settings. | The plan left the feature list general and the other six markets have no load or weather in the store. The training cut closes a one-day look-ahead the plan's wording allowed. The M-price cut saves run time on output Q9 never scores. | Before any model was fit. |
 | 2026-12-21 | Q9, Q10 | Details the plan left open: pooled scoring by day, a two-sided test, the trailing benchmark windows, the bootstrap, one shared bankroll, the variance window, the Sharpe and drawdown definitions, how a day's signal is shuffled. | Needed to write the code. Chosen with no forecast or backtest result in hand. | Before any model was fit. |
+| 2026-12-21 | Q9 | One more number reported outside the decision rule: the MAE of day-ahead plus the predicted median premium. | The rule was written around the predicted mean, and the mean is not the forecast that minimizes absolute error. | Before any forecast was scored. The models were still being fit. |
