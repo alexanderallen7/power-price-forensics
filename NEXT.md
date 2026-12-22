@@ -1,6 +1,6 @@
 # Where this stands
 
-The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made the study current, read every source's terms of use, added a second trading run and an exploratory model, and reworked the site for a first-time reader. Nothing has been pushed, so neither workflow has ever run on GitHub. "Push checklist" below is the list for that.
+The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made the study current, read every source's terms of use, added a second trading run and an exploratory model, and reworked the site for a first-time reader. The repository went public on 2026-12-22 and the site is live. "On GitHub" below says what has run there and what has not.
 
 ## What changed on 2026-12-22
 
@@ -30,15 +30,28 @@ The request was for six markets. It became four because of MISO and ISO-NE. Both
 
 `python -m ppf phase5` reruns this round from the stored data: the exploratory inputs, the main window, the model fits and the scoring, then every output. `python -m ppf livebuild` and `python -m ppf livecheck` rebuild and check the live store.
 
-## Push checklist
+## On GitHub
 
-1. **The history was rewritten on 2026-12-22, so it is safe to push.** The first 59 commits are unchanged. The 43 after them were combined into one. Some of those held files copied from MISO's and ISO-NE's own sites, and numbers computed from those files sat in the registry, RESULTS.md, the README and the pages of many more, so they could not be taken out one commit at a time. No commit in the repository holds them now. A backup of the old history is kept outside the repository, and it must not be pushed.
-2. Create the repository. `SITE["repo"]` and `SITE["url"]` in `src/ppf/sitebuild.py` assume `github.com/alexanderallen7/power-price-forensics`. If the name differs, change them and run `python -m ppf site` and `python -m ppf readme`. The link preview image is an absolute address on the Pages site, so previews only work once Pages is live.
-3. In the repository settings, set Pages to deploy from "GitHub Actions". Until then both deploy jobs fail.
-4. Push and watch the CI run. Both workflows were checked by hand and every command they call passes locally.
-5. Run "Daily refresh" once by hand from the Actions tab before trusting the schedule. Not tested on a GitHub runner: whether each operator's site answers requests from GitHub's addresses, how long four markets' model fits take there (the job allows two hours), and the step that keeps fitted models between runs.
-6. Paste the live address into a link preview checker and open the site on a real phone. Both were only checked locally.
-7. GitHub turns off scheduled workflows in a public repository after 60 days with no activity. The job commits every day, which should count. If the page stops updating, look in the Actions tab first.
+The repository is `github.com/alexanderallen7/power-price-forensics` and the site is at `https://alexanderallen7.github.io/power-price-forensics/`. Pages deploys from GitHub Actions. `SITE["repo"]` and `SITE["url"]` in `src/ppf/sitebuild.py` hold both addresses. If either changes, change them there and run `python -m ppf site` and `python -m ppf readme`.
+
+**What has run.**
+
+- CI passed on the first push: the tests, the site build with its number check, the README check and the deploy.
+- "Daily refresh" was started once by hand on 2026-12-22 and passed. The store already held prices and forecasts through that day, so the run downloaded nothing and fit no model. Its commit changed only the times each market was last checked.
+- The live site was opened at 1280 px and 390 px after the first deploy, every page with its toggles open. The link preview image loads from the live address.
+
+**What has not.**
+
+- A run that downloads prices and fits models. Not yet seen on a GitHub runner: whether each operator's site answers requests from GitHub's addresses, how long four markets' model fits take there (the job allows two hours, and they took a little over three minutes with four threads on a desktop), and the step that keeps fitted models between runs. The first run that does all three is the scheduled one on 2026-12-23. Its log is in the Actions tab.
+- A link preview checker and a real phone. Both are still worth a look.
+
+**Worth knowing about the workflows.**
+
+- A push made by the daily job does not start CI, so the job builds and publishes the site itself.
+- A run with nothing new still makes a commit, because it records when each market was last checked.
+- GitHub turns off scheduled workflows in a public repository after 60 days with no activity. The job commits every day, which should count. If the page stops updating, look in the Actions tab first.
+
+**The history.** The first 59 commits are as they were written. The 43 after them, from December 21 and 22, were combined into one before the first push. Some of them held files copied from MISO's and ISO-NE's own sites, and numbers computed from those files sat in the registry, RESULTS.md, the README and the pages of many more, so they could not be taken out one commit at a time. No commit in the repository holds them.
 
 ## Still open
 
