@@ -1070,7 +1070,7 @@ Every other key is a study number and changes only when the study is rerun.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.updated` | December 22, 2026 at 09:21 UTC | 2026-12-22T09:21:15Z | `ppf.yesterday.run` | when the live numbers were last computed |
+| `live.updated` | December 22, 2026 at 10:19 UTC | 2026-12-22T10:19:03Z | `ppf.yesterday.run` | when the live numbers were last computed |
 
 ## livecheck.all
 
