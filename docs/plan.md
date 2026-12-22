@@ -570,7 +570,7 @@ was checked on 2026-12-21 with a request for yesterday and one for a day in June
 
 | Market | Day-ahead | Real-time | Access |
 |---|---|---|---|
-| NYISO | `csv/damlbmp/YYYYMMDDdamlbmp_zone.csv` | `csv/rtlbmp/YYYYMMDDrtlbmp_zone.csv`, NYISO's own hourly price | no account |
+| NYISO | `csv/damlbmp/YYYYMMDDdamlbmp_zone.csv` | `csv/rtlbmp/YYYYMMDDrtlbmp_zone.csv`, NYISO's own hourly price. NYISO keeps a daily file for about ten days. Older days are read from the same files inside its monthly zip. | no account |
 | ERCOT | settlement point price display page `YYYYMMDD_dam_spp.html` | `YYYYMMDD_real_time_spp.html`, 15-minute | no account |
 | MISO | `marketreports/YYYYMMDD_da_expost_lmp.csv` | `YYYYMMDD_rt_lmp_final.csv`, and `YYYYMMDD_rt_lmp_prelim.csv` until the final file is posted | no account |
 | SPP | `By_Day/DA-LMP-SL-YYYYMMDD0100.csv` | the day's `RTBM-LMP-DAILY-SL` file, or its 288 five-minute files while that is not posted. Closed months come from SPP's monthly files of hourly prices. | no account |
@@ -589,7 +589,9 @@ operator that turns away cloud addresses would show up on the first scheduled ru
 - **The live store** is the folder `live/`, committed to the repository so the job can read
   history on a clean runner. It holds hourly day-ahead and real-time prices for the six updated
   markets at the locations of Q6: one file per market up to the day the store was first built,
-  then one small file per market and operating day. It also holds every stored forecast.
+  then one small file per market and operating day. It also holds every stored forecast: the
+  mean premium, its 5%, 50% and 95% quantiles, and the probability that real-time comes in above
+  day-ahead, which are the numbers Q12 reports.
 - **History.** Up to the end of each market's Q9 test period the store holds the same hourly
   prices the models of Q8 were fit on. After that it holds the operator's files: from 2025-06-23
   for MISO, SPP, CAISO and ISO-NE, and from 2026-01-01 for NYISO and ERCOT.
@@ -598,7 +600,8 @@ operator that turns away cloud addresses would show up on the first scheduled ru
 - **Overlap check.** Before the switch, the operator's files are read for 2025-06-01 through
   2025-06-22, where EIA's copy also exists, for the four markets that change source. Registered
   for each: the share of location-hours where the two agree within $0.01 and the largest gap.
-  The same check compares SPP's monthly hourly file with the mean of its 5-minute prices.
+  The same check compares SPP's monthly hourly file with the mean of its 5-minute prices, and
+  the daily files of NYISO and ERCOT with their archive files for December 2025.
 - **Preliminary and final prices.** MISO and ISO-NE post a preliminary real-time price the next
   morning and a final one some days later. The job stores the preliminary price and replaces it
   with the final one when that appears, looking back ten days. Every other series is kept as
@@ -606,7 +609,8 @@ operator that turns away cloud addresses would show up on the first scheduled ru
 - **Schedule.** Once a day at 15:30 UTC. Each run fetches every day from the last complete one in
   the store through yesterday, plus today's day-ahead prices, so a missed run is made up by the
   next. A market whose files cannot be read is skipped for that run and keeps its last day.
-- **Nothing is filled.** A missing hour stays missing.
+- **Nothing is filled.** A missing hour stays missing. (Amended 2026-12-21: a NYISO real-time day that no
+  hourly file holds is built from NYISO's own 5-minute prices. See the amendment log.)
 
 ### Q12. "Yesterday on the grid"
 
@@ -655,6 +659,129 @@ published.
   in Q9 is met.
 - All charts carry units on each axis and a source line.
 
+## 9. Extension, added 2026-12-22
+
+Everything in this section was written after the results of sections 4 to 7 were known, and after
+the daily update had already scored the model on the days the extension covers. Each rule below
+was fixed before any number it produces was computed. The results of sections 4 to 7 stay as they
+were registered.
+
+### Source terms
+
+Each source's terms of use were read on 2026-12-22. An operator's own files are used only where
+its terms allow republication or do not restrict it.
+
+| Source | What its terms say | Used for |
+|---|---|---|
+| NYISO | Silent on reuse of its data files. Grants no license and names no restriction on data. | Own files, all dates |
+| ERCOT | Public data may be used, reproduced and redistributed in compilations, charts and analyses. | Own files, all dates |
+| SPP | Copying and distribution allowed with citation for non-commercial use. | Own files after June 22, 2025, and gaps before |
+| CAISO | Material may be used if CAISO is credited and notices are kept. | Own files after June 22, 2025, and gaps before |
+| MISO | Bars reproducing, distributing or making derivative works of site content, and bars scripted access. | Not used. EIA's copy only |
+| ISO-NE | Says duplication or non-personal use of its content may violate copyright. Grants no permission. | Not used. EIA's copy only |
+| PJM | Data Miner data may not be redistributed by non-members. | Not used. EIA's copy only |
+| EIA | Public domain. Asks for a source line with a date. | PJM, MISO, SPP, CAISO, ISO-NE prices to June 22, 2025; hourly demand and demand forecasts |
+| Open-Meteo | Data under CC BY 4.0. The free service is for non-commercial use. | Temperature |
+
+MISO's and ISO-NE's own files had been read by the daily update since it was built. They are
+taken out: the daily update covers NYISO, ERCOT, SPP and CAISO, and the days, checks and tallies
+that came from MISO's and ISO-NE's own files are removed. PJM, MISO and ISO-NE end on
+June 22, 2025, where EIA's copy ends.
+
+### The four-market window (Q6 and Q9 again)
+
+- **Markets.** NYISO, ERCOT, SPP and CAISO, the four whose own files may be used.
+- **Window.** January 1, 2021 to the end of the last complete month the four operators' files
+  cover. That is November 30, 2026 if every reference location has a full day of both prices on
+  that day.
+- **Prices.** The study's prices up to where each market's part of the study ended (December 31,
+  2025 for NYISO and ERCOT, June 22, 2025 for SPP and CAISO), and the operator's own daily files
+  after that, read by the daily update's parsers. New York's July 2026 days come from the
+  5-minute rule of amendment 21.
+- **Gaps before June 22, 2025.** Where EIA's copy has no price for an hour, SPP's own archive and
+  CAISO's OASIS service are asked for it. Only missing hours are filled. A price EIA has is never
+  replaced. CAISO's service answers for about the last three years only, so older gaps stay. As a
+  check, the operator's values are compared with EIA's on the hours of the fetched days and
+  months that EIA does have.
+- **Comparison.** Rule H1, the Q6 measures and the Newey-West tests exactly as in Q6, with the
+  false discovery rate controlled across the four markets' tests.
+- **Model.** The same models, inputs, settings, three-month refits, scores and decision rule as
+  Q8 and Q9. Each market's headline model is the one named in Q8: New York's full model and the
+  prices model elsewhere. The test period is January 1, 2022 to the end of the window.
+- **Reproduction check.** NYISO's and ERCOT's prices are unchanged up to December 31, 2025, so
+  their forecasts for that period must come out identical to the stored ones. The count is
+  registered.
+- **How it is shown.** The four-market window is the main result. The seven-market comparison to
+  June 22, 2025 and its model scores stay on the pages as a second table, unchanged. Every number
+  says which window it is from.
+- **The daily tally** starts the day after the window ends, in all four markets.
+
+### A second trading run (Q10 again)
+
+The planned run stays exactly as recorded. A second run is added after seeing its result. Its
+rules, fixed before it was run:
+
+- The same signals, the same seven markets and test period, the same $1.00 per MWh cost, the same
+  entry rule (a predicted gap of at least $2.00 after cost) and the same rule on which locations
+  can be traded.
+- **Risk per day.** The risk of a position is its MWh times that location's standard deviation of
+  the hourly gap over the 60 days ending D-2, floored at $5. Each day's positions are sized so
+  that their risks add up to 1% of the bankroll. The day's risk is split among its trades in
+  proportion to edge over variance, the shape the planned rule used.
+- **Exposure cap.** The day-ahead value of the energy traded in a day, MWh times the size of the
+  day-ahead price summed over trades, may not exceed 100% of the bankroll. Positions are scaled
+  down pro rata when it would.
+- **Bankroll.** $100,000 at the start, shared by all markets, and known as of the end of D-2, as
+  in the planned run. Trading stops for good when that bankroll is at or below zero.
+- **Shuffle test.** The same 1,000 reassignments of each location's daily signals, run through
+  these rules.
+- Reported next to the planned run, with both bankroll paths on one chart. It is labeled as added
+  after the result and is never the headline.
+
+### An exploratory model (Q8 and Q9 again)
+
+A second model with more inputs, added after the results were known. It changes nothing in the
+preregistered result and is labeled exploratory wherever it appears. Fixed before any of its
+scores were computed:
+
+- **Markets and periods.** All seven markets, each over the prices this study holds for it: the
+  four-market window for NYISO, ERCOT, SPP and CAISO, and through June 22, 2025 for PJM, MISO and
+  ISO-NE.
+- **Inputs.** Every input of the market's headline model, plus the three groups below. One run,
+  with the settings, refits and scoring of Q8 and Q9, and no tuning.
+- **Load.** Hourly demand of the market's balancing authority from Form EIA-930 (NYIS, ERCO, PJM,
+  MISO, SWPP, CISO, ISNE), as reported. A value at or below zero or above 250,000 MW is treated
+  as missing: no U.S. balancing authority has served that much, and the files hold a few values in
+  the millions and billions (seen when the files were first read, before any model was fit). EIA
+  requires each hour within 60 minutes of its end, so an hour counts as public one hour after it
+  ends. Inputs: the same hour two days back, that day's
+  peak and mean, the mean of the morning hours of the day before that were public before the
+  deadline, and the mean of the seven days ending two days back.
+- **The operator's load forecast.** The day-ahead demand forecast each operator reports on Form
+  EIA-930. EIA receives the forecast for a day on the morning of that day (due 7 a.m. Eastern) and
+  says it is typically out by 11 a.m. Eastern, so a day's forecast counts as public at noon
+  Eastern on that day. The forecast for the day being predicted is therefore never an input. The
+  inputs are the peak and mean of the newest day's forecast that was public before the deadline
+  (the day before in CAISO, two days before elsewhere), and the forecast's error two days back:
+  actual over forecast, as a mean over the day and at the peak hour, and its seven-day mean.
+- **Temperature.** Open-Meteo's archive of past GFS forecasts (Previous Runs API, 2 m temperature
+  as forecast 48 hours ahead) at three cities per market, averaged. A value comes from the newest
+  six-hourly run that started at least 48 hours before the hour, and counts as public six hours
+  after that run started. Inputs: the forecast for the hour, the day's forecast mean, high and
+  low, the change in the forecast mean from the day before, and the forecast mean against its
+  mean over the prior 30 days. The archive starts on March 25, 2021. Earlier rows have no value.
+- **Cities.** NYISO: New York City, Albany, Buffalo. ERCOT: Dallas, Houston, San Antonio. PJM:
+  Philadelphia, Chicago, Washington. MISO: Minneapolis, Indianapolis, New Orleans. SPP: Oklahoma
+  City, Kansas City, Omaha. CAISO: Los Angeles, San Francisco, Fresno. ISO-NE: Boston, Hartford,
+  Portland.
+- **The same look-ahead check.** Every input carries the time it became public, and the build
+  stops if any value was public at or after the market's deadline.
+- **Scoring.** The same scores against the day-ahead price, on the same rows as the headline
+  model, with the Diebold-Mariano test. The 10% tripwire applies. Whatever it finds is reported.
+- **Limits known in advance.** EIA's files hold revised values and no publication times, so the
+  rule above rests on EIA's reporting deadlines. The 48-hour temperature forecast is older than
+  the one a trader would have had at the deadline.
+
 ## Amendment log
 
 | Date | Section | Change | Reason | Before or after results |
@@ -671,7 +798,21 @@ published.
 | 2026-12-21 | Q8 | Publication times for each input, the feature list, the prices model for six markets and the full model for New York, test months by market, the two-day training cut, M-price cut to mean and median, LightGBM pinned to 4.6.0 with deterministic settings. | The plan left the feature list general and the other six markets have no load or weather in the store. The training cut closes a one-day look-ahead the plan's wording allowed. The M-price cut saves run time on output Q9 never scores. | Before any model was fit. |
 | 2026-12-21 | Q9, Q10 | Details the plan left open: pooled scoring by day, a two-sided test, the trailing benchmark windows, the bootstrap, one shared bankroll, the variance window, the Sharpe and drawdown definitions, how a day's signal is shuffled. | Needed to write the code. Chosen with no forecast or backtest result in hand. | Before any model was fit. |
 | 2026-12-21 | Q9 | One more number reported outside the decision rule: the MAE of day-ahead plus the predicted median premium. | The rule was written around the predicted mean, and the mean is not the forecast that minimizes absolute error. | Before any forecast was scored. The models were still being fit. |
-| 2026-12-21 | Q8 | Models are refit every three months, not every month. | Run time. Each refit is 13 models per market. Fitting monthly, PJM reached its ninth test month of 42 in 14 minutes with its fits getting slower as the training data grew, which put one full run at about two hours on a 20-thread desktop. Quarterly refits cut that by two thirds. A model up to three months old can only hurt the forecasts, so the change does not favor the model. | After the monthly fits were started and stopped part-way. None of them had finished a market, so no forecast had been stored, scored or looked at. |
+| 2026-12-21 | Q8 | Models are refit every three months, not every month. | Run time. Each refit is 13 models per market. Fitting monthly, PJM reached its ninth test month of 42 in 14 minutes with its fits getting slower as the training data grew, which put one full run at about two hours on a 20-thread desktop. Quarterly refits cut that by two thirds. A model up to three months old can only hurt the forecasts, so the change does not favor the model. | Before any forecast was stored, scored or looked at. The monthly fits had been started and stopped part-way, and none of them had finished a market. |
 | 2026-12-21 | Q9 | Three descriptive additions, none of them part of the decision rule and none tested for significance. (1) The error of the day-ahead price moved by the trailing year's median premium, which is a forecast with no model in it. (2) For each event, the Brier skill of a rate that knows only yesterday's day-ahead price for the same hour, sorted into five equal groups over the trailing year and walked forward on the models' schedule. (3) The range and mean of the predicted mean premium and its correlation with what happened. | The first run showed the model's median helping in four markets and one event, real time more than $10 below day-ahead, forecast with skill in all seven. The first could be the known day-ahead premium in the median hour, and the second could be the price level alone. These numbers check both. Five groups was the first setting tried and nothing was tuned. | After seeing results. |
 | 2026-12-21 | Q10 | One more run reported next to the planned one: the same signals and the same entry threshold at a flat one megawatt-hour per trade, with no bankroll, no caps and no stop, scored with the same shuffle test and a Newey-West test of its average daily profit. The planned rule's result stands as the answer to Q10. | The planned rule lost its whole bankroll, and so did most of the shuffled runs, usually sooner. The caps allow far more megawatt-hours in a day than the bankroll can carry, so the result says more about the sizing than about the forecasts. The flat run separates the two. | After seeing results. |
 | 2026-12-21 | Section 7, Q11, Q12 | Phase 4 written out: the operator files that replace EIA's frozen portal, the live store, what the daily job recomputes, the overlap check, how preliminary prices are replaced, what the "Yesterday" page reports, when a forecast is made and stored, and a running tally since each market's test period. PJM is left out until a key exists. | The plan gave Phase 4 two short paragraphs and named no source. | Before. Only file layouts and a few sample rows had been read. No price after a market's test period had been loaded into a table. |
+| 2026-12-21 | Q11 | Three details. (1) The overlap check also compares the daily files of NYISO and ERCOT with the archive files the study read, for December 2025. (2) NYISO days older than about ten days are read from its monthly zip, because the daily file is gone by then. (3) The store keeps five numbers of each forecast (mean premium, 5%, 50% and 95% quantiles, probability of real-time above day-ahead) and not all thirteen model outputs. | (1) NYISO and ERCOT change file format at the switch even though the operator is the same, so they get the same check as the other four. (2) Found when the first download returned 11 of 386 days. (3) Thirteen columns at full precision would add about 90 MB a year to the repository, and the page reports only these five. | Before any overlap figure, forecast or tally was computed. Downloads were under way and nothing had been scored. |
+| 2026-12-21 | Q11, overlap check | One descriptive count added to the overlap check: of the location-hours where the operator's file and the study's copy differ, how many have the study's copy repeating its own price of the hour before. | MISO's real-time comparison showed differences in the last hour of some days, where EIA's file repeats the row of the hour before. The count tells a fault in the study's copy apart from a disagreement between sources. No study number was changed, and those hours stay in the study as EIA published them. The figures this entry first quoted came from MISO's own file and were taken out on 2026-12-22 along with it. | After seeing the overlap result for MISO, ERCOT and ISO-NE. Before any forecast or tally was computed. |
+| 2026-12-21 | Q12, checks | One more check on the stored forecasts: for five days in each market's latest block, the forecast is made again from a store with every real-time price from the forecast day on removed and every price after that day removed, and compared with the stored one. | The first look at four markets' tallies showed CAISO's model error 1.1% below the day-ahead price's over 546 days, where the study had it 9.6% above. That is inside the tripwire, but it is the favorable direction, so the inputs were checked for look-ahead before anything was published. All 3,960 forecasts checked in those four markets came out identical. | After a first look at the tallies of CAISO, ISO-NE, MISO and ERCOT. No tally number was changed. |
+| 2026-12-21 | Q11, overlap check | The overlap check also lists the operating days, on the market's clock, on which at least one hour differs. | With all six markets compared, the real-time differences outside MISO fell on a handful of days: 20 location-hours in CAISO on four days, 13 in ERCOT in one hour of one day, and 2 in SPP on one day. Naming the days lets a reader look them up. The cause of those three was not traced. No number was changed. | After seeing all six overlap results and the first tallies. |
+| 2026-12-21 | Q11, sources | A fallback for NYISO's hourly real-time price. When a day more than three days old is in neither NYISO's daily file nor its monthly archive of hourly files, the day's hourly prices are built from NYISO's 5-minute real-time archive. Each row's price counts for the time since the row before it, extra dispatch runs included, and an hour in which a single row would stand for more than 15 minutes is left out. New York's store is rebuilt from the start with this rule, which fills July 1 to 18 and July 20, 2026, and every New York forecast is made again in one pass. One check is added: the rule against NYISO's own hourly file on every day of June, July and August 2026 that both archives hold. | NYISO's hourly archive for July 2026 holds 12 of the month's 31 days. A one-off look showed the 5-minute archive holds all 31, and that the weighted rule matched NYISO's hourly price within a cent in all 19,272 zone-hours of those three months, where a plain mean of the regular intervals matched 92.1%. The 19 missing days include the highest hourly prices of 2026 and about a tenth of the day-ahead price's absolute error for the year so far, so a tally without them leaves out the days that weigh most. | After seeing New York's tally (the model's error 1.2% above the day-ahead price's over 333 days) and the one-off look at the archive. Before any forecast for the filled days was made or scored. New York's tally changes, and the number it replaces stays on the methods page. |
+| 2026-12-22 | Sources | MISO's and ISO-NE's own files are no longer read. The daily update covers NYISO, ERCOT, SPP and CAISO. The stored days, the overlap checks and the tallies that came from MISO's and ISO-NE's own files are removed. PJM, MISO and ISO-NE end on June 22, 2025, on EIA's copy. | Each source's terms of use were read. MISO's bar reproducing, distributing and making derivative works of its site content, and scripted access. ISO-NE's say duplication or non-personal use of its content may violate copyright, and grant no permission. PJM's bar non-members from redistributing its data. | After results. No study number changes. Two markets leave the daily tally. |
+| 2026-12-22 | Q6, Q9, window | A four-market window is added and becomes the main result: NYISO, ERCOT, SPP and CAISO from January 1, 2021 to the end of the last complete month their own files cover, with the rules of section 9. The seven-market comparison to June 22, 2025 stays as registered and is shown as a second table. The daily tally starts the day after the new window ends. | EIA's copy stopped in June 2025, so the study ended at a different date on each page and a reader could not tell why. The operators' own files run on. | After seeing the original results, and after the daily tally had scored the same model on the added days in these four markets (model error above the day-ahead price's in three and 1.1% below in CAISO). The rules are unchanged, so the added months were not chosen by their outcome. |
+| 2026-12-22 | Q6, missing hours | In the four-market window, hours EIA's copy lacks for SPP and CAISO before June 22, 2025 are filled from SPP's archive and from CAISO's OASIS service where it still answers. Only missing hours are filled. | EIA's copy has no price for about 5% of these markets' location-hours, most of them in July to September 2023 and February 2024. | After results. The seven-market numbers are not recomputed. |
+| 2026-12-22 | Q10, second run | A second paper trading run with the rules of section 9: 1% of the bankroll at risk per day, the day-ahead value of a day's trades capped at the bankroll, the same signals, costs, entry rule and stop. It is shown next to the planned run and is never the headline. | The planned rule's caps allowed 50 MWh in every market-hour whatever the bankroll, so a $100,000 bankroll carried positions that could and did lose more than all of it. A rule sized to the bankroll shows what the signals were worth without that. | After seeing the planned run's result. Its two sizes, 1% and 100%, were fixed before it was run and were not tuned. |
+| 2026-12-22 | Q8, Q9, exploratory model | A second model with load, the operator's load forecast and forecast temperature as extra inputs, defined in section 9, scored the same way and shown beside the preregistered model as exploratory. | The preregistered model outside New York saw only prices. This asks whether public load and weather data change the answer. | After results. Its inputs, sources, timing rules and settings were fixed before any of its scores were computed, and it was run once. |
+| 2026-12-22 | Q10, checks on the second run | Three checks are reported next to the second run: a Newey-West test that its average daily profit is zero, the same test the one-megawatt-hour run has; how much of its profit sits in its ten best and ten worst days, and its profit by year; and a second shuffle test that gives every location in a market the same donor day, run for the planned run, the one-megawatt-hour run and the second run. | The second run finished with a profit and above every shuffled run, which this plan says to treat as a bug until checked. No look-ahead was found: sizing sees the bankroll and the price swings as of the end of D-2, and longer lags give about the same result. The planned shuffle moves each location's days on its own, which breaks the way a market's locations move together, so its shuffled runs swing less than a real run can. | After seeing the second run's result. The planned shuffle test and every number from it stay as registered. |
+| 2026-12-22 | Q6, four-market window | ERCOT's day-ahead prices for November 1, 2026 are read from ERCOT's yearly file of the same prices. A settled ERCOT day-ahead day whose daily page has no price table is read this way from now on. | ERCOT's daily display page for that day, the day the clocks fell back, has no price table, so the first build of the window had no day-ahead price for its 25 hours. The yearly file has them, and it matches the daily pages to the cent on the days around it. | After the four-market comparison was first run, where the coverage table showed the missing day, and before any model was scored on the window. ERCOT's average gap is the same to the cent. |
+| 2026-12-22 | Q6, data checks | A count of the hours in which EIA's copy of a market's real-time prices repeats the hour before at every location, reported for MISO. | The daily job's check had found such hours on five days of June 2025 by comparing EIA's copy with MISO's own file, which is no longer read. This count needs only EIA's copy and covers the whole window. | After results. It changes no price and no study number. |
+| 2026-12-22 | Daily update | A rebuild of the live store now makes every stored forecast again. Before this, a rebuild kept any forecast already stored for a day on or after the first live day. | The first build of the four-market store kept the forecasts for December 1 to 21, 2026 that the six-market store had made from its own prices and model fits. The cut-off check caught it: those forecasts did not match ones made again from the new store in ERCOT, SPP and CAISO. With every forecast made again, all of them match. | After the study's results, and before any tally on the four-market store was computed. No study number changed. |

@@ -183,3 +183,38 @@ def test_rounding_leaves_ordinary_values_and_negative_zero_alone():
     assert fmt_num(152.24, 1) == "152.2" and fmt_num(152.26, 1) == "152.3"
     assert fmt_usd(47.664, 2) == "$47.66"
     assert fmt_num(-0.04, 1) == "0.0" and fmt_usd(-0.001, 2) == "$0.00"
+
+
+def test_live_numbers_are_listed_with_the_study_numbers(tmp_path):
+    study = results.Results(tmp_path / "results.json")
+    study.add("markets.q6.window_days", 1634, "1,634", source="ppf.compare.analyze")
+    study.save()
+    live = results.Results(tmp_path / "live.json")
+    live.add("live.spp.avg_rt", 31.5, "$31.50", source="ppf.yesterday.day_summary")
+    live.save()
+    both = results.load_all(tmp_path / "results.json", tmp_path / "live.json")
+    assert both.text("markets.q6.window_days") == "1,634" and both.text("live.spp.avg_rt") == "$31.50"
+    assert "`live.spp.avg_rt`" in both.to_markdown()
+
+
+def test_the_registries_load_without_a_live_file(tmp_path):
+    study = results.Results(tmp_path / "results.json")
+    study.add("a.b.c", 1, "1", source="s")
+    study.save()
+    assert list(results.load_all(tmp_path / "results.json", tmp_path / "missing.json").entries) == ["a.b.c"]
+
+
+def test_a_key_in_both_registries_is_refused(tmp_path):
+    for name in ("results.json", "live.json"):
+        res = results.Results(tmp_path / name)
+        res.add("live.spp.avg_rt", 31.5, "$31.50", source="s")
+        res.save()
+    with pytest.raises(ValueError, match="both"):
+        results.load_all(tmp_path / "results.json", tmp_path / "live.json")
+
+
+def test_saving_the_merged_registry_is_refused(tmp_path):
+    study = results.Results(tmp_path / "results.json")
+    study.save()
+    with pytest.raises(ValueError):
+        results.load_all(tmp_path / "results.json", tmp_path / "live.json").save()

@@ -232,3 +232,58 @@ def test_model_payload_joins_scores_to_verdicts_and_keeps_the_comparison_model_a
     assert payload["events"][0]["event"] == "up"
     assert payload["reliability"][0]["mean_p"] == 0.3
     assert payload["by_hour"][1]["hour"] == 1
+
+
+def test_trading_payload_carries_the_second_run_when_it_was_stored():
+    tables = trading_tables()
+    daily = tables["daily"]
+    daily["run2_cum"] = daily["cum"] / 4
+    daily["run2_bankroll"] = 100_000 + daily["run2_cum"]
+    daily["run2_lo"], daily["run2_mid"], daily["run2_hi"] = daily["run2_cum"] - 8, daily["run2_cum"] - 2, daily["run2_cum"] + 4
+    tables["shuffles"]["run2"] = [-9.0, -2.0, 1.0, 6.0]
+    tables["run2"] = tables["markets"].assign(profit=[1.0, 2.0])
+    payload = sitedata.trading_payload(tables, profit=12.2, bankroll=100_000.0)
+    json.dumps(payload, allow_nan=False)
+    second = payload["run2"]
+    assert second["cum"] == [0, 3, 2, 2, 3]
+    assert second["bankroll"][0] == 100_000 and payload["bankroll_path"][1] == 100_010
+    assert second["band"]["lo"][0] == -8 and second["band"]["hi"][-1] == 7
+    assert sum(second["shuffles"]["count"]) == 4
+    assert [m["profit"] for m in second["markets"]] == [1.0, 2.0]
+
+
+def test_trading_payload_has_no_second_run_before_one_is_stored():
+    assert "run2" not in sitedata.trading_payload(trading_tables(), profit=12.2, bankroll=100_000.0)
+
+
+def test_explore_payload_lists_each_market_with_both_models_against_the_day_ahead_price():
+    versus = pd.DataFrame({"market": ["pjm", "nyiso"], "window": ["seven", "main"], "n_hours": [100, 80],
+                           "mae_headline": [10.5, 7.9], "mae_explore": [10.4, 8.0], "change": [-0.0095, 0.0127],
+                           "dm_p": [0.2, 0.6], "better": [False, False], "worse": [False, False], "mae_da": [10.0, 8.0],
+                           "change_vs_da": [0.04, 0.0], "headline_change_vs_da": [0.05, -0.0125]})
+    rows = sitedata.explore_payload(versus, order=["nyiso", "pjm"], names={"nyiso": "NYISO", "pjm": "PJM"})
+    json.dumps(rows, allow_nan=False)
+    assert [r["market"] for r in rows] == ["nyiso", "pjm"]
+    assert rows[1]["name"] == "PJM" and rows[1]["window"] == "seven" and rows[1]["change_vs_da"] == 0.04
+    assert rows[0]["headline_change_vs_da"] == pytest.approx(-0.0125) and rows[0]["better"] is False
+
+
+def test_the_four_market_file_holds_only_the_markets_in_that_window(tmp_path, monkeypatch):
+    from ppf import compare, extend, store
+    from ppf.results import Results
+    from test_compare import planted_markets
+    derived = tmp_path / "derived"
+    monkeypatch.setattr(config, "DERIVED", derived)
+    panel = planted_markets()
+    res = Results(derived / "results.json")
+    compare.comparison(res, panel, extend.MARKETS, "main.q6", "t_main", log=lambda *_: None)
+    res.add("main.window.start", "2021-01-01", "January 1, 2021", "s")
+    res.add("main.window.end", "2021-02-28", "February 28, 2021", "s")
+    store.write_table("t_main_coverage", pd.DataFrame([{"market": "spp", "price": "da", "missing_share": 0.01}]))
+    sitedata.markets_main(tmp_path / "out", res=res)
+    data = json.loads((tmp_path / "out" / "markets" / "main.json").read_text(encoding="utf-8"))
+    assert [m["key"] for m in data["markets"]] == extend.MARKETS
+    assert {row["market"] for row in data["market"]} == set(extend.MARKETS)
+    assert {loc["m"] for loc in data["locations"]} == set(extend.MARKETS)
+    assert data["window"] == {"start": "2021-01-01", "end": "2021-02-28"} and "shapes" not in data
+    assert {row["market"] for row in data["tests"]} == set(extend.MARKETS)

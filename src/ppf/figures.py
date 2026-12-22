@@ -44,6 +44,9 @@ SRC_DRIVERS = ("Source: NYISO prices, load and load forecast (reports P-4A, P-58
                "Temperature: ERA5 reanalysis via Open-Meteo.")
 
 SRC_MODEL = "Source: NYISO, ERCOT and EIA price files, and this project's walk-forward forecasts."
+SRC_MODEL_MAIN = ("Source: NYISO, ERCOT, SPP and CAISO price files, EIA's copy for SPP and CAISO through June 22, 2025, "
+                  "and this project's walk-forward forecasts.")
+MODEL_TITLE_MAIN = "Adding the model's forecast raised the error in all four markets"
 
 BIN_NAMES = {
     "load_bin": {"0-50": "Bottom half", "50-80": "50th to 80th", "80-95": "80th to 95th",
@@ -368,10 +371,13 @@ def draw_premium(spec, home, study):
 # Seven markets and the two storms
 # ---------------------------------------------------------------------------------------------
 
+ENDS = "PJM, MISO and ISO-NE data ends June 22, 2025."
 SRC_MARKETS = ("Source: NYISO and ERCOT price files, and EIA's Wholesale Electricity Market Portal for PJM, MISO, SPP, "
-               "CAISO and ISO-NE.")
+               "CAISO and ISO-NE. " + ENDS)
+SRC_MAIN = ("Source: NYISO, ERCOT, SPP and CAISO price files, with EIA's Wholesale Electricity Market Portal for SPP and "
+            "CAISO through June 22, 2025.")
 SRC_URI = "Source: ERCOT settlement point prices and ERCOT's hourly load archive. Times are Central."
-SRC_ELLIOTT = "Source: PJM prices as republished by EIA, and NYISO zonal prices."
+SRC_ELLIOTT = "Source: PJM prices as republished by EIA, and NYISO zonal prices. PJM data ends June 22, 2025."
 GRAY = "#b8c0c8"
 RATE_BINS = [2, 5, 10, 15, 20, 30]
 RATE_COLORS = SEQ[1:] + ["#0e3d7e"]
@@ -414,7 +420,7 @@ def midnight_ticks(ax, hours: list[str], every: int = 2) -> None:
 
 
 def draw_markets(spec, data):
-    f = Frame(spec, height=4.6)
+    f = Frame(spec, height=2.5 + 0.3 * len(data["market"]))
     name = {m["key"]: m["name"] for m in data["markets"]}
     rows = sorted(data["market"], key=lambda r: r["spike_rate"])
     order = [r["market"] for r in rows]
@@ -567,7 +573,7 @@ def interval_panel(ax, rows: list[tuple[float, float, float, bool]], names: list
 
 
 def draw_model(spec, data):
-    f = Frame(spec, height=4.5)
+    f = Frame(spec, height=2.4 + 0.3 * len(data["markets"]))
     rows = sorted(data["markets"], key=lambda r: r["dm_mean"])
     up = {e["key"]: e for e in data["events"] if e["event"] == "up"}
     names = [r["name"] for r in rows]
@@ -585,39 +591,36 @@ def draw_model(spec, data):
 
 
 def draw_trading(spec, data):
-    f = Frame(spec, height=4.5)
-    ax = f.axes(0.8, 1.9, 1.05, 0.8)
+    """The bankroll of the planned run and of the second run, on one axis."""
+    f = Frame(spec, height=4.8)
+    ax = f.axes(0.8, 1.75, 1.05, 1.2)
     days = [date.fromisoformat(d) for d in data["days"]]
     x = np.arange(len(days))
-    band = data["band"]
-    ax.fill_between(x, band["lo"], band["hi"], color="#e1e6eb", linewidth=0, zorder=1)
-    ax.plot(x, band["mid"], color=INK2, linewidth=1.2, linestyle=(0, (4, 3)), zorder=2)
+    start = float(data["bankroll"])
+    runs = [("Planned rule", np.asarray(data["bankroll_path"], dtype=float), BLUE),
+            ("Second run", np.asarray(data["run2"]["bankroll"], dtype=float), ORANGE)]
     ax.axhline(0, color=INK, linewidth=0.9, zorder=2)
-    ax.plot(x, data["cum"], color=BLUE, linewidth=1.8, zorder=3)
-    ax.plot([x[-1]], [data["cum"][-1]], marker="o", markersize=6.5, markerfacecolor=BLUE, markeredgecolor="white", markeredgewidth=1.4, zorder=4)
-    top = int(np.argmax(data["cum"]))
-    if data["cum"][top] > 0:
-        ax.plot([top], [data["cum"][top]], marker="o", markersize=6.5, markerfacecolor=BLUE, markeredgecolor="white", markeredgewidth=1.4, zorder=4)
-        ahead = top < len(x) * 0.6
-        ax.annotate(f"Peak {usd(data['cum'][top])}\n{days[top]:%b} {days[top].day}, {days[top].year}", xy=(top, data["cum"][top]),
-                    xytext=(10 if ahead else -10, 0), textcoords="offset points", ha="left" if ahead else "right", va="center",
-                    fontsize=8.5, color=INK)
+    ax.axhline(start, color=INK2, linewidth=1.0, linestyle=(0, (4, 3)), zorder=2)
+    for _, values, color in runs:
+        ax.plot(x, values, color=color, linewidth=1.8, zorder=3, solid_joinstyle="round")
+        ax.plot([x[-1]], [values[-1]], marker="o", markersize=6.5, markerfacecolor=color, markeredgecolor="white", markeredgewidth=1.4, zorder=4)
     year_axis(ax, days[0], len(days) - 1)
     ax.yaxis.set_major_formatter(FuncFormatter(usd_short))
     ax.spines["bottom"].set_visible(False)
     low, high = ax.get_ylim()
-    runs = sum(data["shuffles"]["count"])
-    labels = [(data["cum"][-1], f"Model's signals\n{usd(data['cum'][-1])}", INK),
-              (band["mid"][-1], "Shuffled signals,\nmiddle run", INK2)]
     gap = (high - low) * 0.13
+    labels = [(values[-1], f"{name}\n{usd(values[-1])}", INK) for name, values, _ in runs]
+    labels.append((start, f"Both start with\n{usd(start)}", INK2))
     placed = []
     for value, text, color in sorted(labels, key=lambda item: item[0]):
         y = value if not placed else max(value, placed[-1] + gap)
         placed.append(y)
         ax.annotate(text, xy=(x[-1], value), xytext=(x[-1] + len(x) * 0.025, y), fontsize=8.5, color=color, va="center",
                     annotation_clip=False)
-    f.note(f.left, f.h - 0.82, f"Cumulative profit after costs. The gray band holds the middle 90% of {runs:,} runs with the "
-                               "signals shuffled across days.", va="center", fontsize=8.5)
+    f.note(f.left, f.h - 0.82, "Bankroll after costs. Blue is the rule fixed in advance. Orange is the second run, added after seeing that result.",
+           va="center", fontsize=8.5)
+    f.note(f.left, 0.82, "The second run puts 1% of its bankroll at risk each day and stops at zero.", fontsize=8.5)
+    f.note(f.left, 0.62, "One day made most of its gain, and its average day cannot be told apart from zero.", fontsize=8.5)
     return f.fig
 
 
@@ -658,8 +661,13 @@ FIGURES: dict[str, dict] = {
         "source": SRC_BOTH, "draw": draw_premium,
     },
     "markets_spike_rate.png": {
-        "title": "Texas prices spike most often, and the Midwest's least",
-        "sub": "One spike rule applied to hourly real-time prices in seven U.S. markets",
+        "title": "Texas prices spike most often, and California's least",
+        "sub": "One spike rule applied to hourly real-time prices in four U.S. markets, January 2021 to November 2026",
+        "source": SRC_MAIN, "draw": draw_markets, "data": "markets/main.json",
+    },
+    "markets_spike_rate_seven.png": {
+        "title": "With all seven markets, Texas still leads and the Midwest spikes least",
+        "sub": "The same rule in seven U.S. markets, January 2021 to June 22, 2025",
         "source": SRC_MARKETS, "draw": draw_markets, "data": "markets/markets.json",
     },
     "uri_price_and_load.png": {
@@ -673,14 +681,19 @@ FIGURES: dict[str, dict] = {
         "source": SRC_ELLIOTT, "draw": draw_elliott, "data": "cases/elliott.json",
     },
     "model_vs_day_ahead.png": {
+        "title": MODEL_TITLE_MAIN,
+        "sub": "Walk-forward forecasts of the gap between real-time and day-ahead prices in four markets, January 2022 to November 2026",
+        "source": SRC_MODEL_MAIN, "draw": draw_model, "data": "model/main.json",
+    },
+    "model_vs_day_ahead_seven.png": {
         "title": "Adding the model's forecast raised the error in all seven markets",
-        "sub": "Walk-forward forecasts of the gap between real-time and day-ahead prices, scored from January 2022",
-        "source": SRC_MODEL, "draw": draw_model, "data": "model/model.json",
+        "sub": "The preregistered test: the same forecasts in seven markets, January 2022 to June 22, 2025 (2025 for NYISO and ERCOT)",
+        "source": SRC_MODEL + " " + ENDS, "draw": draw_model, "data": "model/model.json",
     },
     "paper_trading.png": {
-        "title": "The paper trading rule lost its whole bankroll in August 2023",
-        "sub": "Paper trades on the model's forecasts in seven markets, with every rule fixed in advance",
-        "source": SRC_MODEL, "draw": draw_trading, "data": "model/trading.json",
+        "title": "Trading on the forecast lost money, as the model's scores predicted",
+        "sub": "Two paper trading runs on the same forecasts in seven markets, January 2022 to December 2025",
+        "source": SRC_MODEL + " " + ENDS, "draw": draw_trading, "data": "model/trading.json",
     },
 }
 REPLAY = "uri_replay.gif"
@@ -705,6 +718,82 @@ def build(out: Path | None = None, data_dir: Path | None = None, log=print) -> l
             plt.close(fig)
             written.append(path)
             log(f"figures: {name}")
+    return written
+
+
+PREVIEW = {
+    "title": "Power Price Forensics",
+    "line": "Where U.S. wholesale electricity prices spike, and how well the day-ahead market sees it coming.",
+    "chart": "Highest 5-minute price in any New York zone on each day, 2021 to 2025, in dollars per megawatt-hour",
+    "labels": 4,
+}
+ICON_PATH = [(4, 22), (11, 22), (14, 8), (17.5, 25), (20, 18), (21.5, 22), (28, 22)]      # the mark in favicon.svg, on a 32-unit square
+ICONS = {"favicon.png": 48, "apple-touch-icon.png": 180}
+
+
+def build_preview(out: Path | None = None, data_dir: Path | None = None, log=print) -> Path:
+    """The image a chat app or a social site shows next to a link: the title, one line and the
+    hero chart, at the 1200 by 630 pixels those previews use."""
+    out = Path(out) if out else config.SITE_SRC / "assets"
+    data_dir = Path(data_dir) if data_dir else config.SITE_SRC / "data"
+    trace = json.loads((data_dir / "nyiso" / "home.json").read_text(encoding="utf-8"))["trace"]
+    price = np.asarray(trace["max_price"], dtype=float)
+    start, days = date.fromisoformat(trace["start"]), len(price)
+    w, h, dpi = 12.0, 6.3, 100
+    left, right, top, bottom = 0.95, 0.45, 2.55, 0.6
+    with plt.rc_context({**STYLE, "font.size": 13, "xtick.labelsize": 13, "ytick.labelsize": 13}):
+        fig = plt.figure(figsize=(w, h), dpi=dpi)
+        fig.text(0.45 / w, 1 - 0.42 / h, PREVIEW["title"], fontsize=34, fontweight="bold", va="top")
+        fig.text(0.45 / w, 1 - 1.18 / h, PREVIEW["line"], fontsize=15.5, color=INK, va="top")
+        fig.text(0.45 / w, 1 - 1.95 / h, PREVIEW["chart"], fontsize=11.5, color=INK2, va="top")
+        ax = fig.add_axes([left / w, bottom / h, (w - left - right) / w, (h - top - bottom) / h])
+        step = nice_step(np.nanmax(price) / 3)
+        y_max = step * math.ceil(np.nanmax(price) * 1.08 / step)
+        ax.vlines(np.arange(days) + 0.5, 0, np.nan_to_num(price), color=INK, linewidth=0.9)
+        ax.set_ylim(0, y_max)
+        ax.yaxis.set_major_locator(FixedLocator(np.arange(0, y_max + 1, step)))
+        ax.yaxis.set_major_formatter(FuncFormatter(usd))
+        year_axis(ax, start, days)
+        ax.set_xlim(0, days + 30)
+        w_in, h_in = w - left - right, h - top - bottom
+        top_labels = sorted(trace["labels"], key=lambda lab: -lab["price"])[:PREVIEW["labels"]]
+        points = [(((date.fromisoformat(lab["date"]) - start).days + 0.5) / (days + 30) * w_in + left,
+                   lab["price"] / y_max * h_in + bottom, f"{usd(lab['price'])}, {lab['zone']}") for lab in top_labels]
+        halo = [patheffects.withStroke(linewidth=3.5, foreground="white")]
+        for (x, y, _), lab in zip(points, place_labels(points, 12, (left, w - 0.05))):
+            fig.add_artist(plt.Line2D([x / w], [y / h], marker="o", markersize=7, color=ORANGE, markeredgecolor="white",
+                                      markeredgewidth=1.2, linestyle="none", transform=fig.transFigure))
+            fig.text(lab["x"] / w, lab["y"] / h, lab["text"], fontsize=12, fontweight="bold", ha=lab["ha"], va=lab["va"],
+                     path_effects=halo)
+        out.mkdir(parents=True, exist_ok=True)
+        path = out / "preview.png"
+        fig.savefig(path, dpi=dpi, metadata={"Software": None}, pil_kwargs={"optimize": True})
+        plt.close(fig)
+    log("figures: preview.png")
+    return path
+
+
+def build_icons(out: Path | None = None, log=print) -> list[Path]:
+    """The site's icon as PNGs, for browsers that do not take the SVG one."""
+    from PIL import Image, ImageDraw
+    out = Path(out) if out else config.SITE_SRC / "assets"
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for name, size in ICONS.items():
+        big = size * 8                                   # drawn large and scaled down, for smooth edges
+        k = big / 32
+        image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle([0, 0, big - 1, big - 1], radius=round(6 * k), fill=INK)
+        points = [(x * k, y * k) for x, y in ICON_PATH]
+        draw.line(points, fill="white", width=round(2.4 * k), joint="curve")
+        r = 1.2 * k
+        for x, y in (points[0], points[-1]):
+            draw.ellipse([x - r, y - r, x + r, y + r], fill="white")
+        path = out / name
+        image.resize((size, size), Image.LANCZOS).save(path, format="PNG", optimize=True)
+        written.append(path)
+        log(f"figures: {name}")
     return written
 
 

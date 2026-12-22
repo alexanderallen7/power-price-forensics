@@ -1,4 +1,6 @@
-/* The model page: every chart and table, drawn from data/model/model.json. */
+/* The model page. The four-market window comes from data/model/main.json, the seven-market one from
+   data/model/model.json and the exploratory model from data/model/explore.json. The two windows are drawn
+   by the same code into ids that end in the window's name. */
 (function () {
   const { C, fmt, frame, responsive, hover } = PPF;
   const signed = d3.format("+.1%"), pct1 = d3.format(".1%"), three = d3.format(".3f"), four = d3.format(".4f");
@@ -102,20 +104,25 @@
       .on("pointerleave", () => { focus.style("display", "none"); PPF.hideTip(); });
   }
 
-  PPF.json("data/model/model.json").then((S) => {
+  const COUNT = { 4: "four", 7: "seven" };
+
+  /* Every chart and table of one window. `w` is "main" or "seven"; a target that is not on the page is skipped. */
+  function draw(S, w) {
+    const at = (id) => `#${id}-${w}`;
+    const has = (id) => document.querySelector(at(id));
     const rows = S.markets;
     const name = new Map(rows.map((d) => [d.key, d.name]));
     const eventRows = d3.group(S.events, (d) => d.event, (d) => d.key);
 
     // error against the day-ahead price
     const byGain = rows.slice().sort((a, b) => d3.descending(a.dm_mean, b.dm_mean));
-    responsive(() => intervals("#c-mae", byGain, {
+    if (has("c-mae")) responsive(() => intervals(at("c-mae"), byGain, {
       value: (d) => d.dm_mean, lo: (d) => d.dm_mean - 1.96 * d.dm_se, hi: (d) => d.dm_mean + 1.96 * d.dm_se, filled: (d) => d.rule1 || d.worse,
       format: fmt.usd, label: (d) => signed(d.mae_change), title: "$/MWh of error removed by the model",
       aria: "Day-ahead error minus model error by market, with 95% intervals",
       tip: (d) => `<b>${d.name}</b><br>Day-ahead price misses by ${fmt.usd2(d.mae_da)} on average<br>Day-ahead plus the model misses by ${fmt.usd2(d.mae_model)}<br>Change in error: ${signed(d.mae_change)}<br>p-value: ${pValue(d.dm_p)}<br>${fmt.int(d.n_days)} days`,
     }));
-    PPF.legend("#k-mae", [{ name: "Differs from zero after the correction for seven markets", color: C.blue, kind: "dot" }, { name: "Cannot be told apart from zero", color: C.ink2, kind: "ring" }]);
+    if (has("k-mae")) PPF.legend(at("k-mae"), [{ name: `Differs from zero after the correction for ${COUNT[rows.length] || rows.length} markets`, color: C.blue, kind: "dot" }, { name: "Cannot be told apart from zero", color: C.ink2, kind: "ring" }]);
 
     // three adjustments to the day-ahead price
     const series = [
@@ -123,16 +130,17 @@
       { name: "Plus the model's median gap", color: C.orange, v: (d) => d.mae_median / d.mae_da - 1, mae: (d) => d.mae_median },
       { name: "Plus last year's median gap, no model", color: C.aqua, v: (d) => d.mae_shift_change, mae: (d) => d.mae_shift },
     ];
-    responsive(() => versions("#c-versions", byGain, series));
-    PPF.legend("#k-versions", series.map((s) => ({ name: s.name, color: s.color, kind: "dot" })));
+    if (has("c-versions")) responsive(() => versions(at("c-versions"), byGain, series));
+    if (has("k-versions")) PPF.legend(at("k-versions"), series.map((s) => ({ name: s.name, color: s.color, kind: "dot" })));
 
     // skill of the probability forecasts
     let event = S.event_names[0].key;
-    const seg = document.querySelector("#seg-event");
+    const seg = document.querySelector(at("seg-event"));
+    if (seg) {
     seg.innerHTML = S.event_names.map((e) => `<button type="button" data-k="${e.key}" aria-pressed="${e.key === event}">${e.label}</button>`).join("");
     const drawSkill = () => {
       const data = rows.map((m) => Object.assign({ key: m.key, name: m.name }, eventRows.get(event).get(m.key)[0])).sort((a, b) => d3.descending(a.bss, b.bss));
-      intervals("#c-skill", data, {
+      intervals(at("c-skill"), data, {
         value: (d) => d.bss, lo: (d) => d.lo, hi: (d) => d.hi, ref: (d) => d.bss_level, filled: (d) => d.lo > 0 || d.hi < 0, format: signed0, label: (d) => signed(d.bss),
         title: "Brier skill against the trailing-year base rate", aria: "Brier skill score by market with 95% intervals",
         tip: (d) => `<b>${d.name}</b><br>Happened in ${pct1(d.rate)} of hours<br>Brier score, model: ${four(d.brier_model)}<br>Brier score, base rate: ${four(d.brier_base)}<br>Model's skill: ${signed(d.bss)} (${signed(d.lo)} to ${signed(d.hi)})<br>Skill of yesterday's price alone: ${signed(d.bss_level)}`,
@@ -145,35 +153,38 @@
       drawSkill();
     });
     responsive(drawSkill);
-    PPF.legend("#k-skill", [{ name: "Model, interval clear of zero", color: C.blue, kind: "dot" }, { name: "Model, interval includes zero", color: C.ink2, kind: "ring" }, { name: "Yesterday's price alone", color: C.orange, kind: "tick" }]);
+    }
+    if (has("k-skill")) PPF.legend(at("k-skill"), [{ name: "Model, interval clear of zero", color: C.blue, kind: "dot" }, { name: "Model, interval includes zero", color: C.ink2, kind: "ring" }, { name: "Yesterday's price alone", color: C.orange, kind: "tick" }]);
 
     // quarter by quarter
     const quarter = d3.rollup(S.by_quarter, (v) => v[0], (d) => d.key, (d) => d.quarter);
-    responsive(() => PPF.matrix("#c-quarter", {
+    if (has("c-quarter")) responsive(() => PPF.matrix(at("c-quarter"), {
       rows: rows.map((d) => d.key), cols: S.quarters, left: 62, cellH: 28, colSpace: 1, minWidth: 560, empty: "#ffffff",
       value: (r, c) => { const q = quarter.get(r).get(c); return q ? q.change : null; }, color: (v) => changeColor(v),
       rowLabel: (k) => name.get(k), colLabel: (c) => (c.endsWith("Q1") ? c.slice(0, 4) : ""), aria: "Change in error against the day-ahead price by market and quarter",
       tip: (d) => { const q = quarter.get(d.r).get(d.c); return q ? `<b>${name.get(d.r)}, ${d.c}</b><br>Day-ahead misses by ${fmt.usd2(q.mae_da)}<br>With the model: ${fmt.usd2(q.mae_model)}<br>Change in error: ${signed(q.change)}` : `<b>${name.get(d.r)}, ${d.c}</b><br>No forecasts`; },
     }));
-    PPF.stepKey("#k-quarter", DIV.names, DIV.colors);
-    document.querySelector("#k-quarter").insertAdjacentHTML("beforeend", '<li><span class="swatch empty"></span>No forecasts</li>');
+    if (has("k-quarter")) PPF.stepKey(at("k-quarter"), DIV.names, DIV.colors);
+    if (has("k-quarter")) document.querySelector(at("k-quarter")).insertAdjacentHTML("beforeend", '<li><span class="swatch empty"></span>No forecasts</li>');
 
     // one market at a time
-    const pick = document.querySelector("#pick-market");
+    const pick = document.querySelector(at("pick-market"));
+    if (pick) {
     pick.innerHTML = rows.map((d) => `<option value="${d.key}">${d.name}</option>`).join("");
     const rel = d3.group(S.reliability, (d) => d.key, (d) => d.event), hours = d3.group(S.by_hour, (d) => d.key);
     const drawOne = () => {
-      reliability("#c-reliability", S.event_names.map((e) => ({ rows: rel.get(pick.value).get(e.key) })), S.event_names);
-      hourly("#c-hour", hours.get(pick.value));
+      reliability(at("c-reliability"), S.event_names.map((e) => ({ rows: rel.get(pick.value).get(e.key) })), S.event_names);
+      hourly(at("c-hour"), hours.get(pick.value));
     };
     pick.addEventListener("change", drawOne);
     responsive(drawOne);
-    PPF.legend("#k-reliability", S.event_names.map((e, i) => ({ name: e.label, color: EVENT_COLORS[i], kind: "line" })).concat([{ name: "Forecast equals outcome", color: C.ink2, kind: "dash" }]));
-    PPF.legend("#k-hour", [{ name: "What happened", color: C.ink2, kind: "line" }, { name: "Model's forecast", color: C.blue, kind: "line" }]);
+    }
+    if (has("k-reliability")) PPF.legend(at("k-reliability"), S.event_names.map((e, i) => ({ name: e.label, color: EVENT_COLORS[i], kind: "line" })).concat([{ name: "Forecast equals outcome", color: C.ink2, kind: "dash" }]));
+    if (has("k-hour")) PPF.legend(at("k-hour"), [{ name: "What happened", color: C.ink2, kind: "line" }, { name: "Model's forecast", color: C.blue, kind: "line" }]);
 
     // tables
     const up = (d) => eventRows.get(S.event_names[0].key).get(d.key)[0];
-    table("#t-scores", [
+    if (has("t-scores")) table(at("t-scores"), [
       { name: "Market", cell: (d) => d.name },
       { name: "Hours scored", num: true, cell: (d) => fmt.int(d.n_hours) },
       { name: "Day-ahead error", num: true, cell: (d) => fmt.usd2(d.mae_da) },
@@ -184,7 +195,7 @@
       { name: "With last year's median gap", num: true, cell: (d) => fmt.usd2(d.mae_shift) },
       { name: "Direction skill", num: true, cell: (d) => `${signed(up(d).bss)} (${signed(up(d).lo)} to ${signed(up(d).hi)})` },
     ], rows);
-    table("#t-bands", [
+    if (has("t-bands")) table(at("t-bands"), [
       { name: "Market", cell: (d) => d.name },
       { name: "Inside the model's 90% band", num: true, cell: (d) => pct1(d.cover90_model) },
       { name: "Inside the trailing-year 90% band", num: true, cell: (d) => pct1(d.cover90_bench) },
@@ -194,5 +205,48 @@
       { name: "Pinball loss, trailing year", num: true, cell: (d) => fmt.usd2(d.pinball_bench) },
       { name: "Change", num: true, cell: (d) => signed(d.pinball_change) },
     ], rows);
-  }).catch((err) => { document.querySelector("#c-mae").textContent = "The chart data did not load. Reload the page to try again."; console.error(err); });
+  }
+
+  /* The exploratory model beside each market's preregistered one: each one's change in error against the day-ahead price. */
+  function compare(sel, rows) {
+    const row = 34;
+    const f = frame(sel, { height: rows.length * row + 46, margin: { top: 6, right: 16, bottom: 40, left: 62 }, label: "Change in error against the day-ahead price, preregistered and exploratory model, by market" });
+    const all = rows.flatMap((d) => [d.headline_change_vs_da, d.change_vs_da, 0]);
+    const x = d3.scaleLinear().domain(d3.extent(all)).nice().range([0, f.w]);
+    const y = d3.scaleBand().domain(rows.map((d) => d.market)).range([0, f.h]);
+    const ticks = Math.max(3, Math.min(7, Math.floor(f.w / 80)));
+    f.g.append("g").attr("class", "grid").selectAll("line").data(x.ticks(ticks)).join("line").attr("x1", (d) => x(d) + 0.5).attr("x2", (d) => x(d) + 0.5).attr("y1", 0).attr("y2", f.h);
+    PPF.axisBottom(f.g, x, f.h, { ticks, format: signed0, title: f.w > 380 ? "Change in average error against the day-ahead price alone" : null });
+    f.g.append("line").attr("x1", x(0) + 0.5).attr("x2", x(0) + 0.5).attr("y1", 0).attr("y2", f.h).attr("stroke", C.ink).attr("stroke-width", 1);
+    const g = f.g.selectAll("g.row").data(rows).join("g").attr("class", "row").attr("transform", (d) => `translate(0,${y(d.market) + y.bandwidth() / 2})`);
+    g.append("line").attr("x1", (d) => x(d.headline_change_vs_da)).attr("x2", (d) => x(d.change_vs_da)).attr("stroke", C.gray).attr("stroke-width", 2);
+    g.append("circle").attr("cx", (d) => x(d.headline_change_vs_da)).attr("r", 5.5).attr("fill", C.blue).attr("stroke", "#fff").attr("stroke-width", 2);
+    g.append("circle").attr("cx", (d) => x(d.change_vs_da)).attr("r", 5.5).attr("fill", C.orange).attr("stroke", "#fff").attr("stroke-width", 2);
+    g.append("text").attr("class", "label-strong").attr("x", -8).attr("dy", "0.35em").attr("text-anchor", "end").text((d) => d.name);
+    g.append("rect").attr("x", -f.m.left).attr("y", -row / 2).attr("width", f.width).attr("height", row).attr("fill", "transparent");
+    hover(g, (d) => `<b>${d.name}</b><br>Day-ahead price alone misses by ${fmt.usd2(d.mae_da)}<br>With the preregistered model: ${fmt.usd2(d.mae_headline)} (${signed(d.headline_change_vs_da)})<br>With the exploratory model: ${fmt.usd2(d.mae_explore)} (${signed(d.change_vs_da)})<br>${fmt.int(d.n_hours)} location-hours`);
+  }
+
+  function drawExplore(E) {
+    const rows = E.markets.slice().sort((a, b) => d3.ascending(a.change_vs_da, b.change_vs_da));
+    responsive(() => compare("#c-explore", rows));
+    PPF.legend("#k-explore", [{ name: "Preregistered model", color: C.blue, kind: "dot" }, { name: "Exploratory model, with load and temperature", color: C.orange, kind: "dot" }]);
+    const verdict = (d) => (d.better ? "Lower, by more than chance" : d.worse ? "Higher, by more than chance" : "Cannot be told apart");
+    table("#t-explore", [
+      { name: "Market", cell: (d) => d.name },
+      { name: "Scored through", cell: (d) => (d.window === "main" ? "November 30, 2026" : "June 22, 2025") },
+      { name: "Hours scored", num: true, cell: (d) => fmt.int(d.n_hours) },
+      { name: "Day-ahead error", num: true, cell: (d) => fmt.usd2(d.mae_da) },
+      { name: "With the preregistered model", num: true, cell: (d) => `${fmt.usd2(d.mae_headline)} (${signed(d.headline_change_vs_da)})` },
+      { name: "With the exploratory model", num: true, cell: (d) => `${fmt.usd2(d.mae_explore)} (${signed(d.change_vs_da)})` },
+      { name: "Exploratory against preregistered", num: true, cell: (d) => signed(d.change) },
+      { name: "p-value", num: true, cell: (d) => pValue(d.dm_p) },
+      { name: "Reading", cell: verdict },
+    ], E.markets);
+  }
+
+  const failed = (id) => (err) => { const el = document.querySelector(id); if (el) el.textContent = "The chart data did not load. Reload the page to try again."; console.error(err); };
+  PPF.json("data/model/main.json").then((S) => draw(S, "main")).catch(failed("#c-mae-main"));
+  PPF.json("data/model/model.json").then((S) => draw(S, "seven")).catch(failed("#c-mae-seven"));
+  PPF.json("data/model/explore.json").then(drawExplore).catch(failed("#c-explore"));
 })();

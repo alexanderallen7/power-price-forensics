@@ -47,6 +47,10 @@ jobs:
     permissions:
       pages: write
       id-token: write
+    # Shared with the daily refresh, so two publishes never overlap.
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

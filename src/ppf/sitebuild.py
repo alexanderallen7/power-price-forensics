@@ -11,6 +11,7 @@ Charts are drawn in the browser from JSON written by ppf.sitedata, which reads t
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import shutil
 from html.parser import HTMLParser
@@ -19,26 +20,26 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
 
-from . import config
-from .results import Results
+from . import config, facts
+from .results import Results, load_all
 
-PAGES = [
+# The menu: a page, or a group of pages under one name.
+NAV = [
     ("index.html", "Home"),
-    ("markets.html", "Seven markets"),
-    ("uri.html", "Winter Storm Uri"),
-    ("elliott.html", "Winter Storm Elliott"),
-    ("explorer.html", "Spike explorer"),
-    ("nyiso.html", "New York study"),
-    ("model.html", "Forecast model"),
-    ("trading.html", "Trading test"),
-    ("primer.html", "Primer"),
-    ("methods.html", "Methods"),
+    ("yesterday.html", "Yesterday"),
+    ("Findings", [("markets.html", "Seven markets"), ("nyiso.html", "New York study")]),
+    ("Storms", [("uri.html", "Winter Storm Uri"), ("elliott.html", "Winter Storm Elliott")]),
+    ("Model", [("model.html", "Forecast model"), ("trading.html", "Trading test")]),
+    ("explorer.html", "Explorer"),
+    ("About", [("primer.html", "Primer"), ("methods.html", "Methods")]),
 ]
+PAGES = [page for entry in NAV for page in ([entry] if isinstance(entry[1], str) else entry[1])]
 SITE = {
     "name": "Power Price Forensics",
     "author": "Alex Allen",
     "repo": "https://github.com/alexanderallen7/power-price-forensics",
     "url": "https://alexanderallen7.github.io/power-price-forensics/",
+    "preview_alt": "The highest 5-minute electricity price in any New York zone on each day from 2021 to 2025, with its tallest spikes labeled.",
 }
 
 # Numbers that describe the structure of the data or the document, not a result.
@@ -52,8 +53,11 @@ ALLOWED = [
     r"\b(?:23|24|25)[- ]hours?\b",
     r"\bPhases? \d\b", r"\bQ\d{1,2}\b", r"\b[SHR]\d\b",
     r"\b95% interval", r"\b95% confidence",
-    r"\bP-\d+[A-Z]?\b", r"\bEIA-930\b", r"\bERA5\b", r"\bCC BY 4\.0\b", r"\bd3\b", r"\bOrder 831\b",
+    r"\bP-\d+[A-Z]?\b", r"\bEIA-930\b", r"\bERA5\b", r"\bCC BY 4\.0\b", r"\b[dD]3\b", r"\bOrder 831\b",
     r"\b3\.11\b",                                  # Python version in rerun instructions
+    r"\b\d{1,2}:\d{2} UTC\b",                      # the time of day the daily job runs
+    r"\b5% to 95% range\b",                        # the name of the model's range
+    r"\b[SNZ]P-\d{2}\b",                           # CAISO's three trading hubs
 ]
 NUMBER = re.compile(r"-?\$?\d[\d,]*(?:\.\d+)?%?")
 BANNED = [("\u2014", "em dash"), ("\u2013", "en dash"), ("beats the market", "claim"), ("beat the market", "claim"),
@@ -191,7 +195,7 @@ def environment(res: Results, src: Path) -> Environment:
                       autoescape=True, trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
     env.globals.update(r=lambda key: number_span(res, key), note=lambda key: note_span(res, key),
                        of=lambda key, total: count_span(res, key, total),
-                       has=lambda key: key in res.entries, site=SITE,
+                       has=lambda key: key in res.entries, site=SITE, sources=facts.SOURCES, terms_read=facts.TERMS_READ,
                        keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
                        ordered=lambda prefix, first: ordered_keys(res, prefix, first))
     return env
@@ -200,6 +204,14 @@ def environment(res: Results, src: Path) -> Environment:
 def render_markdown(path: Path) -> Markup:
     import markdown
     return Markup(markdown.markdown(path.read_text(encoding="utf-8"), extensions=["tables", "md_in_html", "sane_lists"]))
+
+
+def split_title(html: Markup) -> tuple[str, Markup]:
+    """A rendered document's first heading as plain text, and the document without it."""
+    found = re.match(r"\s*<h1>(.*?)</h1>\s*", str(html), flags=re.S)
+    if not found:
+        raise SiteError("the document has no title")
+    return re.sub(r"<[^>]+>", "", found.group(1)), Markup(str(html)[found.end():])
 
 
 def tree_version(*folders: Path) -> str:
@@ -217,13 +229,22 @@ def tidy(html: str) -> str:
     return re.sub(r"(?<=[ap]\.m\.</span>)\.(?=\s|<)", "", html)
 
 
+def live_context(src: Path | None = None) -> dict:
+    """What the daily job last wrote for the "Yesterday" page: which markets updated and for which day."""
+    path = Path(src or config.SITE_SRC) / "data" / "live" / "yesterday.json"
+    if not path.exists():
+        return {"updated_utc": None, "markets": [], "not_updated": []}
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def default_context() -> dict:
-    return {"primer": render_markdown(config.ROOT / "docs" / "primer.md")}
+    title, body = split_title(render_markdown(config.ROOT / "docs" / "primer.md"))
+    return {"primer": body, "primer_title": title, "live": live_context()}
 
 
 def build(res: Results | None = None, src: Path | None = None, out: Path | None = None,
           pages: list[tuple[str, str]] | None = None, context: dict | None = None, log=print) -> list[str]:
-    res = res or Results.load()
+    res = res or load_all()
     src, out = Path(src or config.SITE_SRC), Path(out or config.SITE_OUT)
     if pages is None and context is None:
         context = default_context()
@@ -232,7 +253,7 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
     version = tree_version(src / "assets", src / "data")
     rendered, problems = {}, []
     for name, title in pages:
-        html = tidy(env.get_template(name).render(title=title, page=name, pages=pages, v=version, **(context or {})))
+        html = tidy(env.get_template(name).render(title=title, page=name, pages=pages, nav=NAV, v=version, **(context or {})))
         rendered[name] = html
         for p in check_html(html, res) + style_problems(html):
             problems.append(f"{name}: {p}")

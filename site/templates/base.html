@@ -4,17 +4,48 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} | {{ site.name }}</title>
-<meta name="description" content="{% block description %}An atlas of U.S. wholesale electricity prices: where and why prices spike, and how well the day-ahead market predicts real-time prices.{% endblock %}">
+<meta name="description" content="{% block description %}A study of U.S. wholesale electricity prices from public data: where and why prices spike, how well the day-ahead market predicts real-time prices, and whether a forecasting model can do better.{% endblock %}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{{ site.name }}">
+<meta property="og:title" content="{{ title }} | {{ site.name }}">
+<meta property="og:description" content="{{ self.description() }}">
+<meta property="og:url" content="{{ site.url }}{{ page }}">
+<meta property="og:image" content="{{ site.url }}assets/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{{ site.preview_alt }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ title }} | {{ site.name }}">
+<meta name="twitter:description" content="{{ self.description() }}">
+<meta name="twitter:image" content="{{ site.url }}assets/preview.png">
+<link rel="icon" href="assets/favicon.png" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="assets/site.css?v={{ v }}">
+<script>document.documentElement.className = "js";</script>
 </head>
 <body{% if case is defined %} data-case="{{ case }}"{% endif %}>
 <header class="masthead">
   <div class="shell">
     <a class="wordmark" href="index.html">{{ site.name }}</a>
-    <nav aria-label="Pages">
-      {% for name, label in pages %}
-      <a href="{{ name }}"{% if name == page %} aria-current="page"{% endif %}>{{ label }}</a>
-      {% endfor %}
+    <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav id="site-nav" aria-label="Pages">
+      <ul>
+        {% for first, second in nav %}
+        {% if second is string %}
+        <li><a href="{{ first }}"{% if first == page %} aria-current="page"{% endif %}>{{ second }}</a></li>
+        {% else %}
+        <li class="group{% if page in second|map(attribute=0)|list %} current{% endif %}">
+          <button type="button" aria-expanded="false">{{ first }}</button>
+          <ul>
+            {% for name, label in second %}
+            <li><a href="{{ name }}"{% if name == page %} aria-current="page"{% endif %}>{{ label }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        {% endif %}
+        {% endfor %}
+      </ul>
     </nav>
   </div>
 </header>
@@ -23,12 +54,13 @@
 </main>
 <footer>
   <div class="shell">
-    <p>Prices and load are public files from NYISO, ERCOT and SPP, and from the U.S. Energy Information Administration's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. Temperatures are ERA5 reanalysis from Open-Meteo. Every number on this site is listed in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> with the code that produced it.</p>
+    <p>Prices and load are public files from NYISO, ERCOT, SPP and CAISO, and from the U.S. Energy Information Administration's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. PJM, MISO and ISO-NE data ends June 22, 2025. Temperatures are from Open-Meteo. Every number on this site is listed in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> with the code that produced it.</p>
     <p>Built by {{ site.author }}. The code, the plan and the tests are in the <a href="{{ site.repo }}">GitHub repository</a>. Nothing here is trading or investment advice.</p>
   </div>
 </footer>
 <div class="tip" id="tip" role="status" aria-live="polite"></div>
 <script>window.PPF_BUILD = "{{ v }}";</script>
+<script src="assets/site.js?v={{ v }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

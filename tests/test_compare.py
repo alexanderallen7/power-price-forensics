@@ -352,3 +352,29 @@ def test_site_file_keeps_market_measures_unrounded_so_pages_round_like_the_regis
             assert row[measure] == pytest.approx(res.value(f"markets.q6.{row['market']}.{measure}"), abs=1e-9)
     for row in data["market_season"]:
         assert row["spike_rate"] == pytest.approx(res.value(f"markets.q6.{row['market']}.{row['season']}.spike_rate"), abs=1e-9)
+
+
+# Hours a copy repeats: every location's real-time price equal, to the cent, to its own price the hour before.
+
+def _two_zones(a: list[float], b: list[float]) -> pd.DataFrame:
+    return pd.concat([hourly("A", a), hourly("B", b)], ignore_index=True)
+
+
+def test_an_hour_is_a_repeat_only_when_every_location_repeats_its_own_price():
+    table = _two_zones([10.0, 11.0, 11.0, 12.0, 13.0, 13.0], [20.0, 21.0, 21.0, 22.0, 23.0, 24.0])
+    found = compare.repeated_hours(table)
+    assert list(found["ts_utc"]) == [table["ts_utc"].min() + pd.Timedelta(hours=2)]      # the last pair repeats in zone A only
+    assert list(found["locations"]) == [2]
+
+
+def test_a_repeat_does_not_bridge_a_missing_hour_or_a_missing_price():
+    table = _two_zones([10.0, 10.0, 12.0, 12.0], [20.0, 20.0, 22.0, 22.0])
+    gapped = table[table["ts_utc"] != table["ts_utc"].min() + pd.Timedelta(hours=2)]     # hour 2 has no row, so hour 3 has no hour before
+    assert len(compare.repeated_hours(gapped)) == 1
+    holed = table.copy()
+    holed.loc[(holed["zone"] == "B") & (holed["ts_utc"] == holed["ts_utc"].min() + pd.Timedelta(hours=1)), "rt"] = np.nan
+    assert list(compare.repeated_hours(holed)["ts_utc"]) == [table["ts_utc"].min() + pd.Timedelta(hours=3)]
+
+
+def test_a_table_with_no_repeats_gives_an_empty_frame():
+    assert len(compare.repeated_hours(_two_zones([1.0, 2.0, 3.0], [4.0, 5.0, 6.0]))) == 0

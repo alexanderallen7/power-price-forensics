@@ -1,88 +1,94 @@
 # Where this stands
 
-Phase 1 (the New York study), Phase 2 (seven markets and two storm case studies) and Phase 3 (the forecasting model and the paper trading test) were finished on 2026-12-21. Phase 4, the daily update, has not been started. Nothing has been pushed.
+The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made the study current, read every source's terms of use, added a second trading run and an exploratory model, and reworked the site for a first-time reader. Nothing has been pushed, so neither workflow has ever run on GitHub. "Push checklist" below is the list for that.
 
-## What Phase 1 delivered
+## What changed on 2026-12-22
 
-- `docs/plan.md`: every question, threshold and trading rule, written before any analysis code.
-- Ingest for NYISO prices, load, load forecast and fuel mix plus Open-Meteo temperature, December 2020 to December 2025. Raw files are cached with checksums under `data/`, which is not committed.
-- The study, Q1 to Q5. `RESULTS.md` lists every number it produced.
-- The site: home, spike explorer, New York study, primer and methods. `python -m ppf site` builds it into `_site/` and refuses to build if a page shows a number that is not in the registry.
-- `README.md`, written from `docs/README.template.md` under the same number check.
-- Seven static figures in `docs/figures/`.
-- `.github/workflows/ci.yml`: tests, the site build, the README check, and a Pages deploy from `main`.
+**Data terms.** Each source's terms were read and are listed in the methods page's source table and the README. Three operators' own files are not used:
 
-`python -m ppf phase1` reruns all of it from the stored data.
+- PJM: its terms bar non-members from redistributing its data, and no key was requested.
+- MISO: its terms bar reproducing its site's content, making derivative works and reading the site by script.
+- ISO-NE: its terms grant no permission to reuse its content.
 
-## What Phase 2 delivered
+The request was for six markets. It became four because of MISO and ISO-NE. Both left the daily job and the live store, and their test fixtures were deleted. All three markets keep their place in the seven-market window through June 22, 2025, from EIA's public copy, and every page carries "PJM, MISO and ISO-NE data ends June 22, 2025."
 
-- Sources confirmed before anything was built on them, and the plan's source table rewritten. gridstatus and EIA-930 were dropped. Prices now come from ERCOT's yearly settlement point price files, EIA's Wholesale Electricity Market Portal (PJM, MISO, SPP, CAISO, ISO-NE) and SPP's repriced-interval files. None of them needs a key.
-- Ingest for those sources into the same Parquet layout NYISO uses, plus ERCOT's hourly load archive and Open-Meteo temperature for the storm cities.
-- Q6, the comparison: 79 hubs and zones, January 1, 2021 to June 22, 2025, one hourly spike rule, every market number also computed on the days all seven markets cover. Two second-source checks (EIA's copy against NYISO's and ERCOT's own files) and a data quality log.
-- Q7, the case studies: Uri in ERCOT and Elliott in PJM and NYISO, at the finest resolution each source has.
-- Site pages: "Seven markets", "Winter Storm Uri" and "Winter Storm Elliott", the last two with an hour-by-hour replay. The home page map now covers all seven markets, and the New York zone map moved to the New York page. The methods page covers both phases.
-- Three more figures and `docs/figures/uri_replay.gif`.
-- The README reports both phases.
+**Two windows.** The main window is NYISO, ERCOT, SPP and CAISO from January 1, 2021 to November 30, 2026. The seven-market window through June 22, 2025 is kept as the second table and was not recomputed. Registry keys for the main window start with `main.`. Every page, the home page cards and the README name the window a number comes from.
 
-`python -m ppf phase2` reruns Phase 2 from the stored data. `python -m ppf all` downloads anything missing first and runs both phases.
+**Q6 and Q9 rerun on the main window.** Texas spikes most (16.2 hours per 1,000) and California least (5.6). Only California's average day-ahead gap holds up ($3.89). The preregistered model raised the error in all four markets, by 6.9% to 48.5%, and met its rule in none. NYISO's and ERCOT's forecasts for 2022 to 2025 came out identical in both windows (1,227,240 of 1,227,240), and rerunning the seven-market scoring on the new code changed none of its 622 numbers.
 
-## What Phase 3 delivered
+**Gaps closed.** SPP's and CAISO's own archives filled 12,735 location-hours that EIA's copy lacks. SPP has no day left short.
 
-- `docs/plan.md`: the seven bidding deadlines rechecked and every open detail of Q8 to Q10 fixed before a model was fit.
-- `src/ppf/features.py`: model inputs that each carry the time they became public, with a check that refuses anything public at or after a market's deadline.
-- `src/ppf/model.py`: walk-forward LightGBM models, refit every three months. A prices model for all seven markets and a fuller one for New York. `python -m ppf model` stores forecasts under `data/derived/` and skips any market whose stored forecasts are current.
-- `src/ppf/scores.py` and `src/ppf/benchmark.py`: Q9. The model did not pass its test in any market. Its error was higher than the day-ahead price's in all seven, by more than chance in six.
-- `src/ppf/backtest.py`: Q10. The planned rule lost its whole bankroll in August 2023 and finished below 995 of 1,000 shuffled runs. A flat-size run, added after that result, also lost.
-- Site pages "Forecast model" and "Trading test", two more figures, and the README, home page, methods page and primer updated.
-- Checks made on the result: three days of the trading run recomputed by hand, and a test that day-ahead and real-time prices share a clock in every market.
+**A second trading run**, labeled as added after the result: 1% of the current bankroll at risk per day, exposure capped at the bankroll, stop at zero. It finished up $83,852. One day made $67,913 of that, and the average day cannot be told apart from zero. A stricter shuffle that keeps a market's locations together was added with it. The trading page, the home page card and the README now lead with the finding that trading on the forecast lost money. No number of the planned run changed.
 
-`python -m ppf phase3` reruns Phase 3 from the stored data. The first run fits every model and takes more than an hour on a 20-thread desktop. PJM is the longest at roughly 40 minutes.
+**An exploratory model** with demand, the operators' demand forecasts (both from EIA-930) and forecast temperature (Open-Meteo), in all seven markets, with the same deadline rule. It lost to the day-ahead price in all seven and did worse than the preregistered model in five. Registry keys start with `explore.`.
 
-The plan's amendment log has fifteen entries. Four were made after seeing results: the load forecast error baseline in Phase 1, two descriptive spread numbers in Phase 2, and in Phase 3 the model's three descriptive checks and the flat-size trading run. One changes only how numbers are printed.
+**The site.** An "In short" box under every title, "Details" toggles around the method sections, a "How it's built" section on the home page, grouped navigation with a menu button under 700 px, Open Graph and Twitter tags with a 1200 by 630 preview image, and a favicon. The README opens with one sentence, three findings and the site link.
 
-## Open items from Phase 2
+**The live store** was rebuilt for four markets. The tally now starts on December 1, 2026 in all four. The cut-off check caught a real problem on the way: the first rebuild kept forecasts for December 1 to 21 that the old six-market store had made from its own prices and model fits. A rebuild now makes every forecast again, and all 3,480 checked forecasts match.
 
-1. **PJM needs a free account to go past June 22, 2025.** EIA stopped updating its copy of every market's files on 2025-06-24. PJM's own Data Miner API answers 401 without a key. The key is free and needs a sign-up at PJM's API portal (`apiportal.pjm.com`). Until it exists the comparison window ends on June 22, 2025 for all seven markets, because the window runs to the last day every market has both prices. With the key in `.env` as `PJM_API_KEY`, the next step is a small PJM ingest module and a rerun.
-2. **July to December 2025 is not loaded for MISO, SPP, CAISO and ISO-NE either.** Each operator publishes its own files without a key, and none of that ingest is written. It only pays off once PJM is extended too, since the window is the shortest market.
-3. **EIA's files have gaps**, between 3.3% and 6.2% of location-hours, with the longest run in the summer of 2023. Nothing is filled. Pulling those days from each operator's own archive would close them.
-4. **Five markets use first-published prices.** Only SPP's corrections are applied. The two second-source checks put a size on what that misses for NYISO and ERCOT.
-5. **Phase 4's daily update has to use each operator's own files**, since EIA's portal is frozen. That is the same work as items 1 and 2.
+**The plan's amendment log** has 30 entries, 18 made after seeing a result and 12 before. Section 9 of `docs/plan.md` defines everything added in this round.
 
-## Before the first push
+`python -m ppf phase5` reruns this round from the stored data: the exploratory inputs, the main window, the model fits and the scoring, then every output. `python -m ppf livebuild` and `python -m ppf livecheck` rebuild and check the live store.
 
-- The links in `src/ppf/sitebuild.py` (`SITE["repo"]` and `SITE["url"]`) assume the repository is `github.com/alexanderallen7/power-price-forensics`. If the name differs, change them there and run `python -m ppf site` and `python -m ppf readme`.
-- In the repository settings, Pages needs its source set to "GitHub Actions". Until then the deploy job fails and the "Live site" link in the README leads nowhere.
-- The CI workflow has never run. It was written and checked by hand, and the same commands pass locally.
-- `site/data/` is committed and is about 29 MB, most of it the spike explorer's per-day files.
+## Push checklist
 
-## Open items from Phase 3
+1. **The history was rewritten on 2026-12-22, so it is safe to push.** The first 59 commits are unchanged. The 43 after them were combined into one. Some of those held files copied from MISO's and ISO-NE's own sites, and numbers computed from those files sat in the registry, RESULTS.md, the README and the pages of many more, so they could not be taken out one commit at a time. No commit in the repository holds them now. A backup of the old history is kept outside the repository, and it must not be pushed.
+2. Create the repository. `SITE["repo"]` and `SITE["url"]` in `src/ppf/sitebuild.py` assume `github.com/alexanderallen7/power-price-forensics`. If the name differs, change them and run `python -m ppf site` and `python -m ppf readme`. The link preview image is an absolute address on the Pages site, so previews only work once Pages is live.
+3. In the repository settings, set Pages to deploy from "GitHub Actions". Until then both deploy jobs fail.
+4. Push and watch the CI run. Both workflows were checked by hand and every command they call passes locally.
+5. Run "Daily refresh" once by hand from the Actions tab before trusting the schedule. Not tested on a GitHub runner: whether each operator's site answers requests from GitHub's addresses, how long four markets' model fits take there (the job allows two hours), and the step that keeps fitted models between runs.
+6. Paste the live address into a link preview checker and open the site on a real phone. Both were only checked locally.
+7. GitHub turns off scheduled workflows in a public repository after 60 days with no activity. The job commits every day, which should count. If the page stops updating, look in the Actions tab first.
 
-1. **The planned sizing rule is the weak part of Q10.** The caps allow up to 8,400 megawatt-hours a day against a $100,000 bankroll, so both the real run and most shuffled runs went broke. The result is reported as planned. A second preregistered test with caps tied to the bankroll would need new data to mean anything, since every setting would now be chosen after seeing 2022 to 2025.
-2. **Six markets' models see only prices and the calendar.** Load, load forecasts and weather for the other six markets are not in the store. Adding them is the most direct way to give the model a fair second try, and it would be a new test on the same period, so it should be logged as exploratory.
-3. **The model's test period ends June 22, 2025 for the five EIA markets**, for the same reason the comparison does.
-4. **CAISO's evening hours are the one place the forecast tracked the gap.** That was seen after the results and is written up as unconfirmed.
+## Still open
 
-## Phase 4: where to start
+1. **Four markets update, not six.** Adding MISO or ISO-NE needs written permission from the operator. Adding PJM needs a member account or its permission.
+2. **NYISO's terms say nothing about reusing its price data.** The plan's rule is to use an operator's files where its terms allow republication or do not restrict it. NYISO falls under the second half. That is a judgment, and it is written that way on the methods page.
+3. **MISO's repeated hours stay.** EIA's copy of MISO repeats the hour before at every hub in 27 hours on 25 days (216 location-hours, 0.07% of MISO's real-time data). Correcting them would take MISO's own archive, which its terms do not allow.
+4. **Gaps in EIA's copy stay for PJM, MISO and ISO-NE**, for the same reason.
+5. **CAISO is still short in 2021 to 2023.** Its archive only answers for about the last three years. 48 day-ahead days and 126 real-time days are missing at least one hour.
+6. **The added months are not untouched data.** The daily tally had already scored the same model on most of the days from June 23, 2025 on before the main window was run.
+7. **The second trading run's profit is not evidence of an edge.** It is one of three sizing rules tried on the same signals, chosen after the first failed, and the other two lost.
+8. **MISO is where the exploratory model helped** (18.8% lower error than the preregistered model, p = 0.007). That is one of seven comparisons, made after results, on a market whose data ends in June 2025. It would need new data to count.
+9. **Most of the tally's forecasts were made in one pass on 2026-12-22.** Only a forecast committed on its own morning can be verified from the repository's history. The Yesterday page counts the two kinds apart, and that column grows by one a day once the job runs.
+10. **ERCOT's real-time prices have no second source in the daily job.** A settled day-ahead day whose daily page has no table is read from ERCOT's yearly file. Real-time has no such fallback.
+11. **Three sets of real-time differences in the overlap check were not traced.** CAISO: 20 location-hours on June 3 and June 11 to 13, 2025, by as much as $43.70. ERCOT: 13 on December 4, 2025, by as much as $1.87. SPP: 2 on June 10, 2025.
+12. **A correction an operator posts after the job has fetched a day is not picked up.**
+13. **A file layout change stops one market.** The parsers refuse a file whose columns they do not know. The market keeps its last day and the run's log names the file. The fix is a new fixture in `tests/fixtures/daily/` and a parser change.
+14. **Page length.** With the toggles closed, the main pages run 600 to 850 words of text and captions. That is closer to three minutes than two at an ordinary reading pace.
+15. **CAISO's evening hours** are the one place the first model's forecast tracked the gap. That was seen after the results and is written up as unconfirmed.
 
-1. Read `docs/plan.md` for what the daily update has to produce and the "Yesterday on the grid" page.
-2. Confirm a daily source for each market before building on it. EIA's portal is frozen, so the update has to read each operator's own files. NYISO's daily CSVs are already handled by the Phase 1 ingest. PJM needs the free key described under Phase 2's open items. The other five are not checked yet.
-3. Write `.github/workflows/daily-refresh.yml`: fetch yesterday, rebuild the tables that changed, rerun the number check, build the site and deploy. Any key goes in a GitHub Actions secret and is read from the environment.
-4. Decide whether the daily run refits models. Refitting is too slow for a daily job. Scoring yesterday's stored forecast against yesterday's prices is cheap.
-5. `data/` is not committed, so the workflow needs the history it reads from somewhere. `site/data/` is committed and small. Work out what the daily job needs before choosing between a cache, a release asset and a slimmer history file.
+## What each phase delivered
+
+- **Phase 1.** `docs/plan.md`, the NYISO ingest, the New York study (Q1 to Q5), the site's first pages, the README and the number check that guards both. `python -m ppf phase1`.
+- **Phase 2.** Six more markets from ERCOT's files and EIA's copy, the seven-market comparison (Q6), and the Uri and Elliott case studies (Q7) with replay pages. `python -m ppf phase2`.
+- **Phase 3.** Model inputs that carry the time they became public, walk-forward LightGBM models, the scoring (Q9) and the paper trading test (Q10). `python -m ppf phase3`. The first run fits every model and takes more than an hour on a 20-thread desktop.
+- **Phase 4.** The daily job, the committed live store in `live/`, the Yesterday page and `.github/workflows/daily-refresh.yml`, which runs `python -m ppf refresh` at 15:30 UTC. `python -m ppf phase4`.
+- **Phase 5.** Everything under "What changed on 2026-12-22". `python -m ppf phase5`.
+
+`python -m ppf all` runs the study end to end and downloads anything missing first.
 
 ## Things worth knowing
 
 - LightGBM is pinned to 4.6.0. Version 4.7.0 crashes with an access violation on this Windows machine.
-- `python -m ppf benchmark` takes about a minute and `python -m ppf backtest` about two, most of it the 2,000 shuffled runs.
+- `PPF_THREADS` sets how many threads a model fit uses.
+- `python -m ppf score` takes about a minute and a half, `python -m ppf backtest` a few minutes, most of it the shuffled runs. `python -m ppf livebuild` took about three minutes with the downloads cached, and `python -m ppf livecheck` about five.
+- `live/` is 17 MB and `site/data/` is 29 MB. Both are committed. Every daily run adds or rewrites a few small files per market and makes one commit.
+- `screenshots/` is not committed. It holds the last set of page pictures at desktop and phone width.
+- Chrome will not open a headless window narrower than about 500 px, so a phone-width picture has to be taken through a 390 px frame.
 - NYISO's load forecast file dated day D is posted on the morning of D-1, after the 5 a.m. day-ahead deadline. The model has to use the file dated D-1 to stay clear of look-ahead.
+- Open-Meteo's archive of past temperature forecasts starts on March 25, 2021, so the exploratory model has no temperature forecast before then.
 - EIA's bulk CSV server refuses requests that carry a browser-style user agent, so that source is fetched with none.
 - EIA's ERCOT load file has no rows for February 10 through 18, 2021. Uri load comes from ERCOT's own archive.
 - EIA's copy of SPP shows 5-minute prices near $53,000 in February 2021 that SPP later repriced to about $4,300. The repriced values are applied on top of EIA's, latest revision first.
 - MISO runs on Eastern Standard Time all year. Its operating day and local hour follow that clock.
 - ERCOT and SPP hours are the plain mean of their settlement intervals. CAISO uses the 5-minute market, not the 15-minute one.
+- SPP posts its real-time day file about five days late, so the job reads yesterday's 288 five-minute files.
+- NYISO keeps a daily price file for about ten days. Older days come out of its monthly zip, and a day that zip lacks is built from the 5-minute zip. New York's real-time prices for 19 days of July 2026 were built that way.
 - Registered text rounds exact halves away from zero so a page table and RESULTS.md never disagree in the last digit. The site's market tables are formatted in the browser from full-precision JSON for the same reason.
+- `live.*` numbers change every day, so they stay out of the README. CI checks that the committed README matches its template.
+- A kept model is named by its settings and not by the prices it was fit on. `livebuild.build` removes a market's kept models and its stored forecasts before it forecasts, so a rebuilt store never reuses either.
 - The site maps draw zones and hubs as points. No clean public file of NYISO zone boundaries was found, and a hub has no single address.
 - The explorer shows 5-minute detail for zone-days that had a spike, about a third of them, and hourly detail for the rest. That keeps `site/data/` small.
 - Load forecast error is measured against the usual gap between NYISO's published actual load and its forecast. The reason for that gap could not be confirmed from NYISO documents.
-- The pages were checked in a desktop browser and at phone width in an emulated viewport. They have not been opened on a real phone.
 - Figures use a font that ships with matplotlib so they come out the same on every machine. The GIF uses one fixed palette for every frame.

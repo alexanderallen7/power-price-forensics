@@ -19,7 +19,8 @@ def book_of(rows: list[dict]) -> pd.DataFrame:
         hour = r.get("hour", 0)
         out.append({"market": r.get("market", "pjm"), "zone": r.get("zone", "A"), "local_date": day,
                     "local_hour": hour, "ts_utc": (day + pd.Timedelta(hours=hour)).tz_localize("UTC"),
-                    "prem": r.get("prem", 0.0), "signal": r.get("signal", 0.0), "sd": r.get("sd", 10.0)})
+                    "prem": r.get("prem", 0.0), "signal": r.get("signal", 0.0), "sd": r.get("sd", 10.0),
+                    "da": r.get("da", 40.0)})
     return pd.DataFrame(out)
 
 
@@ -511,3 +512,214 @@ def test_register_names_the_market_behind_the_fall(tmp_path):
     assert res.text("trading.total.fall_prem") == "-$9,000.00"
     assert res.value("trading.total.fall_market_profit") < 0
     assert 0 <= res.value("trading.shuffle.lost_all") <= 1
+
+
+# --- the second run: a fixed share of the bankroll at risk each day (docs/plan.md, section 9) ---
+
+RUN2 = backtest.RUN2
+
+
+def run2(rows, rules=RUN2):
+    return run(rows, rules)
+
+
+def test_the_second_runs_rules_are_the_ones_in_the_plan():
+    assert (RUN2.risk_share, RUN2.exposure_cap) == (0.01, 1.0)
+    assert (RUN2.cost, RUN2.min_edge, RUN2.bankroll, RUN2.lag_days) == (RULES.cost, RULES.min_edge, RULES.bankroll, RULES.lag_days)
+    assert (RUN2.sd_floor, RUN2.var_days, RUN2.var_min_days) == (RULES.sd_floor, RULES.var_days, RULES.var_min_days)
+    assert RULES.risk_share is None and RULES.exposure_cap is None        # the planned run is untouched
+
+
+def test_one_trade_puts_one_percent_of_the_bankroll_at_risk():
+    # 1% of 100,000 is 1,000 of risk; at a standard deviation of $10 that is 100 MWh
+    _, res = run2([{"signal": 8.0, "prem": 6.0, "sd": 10.0}])
+    assert res.mwh[0, 0] == pytest.approx(100.0)
+    assert res.profit_rows[0, 0] == pytest.approx(100.0 * (6.0 - 1.0))
+
+
+def test_a_days_risk_is_split_in_proportion_to_edge_over_variance():
+    rows = [{"hour": 0, "signal": 5.0, "sd": 10.0},          # edge 4, variance 100: weight 0.04
+            {"hour": 1, "signal": -9.0, "sd": 20.0},         # edge 8, variance 400: weight 0.02
+            {"hour": 2, "signal": 2.5, "sd": 10.0}]          # under the entry rule: no trade
+    _, res = run2(rows)
+    size = res.mwh[0]
+    assert size[2] == 0.0
+    assert size[0] / size[1] == pytest.approx(2.0)
+    assert size[0] * 10.0 + size[1] * 20.0 == pytest.approx(1000.0)
+
+
+def test_the_days_risk_is_shared_across_markets():
+    rows = [{"market": "pjm", "signal": 5.0, "sd": 10.0}, {"market": "ercot", "signal": 5.0, "sd": 10.0}]
+    _, res = run2(rows)
+    assert res.mwh[0].tolist() == pytest.approx([50.0, 50.0])
+
+
+def test_the_day_ahead_value_traded_cannot_exceed_the_bankroll():
+    # 1,000 of risk at a $5 standard deviation is 200 MWh; at $800 a MWh that is $160,000 of energy
+    _, res = run2([{"signal": 8.0, "sd": 5.0, "da": 800.0}])
+    assert res.mwh[0, 0] == pytest.approx(100_000.0 / 800.0)
+    _, res = run2([{"signal": 8.0, "sd": 5.0, "da": -800.0}])           # a negative price counts by its size
+    assert res.mwh[0, 0] == pytest.approx(100_000.0 / 800.0)
+
+
+def test_the_second_run_sizes_from_the_bankroll_two_days_back():
+    rows = [{"day": "2022-01-01", "signal": 8.0, "prem": 51.0, "sd": 10.0},      # 100 MWh x $50 = +5,000
+            {"day": "2022-01-02", "signal": 8.0, "prem": 1.0, "sd": 10.0},       # day 1 is not banked yet
+            {"day": "2022-01-03", "signal": 8.0, "prem": 1.0, "sd": 10.0}]       # sized on 105,000
+    _, res = run2(rows)
+    assert res.mwh[0].tolist() == pytest.approx([100.0, 100.0, 105.0])
+
+
+def test_the_second_run_stops_for_good_at_zero():
+    rows = [{"day": "2022-01-01", "signal": 8.0, "prem": -1999.0, "sd": 10.0},   # 100 MWh x -2,000 = -200,000
+            {"day": "2022-01-02", "signal": 8.0, "prem": 50.0, "sd": 10.0},      # the loss is not known yet
+            {"day": "2022-01-03", "signal": 8.0, "prem": 50.0, "sd": 10.0},
+            {"day": "2022-01-04", "signal": 8.0, "prem": 50.0, "sd": 10.0}]
+    _, res = run2(rows)
+    assert res.mwh[0].tolist() == pytest.approx([100.0, 100.0, 0.0, 0.0])
+    assert bool(res.stopped[0])
+
+
+def test_the_second_run_gives_each_shuffle_its_own_bankroll():
+    rng = np.random.default_rng(4)
+    rows = [{"day": str(pd.Timestamp("2022-01-01") + pd.Timedelta(days=d))[:10], "hour": h, "zone": z,
+             "signal": float(rng.normal(0, 6)), "prem": float(rng.normal(0, 12)), "sd": 12.0}
+            for d in range(12) for h in range(3) for z in "AB"]
+    book = backtest.Book(book_of(rows))
+    perm = book.permutations(3, np.random.default_rng(1))
+    together = backtest.simulate(book, RUN2, perm)
+    for i in range(3):
+        alone = backtest.simulate(book, RUN2, perm[i:i + 1])
+        np.testing.assert_allclose(together.daily[i], alone.daily[0])
+
+
+def test_study_reports_the_second_run_next_to_the_planned_one(study):
+    _, _, s = study
+    second, daily = s["second"], s["daily"]
+    alone = backtest.simulate(s["book"], RUN2)
+    assert second["rules"] == RUN2
+    assert second["total"]["profit"] == pytest.approx(alone.daily[0].sum())
+    assert second["total"]["profit"] != pytest.approx(s["total"]["profit"])
+    assert len(second["shuffle"]["profits"]) == 60
+    assert daily["run2_cum"].iloc[-1] == pytest.approx(second["total"]["profit"])
+    assert daily["run2_bankroll"].iloc[-1] == pytest.approx(RUN2.bankroll + second["total"]["profit"])
+    assert second["total"]["low_bankroll"] == pytest.approx(min(RUN2.bankroll, daily["run2_bankroll"].min()))
+    assert (daily["run2_lo"] <= daily["run2_hi"]).all()
+    assert second["by_market"]["profit"].sum() == pytest.approx(second["total"]["profit"])
+    assert second["total"]["max_day_risk_share"] == pytest.approx(RUN2.risk_share)
+    assert second["total"]["max_day_value_share"] <= RUN2.exposure_cap + 1e-9
+
+
+def test_register_writes_the_second_runs_numbers(study, tmp_path):
+    _, _, s = study
+    res = Results(tmp_path / "results.json")
+    backtest.register(res, s)
+    assert res.text("trading.run2.rules.risk_share") == "1%"
+    assert res.text("trading.run2.rules.exposure_cap") == "100%"
+    assert res.value("trading.run2.total.profit") == pytest.approx(s["second"]["total"]["profit"])
+    for key in ("total.trades", "total.mwh", "total.hit_rate", "total.profit_per_mwh", "total.sharpe", "total.drawdown",
+                "total.drawdown_pct", "total.return_pct", "total.end_bankroll", "total.low_bankroll", "total.low_day",
+                "total.stopped", "total.max_day_mwh", "total.days_capped", "total.days_traded", "total.peak",
+                "total.peak_day", "shuffle.percentile", "shuffle.beaten_by", "shuffle.p05", "shuffle.median",
+                "shuffle.p95", "shuffle.profitable", "shuffle.lost_all", "shuffle.stopped", "pjm.profit",
+                "ercot.profit_per_mwh", "pjm.shuffle_percentile", "summary.markets_positive"):
+        assert f"trading.run2.{key}" in res.entries, key
+
+
+# --- a shuffle that keeps a market's locations together (added after the second run's result) -----
+
+def two_location_book(days=40, markets_=("pjm",)):
+    rows = []
+    for market in markets_:
+        for d in range(days):
+            day = str((pd.Timestamp("2022-01-01") + pd.Timedelta(days=d)).date())
+            for zone in ("A", "B"):
+                rows.append({"market": market, "zone": zone, "day": day, "signal": float(d + 1), "prem": 1.0})
+    return backtest.Book(book_of(rows))
+
+
+def test_the_market_shuffle_gives_every_location_in_a_market_the_same_donor_day():
+    book = two_location_book()
+    perm = book.permutations(5, np.random.default_rng(3), together=True)
+    moved = book.shuffled_signal(perm, 0, len(book.rows))
+    a, b = (book.rows["zone"] == "A").to_numpy(), (book.rows["zone"] == "B").to_numpy()
+    assert np.array_equal(moved[:, a], moved[:, b])                       # both locations got the same day's signal
+    assert not np.array_equal(moved[0, a], book.signal[a])                # and the days did move
+    assert sorted(moved[0, a]) == sorted(book.signal[a])                  # every day is used once
+
+
+def test_the_location_shuffle_does_not_keep_them_together():
+    book = two_location_book()
+    moved = book.shuffled_signal(book.permutations(1, np.random.default_rng(3)), 0, len(book.rows))
+    a, b = (book.rows["zone"] == "A").to_numpy(), (book.rows["zone"] == "B").to_numpy()
+    assert not np.array_equal(moved[:, a], moved[:, b])
+
+
+def test_the_market_shuffle_moves_each_market_on_its_own():
+    book = two_location_book(markets_=("pjm", "spp"))
+    moved = book.shuffled_signal(book.permutations(1, np.random.default_rng(5), together=True), 0, len(book.rows))
+    rows = book.rows
+    pjm = moved[0, ((rows["market"] == "pjm") & (rows["zone"] == "A")).to_numpy()]
+    spp = moved[0, ((rows["market"] == "spp") & (rows["zone"] == "A")).to_numpy()]
+    assert not np.array_equal(pjm, spp)
+
+
+def test_a_location_with_no_forecast_on_the_donor_day_sits_that_day_out():
+    rows = []
+    for d in range(30):
+        day = str((pd.Timestamp("2022-01-01") + pd.Timedelta(days=d)).date())
+        rows.append({"zone": "A", "day": day, "signal": 5.0, "prem": 1.0})
+        if d != 7:
+            rows.append({"zone": "B", "day": day, "signal": 5.0, "prem": 1.0})
+    book = backtest.Book(book_of(rows))
+    moved = book.shuffled_signal(book.permutations(20, np.random.default_rng(1), together=True), 0, len(book.rows))
+    b = (book.rows["zone"] == "B").to_numpy()
+    assert np.isnan(moved[:, b]).sum(axis=1).max() == 1                   # at most the one day whose donor is the missing one
+    assert np.isnan(moved[:, b]).any() and not np.isnan(moved[:, ~b]).any()
+
+
+def test_the_shuffle_test_can_be_run_with_markets_kept_together():
+    book = two_location_book(days=60)
+    one = backtest.shuffle_test(book, RULES, n=20, seed=3, together=True)
+    two = backtest.shuffle_test(book, RULES, n=20, seed=3, together=True)
+    assert np.array_equal(one["profits"], two["profits"]) and len(one["profits"]) == 20
+
+
+def test_study_runs_the_market_shuffle_for_all_three_runs(study):
+    _, _, s = study
+    for run in (s, s["flat"], s["second"]):
+        both = run["shuffle_market"]
+        assert len(both["profits"]) == 60 and 0.0 <= both["percentile"] <= 1.0
+        assert both["p05"] <= both["median"] <= both["p95"]
+    assert s["shuffle_market"]["profit"] == pytest.approx(s["total"]["profit"])
+
+
+def test_study_tests_the_second_runs_average_day_and_says_where_its_profit_sits(study):
+    _, _, s = study
+    second = s["second"]
+    daily = second["result"].daily[0]
+    assert second["test"]["mean"] == pytest.approx(daily.mean()) and 0.0 <= second["test"]["p"] <= 1.0
+    best = np.sort(daily)[::-1]
+    total = second["total"]
+    assert total["best_day_profit"] == pytest.approx(best[0])
+    assert total["best10_profit"] == pytest.approx(best[:10].sum())
+    assert total["worst10_profit"] == pytest.approx(best[-10:].sum())
+    assert total["without_best10"] == pytest.approx(daily.sum() - best[:10].sum())
+    assert s["daily"].loc[s["daily"]["local_date"] == total["best_day"], "profit"].size == 1
+    years = second["by_year"]
+    assert years["profit"].sum() == pytest.approx(daily.sum()) and list(years.columns)[:2] == ["year", "profit"]
+
+
+def test_register_writes_the_checks_added_after_the_second_run(study, tmp_path):
+    _, _, s = study
+    res = Results(tmp_path / "results.json")
+    backtest.register(res, s)
+    for key in ("shuffle_market.percentile", "shuffle_market.beaten_by", "shuffle_market.p05", "shuffle_market.median",
+                "shuffle_market.p95", "flat.shuffle_market.percentile", "flat.shuffle_market.p95",
+                "run2.shuffle_market.percentile", "run2.shuffle_market.beaten_by", "run2.shuffle_market.p05",
+                "run2.shuffle_market.median", "run2.shuffle_market.p95", "run2.shuffle_market.profitable",
+                "run2.test.mean", "run2.test.p", "run2.test.different", "run2.total.best_day", "run2.total.best_day_profit",
+                "run2.total.best10_profit", "run2.total.worst10_profit", "run2.total.without_best10"):
+        assert f"trading.{key}" in res.entries, key
+    year = int(s["second"]["by_year"]["year"].iloc[0])
+    assert res.value(f"trading.run2.year.{year}.profit") == pytest.approx(s["second"]["by_year"]["profit"].iloc[0])

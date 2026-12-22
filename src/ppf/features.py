@@ -49,6 +49,15 @@ FULL_FEATURES = [
     "load_d2_h", "load_d2_peak", "ny_load_d2_peak", "fc_vs_load",
     "temp_d2_h", "temp_d2_mean", "temp_d2_max", "temp_d2_min", "temp_am_mean", "temp_am_last",
 ]
+# The exploratory model's extra inputs (docs/plan.md, section 9): demand and the operator's demand
+# forecast from Form EIA-930, and a temperature forecast made 48 hours ahead.
+EXPLORE_FEATURES = [
+    "ld_d2_h", "ld_d2_peak", "ld_d2_mean", "ld_am_mean", "ld_7",
+    "ldfc_peak", "ldfc_mean", "ldfc_err_d2", "ldfc_err_peak_d2", "ldfc_err_7",
+    "tf_h", "tf_mean", "tf_max", "tf_min", "tf_chg", "tf_vs_30",
+]
+DEMAND_PUBLIC = 3600.0                          # EIA requires an hour's demand within 60 minutes of its end
+DEMAND_FORECAST_PUBLIC = (12, "America/New_York")   # a day's demand forecast counts as public at noon Eastern on that day
 KEYS = ["zone", "ts_utc", "local_date", "local_hour"]
 
 
@@ -333,6 +342,67 @@ def _full_features(grid: Grid, hourly: pd.DataFrame, extras: pd.DataFrame, forec
     return out
 
 
+def at_hour_of_max(f: F, by: F) -> F:
+    """Each day's value of `f` in the hour where `by` is highest."""
+    idx = np.argmax(np.where(np.isnan(by.v), -np.inf, by.v), axis=2)[..., None]
+    some = (~np.isnan(by.v)).any(axis=2)
+    value = np.where(some, np.take_along_axis(f.v, idx, axis=2)[..., 0], np.nan)
+    # which hour is picked depends on every hour of `by`, so the whole day's times count
+    return F(value, np.fmax(_fmax(by.p, 2), np.take_along_axis(f.p, idx, axis=2)[..., 0]))
+
+
+def _market_cube(grid: Grid, ts_utc, values, pub) -> F:
+    """A market-wide hourly series laid under every location."""
+    stamps = pd.DatetimeIndex(ts_utc)
+    zi, ti, hi, on = grid.place(np.repeat(grid.zones[0], len(stamps)), stamps)
+    one = grid.cube(np.asarray(values, dtype=float)[on], np.asarray(pub, dtype=float)[on], (zi[on], ti[on], hi[on]))
+    return F(np.broadcast_to(one.v[:1], grid.shape).copy(), np.broadcast_to(one.p[:1], grid.shape).copy())
+
+
+def _demand_forecast_public(market: str, ts_utc) -> np.ndarray:
+    """When the demand forecast for each hour counts as public: noon Eastern on the hour's
+    operating day."""
+    hour, tz = DEMAND_FORECAST_PUBLIC
+    local = pd.DatetimeIndex(ts_utc).tz_convert(markets.MARKETS[market].tz).tz_localize(None).normalize()
+    return seconds((local + pd.Timedelta(hours=hour)).tz_localize(tz).tz_convert("UTC"))
+
+
+def _explore_features(grid: Grid, more: dict) -> dict[str, F]:
+    demand, temps = more["demand"], more["temps"]
+    hour_end = seconds(demand["ts_utc"]) + 3600.0
+    load = _market_cube(grid, demand["ts_utc"], demand["demand_mw"], hour_end + DEMAND_PUBLIC)
+    fc = _market_cube(grid, demand["ts_utc"], demand["forecast_mw"], _demand_forecast_public(grid.market, demand["ts_utc"]))
+    tf = _market_cube(grid, temps["ts_utc"], temps["temp_f"], seconds(temps["public_utc"]))
+
+    load_mean = over_hours(load, "mean")
+    # the newest day's forecast that was public before the deadline: yesterday's where the deadline
+    # falls after noon Eastern, the day before that everywhere else
+    deadline = seconds(deadline_utc(grid.market, grid.days))[None, :]
+    yesterday = lag(over_hours(fc, "max"), 1)
+    back = 1 if bool(np.all(np.isnan(yesterday.p) | (yesterday.p < deadline))) else 2
+    ratio = combine(load, fc, np.divide)
+    ratio_mean = over_hours(ratio, "mean")
+    tf_mean = over_hours(tf, "mean")
+    return {
+        "ld_d2_h": lag(load, 2),
+        "ld_d2_peak": lag(over_hours(load, "max"), 2),
+        "ld_d2_mean": lag(load_mean, 2),
+        "ld_am_mean": lag(over_hours(load, "mean", grid.usable_morning(load)), 1),
+        "ld_7": lag(roll(load_mean, WEEK, WEEK_MIN), 2),
+        "ldfc_peak": lag(over_hours(fc, "max"), back),
+        "ldfc_mean": lag(over_hours(fc, "mean"), back),
+        "ldfc_err_d2": lag(ratio_mean, 2),
+        "ldfc_err_peak_d2": lag(at_hour_of_max(ratio, fc), 2),
+        "ldfc_err_7": lag(roll(ratio_mean, WEEK, WEEK_MIN), 2),
+        "tf_h": tf,
+        "tf_mean": tf_mean,
+        "tf_max": over_hours(tf, "max"),
+        "tf_min": over_hours(tf, "min"),
+        "tf_chg": combine(tf_mean, lag(tf_mean, 1), np.subtract),
+        "tf_vs_30": combine(tf_mean, lag(roll(tf_mean, MONTH, MONTH_MIN), 1), np.subtract),
+    }
+
+
 def _holidays(days: pd.DatetimeIndex) -> np.ndarray:
     listed = USFederalHolidayCalendar().holidays(start=days.min(), end=days.max())
     return days.isin(listed).astype(int)
@@ -356,11 +426,14 @@ def check_public(market: str, X: pd.DataFrame, P: pd.DataFrame) -> None:
 
 
 def build(market: str, hourly: pd.DataFrame, extras: pd.DataFrame | None = None,
-          forecasts: pd.DataFrame | None = None, check: bool = True) -> tuple[pd.DataFrame, pd.DataFrame]:
+          forecasts: pd.DataFrame | None = None, check: bool = True, more: dict | None = None
+          ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Features for every row of one market's hourly table, in the order given.
 
     Returns (X, P). X has the row keys and the features. P has, for each feature, the time in
     seconds since 1970 (UTC) when its newest input became public. Calendar columns have none.
+    `more` holds the exploratory model's inputs: "demand" (ts_utc, demand_mw, forecast_mw) and
+    "temps" (ts_utc, temp_f, public_utc).
     """
     hourly = hourly.reset_index(drop=True)
     grid = make_grid(market, hourly)
@@ -369,6 +442,9 @@ def build(market: str, hourly: pd.DataFrame, extras: pd.DataFrame | None = None,
     if extras is not None:
         feats.update(_full_features(grid, hourly, extras, forecasts))
         names += FULL_FEATURES
+    if more is not None:
+        feats.update(_explore_features(grid, more))
+        names += EXPLORE_FEATURES
 
     dates = pd.DatetimeIndex(hourly["local_date"])
     X = hourly[KEYS].copy()

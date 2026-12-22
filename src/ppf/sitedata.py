@@ -339,27 +339,25 @@ MARKET_COLUMNS = ["spike_rate", "ref_spike_rate", "rt_mean", "da_mean", "rt_sd",
                   "spread_mean", "spread_median", "spread_mean_abs", "hours", "locations"]
 
 
-def markets(out: Path, shapes: list[dict] | None = None, res=None) -> None:
+def markets_payload(tables_prefix: str, start: str, end: str, keys: list[str]) -> dict:
+    """What a comparison page draws, for the markets in `keys`, from the tables one comparison wrote."""
     from . import markets as mk
-    from .results import Results
 
-    res = res or Results.load()
-    t = lambda name: store.read_table(f"t_markets_{name}")  # noqa: E731
-    start, end = res.value("markets.q6.window_start"), res.value("markets.q6.window_end")
+    t = lambda name: store.read_table(f"{tables_prefix}_{name}")  # noqa: E731
+    chosen = [mk.MARKETS[k] for k in keys]
     loc = t("location").assign(year=0)
     loc_year = t("location_year").rename(columns={"local_year": "year"})
     cols = ["spike_rate", "rt_mean", "rt_sd", "spread_mean"]
     by_loc = pd.concat([loc, loc_year], ignore_index=True)[["market", "zone", "year"] + cols]
     by_loc = by_loc.rename(columns={"market": "m", "zone": "z"})
     market_year = t("year").rename(columns={"local_year": "year"})[["market", "year", "spike_rate", "rt_mean", "rt_sd", "spread_mean"]]
-    dump(out / "markets" / "markets.json", {
+    return {
         "window": {"start": start, "end": end},
         "years": sorted(int(y) for y in market_year["year"].unique()),
         "markets": [{"key": m.key, "name": m.name, "region": m.region, "clock": m.clock, "reference": m.reference,
-                     "reference_label": m.location(m.reference).label}
-                    for m in mk.MARKETS.values()],
+                     "reference_label": m.location(m.reference).label} for m in chosen],
         "locations": [{"m": m.key, "z": loc.key, "label": loc.label, "kind": loc.kind, "lat": loc.lat, "lon": loc.lon,
-                       "ref": loc.key == m.reference} for m in mk.MARKETS.values() for loc in m.locations],
+                       "ref": loc.key == m.reference} for m in chosen for loc in m.locations],
         # Not rounded here: the page rounds once, from the same value the registry formats.
         "loc_year": records(by_loc, FULL),
         "market": records(t("market")[["market"] + MARKET_COLUMNS], FULL),
@@ -368,9 +366,29 @@ def markets(out: Path, shapes: list[dict] | None = None, res=None) -> None:
         "market_season": records(t("season")[["market", "season", "spike_rate"]], FULL),
         "tests": records(t("tests"), FULL),
         "coverage": records(t("coverage"), FULL),
-        "quality": records(t("quality")),
-        "shapes": state_shapes(atlas()) if shapes is None else shapes,
-    })
+    }
+
+
+def markets(out: Path, shapes: list[dict] | None = None, res=None) -> None:
+    """The seven-market comparison, through the end of EIA's copy."""
+    from . import markets as mk
+    from .results import Results
+
+    res = res or Results.load()
+    payload = markets_payload("t_markets", res.value("markets.q6.window_start"), res.value("markets.q6.window_end"), mk.ORDER)
+    payload["quality"] = records(store.read_table("t_markets_quality"))
+    payload["shapes"] = state_shapes(atlas()) if shapes is None else shapes
+    dump(out / "markets" / "markets.json", payload)
+
+
+def markets_main(out: Path, res=None) -> None:
+    """The four-market comparison, through the last complete month of the operators' own files."""
+    from . import extend
+    from .results import Results
+
+    res = res or Results.load()
+    dump(out / "markets" / "main.json",
+         markets_payload("t_main", res.value("main.window.start"), res.value("main.window.end"), extend.MARKETS))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -445,7 +463,7 @@ def model_payload(tables: dict, order: list[str], names: dict[str, str]) -> dict
 def trading_payload(tables: dict, profit: float, bankroll: float) -> dict:
     daily = tables["daily"]
     per_market = {c[4:]: clean(daily[c]) for c in daily.columns if c.startswith("cum_")}
-    return {
+    payload = {
         "days": [str(d)[:10] for d in daily["local_date"]],
         "cum": clean(daily["cum"]),
         "trades": [int(v) for v in daily["trades"]],
@@ -464,21 +482,54 @@ def trading_payload(tables: dict, profit: float, bankroll: float) -> dict:
             "markets": records(tables["flat"], FULL),
         },
     }
+    if "run2" in tables:
+        payload["bankroll_path"] = clean(bankroll + daily["cum"])
+        payload["run2"] = {
+            "cum": clean(daily["run2_cum"]),
+            "bankroll": clean(daily["run2_bankroll"]),
+            "band": {k: clean(daily[f"run2_{k}"]) for k in ("lo", "mid", "hi")},
+            "shuffles": histogram(tables["shuffles"]["run2"]),
+            "markets": records(tables["run2"], FULL),
+        }
+        if "run2_market" in tables["shuffles"]:
+            payload["run2"]["shuffles_market"] = histogram(tables["shuffles"]["run2_market"])
+    return payload
+
+
+MODEL_TABLES = ("scores", "events", "reliability", "by_month", "by_hour", "verdicts")
+
+
+def explore_payload(versus: pd.DataFrame, order: list[str], names: dict[str, str]) -> list[dict]:
+    """One row per market: the headline and the exploratory model, each against the day-ahead price."""
+    rows = {r["market"]: r for r in records(versus, FULL)}
+    for key, row in rows.items():
+        row["name"] = names.get(key, key)
+    return [rows[k] for k in order if k in rows]
 
 
 def model(out: Path) -> None:
+    from . import extend
     from . import markets as mk
-
     from . import model as md
     from .results import fmt_usd
 
-    tables = {name: store.read_table(f"t_model_{name}") for name in ("scores", "events", "reliability", "by_month", "by_hour", "verdicts")}
-    payload = model_payload(tables, mk.ORDER, {m.key: m.name for m in mk.MARKETS.values()})
-    payload["event_names"] = [
+    names = {m.key: m.name for m in mk.MARKETS.values()}
+    event_names = [
         {"key": key, "label": "Real-time above day-ahead" if level == 0 else
          f"More than {fmt_usd(abs(level), 0)} {'above' if kind == 'above' else 'below'}"}
         for key, (kind, level) in md.EVENTS.items()]
-    dump(out / "model" / "model.json", payload)
+    for file, prefix, order in (("model.json", "t_model", mk.ORDER), ("main.json", "t_main_model", extend.MARKETS)):
+        if not (config.DERIVED / f"{prefix}_scores.parquet").exists():
+            continue
+        tables = {name: store.read_table(f"{prefix}_{name}") for name in MODEL_TABLES}
+        payload = model_payload(tables, order, names)
+        payload["event_names"] = event_names
+        dump(out / "model" / file, payload)
+    if (config.DERIVED / "t_explore_versus.parquet").exists():
+        scores = store.read_table("t_explore_scores")
+        versus = store.read_table("t_explore_versus").merge(
+            scores[["key", "dm_p"]].rename(columns={"key": "market", "dm_p": "dm_p_vs_da"}), on="market", how="left")
+        dump(out / "model" / "explore.json", {"markets": explore_payload(versus, mk.ORDER, names)})
 
 
 def trading(out: Path, res=None) -> None:
@@ -486,8 +537,15 @@ def trading(out: Path, res=None) -> None:
     from .results import Results
 
     res = res or Results.load()
-    tables = {name: store.read_table(f"t_trading_{name}") for name in ("daily", "markets", "years", "shuffles", "costs", "flat")}
+    names = ["daily", "markets", "years", "shuffles", "costs", "flat"]
+    if (config.DERIVED / "t_trading_run2.parquet").exists():
+        names.append("run2")
+    tables = {name: store.read_table(f"t_trading_{name}") for name in names}
     payload = trading_payload(tables, res.value("trading.total.profit"), res.value("trading.rules.bankroll"))
+    if "run2" in payload:
+        payload["run2"]["profit"] = res.value("trading.run2.total.profit")
+        payload["run2"]["p95"] = res.value("trading.run2.shuffle.p95")
+        payload["run2"]["p95_market"] = res.value("trading.run2.shuffle_market.p95")
     payload["names"] = {m.key: m.name for m in mk.MARKETS.values()}
     payload["p95"], payload["median"] = res.value("trading.shuffle.p95"), res.value("trading.shuffle.median")
     payload["flat"]["profit"], payload["flat"]["p95"] = res.value("trading.flat.profit"), res.value("trading.flat.shuffle_p95")
@@ -509,6 +567,9 @@ def build(out: Path | None = None, log=print) -> None:
         log("site data: trading test")
     markets(out)
     log("site data: seven markets")
+    if (config.DERIVED / "t_main_market.parquet").exists():
+        markets_main(out)
+        log("site data: four markets")
     cases(out)
     log("site data: case studies")
     home(out)

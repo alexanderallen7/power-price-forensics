@@ -12,6 +12,7 @@ LAKE = DATA / "lake"
 QUALITY = DATA / "quality"
 DERIVED = DATA / "derived"
 RESULTS_JSON = ROOT / "results" / "results.json"
+LIVE_JSON = ROOT / "results" / "live.json"      # numbers the daily job recomputes
 RESULTS_MD = ROOT / "RESULTS.md"
 SITE_SRC = ROOT / "site"
 SITE_OUT = ROOT / "_site"

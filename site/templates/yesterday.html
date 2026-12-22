@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, details %}
+{% block description %}The latest full day in four U.S. power markets: the average price, the largest spike, and what a forecasting model said beforehand against what happened. Rebuilt every morning from the grid operators' own files.{% endblock %}
+{% set src_live = "Sources: daily price files published by NYISO, ERCOT, SPP and CAISO, fetched by this project's daily job. Hourly prices at hubs and zones." %}
+{% block main %}
+<section class="opening shell">
+  <h1>Yesterday on the grid</h1>
+  {% call in_short() %}
+  <p>This page is rebuilt every morning from the price files of NYISO, ERCOT, SPP and CAISO. For each market it shows the latest full day and what the <a href="model.html">forecasting model</a> said beforehand against what happened.</p>
+  <p>The study found that the model does not improve on the day-ahead price. The tally further down keeps scoring it on days the study never saw.</p>
+  {% endcall %}
+  <p class="window">Four markets, scored daily from December 1, 2026. PJM, MISO and ISO-NE data ends {{ r('main.window.eia_end') }}, so they are not on this page.</p>
+{% if live.markets %}
+  {% if live.summary.top_is_spike %}
+  <p class="lede">The highest hourly price in any market's latest day was {{ r('live.summary.top_price') }} per megawatt-hour, at {{ r('live.summary.top_where') }} in {{ r('live.summary.top_market') }}. Prices reached spike level in {{ of('live.summary.spike_markets', 'live.markets_updated') }} markets that update.</p>
+  {% else %}
+  <p class="lede">No market that updates had a price spike in its latest day. The highest hourly price was {{ r('live.summary.top_price') }} per megawatt-hour, at {{ r('live.summary.top_where') }} in {{ r('live.summary.top_market') }}.</p>
+  {% endif %}
+  <p class="note" style="margin-top:0.6rem">Last updated {{ r('live.updated') }}.</p>
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#day">The latest day</a>
+    <a href="#forecast">Forecast against outcome</a>
+    <a href="#tally">The running tally</a>
+    <a href="#how">How this page is made</a>
+  </nav>
+{% else %}
+  <p class="lede">No market has a complete day in the live store yet. The daily job fills this page on its first run.</p>
+{% endif %}
+</section>
+
+{% if live.markets %}
+<section class="shell" id="day">
+  <h2>The latest full day in each market</h2>
+  <div class="prose">
+    <p>Each market's day runs midnight to midnight on its own clock. Average prices are at one reference location per market. The highest hour and the spike count look at every hub and zone in the market, under the same spike rule as the <a href="markets.html">market comparison</a>.</p>
+  </div>
+  <div class="table-wrap"><table class="fit" id="t-day">
+    <thead><tr>
+      <th>Market</th><th>Operating day</th><th class="num">Average real-time price</th><th class="num">Average day-ahead price</th>
+      <th class="num">Highest hour</th><th>Where, and the hour it started</th><th class="num">Spike hours</th>
+    </tr></thead>
+    <tbody>
+    {% for m in live.markets %}
+    {% set k = 'live.' ~ m.key %}
+    <tr>
+      <td class="name"><a href="#m-{{ m.key }}">{{ m.name }}</a></td>
+      <td class="name">{{ r(k ~ '.day') }}</td>
+      <td class="num">{{ r(k ~ '.avg_rt') }}</td>
+      <td class="num">{{ r(k ~ '.avg_da') }}</td>
+      <td class="num">{{ r(k ~ '.top_price') }}</td>
+      <td>{{ r(k ~ '.top_where') }}, {{ r(k ~ '.top_hour') }}</td>
+      <td class="num">{{ r(k ~ '.n_spikes') }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Prices in dollars per megawatt-hour. Averages are at {% for m in live.markets %}{{ m.reference }} ({{ m.name }}){% if not loop.last %}, {% endif %}{% endfor %}. Spike hours count every location, so one hour can count more than once. Clock times are {% for m in live.markets %}{{ m.clock }} for {{ m.name }}{% if not loop.last %}, {% endif %}{% endfor %}. {{ src_live }}</p>
+  {% call details("which day is shown, and what counts as a spike") %}
+  <div class="prose">
+    <p>The day shown is the latest one with both a day-ahead and a real-time price for at least 23 hours.</p>
+    <p>A spike hour is an hourly real-time price at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days. It is the same rule as the <a href="markets.html">market comparison</a>. On a day with no spike, the highest hour is the day's high and nothing more.</p>
+  </div>
+  {% endcall %}
+  {% set stale = live.markets | selectattr('error') | map(attribute='name') | list %}
+  {% if stale %}
+  <p class="note">The last run could not read the files for {{ stale | join(' and ') }}, so the day shown there is the last one that was stored.</p>
+  {% endif %}
+</section>
+
+<section class="shell" id="forecast">
+  <h2>What the model said, and what happened</h2>
+  <div class="prose">
+    <p>The day-ahead price is the market's own forecast of the real-time price. The model forecasts the gap between the two, so its forecast of the real-time price is the day-ahead price plus that gap. Its inputs all became public before the market's day-ahead bidding deadline on the day before, which a check in the code enforces on every run.</p>
+    <p>Each chart shows one location for one day. If the model knew something the market did not, the blue line would track the dark line more closely than the orange line does.</p>
+  </div>
+  <ul class="legend" id="k-day"></ul>
+  <div class="driver-grid day-grid">
+    {% for m in live.markets %}
+    {% set k = 'live.' ~ m.key %}
+    <figure id="m-{{ m.key }}">
+      <h3>{{ m.name }}, {{ r(k ~ '.day') }}</h3>
+      <p class="figure-sub">{{ m.reference }}, dollars per megawatt-hour<br>Hours on {{ m.clock }} time</p>
+      <div class="chart" id="c-{{ m.key }}"></div>
+      {% if m.scored %}
+      <figcaption>Across {{ m.name }}'s locations the day-ahead price missed by {{ r(k ~ '.day_mae_da') }} on average, and day-ahead plus the model by {{ r(k ~ '.day_mae_model') }}, a change of {{ r(k ~ '.day_change') }}. The model called the direction of the gap right in {{ r(k ~ '.day_direction') }} of {{ r(k ~ '.day_hours') }} location-hours.</figcaption>
+      {% else %}
+      <figcaption>No forecast is stored for this day. A forecast is made only once the previous day's real-time prices are in, and they were not in when the job ran.</figcaption>
+      {% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+  <p class="source">Each panel has its own price scale. The shaded band is the model's 5% to 95% range for the real-time price. Errors under each chart are mean absolute errors over all of that market's hubs and zones, not only the location drawn. {{ src_live }}</p>
+</section>
+
+<section class="shell" id="tally">
+  <h2>The running tally since the study ended</h2>
+  <div class="prose">
+    <p>The study scored the model through {{ r('main.window.end') }} in these four markets. The tally below starts the day after and uses the same model on the same schedule, refit every {{ r('model.settings.refit_months') }} months. None of these days is part of any study number, so this is a second look on new data.</p>
+    <p>It is a description and not a test. No significance test is attached, and the study's verdict stands whatever the tally shows on a given day.</p>
+  </div>
+  <figure>
+    <h3>Change in error from adding the model, in the study and since</h3>
+    <p class="figure-sub">Change in mean absolute error against the day-ahead price alone, by market. Right of zero means the model made the forecast worse.</p>
+    <div class="chart" id="c-tally"></div>
+    <ul class="legend" id="k-tally"></ul>
+    <p class="source">Study figures are the four-market window's, from the <a href="model.html">forecast model</a> page. New York's are for its prices-only model, which is the one that runs here. {{ src_live }}</p>
+  </figure>
+  {% call details("the tally in full, and month by month") %}
+  <div class="prose">
+    <p>If the model ever appears to cut the day-ahead error by more than {{ r('model.settings.tripwire') }} over a month or more, the job stops and refuses to publish until the code has been audited for look-ahead.</p>
+  </div>
+  <div class="table-wrap"><table class="fit" id="t-tally">
+    <thead><tr>
+      <th>Market</th><th>First day</th><th class="num">Days scored</th><th class="num">Day-ahead error</th><th class="num">With the model</th>
+      <th class="num">Change</th><th class="num">Change in the study</th><th class="num">Days the model was closer</th>
+      <th class="num">Outcomes inside the 5% to 95% range</th><th class="num">Direction skill</th><th class="num">Forecasts made on the day</th>
+    </tr></thead>
+    <tbody>
+    {% for m in live.markets if m.tallied %}
+    {% set k = 'live.' ~ m.key %}
+    <tr>
+      <td class="name">{{ m.name }}</td>
+      <td class="name">{{ r(k ~ '.tally_first') }}</td>
+      <td class="num">{{ r(k ~ '.tally_days') }} of {{ r(k ~ '.tally_span') }}</td>
+      <td class="num">{{ r(k ~ '.tally_mae_da') }}</td>
+      <td class="num">{{ r(k ~ '.tally_mae_model') }}</td>
+      <td class="num">{{ r(k ~ '.tally_change') }}</td>
+      <td class="num">+{{ r('main.model.' ~ ('nyiso_prices' if m.key == 'nyiso' else m.key) ~ '.mae_change') }}</td>
+      <td class="num">{{ r(k ~ '.tally_days_lower') }}</td>
+      <td class="num">{{ r(k ~ '.tally_cover90') }}</td>
+      <td class="num">{% if m.has_skill %}{{ r(k ~ '.tally_bss') }}{% else %}not scored{% endif %}</td>
+      <td class="num">{{ r(k ~ '.tally_on_the_day') }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Days scored are out of the calendar days since the first one. A day is left out when the operator published no prices for it or for the day before, since a forecast needs the day before. Error is mean absolute error in dollars per megawatt-hour over every location-hour with a stored forecast and an outcome. Direction skill is the Brier skill of the model's probability that real-time lands above day-ahead, against the share of hours it did so at that location over the trailing year. Above zero is better than that base rate. {{ src_live }}</p>
+  <div class="prose">
+    <p>The last column separates two kinds of forecast. One made on the day was computed and committed to the repository on the morning of the day it forecasts, so the commit history shows it could not have been revised. The others were made in one pass when this page was first built, or by a later run catching up on a missed day. They use the same inputs and the same code, and the code's look-ahead check applies to both, but nobody can verify their timing from outside.</p>
+  </div>
+  <figure>
+    <h3>Month by month</h3>
+    <p class="figure-sub">Change in average error from adding the model's forecast to the day-ahead price, by market and month</p>
+    <div class="scroll-x"><div class="chart" id="c-months"></div></div>
+    <ul class="legend" id="k-months"></ul>
+    <p class="source">{{ src_live }}</p>
+  </figure>
+  {% endcall %}
+</section>
+{% endif %}
+
+<section class="shell" id="how">
+  <h2>How this page is made</h2>
+  <div class="prose">
+    <p>A scheduled job runs once a day at 15:30 UTC and reads each operator's own daily files. The forecast for a day is stored before that day's prices exist and is never overwritten. No price is estimated: an hour the operator did not publish stays missing.</p>
+  </div>
+  {% call details("schedule, sources and the checks on the daily job") %}
+  <div class="prose">
+    <ul>
+      <li><b>Schedule.</b> A scheduled job runs once a day at 15:30 UTC. It fetches every day since the last complete one in its store, so a missed run is made up by the next. It also fetches the day-ahead prices for the day in progress.</li>
+      <li><b>Sources.</b> The study's files from the Energy Information Administration stopped updating in June 2025, so the job reads each operator's own daily files. Before the switch the two were compared where both exist: {{ r('livecheck.all.n') }} location-hours across the four markets and both prices. In the comparison that agreed least, {{ r('livecheck.all.worst_share') }} of hours matched within a cent. The <a href="methods.html#live">methods page</a> has each market's figure.</li>
+      <li><b>When a forecast is made.</b> The forecast for a day is made on the first run that has the previous day's real-time prices, which is normally the morning of the day itself. It is stored with the time it was made and never overwritten.</li>
+      <li><b>Same code as the study.</b> The daily job builds its inputs and fits its models with the functions the study used. Replayed on the study's own prices, it reproduced {{ r('livecheck.replay.identical') }} of {{ r('livecheck.replay.n') }} stored forecasts exactly.</li>
+      <li><b>Nothing from the day itself.</b> As a check, the stored forecasts for {{ r('livecheck.cutoff.days') }} market-days were made again from a store with every real-time price from the forecast day on removed. {{ r('livecheck.cutoff.identical') }} of {{ r('livecheck.cutoff.n') }} came out identical.</li>
+      <li><b>No price is estimated.</b> An hour the operator did not publish stays missing, and a market whose files cannot be read keeps its last day until they can. Every series is kept as first published. One series is built here: New York's hourly real-time price on any day NYISO's hourly archive lacks, computed from NYISO's own 5-minute prices. The <a href="methods.html#live">methods page</a> has the rule and its check.</li>
+    </ul>
+  </div>
+  {% endcall %}
+  {% if live.not_updated %}
+  <h3>Markets that are not on this page</h3>
+  <div class="prose">
+    <ul>
+      {% for m in live.not_updated %}
+      <li><b>{{ m.name }}.</b> {{ m.reason }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  <nav class="onward" aria-label="Next">
+    <a href="model.html">The forecasting model and its study results</a>
+    <a href="trading.html">The paper trading test</a>
+    <a href="methods.html">Methods and limits</a>
+  </nav>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if live.markets %}
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/yesterday.js?v={{ v }}"></script>
+{% endif %}
+{% endblock %}

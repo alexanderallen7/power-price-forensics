@@ -1,25 +1,29 @@
 {% extends "base.html" %}
-{% block description %}A paper trading test of next-day power price forecasts in seven U.S. markets, with every rule fixed in advance. The rule lost its whole bankroll and did worse than the same signals shuffled across days.{% endblock %}
+{% from "_parts.html" import in_short, details %}
+{% block description %}A paper trading test of next-day power price forecasts in seven U.S. markets, with every rule fixed in advance. Trading on the forecast lost money, which is what the model's scores predicted.{% endblock %}
 {% set src_trade = "Sources: this project's forecasts and the day-ahead and real-time prices used on the Seven markets page. No real trades were placed." %}
 {% block main %}
 <section class="opening shell">
-  <h1>The paper trading rule lost its whole bankroll</h1>
-  <p class="lede">Every rule was fixed before a forecast existed. Trade a location and hour when the model's predicted gap between real-time and day-ahead is at least {{ r('trading.rules.threshold') }} per megawatt-hour, pay {{ r('trading.rules.cost') }} per megawatt-hour in costs, size each trade at {{ r('trading.rules.kelly') }} of the Kelly fraction and start with {{ r('trading.rules.bankroll') }}. The rule was up {{ r('trading.total.peak') }} on {{ r('trading.total.peak_day') }}. By {{ r('trading.total.last_trade_day') }} it had lost that and its starting money, and it finished at {{ r('trading.total.profit') }}. The same signals shuffled across days finished higher in {{ r('trading.shuffle.beaten_by') }} of {{ r('trading.shuffle.runs') }} runs.</p>
+  <h1>Trading on the forecast lost money, which is what the model's scores predicted</h1>
+  {% call in_short() %}
+  <p>A paper trading test bet on the model's forecasts in seven markets, with every rule fixed before a forecast existed. It lost money: its profit after costs was {{ r('trading.total.profit') }} on a {{ r('trading.rules.bankroll') }} start.</p>
+  <p>The model's scores predicted that. Its forecast had no edge over the day-ahead price in any market, so a rule that bets on it has nothing to collect.</p>
+  <p>A second run with smaller, capped bets was added after seeing that result. It finished up {{ r('trading.run2.total.profit') }}, with {{ r('trading.run2.total.best_day_profit') }} of that from one day, and its average daily profit cannot be told apart from zero.</p>
+  {% endcall %}
+  <p class="window">Both runs trade all seven markets from {{ r('trading.total.first') }}: NYISO and ERCOT through {{ r('trading.total.last') }}, and the other five through {{ r('model.pjm.last') }}. PJM, MISO and ISO-NE data ends June 22, 2025.</p>
   <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
-    <a href="#path">What happened</a>
-    <a href="#shuffle">Against shuffled signals</a>
+    <a href="#path">The planned run</a>
+    <a href="#second">A second run</a>
     <a href="#flat">At a flat size</a>
-    <a href="#markets">By market</a>
-    <a href="#costs">Costs</a>
-    <a href="#rules">The rules</a>
     <a href="#limits">Limits</a>
   </nav>
 </section>
 
 <section class="shell" id="path">
-  <h2>What happened</h2>
+  <h2>The planned run</h2>
   <div class="prose">
-    <p>A virtual trade here is a bet on the gap between two prices for the same hour. When the model predicts real-time above day-ahead, the rule buys at the day-ahead price and sells at the real-time price. When it predicts the reverse, it sells day-ahead and buys back in real time. No power changes hands. The forecasts are the ones on the <a href="model.html">model page</a>, which did not improve on the day-ahead price in any market, so a loss here is the expected result. The test shows how the loss happened.</p>
+    <p>A virtual trade is a bet on the gap between two prices for the same hour. When the model predicts real-time above day-ahead, the rule buys at the day-ahead price and sells at the real-time price, and the reverse when it predicts the reverse. No power changes hands.</p>
+    <p>The rules were written before any forecast existed: trade when the predicted gap is at least {{ r('trading.rules.threshold') }} per megawatt-hour, pay {{ r('trading.rules.cost') }} per megawatt-hour in costs, size at {{ r('trading.rules.kelly') }} of the Kelly fraction and start with {{ r('trading.rules.bankroll') }}. The rule was up {{ r('trading.total.peak') }} on {{ r('trading.total.peak_day') }} and had lost that and its starting money by {{ r('trading.total.last_trade_day') }}.</p>
   </div>
   <figure>
     <h3>A long climb, then all of it lost in August 2023</h3>
@@ -30,14 +34,39 @@
     <p class="source">{{ src_trade }} Test period: {{ r('trading.total.first') }} to {{ r('trading.total.last') }}. The five markets that come from EIA's files end on {{ r('model.pjm.last') }}.</p>
   </figure>
   <div class="prose">
-    <p>The money went out through {{ r('trading.total.fall_market') }}. After the peak, trades there came to {{ r('trading.total.fall_market_profit') }}. In those trades the model's predicted gap averaged {{ r('trading.total.fall_pred') }} per megawatt-hour and the gap that happened averaged {{ r('trading.total.fall_prem') }}. {{ r('trading.total.fall_long_share') }} of the megawatt-hours bet that real-time would come in above day-ahead, and it came in far below.</p>
+    <p>The money went out through {{ r('trading.total.fall_market') }}, where trades after the peak came to {{ r('trading.total.fall_market_profit') }}. Against {{ r('trading.shuffle.runs') }} runs with the signals shuffled across days, the real run finished above {{ r('trading.shuffle.percentile') }} of them. The plan calls the rule profitable only if it makes money and finishes above {{ r('trading.rules.pass_share') }}.</p>
+  </div>
+  {% call details("where the money went") %}
+  <div class="prose">
+    <p>In {{ r('trading.total.fall_market') }}'s trades after the peak, the model's predicted gap averaged {{ r('trading.total.fall_pred') }} per megawatt-hour and the gap that happened averaged {{ r('trading.total.fall_prem') }}. {{ r('trading.total.fall_long_share') }} of the megawatt-hours bet that real-time would come in above day-ahead, and it came in far below.</p>
     <p>Two features of the rule made the fall as large as it was. The bankroll had grown, so trades were running at or near the size caps. On its largest day the rule traded {{ r('trading.total.max_day_mwh') }} megawatt-hours, against the {{ r('trading.rules.max_daily_mwh') }} the caps allow. And the rule sizes on the bankroll from {{ r('trading.rules.lag_days') }} days earlier, since the latest day's real-time prices are not known in time. It kept trading after the money was gone and ended below zero.</p>
     <p>Across every trade, the forecasts implied an average edge of {{ r('trading.total.expected_per_mwh') }} per megawatt-hour after costs. The trades returned {{ r('trading.total.profit_per_mwh') }}. A sizing rule that trusts a forecast bets most where the forecast is most extreme, and these forecasts had almost no relation to what happened.</p>
   </div>
-</section>
-
-<section class="shell" id="shuffle">
-  <h2>Against shuffled signals</h2>
+  {% endcall %}
+  {% call details("the planned rule market by market") %}
+  <figure>
+    <h3>ERCOT lost more than the other six markets made together</h3>
+    <p class="figure-sub">Cumulative profit after costs under the planned rule, in dollars, one panel per market on a shared scale</p>
+    <div class="driver-grid" id="c-panels"></div>
+    <p class="source">{{ src_trade }} The markets share one bankroll, so each market's trade sizes depend on what the others had made.</p>
+  </figure>
+  <div class="table-wrap"><table id="t-markets" class="fit"></table></div>
+  <p class="source">Sharpe ratio is the mean of daily profit over its standard deviation, times the square root of the days in a year. "Made money" is the share of trades with a profit after costs. {{ src_trade }}</p>
+  <div class="prose">
+    <p>Under the planned rule {{ of('trading.summary.markets_positive', 'trading.summary.markets') }} markets ended with a profit. CAISO made {{ r('trading.caiso.profit') }}, which is above {{ r('trading.caiso.shuffle_percentile') }} of its own shuffled runs and short of the {{ r('trading.rules.pass_share') }} bar. That is what a standing day-ahead premium looks like. A signal that mostly sells does well there whatever its timing. SPP made {{ r('trading.spp.profit') }} and finished above {{ r('trading.spp.shuffle_percentile') }} of its own shuffled runs.</p>
+  </div>
+  {% endcall %}
+  {% call details("what the cost assumption does") %}
+  <div class="prose">
+    <p>The plan set two checks on the {{ r('trading.rules.cost') }} cost, {{ r('trading.rules.cost_low') }} and {{ r('trading.rules.cost_high') }}. The threshold to trade moves with the cost, so each check trades a different set of hours and follows a different path.</p>
+  </div>
+  <div class="table-wrap"><table id="t-costs" class="fit"></table></div>
+  <p class="source">Each row reruns the planned rule from the start with a different cost per megawatt-hour. The shuffle test was run at the planned cost only. {{ src_trade }}</p>
+  <div class="prose">
+    <p>At {{ r('trading.rules.cost_low') }} the rule ends with a profit of {{ r('trading.cost_low.profit') }}, after a fall from a peak of {{ r('trading.cost_low.drawdown') }}. At {{ r('trading.rules.cost_high') }} it goes broke and stops after {{ r('trading.cost_high.trades') }} trades. A result that changes sign with the cost assumption, and turns on whether a run was still alive for a few large days, is not evidence of an edge in either direction.</p>
+  </div>
+  {% endcall %}
+  {% call details("the planned run against shuffled signals", id="shuffle") %}
   <div class="prose">
     <p>A trading test can make money by luck or by a standing pattern, such as always selling in a market where day-ahead runs high. The shuffle test separates timing from both. For each location, each day's set of hourly signals is swapped with another day's, so the signals keep their sizes, their hours and their mix of buys and sells. Only the link between a forecast and its own day is broken. The plan calls the rule profitable only if it makes money and finishes above {{ r('trading.rules.pass_share') }} of the shuffled runs.</p>
   </div>
@@ -49,19 +78,104 @@
     <p class="source">{{ src_trade }}</p>
   </figure>
   <div class="prose">
-    <p>Read this result with care. Under this sizing rule almost any set of signals this extreme ends at zero, and where a run finishes depends mostly on how large it had grown before its worst days. The real run grew far larger than most shuffled runs before it failed, so it fell further. The flat-size run below is the cleaner comparison.</p>
+    <p>Read this result with care. Under this sizing rule almost any set of signals this extreme ends at zero, and where a run finishes depends mostly on how large it had grown before its worst days. The real run grew far larger than most shuffled runs before it failed, so it fell further.</p>
+    <p>The stricter shuffle that keeps each market's locations together, added with the second run, gives the same answer for the planned rule: the real run finished above {{ r('trading.shuffle_market.percentile') }} of those runs.</p>
   </div>
+  {% endcall %}
+  {% call details("the planned rules, as fixed in advance", id="rules") %}
+  <div class="prose">
+    <ul>
+      <li><b>Signal.</b> The model's predicted average gap, real-time minus day-ahead, for each location and hour of the next day.</li>
+      <li><b>Entry.</b> Trade only when the predicted gap, less the {{ r('trading.rules.cost') }} cost, is at least {{ r('trading.rules.min_edge') }} per megawatt-hour.</li>
+      <li><b>Size.</b> {{ r('trading.rules.kelly') }} of the Kelly fraction: megawatt-hours equal that share of the bankroll times the predicted edge, divided by the variance of the location's hourly gap over the prior {{ r('trading.rules.var_days') }} days.</li>
+      <li><b>Caps.</b> {{ r('trading.rules.cap_location') }} megawatt-hours for one location in one hour, and {{ r('trading.rules.cap_market') }} for all of a market's locations in one hour.</li>
+      <li><b>Bankroll.</b> One {{ r('trading.rules.bankroll') }} bankroll shared by all seven markets, updated with profits through {{ r('trading.rules.lag_days') }} days before the trading day. The rule stops for good when it reaches zero.</li>
+      <li><b>Shuffle test.</b> {{ r('trading.shuffle.runs') }} runs with a fixed random seed.</li>
+      <li><b>Tripwire.</b> A Sharpe ratio above {{ r('trading.rules.tripwire') }} would have been treated as a bug and audited before anything was published. The planned run's Sharpe ratio was {{ r('trading.total.sharpe') }} and the second run's was {{ r('trading.run2.total.sharpe') }}.</li>
+    </ul>
+  </div>
+  {% endcall %}
+</section>
+
+<section class="shell" id="second">
+  <h2>A second run, added after the result</h2>
+  <div class="prose">
+    <p>The planned rule let a {{ r('trading.rules.bankroll') }} account trade thousands of megawatt-hours a day, so its result says as much about its sizing as about the forecasts. This run was added after seeing that, with its rules written down before it was run. It puts {{ r('trading.run2.rules.risk_share') }} of the current bankroll at risk each day, caps the day's exposure at {{ r('trading.run2.rules.exposure_cap') }} of the bankroll and stops for good at zero. The signals, the entry rule and the {{ r('trading.rules.cost') }} cost are the same.</p>
+  </div>
+  <figure>
+    <h3>The same signals swung the planned rule by millions and the second run by tens of thousands</h3>
+    <p class="figure-sub">Bankroll after costs in dollars, both runs on the same signals, starting from {{ r('trading.rules.bankroll') }}</p>
+    <div class="chart" id="c-both"></div>
+    <ul class="legend" id="k-both"></ul>
+    <figcaption>The second run finished with {{ r('trading.run2.total.end_bankroll') }}, a profit of {{ r('trading.run2.total.profit') }}. Its lowest bankroll was {{ r('trading.run2.total.low_bankroll') }} on {{ r('trading.run2.total.low_day') }}. On its largest day it traded {{ r('trading.run2.total.max_day_mwh') }} megawatt-hours, against {{ r('trading.total.max_day_mwh') }} for the planned rule.</figcaption>
+    <p class="source">{{ src_trade }}</p>
+  </figure>
+  <div class="prose">
+    <p>A profit in a test like this is the result to distrust most, so it was checked before it was written up. No look-ahead was found. What the checks did find is that a few days carry the total: {{ r('trading.run2.total.best_day') }} alone made {{ r('trading.run2.total.best_day_profit') }}, and without its ten best days the run comes to {{ r('trading.run2.total.without_best10') }}. Its average daily profit of {{ r('trading.run2.test.mean') }} cannot be told apart from zero (p-value {{ r('trading.run2.test.p') }}).</p>
+  </div>
+  <figure>
+    <h3>Against shuffled signals, the second run finished near the top</h3>
+    <p class="figure-sub">Final profit after costs of {{ r('trading.shuffle.runs') }} shuffled runs under the second run's rules, in dollars, with the real run marked. Every location in a market is moved to the same other day.</p>
+    <div class="chart" id="c-run2-together"></div>
+    <figcaption>{{ r('trading.run2.shuffle_market.beaten_by') }} of the {{ r('trading.shuffle.runs') }} shuffled runs finished at least as high as the real run. The middle one finished at {{ r('trading.run2.shuffle_market.median') }}.</figcaption>
+    <p class="source">{{ src_trade }}</p>
+  </figure>
+  <div class="prose">
+    <p>The second run's total is higher than shuffled timing usually gives, and that total is a handful of large days in one year. Two other ways of sizing the same signals, the planned rule and a flat one megawatt-hour, lost money. One winning rule out of three, chosen after the first had failed, is not evidence that the forecasts can be traded. The planned run is the test, and it lost.</p>
+  </div>
+  {% call details("the second run's rules and the checks on its profit") %}
+  <div class="prose">
+    <p>The second run uses the planned run's signals, entry rule and {{ r('trading.rules.cost') }} cost. Three things change:</p>
+    <ul>
+      <li><b>A fixed share at risk.</b> Each day's trades are sized so that their risks add up to {{ r('trading.run2.rules.risk_share') }} of the current bankroll. A trade's risk is its megawatt-hours times the usual size of the hourly gap at that location.</li>
+      <li><b>A cap on exposure.</b> The day-ahead value of the energy traded in a day may not exceed {{ r('trading.run2.rules.exposure_cap') }} of the bankroll.</li>
+      <li><b>A stop.</b> Trading ends for good if the bankroll reaches zero.</li>
+    </ul>
+  </div>
+  <div class="prose">
+    <p>A profit in a test like this is the result to distrust most, so it was checked before it was written up. The sizing uses only the bankroll and price swings known {{ r('trading.rules.lag_days') }} days before each trading day, and the forecasts are the same stored ones the planned run used. Three more checks were then added, and they are logged as made after seeing this run.</p>
+    <ul>
+      <li><b>A few days carry it.</b> One day, {{ r('trading.run2.total.best_day') }}, made {{ r('trading.run2.total.best_day_profit') }}. The ten best days together made {{ r('trading.run2.total.best10_profit') }}, and every other day together came to {{ r('trading.run2.total.without_best10') }}.</li>
+      <li><b>One year carries it.</b> By calendar year the run made {{ r('trading.run2.year.2022.profit') }} in 2022, {{ r('trading.run2.year.2023.profit') }} in 2023, {{ r('trading.run2.year.2024.profit') }} in 2024 and {{ r('trading.run2.year.2025.profit') }} in 2025.</li>
+      <li><b>The average day is not different from zero.</b> The run made {{ r('trading.run2.test.mean') }} on the average day, with a p-value of {{ r('trading.run2.test.p') }} against zero.</li>
+    </ul>
+  </div>
+  <div class="prose">
+    <p>The plan's own shuffle moves each location's days separately. Against that one, {{ r('trading.run2.shuffle.beaten_by') }} of the {{ r('trading.shuffle.runs') }} shuffled runs finished as high as the real run. That comparison flatters the real run, though. Locations in one market rise and fall together, and the real signals lean the same way across them. Shuffling one location at a time breaks that up and narrows the range of shuffled outcomes, so a real run can land outside the range without any skill. The version in the chart keeps each market's locations together and is the fairer comparison. It was added after seeing this run.</p>
+  </div>
+  {% endcall %}
+  {% call details("the second run against its shuffled runs over time, and market by market") %}
+  <figure>
+    <h3>The second run's path against the plan's shuffle</h3>
+    <p class="figure-sub">Cumulative profit after costs in dollars, against {{ r('trading.shuffle.runs') }} runs with each location's days shuffled separately</p>
+    <div class="chart" id="c-run2"></div>
+    <ul class="legend" id="k-run2"></ul>
+    <p class="source">{{ src_trade }}</p>
+  </figure>
+  <figure>
+    <h3>Final profit of each run under the plan's shuffle</h3>
+    <p class="figure-sub">Each location's days shuffled separately, {{ r('trading.shuffle.runs') }} runs, in dollars, with the real run marked</p>
+    <div class="chart" id="c-run2-shuffles"></div>
+    <p class="source">{{ src_trade }}</p>
+  </figure>
+  <div class="table-wrap"><table id="t-run2" class="fit"></table></div>
+  <p class="source">The last column uses the plan's shuffle, one market at a time. {{ of('trading.run2.summary.markets_positive', 'trading.summary.markets') }} markets ended with a profit. {{ src_trade }}</p>
+  {% endcall %}
 </section>
 
 <section class="shell" id="flat">
   <h2>The same signals at a flat size</h2>
   <div class="prose">
-    <p>This run was added after the results above were in, and it is not the test the plan set. It takes the same signals and the same {{ r('trading.rules.threshold') }} threshold and trades one megawatt-hour every time, with no bankroll, no caps and no stop. That removes the sizing rule and leaves the forecasts.</p>
-    <p>The forecasts still lost. Over {{ r('trading.flat.trades') }} trades the flat run's profit was {{ r('trading.flat.profit') }}, or {{ r('trading.flat.profit_per_mwh') }} per megawatt-hour, and {{ r('trading.flat.hit_rate') }} of its trades made money. A few days carry most of that, so its average daily profit of {{ r('trading.flat.daily_mean') }} cannot be told apart from zero (p-value {{ r('trading.flat.p') }}). It can be told apart from the shuffled runs: the real signals finished above {{ r('trading.flat.shuffle_percentile') }} of them.</p>
+    <p>This run was also added after the planned result. It trades one megawatt-hour every time, with no bankroll, no caps and no stop, which removes the sizing rule and leaves the forecasts. The forecasts still lost: {{ r('trading.flat.profit') }} over {{ r('trading.flat.trades') }} trades, or {{ r('trading.flat.profit_per_mwh') }} per megawatt-hour. A few days carry most of that, so the average daily profit of {{ r('trading.flat.daily_mean') }} cannot be told apart from zero (p-value {{ r('trading.flat.p') }}).</p>
+  </div>
+  {% call details("the flat-size run by market and by side of the trade") %}
+  <div class="prose">
+    <p>{{ r('trading.flat.hit_rate') }} of the flat run's trades made money.</p>
+    <p>Against the plan's shuffle, which moves each location's days separately, the real signals finished above {{ r('trading.flat.shuffle_percentile') }} of the shuffled runs. Against the stricter shuffle that keeps a market's locations together, they finished above {{ r('trading.flat.shuffle_market.percentile') }}, which is inside the ordinary range. So at a flat size the forecasts lost money, and the loss is not clearly worse than shuffled timing would give.</p>
   </div>
   <figure>
-    <h3>At a flat size the model's signals lost more than shuffled signals did</h3>
-    <p class="figure-sub">Cumulative profit after costs at one megawatt-hour a trade, in dollars, against {{ r('trading.shuffle.runs') }} shuffled runs</p>
+    <h3>At a flat size the model's signals finished below the plan's shuffled runs</h3>
+    <p class="figure-sub">Cumulative profit after costs at one megawatt-hour a trade, in dollars, against {{ r('trading.shuffle.runs') }} runs with each location's days shuffled separately</p>
     <div class="chart" id="c-flat"></div>
     <ul class="legend" id="k-flat"></ul>
     <p class="source">{{ src_trade }}</p>
@@ -80,61 +194,30 @@
   </div>
   <div class="table-wrap"><table id="t-flat" class="fit"></table></div>
   <p class="source">One megawatt-hour a trade, {{ r('trading.rules.cost') }} per megawatt-hour in costs. "Selling every hour" is the profit per megawatt-hour, after the same cost, from selling day-ahead in every hour of the test. {{ src_trade }}</p>
-</section>
-
-<section class="shell" id="markets">
-  <h2>The planned rule, market by market</h2>
-  <figure>
-    <h3>ERCOT lost more than the other six markets made together</h3>
-    <p class="figure-sub">Cumulative profit after costs under the planned rule, in dollars, one panel per market on a shared scale</p>
-    <div class="driver-grid" id="c-panels"></div>
-    <p class="source">{{ src_trade }} The markets share one bankroll, so each market's trade sizes depend on what the others had made.</p>
-  </figure>
-  <div class="table-wrap"><table id="t-markets" class="fit"></table></div>
-  <p class="source">Sharpe ratio is the mean of daily profit over its standard deviation, times the square root of the days in a year. "Made money" is the share of trades with a profit after costs. {{ src_trade }}</p>
-  <div class="prose">
-    <p>Under the planned rule {{ of('trading.summary.markets_positive', 'trading.summary.markets') }} markets ended with a profit. CAISO made {{ r('trading.caiso.profit') }}, which is above {{ r('trading.caiso.shuffle_percentile') }} of its own shuffled runs and short of the {{ r('trading.rules.pass_share') }} bar. That is what a standing day-ahead premium looks like. A signal that mostly sells does well there whatever its timing. SPP made {{ r('trading.spp.profit') }} and finished above {{ r('trading.spp.shuffle_percentile') }} of its own shuffled runs.</p>
-  </div>
-</section>
-
-<section class="shell" id="costs">
-  <h2>What the cost assumption does</h2>
-  <div class="prose">
-    <p>The plan set two checks on the {{ r('trading.rules.cost') }} cost, {{ r('trading.rules.cost_low') }} and {{ r('trading.rules.cost_high') }}. The threshold to trade moves with the cost, so each check trades a different set of hours and follows a different path.</p>
-  </div>
-  <div class="table-wrap"><table id="t-costs" class="fit"></table></div>
-  <p class="source">Each row reruns the planned rule from the start with a different cost per megawatt-hour. The shuffle test was run at the planned cost only. {{ src_trade }}</p>
-  <div class="prose">
-    <p>At {{ r('trading.rules.cost_low') }} the rule ends with a profit of {{ r('trading.cost_low.profit') }}, after a fall from a peak of {{ r('trading.cost_low.drawdown') }}. At {{ r('trading.rules.cost_high') }} it goes broke and stops after {{ r('trading.cost_high.trades') }} trades. A result that changes sign with the cost assumption, and turns on whether a run was still alive for a few large days, is not evidence of an edge in either direction.</p>
-  </div>
-</section>
-
-<section class="shell" id="rules">
-  <h2>The rules, as fixed in advance</h2>
-  <div class="prose">
-    <ul>
-      <li><b>Signal.</b> The model's predicted average gap, real-time minus day-ahead, for each location and hour of the next day.</li>
-      <li><b>Entry.</b> Trade only when the predicted gap, less the {{ r('trading.rules.cost') }} cost, is at least {{ r('trading.rules.min_edge') }} per megawatt-hour.</li>
-      <li><b>Size.</b> {{ r('trading.rules.kelly') }} of the Kelly fraction: megawatt-hours equal that share of the bankroll times the predicted edge, divided by the variance of the location's hourly gap over the prior {{ r('trading.rules.var_days') }} days.</li>
-      <li><b>Caps.</b> {{ r('trading.rules.cap_location') }} megawatt-hours for one location in one hour, and {{ r('trading.rules.cap_market') }} for all of a market's locations in one hour.</li>
-      <li><b>Bankroll.</b> One {{ r('trading.rules.bankroll') }} bankroll shared by all seven markets, updated with profits through {{ r('trading.rules.lag_days') }} days before the trading day. The rule stops for good when it reaches zero.</li>
-      <li><b>Shuffle test.</b> {{ r('trading.shuffle.runs') }} runs with a fixed random seed.</li>
-      <li><b>Tripwire.</b> A Sharpe ratio above {{ r('trading.rules.tripwire') }} would have been treated as a bug and audited before anything was published. The Sharpe ratio was {{ r('trading.total.sharpe') }}.</li>
-    </ul>
-  </div>
+  {% endcall %}
 </section>
 
 <section class="shell" id="limits">
   <h2>Limits</h2>
   <div class="prose">
     <ul>
-      <li>This is a paper test. Real virtual trading needs market membership and collateral, each market charges its own fees, and some charge virtual traders a share of balancing costs. The flat {{ r('trading.rules.cost') }} per megawatt-hour stands in for all of that.</li>
-      <li>The test assumes a trade does not move the price. Virtual trades clear in the day-ahead market and do move it.</li>
-      <li>Trades are at hubs and zones only, the locations this project has prices for.</li>
-      <li>The caps were set without reference to how much virtual volume each market clears or to its collateral rules, so the trade sizes are not a claim about what a real {{ r('trading.rules.bankroll') }} account could do.</li>
-      <li>The flat-size run and the comparison with selling every hour were added after the planned results were known. The <a href="methods.html#changes">methods page</a> lists every change made after the plan was written.</li>
+      <li>The planned rule finished below zero because its caps allowed {{ r('trading.rules.max_daily_mwh') }} megawatt-hours a day on a {{ r('trading.rules.bankroll') }} bankroll, so a single bad day could lose more than the account held.</li>
+      <li>This is a paper test. Real virtual trading needs market membership and collateral, and each market charges its own fees. The flat {{ r('trading.rules.cost') }} per megawatt-hour stands in for all of that.</li>
+      <li>The second run, the flat-size run and the stricter shuffle were all added after the planned result was known. None of them can confirm anything, and the <a href="methods.html#changes">methods page</a> lists each one.</li>
     </ul>
   </div>
+  {% call details("more limits") %}
+  <div class="prose">
+    <ul>
+      <li>The test assumes a trade does not move the price. Virtual trades clear in the day-ahead market and do move it.</li>
+      <li>Some markets charge virtual traders a share of balancing costs, which the flat cost does not model.</li>
+      <li>Trades are at hubs and zones only, the locations this project has prices for.</li>
+      <li>The caps were set without reference to how much virtual volume each market clears or to its collateral rules, so the trade sizes are not a claim about what a real {{ r('trading.rules.bankroll') }} account could do.</li>
+      <li>The comparison with selling every hour was also added after the planned result was known.</li>
+      <li>Five of the seven markets stop on {{ r('model.pjm.last') }}, so the last months of the test trade NYISO and ERCOT only.</li>
+    </ul>
+  </div>
+  {% endcall %}
   <nav class="onward" aria-label="Next">
     <a href="model.html">The forecasts behind these signals</a>
     <a href="methods.html">Methods and limits</a>

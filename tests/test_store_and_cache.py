@@ -164,3 +164,10 @@ def test_manifest_is_replaced_whole_and_leaves_no_scratch_file(tmp_path):
     cache.get("http://x/a", "a.csv")
     cache.get("http://x/b", "b.csv")
     assert sorted(p.name for p in tmp_path.iterdir()) == ["a.csv", "b.csv", "manifest.json"]
+
+
+def test_a_weather_year_can_stop_before_december():
+    from datetime import date
+    assert weather.year_span(2021, 2020, 12) == ("2021-01-01", "2021-12-31")
+    assert weather.year_span(2020, 2020, 12) == ("2020-12-01", "2020-12-31")
+    assert weather.year_span(2026, 2026, 1, last=date(2026, 11, 30)) == ("2026-01-01", "2026-11-30")

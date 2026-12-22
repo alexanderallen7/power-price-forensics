@@ -87,9 +87,76 @@ def cmd_backtest(args) -> None:
     res.save()
 
 
-def cmd_results(args) -> None:
+def cmd_inputs(args) -> None:
+    from . import extend
+    extend.ingest()
+
+
+def cmd_window(args) -> None:
+    from . import extend
     from .results import Results
     res = Results.load()
+    extend.build(res)
+    extend.analyze(res)
+    res.save()
+
+
+def cmd_fit(args) -> None:
+    from . import model
+    only, force = getattr(args, "market", None), getattr(args, "force", False)
+    model.run(only=[m for m in only if m in model.markets_in(model.MAIN)] if only else None, force=force, window=model.MAIN)
+    model.run(only=only, force=force, variant=model.EXPLORE)
+
+
+def cmd_score(args) -> None:
+    from . import benchmark
+    from .results import Results
+    res = Results.load()
+    benchmark.run_main(res)
+    benchmark.run_explore(res)
+    res.save()
+
+
+def cmd_livebuild(args) -> None:
+    from . import livebuild
+    livebuild.build()
+
+
+def cmd_livecheck(args) -> None:
+    from . import livebuild
+    from .results import Results
+    res = Results.load()
+    livebuild.check(res)
+    res.save()
+
+
+def cmd_daily(args) -> None:
+    from . import live, yesterday
+    from .ingest import daily, http
+    from .results import Results
+    live.update(files=daily.Files(http.Cache(config.RAW)))
+    for market in live.MARKETS:
+        made = live.forecast(market)
+        if made:
+            print(f"  {market}: forecast stored for {', '.join(f'{d:%Y-%m-%d}' for d in made[-3:])}"
+                  + (f" and {len(made) - 3} earlier days" if len(made) > 3 else ""))
+    res = Results(config.LIVE_JSON)
+    yesterday.run(res, study=Results.load())
+    res.save()
+
+
+def cmd_facts(args) -> None:
+    from . import facts
+    from .results import Results
+    res = Results.load()
+    facts.register(res)
+    res.save()
+    print(f"build counts: {res.text('build.rows')} rows, {res.text('build.tests')} tests, {res.text('build.numbers')} study numbers")
+
+
+def cmd_results(args) -> None:
+    from . import results
+    res = results.load_all()
     path = res.write_markdown()
     print(f"{len(res.entries)} numbers written to {path.name}")
 
@@ -108,6 +175,8 @@ def cmd_figures(args) -> None:
     from . import figures
     figures.build()
     figures.build_replay()
+    figures.build_preview()
+    figures.build_icons()
 
 
 def cmd_readme(args) -> None:
@@ -133,6 +202,14 @@ COMMANDS = {
     "model": (cmd_model, "fit the walk-forward models and store their forecasts (skips markets already current)"),
     "benchmark": (cmd_benchmark, "score the forecasts against the day-ahead price (Q9) and register the numbers"),
     "backtest": (cmd_backtest, "run the paper trading test and its shuffle check (Q10) and register the numbers"),
+    "inputs": (cmd_inputs, "download the extension's extra inputs: later New York load, EIA-930 demand and past temperature forecasts"),
+    "window": (cmd_window, "build the four-market table through the last complete month and rerun the comparison on it"),
+    "fit": (cmd_fit, "fit the four-market window's models and the exploratory model (skips markets already current)"),
+    "score": (cmd_score, "score both against the day-ahead price and register the numbers"),
+    "livebuild": (cmd_livebuild, "build the live store: the study's prices, then every operator day and forecast since"),
+    "livecheck": (cmd_livecheck, "check the operators' daily files against the study's copy and register the numbers"),
+    "daily": (cmd_daily, "fetch the newest days, store today's forecast and recompute the live numbers"),
+    "facts": (cmd_facts, "count the rows, files, tests and plan amendments the home page reports, and register them"),
     "results": (cmd_results, "write RESULTS.md from the registry"),
     "sitedata": (cmd_sitedata, "write the pre-aggregated JSON the site draws from"),
     "figures": (cmd_figures, "draw the static figures in docs/figures/ from the site data"),
@@ -142,14 +219,21 @@ COMMANDS = {
 }
 
 # Commands that run other commands, in order. A phase is added to "all" when it is built.
-OUTPUTS = ["results", "sitedata", "figures", "site", "readme"]
+OUTPUTS = ["facts", "results", "sitedata", "figures", "site", "readme"]
 SEQUENCES = {
     "phase1": (["panel", "nyiso"] + OUTPUTS, "the New York study end to end, from stored data to site and README"),
     "phase2": (["markets", "compare", "cases"] + OUTPUTS,
                "the seven-market comparison and the two storm case studies, then site and README"),
     "phase3": (["model", "benchmark", "backtest"] + OUTPUTS,
                "the forecasting models, their benchmark and the paper trading test, then site and README"),
-    "all": (["ingest", "panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest"] + OUTPUTS,
+    "phase4": (["livebuild", "livecheck", "daily"] + OUTPUTS,
+               "the live store, its checks and one daily run, then site and README"),
+    "phase5": (["inputs", "window", "fit", "score"] + OUTPUTS,
+               "the extension: the four-market window through the last complete month, its model scores and the exploratory model"),
+    "refresh": (["daily", "results", "site"],
+                "what the scheduled job runs: one daily run, then RESULTS.md and the site"),
+    "all": (["ingest", "panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest",
+             "inputs", "window", "fit", "score"] + OUTPUTS,
             "download anything missing, then rebuild everything"),
 }
 
@@ -168,9 +252,10 @@ def main(argv=None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     for name, (_, help_text) in list(COMMANDS.items()) + [(k, (None, v[1])) for k, v in SEQUENCES.items()]:
         cmd = sub.add_parser(name, help=help_text)
-        if name == "model":
+        if name in ("model", "fit"):
             cmd.add_argument("--market", action="append", help="fit only this market (may be repeated)")
             cmd.add_argument("--force", action="store_true", help="refit even if the stored forecasts are current")
+        if name == "model":
             cmd.add_argument("--variant", choices=["prices", "full"], help="fit only this set of inputs")
     args = parser.parse_args(argv)
     for step in expand(args.command):

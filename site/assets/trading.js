@@ -20,6 +20,7 @@
 
   /* Cumulative profit of the real run over the band the shuffled runs fall in. o: {cum, band, trades, marks, aria} */
   function path(sel, o, days) {
+    if (!document.querySelector(sel)) return;
     const f = frame(sel, { height: (w) => Math.min(400, Math.max(270, w * 0.5)), margin: { top: 26, right: 18, bottom: 30, left: 58 }, label: o.aria });
     const x = d3.scaleUtc().domain([days[0], days[days.length - 1]]).range([0, f.w]);
     const lo = Math.min(0, d3.min(o.band.lo), d3.min(o.cum)), hi = Math.max(0, d3.max(o.band.hi), d3.max(o.cum));
@@ -50,8 +51,36 @@
       .on("pointerleave", () => { focus.style("display", "none"); PPF.hideTip(); });
   }
 
+  /* The bankroll of the planned run and of the second run on one scale. */
+  function both(sel, S, days) {
+    const f = frame(sel, { height: (w) => Math.min(420, Math.max(290, w * 0.52)), margin: { top: 26, right: 18, bottom: 30, left: 58 }, label: "Bankroll of the planned run and of the second run over the test period" });
+    const a = S.bankroll_path, b = S.run2.bankroll;
+    const x = d3.scaleUtc().domain([days[0], days[days.length - 1]]).range([0, f.w]);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(a), d3.min(b)), Math.max(d3.max(a), d3.max(b))]).nice().range([f.h, 0]);
+    PPF.axisLeft(f.g, y, f.w, { ticks: 5, format: short });
+    f.g.append("text").attr("x", -f.m.left + 2).attr("y", -14).text("Bankroll after costs");
+    PPF.axisBottom(f.g, x, f.h, { ticks: Math.min(6, Math.floor(f.w / 80)), format: d3.utcFormat("%Y") });
+    f.g.append("line").attr("x1", 0).attr("x2", f.w).attr("y1", y(0) + 0.5).attr("y2", y(0) + 0.5).attr("stroke", C.ink);
+    f.g.append("line").attr("x1", 0).attr("x2", f.w).attr("y1", y(S.bankroll)).attr("y2", y(S.bankroll)).attr("stroke", C.ink2).attr("stroke-dasharray", "4 3");
+    const line = (v) => d3.line().x((d, i) => x(days[i])).y((d) => y(d))(v);
+    f.g.append("path").attr("d", line(a)).attr("fill", "none").attr("stroke", C.blue).attr("stroke-width", 2).attr("stroke-linejoin", "round");
+    f.g.append("path").attr("d", line(b)).attr("fill", "none").attr("stroke", C.orange).attr("stroke-width", 2).attr("stroke-linejoin", "round");
+    const last = days.length - 1;
+    const ends = [{ v: a[last], t: `Planned rule, ${short(a[last])}` }, { v: b[last], t: `Second run, ${short(b[last])}` }];
+    ends.forEach((e) => f.g.append("text").attr("class", "label-strong").attr("x", f.w - 4).attr("y", y(e.v) - 8).attr("text-anchor", "end").text(e.t));
+    const focus = f.g.append("line").attr("y1", 0).attr("y2", f.h).attr("stroke", C.ink).style("display", "none");
+    f.g.append("rect").attr("width", f.w).attr("height", f.h).attr("fill", "transparent")
+      .on("pointermove", (event) => {
+        const i = Math.max(0, Math.min(last, d3.bisector((d) => d).center(days, x.invert(d3.pointer(event)[0]))));
+        focus.style("display", null).attr("x1", x(days[i])).attr("x2", x(days[i]));
+        PPF.showTip(event, `<b>${fmt.date(days[i])}</b><br>Planned rule: ${fmt.usd(a[i])}<br>Second run: ${fmt.usd(b[i])}<br>Both started with ${fmt.usd(S.bankroll)}`);
+      })
+      .on("pointerleave", () => { focus.style("display", "none"); PPF.hideTip(); });
+  }
+
   /* Where the real run falls among the shuffled runs. */
   function shuffles(sel, S) {
+    if (!document.querySelector(sel)) return;
     const f = frame(sel, { height: 260, margin: { top: 44, right: 16, bottom: 42, left: 46 }, label: "Final profit of each shuffled run, with the real run marked" });
     const e = S.shuffles.edges, n = S.shuffles.count;
     const x = d3.scaleLinear().domain([Math.min(e[0], S.profit), Math.max(e[e.length - 1], S.profit)]).nice().range([0, f.w]);
@@ -128,6 +157,15 @@
     }, days));
     PPF.legend("#k-path", bandKey);
     responsive(() => shuffles("#c-shuffles", S));
+    if (S.run2) {
+      const second = S.run2;
+      responsive(() => both("#c-both", S, days));
+      PPF.legend("#k-both", [{ name: "Planned rule", color: C.blue, kind: "line" }, { name: "Second run, added after the result", color: C.orange, kind: "line" }, { name: "Starting bankroll", color: C.ink2, kind: "dash" }]);
+      responsive(() => path("#c-run2", { cum: second.cum, band: second.band, aria: "Cumulative profit of the second run against the range of the shuffled runs" }, days));
+      PPF.legend("#k-run2", bandKey);
+      responsive(() => shuffles("#c-run2-shuffles", { shuffles: second.shuffles, profit: second.profit, p95: second.p95 }));
+      responsive(() => shuffles("#c-run2-together", { shuffles: second.shuffles_market, profit: second.profit, p95: second.p95_market }));
+    }
     responsive(() => path("#c-flat", { cum: S.flat.cum, band: S.flat.band, aria: "Cumulative profit at one megawatt-hour a trade against the range of the shuffled runs" }, days));
     PPF.legend("#k-flat", bandKey);
     const flat = S.flat.markets.slice().sort((a, b) => d3.descending(a.profit_per_mwh, b.profit_per_mwh));
@@ -157,6 +195,16 @@
       { name: "Worst fall from a peak", num: true, cell: (d) => fmt.usd(d.drawdown) },
       { name: "Above this share of its shuffled runs", num: true, cell: (d) => pct1(d.shuffle_percentile) },
     ], S.markets.slice().sort((a, b) => d3.descending(a.profit, b.profit)));
+    if (S.run2) table("#t-run2", [
+      { name: "Market", cell: (d) => name(d.market) },
+      { name: "Trades", num: true, cell: (d) => fmt.int(d.trades) },
+      { name: "Made money", num: true, cell: (d) => none(d.hit_rate, pct1) },
+      { name: "Profit per MWh", num: true, cell: (d) => none(d.profit_per_mwh, fmt.usd2) },
+      { name: "Profit after costs", num: true, cell: (d) => fmt.usd(d.profit) },
+      { name: "Sharpe ratio", num: true, cell: (d) => none(d.sharpe, two) },
+      { name: "Worst fall from a peak", num: true, cell: (d) => fmt.usd(d.drawdown) },
+      { name: "Above this share of its shuffled runs", num: true, cell: (d) => pct1(d.shuffle_percentile) },
+    ], S.run2.markets.slice().sort((a, b) => d3.descending(a.profit, b.profit)));
     table("#t-costs", [
       { name: "Assumed cost per MWh", cell: (d) => fmt.usd2(d.cost) + (d.cost === S.cost ? " (planned)" : "") },
       { name: "Trades", num: true, cell: (d) => fmt.int(d.trades) },

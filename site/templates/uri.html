@@ -6,6 +6,12 @@
 {% set clock = "Central" %}
 {% set days_title = ["the day-ahead price trailed on the way up and on the way down"] %}
 {% set price_source = ["Source: ERCOT settlement point prices, real-time and day-ahead, yearly files."] %}
+{% set window_note = "From ERCOT's own files. The window was fixed before the data was opened." %}
+{% set short %}
+<p>For {{ r('cases.uri.days') }} days in February 2021 the real-time price at ERCOT's North Hub averaged {{ r('cases.uri.ercot.ref.rt_mean') }} per megawatt-hour. The month before, its median was {{ r('cases.uri.ercot.ref.baseline') }}.</p>
+<p>The price sat at the {{ r('cases.uri.offer_cap') }} cap for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours without a break, while ERCOT cut power to customers to keep the grid up.</p>
+<p>The day-ahead price trailed the real-time price as the storm built and again as it ended.</p>
+{% endset %}
 {% block description %}Winter Storm Uri in the Texas power market, February 2021, replayed hour by hour: prices at every hub and zone, load, temperature, and what the day-ahead market expected.{% endblock %}
 {% block headline %}In Winter Storm Uri, Texas power stayed at the {{ r('cases.uri.offer_cap') }} cap for more than three days{% endblock %}
 {% block lede %}From {{ r('cases.uri.start') }} to {{ r('cases.uri.end') }}, the real-time price at ERCOT's North Hub averaged {{ r('cases.uri.ercot.ref.rt_mean') }} per megawatt-hour. Its median over the month before was {{ r('cases.uri.ercot.ref.baseline') }}. The price held at or above {{ r('cases.uri.cap_level') }} for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours without a break.{% endblock %}

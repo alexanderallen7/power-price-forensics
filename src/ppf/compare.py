@@ -246,6 +246,20 @@ def second_source(mine: pd.DataFrame, theirs: pd.DataFrame, tolerance: float = S
             "n_outside": int((gap > tolerance + 1e-9).sum())}
 
 
+def repeated_hours(table: pd.DataFrame) -> pd.DataFrame:
+    """Hours in which every location's real-time price equals, exactly, its own price the hour
+    before. Prices at several locations do not all stand still at once, so such an hour is a fault
+    in the copy. One row per hour, with its local day and hour and the number of locations."""
+    t = table.sort_values(["zone", "ts_utc"], kind="stable")
+    before = t.groupby("zone")["rt"].shift(1)
+    step = t.groupby("zone")["ts_utc"].diff()
+    same = (t["rt"].notna() & t["rt"].eq(before) & step.eq(pd.Timedelta(hours=1))).to_numpy()
+    hours = t.assign(same=same).groupby("ts_utc", as_index=False).agg(
+        local_date=("local_date", "first"), local_hour=("local_hour", "first"), same=("same", "sum"), locations=("zone", "size"))
+    out = hours[hours["same"] == t["zone"].nunique()]
+    return out[["ts_utc", "local_date", "local_hour", "locations"]].reset_index(drop=True)
+
+
 # ---------------------------------------------------------------------------------------------
 # Build: store -> one flagged hourly table for all seven markets
 # ---------------------------------------------------------------------------------------------
@@ -287,11 +301,11 @@ def _second_sources(log: QualityLog) -> None:
         log.counts[f"{label}.second_source_max"] = out["max_gap"]
 
 
-def _coverage(panel: pd.DataFrame, end: pd.Timestamp, log: QualityLog) -> pd.DataFrame:
+def _coverage(panel: pd.DataFrame, end: pd.Timestamp, log: QualityLog, order: list[str] | None = None) -> pd.DataFrame:
     """Missing hours per market and price over the shared window, never filled."""
     rows = []
     days = pd.date_range(config.START, end, freq="D")
-    for key in markets.ORDER:
+    for key in order or markets.ORDER:
         m = markets.MARKETS[key]
         expected_day = pd.Series({d: clean.hours_in_day(d.date(), m.tz) for d in days})
         expected = int(expected_day.sum())
@@ -402,8 +416,11 @@ def _second_source_rows(quality: QualityLog):
 # Analyze: the comparison over the shared window
 # ---------------------------------------------------------------------------------------------
 
-def references() -> dict[str, str]:
-    return {k: markets.MARKETS[k].reference for k in markets.ORDER}
+def references(order: list[str] | None = None) -> dict[str, str]:
+    return {k: markets.MARKETS[k].reference for k in order or markets.ORDER}
+
+
+COUNT_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
 
 
 def common_days(panel: pd.DataFrame, refs: dict[str, str]) -> pd.DatetimeIndex:
@@ -417,9 +434,9 @@ def common_days(panel: pd.DataFrame, refs: dict[str, str]) -> pd.DatetimeIndex:
     return pd.DatetimeIndex(sorted(days))
 
 
-def _per_market(panel: pd.DataFrame, by: list[str]) -> tuple[pd.DataFrame, pd.DataFrame]:
+def _per_market(panel: pd.DataFrame, by: list[str], order: list[str] | None = None) -> tuple[pd.DataFrame, pd.DataFrame]:
     loc_frames, market_frames = [], []
-    for key in markets.ORDER:
+    for key in order or markets.ORDER:
         loc = location_measures(panel[panel["market"] == key], by)
         loc.insert(0, "market", key)
         loc_frames.append(loc)
@@ -434,35 +451,45 @@ def _date_text(day: pd.Timestamp) -> str:
 
 
 def analyze(res: Results, log=print) -> dict:
-    src = "ppf.compare.analyze"
-    res.drop_prefix("markets.q6.")
-    panel = store.read_table("markets_hourly")
-    refs = references()
-    start, end = pd.Timestamp(config.START), window_end(panel, refs)
+    """The seven-market comparison over the window EIA's copy covers."""
+    return comparison(res, store.read_table("markets_hourly"), markets.ORDER, "markets.q6", "t_markets", log=log)
+
+
+def comparison(res: Results, panel: pd.DataFrame, order: list[str], prefix: str, tables_prefix: str,
+               end: pd.Timestamp | None = None, src: str = "ppf.compare.analyze", log=print) -> dict:
+    """Rule H1, the Q6 measures and the spread tests for the markets in `order`, registered under
+    `prefix`. The window runs from the study's start to `end`, or to the last day every market's
+    reference location has a full day of both prices."""
+    res.drop_prefix(prefix + ".")
+    every = f"all {COUNT_WORDS[len(order)]} markets"
+    panel = panel[panel["market"].isin(order)]
+    refs = references(order)
+    start = pd.Timestamp(config.START)
+    end = window_end(panel, refs) if end is None else pd.Timestamp(end)
     panel = panel[(panel["local_date"] >= start) & (panel["local_date"] <= end)].copy()
     panel["season"] = drivers.season(panel["local_month"])
     n_days = (end - start).days + 1
     shared = common_days(panel, refs)
 
-    loc, mk = _per_market(panel, [])
-    loc_year, mk_year = _per_market(panel, ["local_year"])
-    _, mk_season = _per_market(panel, ["season"])
-    _, mk_common = _per_market(panel[panel["local_date"].isin(shared)], [])
+    loc, mk = _per_market(panel, [], order)
+    loc_year, mk_year = _per_market(panel, ["local_year"], order)
+    _, mk_season = _per_market(panel, ["season"], order)
+    _, mk_common = _per_market(panel[panel["local_date"].isin(shared)], [], order)
     tests = spread_tests(panel)
 
     spikes = panel[panel["rt_spike"] & panel["threshold"].notna()]
     by_year = spikes.groupby(["market", "local_year"]).size()
     by_month = spikes.groupby(["market", spikes["local_date"].dt.to_period("M")]).size()
 
-    res.add("markets.q6.window_start", str(start.date()), _date_text(start), src, "first operating day compared")
-    res.add("markets.q6.window_end", str(end.date()), _date_text(end), src,
+    res.add(f"{prefix}.window_start", str(start.date()), _date_text(start), src, "first operating day compared")
+    res.add(f"{prefix}.window_end", str(end.date()), _date_text(end), src,
             "last operating day on which every market's reference location has a full day of both prices")
-    res.add("markets.q6.window_days", n_days, fmt_int(n_days), src, "days in the shared window")
-    res.add("markets.q6.common_days", int(len(shared)), fmt_int(len(shared)), src,
-            "days in the window with a full day of both prices in all seven markets")
-    res.add("markets.q6.common_share", len(shared) / n_days, fmt_pct(len(shared) / n_days, 0), src,
-            "share of the window's days that all seven markets cover")
-    res.add("markets.q6.partial_year", int(end.year), str(end.year), src, "the last year in the window is a part year")
+    res.add(f"{prefix}.window_days", n_days, fmt_int(n_days), src, "days in the shared window")
+    res.add(f"{prefix}.common_days", int(len(shared)), fmt_int(len(shared)), src,
+            f"days in the window with a full day of both prices in {every}")
+    res.add(f"{prefix}.common_share", len(shared) / n_days, fmt_pct(len(shared) / n_days, 0), src,
+            f"share of the window's days that {every} cover")
+    res.add(f"{prefix}.partial_year", int(end.year), str(end.year), src, "the last year in the window is a part year")
 
     money = {"rt_mean": "mean hourly real-time price over paired hours",
              "da_mean": "mean hourly day-ahead price over paired hours",
@@ -473,7 +500,7 @@ def analyze(res: Results, log=print) -> dict:
              "spread_median": "median day-ahead minus real-time",
              "spread_mean_abs": "mean absolute day-ahead minus real-time"}
     for row in mk.itertuples():
-        k = f"markets.q6.{row.market}"
+        k = f"{prefix}.{row.market}"
         name = markets.MARKETS[row.market].name
         ref_label = markets.label(row.market, refs[row.market])
         res.add(f"{k}.locations", int(row.locations), fmt_int(row.locations), src, f"{name} locations compared")
@@ -513,53 +540,53 @@ def analyze(res: Results, log=print) -> dict:
                     fmt_usd(rest_loc["spread_mean"].mean()), src,
                     f"{name}: mean day-ahead minus real-time with {top_month.strftime('%B %Y')} left out, mean across locations")
     for row in mk_year.itertuples():
-        k = f"markets.q6.{row.market}.y{row.local_year}"
+        k = f"{prefix}.{row.market}.y{row.local_year}"
         res.add(f"{k}.spike_rate", float(row.spike_rate), fmt_num(row.spike_rate, 1), src,
                 "H1 spike hours per 1,000 hours that year, mean across locations")
         res.add(f"{k}.rt_mean", float(row.rt_mean), fmt_usd(row.rt_mean), src, "mean hourly real-time price that year")
     for row in mk_season.itertuples():
-        res.add(f"markets.q6.{row.market}.{row.season}.spike_rate", float(row.spike_rate), fmt_num(row.spike_rate, 1),
+        res.add(f"{prefix}.{row.market}.{row.season}.spike_rate", float(row.spike_rate), fmt_num(row.spike_rate, 1),
                 src, "H1 spike hours per 1,000 hours in that season, mean across locations")
     for row in mk_common.itertuples():
-        k = f"markets.q6.{row.market}.common"
+        k = f"{prefix}.{row.market}.common"
         res.add(f"{k}.spike_rate", float(row.spike_rate), fmt_num(row.spike_rate, 1), src,
-                "H1 spike hours per 1,000 hours on days all seven markets cover")
+                f"H1 spike hours per 1,000 hours on days {every} cover")
         res.add(f"{k}.rt_sd", float(row.rt_sd), fmt_usd(row.rt_sd), src,
-                "standard deviation of the hourly real-time price on days all seven markets cover")
+                f"standard deviation of the hourly real-time price on days {every} cover")
         res.add(f"{k}.spread_mean", float(row.spread_mean), fmt_usd(row.spread_mean), src,
-                "mean day-ahead minus real-time on days all seven markets cover")
+                f"mean day-ahead minus real-time on days {every} cover")
     for row in tests.itertuples():
-        k = f"markets.q6.{row.market}.test_{'ref' if row.series == 'reference' else 'all'}"
+        k = f"{prefix}.{row.market}.test_{'ref' if row.series == 'reference' else 'all'}"
         res.add(f"{k}.mean", float(row.mean), fmt_usd(row.mean), src, f"mean daily spread, {row.series}")
         res.add(f"{k}.p", float(row.p), f"{row.p:.3f}" if row.p >= 0.001 else "below 0.001", src,
                 f"Newey-West p-value, {row.series}")
     pooled = tests[tests["series"] == "all locations"]
-    res.add("markets.q6.markets", int(len(pooled)), fmt_int(len(pooled)), src, "markets compared")
-    res.add("markets.q6.markets_with_gap", int(pooled["significant"].sum()), fmt_int(pooled["significant"].sum()), src,
+    res.add(f"{prefix}.markets", int(len(pooled)), fmt_int(len(pooled)), src, "markets compared")
+    res.add(f"{prefix}.markets_with_gap", int(pooled["significant"].sum()), fmt_int(pooled["significant"].sum()), src,
             "markets whose mean day-ahead minus real-time gap differs from zero after Benjamini-Hochberg at 5%")
-    res.add("markets.q6.markets_without_gap", int((~pooled["significant"]).sum()), fmt_int((~pooled["significant"]).sum()),
+    res.add(f"{prefix}.markets_without_gap", int((~pooled["significant"]).sum()), fmt_int((~pooled["significant"]).sum()),
             src, "markets whose mean gap cannot be told apart from zero")
-    res.add("markets.q6.tests", int(len(tests)), fmt_int(len(tests)), src, "spread tests run")
-    res.add("markets.q6.tests_significant", int(tests["significant"].sum()), fmt_int(tests["significant"].sum()), src,
+    res.add(f"{prefix}.tests", int(len(tests)), fmt_int(len(tests)), src, "spread tests run")
+    res.add(f"{prefix}.tests_significant", int(tests["significant"].sum()), fmt_int(tests["significant"].sum()), src,
             "spread tests significant after Benjamini-Hochberg at 5%")
 
     order = mk.sort_values("spike_rate", ascending=False)
-    res.add("markets.q6.rank.most", order.iloc[0]["market"], markets.MARKETS[order.iloc[0]["market"]].name, src,
+    res.add(f"{prefix}.rank.most", order.iloc[0]["market"], markets.MARKETS[order.iloc[0]["market"]].name, src,
             "market with the highest spike rate")
-    res.add("markets.q6.rank.least", order.iloc[-1]["market"], markets.MARKETS[order.iloc[-1]["market"]].name, src,
+    res.add(f"{prefix}.rank.least", order.iloc[-1]["market"], markets.MARKETS[order.iloc[-1]["market"]].name, src,
             "market with the lowest spike rate")
     if order.iloc[-1]["spike_rate"] > 0:
         ratio = float(order.iloc[0]["spike_rate"] / order.iloc[-1]["spike_rate"])
-        res.add("markets.q6.rank.ratio", ratio, fmt_num(ratio, 1), src, "highest market spike rate over the lowest")
+        res.add(f"{prefix}.rank.ratio", ratio, fmt_num(ratio, 1), src, "highest market spike rate over the lowest")
     common_order = mk_common.sort_values("spike_rate", ascending=False)["market"].tolist()
     same = common_order == order["market"].tolist()
-    res.add("markets.q6.rank.same_on_common_days", int(same), "the same" if same else "not the same", src,
-            "whether the spike-rate ranking is unchanged on days all seven markets cover")
+    res.add(f"{prefix}.rank.same_on_common_days", int(same), "the same" if same else "not the same", src,
+            f"whether the spike-rate ranking is unchanged on days {every} cover")
 
-    tables = {"t_markets_market": mk, "t_markets_location": loc, "t_markets_year": mk_year,
-              "t_markets_location_year": loc_year, "t_markets_season": mk_season,
-              "t_markets_common": mk_common, "t_markets_tests": tests}
+    tables = {"market": mk, "location": loc, "year": mk_year, "location_year": loc_year, "season": mk_season,
+              "common": mk_common, "tests": tests}
+    tables = {f"{tables_prefix}_{name}": table for name, table in tables.items()}
     for name, table in tables.items():
         store.write_table(name, table)
-    log(f"compare: window {start.date()} to {end.date()}, {len(shared)} of {n_days} days covered by all seven")
+    log(f"compare: window {start.date()} to {end.date()}, {len(shared)} of {n_days} days covered by {every}")
     return tables

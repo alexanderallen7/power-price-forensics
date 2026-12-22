@@ -248,3 +248,45 @@ def test_settings_name_the_refit_interval_and_the_event_level(tmp_path):
     benchmark.register_settings(res)
     assert res.value("model.settings.refit_months") == model.REFIT_MONTHS
     assert res.text("model.settings.event_level") == "$10"
+
+
+def test_a_second_set_of_scores_goes_under_its_own_prefix(skilled, tmp_path):
+    ev = skilled[2]
+    evals = {"nyiso": ev, "ercot": ev, "spp": ev, "caiso": ev}
+    res = Results(tmp_path / "r.json")
+    verdicts = benchmark.decide(evals)
+    benchmark.register(res, "main.model.spp", "SPP", ev, verdicts["spp"], n_markets=4)
+    benchmark.register_summary(res, evals, verdicts, prefix="main.model")
+    assert res.value("main.model.summary.markets") == 4
+    assert "four markets" in res.entries["main.model.summary.hours"]["note"]
+    assert "four markets" in res.entries["main.model.spp.rule1"]["note"]
+    assert not [k for k in res.entries if k.startswith("model.")]
+
+
+def test_one_model_is_scored_against_another_on_the_same_rows(skilled, clueless):
+    _, preds, _ = skilled
+    _, blind, _ = clueless
+    got = benchmark.against(blind, preds)
+    both = preds.dropna(subset=["prem", "prem_mean"])
+    assert got["n_hours"] == len(both)
+    assert got["mae_other"] == pytest.approx((both["prem"] - both["prem_mean"]).abs().mean())
+    assert got["mae"] > got["mae_other"]
+    assert got["change"] == pytest.approx(got["mae"] / got["mae_other"] - 1.0)
+    assert got["dm"]["mean"] < 0                     # the other model's daily error minus this one's
+    assert benchmark.against(preds, preds)["change"] == 0.0
+    assert benchmark.against(blind.iloc[:1000], preds)["n_hours"] == 1000 < len(both)
+
+
+def test_two_sets_of_forecasts_are_counted_identical_row_by_row(skilled):
+    _, preds, _ = skilled
+    longer = pd.concat([preds, preds.tail(48).assign(ts_utc=lambda d: d["ts_utc"] + pd.Timedelta(days=400),
+                                                     local_date=lambda d: d["local_date"] + pd.Timedelta(days=400))])
+    through = preds["local_date"].max()
+    got = benchmark.same_forecasts(longer, preds, through)
+    assert got == {"n": len(preds), "n_identical": len(preds), "max_gap": 0.0}
+    moved = longer.copy()
+    moved.loc[moved.index[:7], "prem_q95"] += 0.25
+    got = benchmark.same_forecasts(moved, preds, through)
+    assert got["n_identical"] == len(preds) - 7 and got["max_gap"] == pytest.approx(0.25)
+    short = benchmark.same_forecasts(longer, preds, through - pd.Timedelta(days=10))
+    assert short["n"] == int((preds["local_date"] <= through - pd.Timedelta(days=10)).sum())

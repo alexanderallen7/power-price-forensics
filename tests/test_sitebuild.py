@@ -63,12 +63,15 @@ def test_registered_note_can_be_quoted_whole(res):
     "From 2021 through 2025.", "Each 5-minute interval.", "A 23-hour day and a 25-hour day.", "Around 5 p.m. or 7:15 a.m.",
     "Phase 2 adds six markets.", "See Q3 in the plan.", "A 95% interval.", "Posted on 2026-12-20.", "Report P-24A and EIA-930.",
     "The window opens on February 10 and closes on December 26.", "Spike hours per 1,000 hours.", "Of every 1,000 hours.",
+    "The job runs at 15:30 UTC.", "Inside the 5% to 95% range.", "Prices at SP-15, NP-15 and ZP-26.",
+    "Charts are drawn with D3 and loaded as d3.",
 ])
 def test_structural_numbers_are_allowed(res, text):
     assert sitebuild.check_html(page(f"<p>{text}</p>"), res) == []
 
 
-@pytest.mark.parametrize("text", ["Prices rose 10 times in February.", "A rate per 2,000 hours.", "February 300 megawatts."])
+@pytest.mark.parametrize("text", ["Prices rose 10 times in February.", "A rate per 2,000 hours.", "February 300 megawatts.",
+                                  "It fell 5% to 95% of its level.", "About 15:30 hours.", "Unit XP-15."])
 def test_numbers_near_a_date_or_a_rate_are_still_checked(res, text):
     assert sitebuild.check_html(page(f"<p>{text}</p>"), res) != []
 
@@ -208,3 +211,213 @@ def test_a_count_out_of_a_total_reads_naturally_when_it_is_all_or_none(res):
     assert sitebuild.count_span(res, "b.none", "b.total") == f"none of the {span(res, 'b.total')}"
     for key in ("b.all", "b.some", "b.none"):                     # every form still passes the number check
         assert sitebuild.check_html(page(f"<p>It held in {sitebuild.count_span(res, key, 'b.total')} markets.</p>"), res) == []
+
+
+# The "Yesterday" page is rebuilt by the daily job, so its template has to hold in every state the store can be in.
+
+def _live_registry(markets: dict[str, dict]) -> Results:
+    from ppf import results as registry
+    res = registry.Results.load()                       # the study's numbers, as committed
+    res.drop_prefix("live.")
+    for key, flags in markets.items():
+        k = f"live.{key}"
+        for name, text in (("day", "December 20, 2026"), ("avg_rt", "$31.50"), ("avg_da", "$30.25"), ("n_spikes", "2"),
+                           ("top_price", "$412.07"), ("top_where", "North Hub"), ("top_hour", "6:00 p.m.")):
+            res.add(f"{k}.{name}", text, text, source="s")
+        if flags["scored"]:
+            for name, text in (("day_hours", "48"), ("day_mae_da", "$9.10"), ("day_mae_model", "$10.02"), ("day_change", "+10.1%"),
+                               ("day_direction", "58.3%")):
+                res.add(f"{k}.{name}", text, text, source="s")
+        if flags["tallied"]:
+            for name, text in (("tally_first", "June 23, 2025"), ("tally_days", "540"), ("tally_span", "547"), ("tally_mae_da", "$12.00"),
+                               ("tally_mae_model", "$13.50"), ("tally_change", "+12.5%"), ("tally_days_lower", "201"),
+                               ("tally_cover90", "84.0%"), ("tally_on_the_day", "3")):
+                res.add(f"{k}.{name}", text, text, source="s")
+        if flags["has_skill"]:
+            res.add(f"{k}.tally_bss", "-1.9%", "-1.9%", source="s")
+    if markets:
+        for name, text in (("summary.top_price", "$412.07"), ("summary.top_where", "North Hub"), ("summary.top_market", "SPP")):
+            res.add(f"live.{name}", text, text, source="s")
+        res.add("live.summary.spike_markets", 1, "1", source="s")
+    res.add("live.markets_updated", len(markets), str(len(markets)), source="s")
+    res.add("live.updated", "x", "December 21, 2026 at 15:30 UTC", source="s")
+    for name, text in (("all.n", "52,000"), ("all.worst_share", "99.82%"), ("replay.identical", "290,000"), ("replay.n", "290,000"),
+                       ("cutoff.days", "30"), ("cutoff.identical", "5,000"), ("cutoff.n", "5,000")):
+        if f"livecheck.{name}" not in res.entries:
+            res.add(f"livecheck.{name}", text, text, source="s")
+    return res
+
+
+def _live_context(markets: dict[str, dict], top_is_spike: bool = True) -> dict:
+    rows = [{"key": key, "name": key.upper(), "region": "Somewhere", "clock": "Central", "reference": "SP-15",
+             "day": "2026-12-20", "day_text": "December 20, 2026", "rt_version": flags.get("rt_version", "first"),
+             "error": flags.get("error"), "top_is_spike": top_is_spike, "made_utc": None, "change": 0.125,
+             "study_change": 0.13, "chart": {}, "months": [], **{f: flags[f] for f in ("scored", "tallied", "has_skill")}}
+            for key, flags in markets.items()]
+    summary = {"top_market": "spp", "top_is_spike": top_is_spike, "spike_markets": 1} if rows else None
+    return {"updated_utc": "2026-12-21T15:30:00Z", "summary": summary, "markets": rows,
+            "not_updated": [{"key": "pjm", "name": "PJM", "reason": "Needs a free account."}]}
+
+
+FULL = {"scored": True, "tallied": True, "has_skill": True}
+
+
+@pytest.mark.parametrize("markets", [
+    {},                                                                     # the store has never been built
+    {"spp": FULL},
+    {"spp": FULL, "caiso": {"scored": False, "tallied": True, "has_skill": True}},      # no forecast for the latest day
+    {"spp": {"scored": False, "tallied": False, "has_skill": False}},                   # prices but no forecast at all
+    {"nyiso": FULL, "ercot": {**FULL, "error": "RuntimeError: 503"}},                   # one operator could not be read
+])
+def test_the_yesterday_page_builds_in_every_state_of_the_store(tmp_path, markets):
+    from ppf import config
+    built = sitebuild.build(_live_registry(markets), src=config.SITE_SRC, out=tmp_path / "out",
+                            pages=[("yesterday.html", "Yesterday")], context={"live": _live_context(markets)}, log=lambda _: None)
+    html = (tmp_path / "out" / "yesterday.html").read_text(encoding="utf-8")
+    assert built == ["yesterday.html"]
+    assert ("No market has a complete day" in html) == (not markets)
+    for key in markets:
+        assert f'id="m-{key}"' in html
+
+
+def test_the_yesterday_page_says_so_when_there_was_no_spike(tmp_path):
+    from ppf import config
+    markets = {"spp": FULL}
+    sitebuild.build(_live_registry(markets), src=config.SITE_SRC, out=tmp_path / "out", pages=[("yesterday.html", "Yesterday")],
+                    context={"live": _live_context(markets, top_is_spike=False)}, log=lambda _: None)
+    html = (tmp_path / "out" / "yesterday.html").read_text(encoding="utf-8")
+    assert "No market that updates had a price spike" in html
+
+
+def test_a_market_that_could_not_be_read_is_named_on_the_page(tmp_path):
+    from ppf import config
+    markets = {"spp": FULL, "ercot": {**FULL, "error": "RuntimeError: 503 for a url"}}
+    sitebuild.build(_live_registry(markets), src=config.SITE_SRC, out=tmp_path / "out", pages=[("yesterday.html", "Yesterday")],
+                    context={"live": _live_context(markets)}, log=lambda _: None)
+    html = (tmp_path / "out" / "yesterday.html").read_text(encoding="utf-8")
+    assert "could not read the files for ERCOT" in html
+    assert "503" not in html                               # the raw error stays in the store, not on the page
+
+
+def test_the_yesterday_page_is_about_the_four_markets_whose_files_may_be_republished(tmp_path):
+    from ppf import config
+    markets = {"spp": FULL}
+    sitebuild.build(_live_registry(markets), src=config.SITE_SRC, out=tmp_path / "out", pages=[("yesterday.html", "Yesterday")],
+                    context={"live": _live_context(markets)}, log=lambda _: None)
+    html = (tmp_path / "out" / "yesterday.html").read_text(encoding="utf-8")
+    assert "preliminary" not in html and "six markets" not in html.lower()
+    assert "NYISO, ERCOT, SPP and CAISO" in html
+
+
+def test_the_daily_page_is_in_the_navigation():
+    assert ("yesterday.html", "Yesterday") in sitebuild.PAGES
+
+
+# --------------------------------------------------------------------------------------------- navigation and head
+
+def _real_base(tmp_path, res, page="markets.html", title="Seven markets"):
+    """A one-line page built on the site's real base template."""
+    from ppf import config
+    src = tmp_path / "site"
+    (src / "templates").mkdir(parents=True)
+    (src / "assets").mkdir()
+    for name in ("base.html", "_parts.html"):
+        (src / "templates" / name).write_text((config.SITE_SRC / "templates" / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (src / "templates" / page).write_text(
+        '{% extends "base.html" %}{% from "_parts.html" import in_short %}'
+        "{% block description %}What the page says.{% endblock %}"
+        "{% block main %}<h1>Title</h1>{% call in_short() %}<p>Plain sentence.</p>{% endcall %}{% endblock %}", encoding="utf-8")
+    sitebuild.build(res, src=src, out=tmp_path / "out", pages=[(page, title)], context={}, log=lambda _: None)
+    return (tmp_path / "out" / page).read_text(encoding="utf-8")
+
+
+def test_the_menu_has_seven_entries_and_names_every_page_once():
+    tops = [entry[0] if isinstance(entry[1], str) else entry[0] for entry in sitebuild.NAV]
+    assert [e[1] if isinstance(e[1], str) else e[0] for e in sitebuild.NAV] == [
+        "Home", "Yesterday", "Findings", "Storms", "Model", "Explorer", "About"]
+    assert len(tops) == 7
+    listed = [p for entry in sitebuild.NAV for p in ([entry] if isinstance(entry[1], str) else entry[1])]
+    assert sorted(listed) == sorted(sitebuild.PAGES)
+    groups = {entry[0]: [label for _, label in entry[1]] for entry in sitebuild.NAV if not isinstance(entry[1], str)}
+    assert groups == {"Findings": ["Seven markets", "New York study"], "Storms": ["Winter Storm Uri", "Winter Storm Elliott"],
+                      "Model": ["Forecast model", "Trading test"], "About": ["Primer", "Methods"]}
+
+
+def test_a_page_marks_itself_and_its_group_in_the_menu(tmp_path, res):
+    html = _real_base(tmp_path, res)
+    assert '<a href="markets.html" aria-current="page">Seven markets</a>' in html
+    assert html.count('aria-current="page"') == 1
+    assert 'class="group current"' in html
+    assert '<button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>' in html
+
+
+def test_every_page_carries_link_preview_tags_and_an_icon(tmp_path, res):
+    html = _real_base(tmp_path, res)
+    url = sitebuild.SITE["url"]
+    for tag in ('<meta property="og:title" content="Seven markets | Power Price Forensics">',
+                '<meta property="og:description" content="What the page says.">',
+                f'<meta property="og:url" content="{url}markets.html">',
+                f'<meta property="og:image" content="{url}assets/preview.png">',
+                '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+                '<meta name="twitter:card" content="summary_large_image">',
+                f'<meta name="twitter:image" content="{url}assets/preview.png">',
+                '<meta name="twitter:title" content="Seven markets | Power Price Forensics">',
+                '<meta name="description" content="What the page says.">',
+                '<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">'):
+        assert tag in html, tag
+
+
+def test_the_in_short_box_sits_under_the_title(tmp_path, res):
+    html = _real_base(tmp_path, res)
+    assert '<h1>Title</h1><div class="in-short"><p class="in-short-label">In short</p><p>Plain sentence.</p></div>' in html.replace("\n", "")
+
+
+def test_every_page_template_has_an_in_short_box_right_after_its_title():
+    import re
+    from ppf import config
+    for name, _ in sitebuild.PAGES:
+        source = (config.SITE_SRC / "templates" / name).read_text(encoding="utf-8")
+        if "{% extends \"case.html\" %}" in source:
+            source = (config.SITE_SRC / "templates" / "case.html").read_text(encoding="utf-8")
+        assert re.search(r"</h1>\s*\{% call in_short\(\) %\}", source), name
+
+
+def test_a_documents_title_is_split_from_its_body():
+    from markupsafe import Markup
+    title, body = sitebuild.split_title(Markup("<h1>A short <em>primer</em></h1>\n<p>Text.</p>"))
+    assert title == "A short primer" and str(body) == "<p>Text.</p>"
+    with pytest.raises(sitebuild.SiteError):
+        sitebuild.split_title(Markup("<p>No title.</p>"))
+
+
+def test_a_details_toggle_can_carry_an_anchor(tmp_path, res):
+    from ppf import config
+    src = tmp_path / "site"
+    (src / "templates").mkdir(parents=True)
+    (src / "assets").mkdir()
+    for name in ("base.html", "_parts.html"):
+        (src / "templates" / name).write_text((config.SITE_SRC / "templates" / name).read_text(encoding="utf-8"), encoding="utf-8")
+    (src / "templates" / "methods.html").write_text(
+        '{% extends "base.html" %}{% from "_parts.html" import details %}{% block main %}<h1>Title</h1>'
+        '{% call details("the rule", id="rule") %}<p>Folded.</p>{% endcall %}'
+        '{% call details("the rest") %}<p>Also folded.</p>{% endcall %}{% endblock %}', encoding="utf-8")
+    sitebuild.build(res, src=src, out=tmp_path / "out", pages=[("methods.html", "Methods")], context={}, log=lambda _: None)
+    html = (tmp_path / "out" / "methods.html").read_text(encoding="utf-8")
+    assert '<details class="more" id="rule"><summary>Details: the rule</summary>' in html
+    assert '<details class="more"><summary>Details: the rest</summary>' in html
+
+
+def test_every_page_can_list_the_sources_and_their_terms(tmp_path, res):
+    from ppf import facts
+    src = tmp_path / "site"
+    (src / "templates").mkdir(parents=True)
+    (src / "assets").mkdir()
+    (src / "templates" / "methods.html").write_text(
+        "<html><body><table>{% for s in sources %}<tr><td>{{ s.name }}</td><td>{{ s.used_for }}</td><td>{{ s.terms }}</td>"
+        '<td><a href="{{ s.link }}">terms</a></td></tr>{% endfor %}</table><p>Read on {{ terms_read }}.</p></body></html>', encoding="utf-8")
+    sitebuild.build(res, src=src, out=tmp_path / "out", pages=[("methods.html", "Methods")], context={}, log=lambda _: None)
+    html = (tmp_path / "out" / "methods.html").read_text(encoding="utf-8")
+    for source in facts.SOURCES:
+        assert f"<td>{source.name}</td>" in html and source.link in html
+    assert "Bars reproducing, distributing or making derivative works" in html       # MISO's line, as the plan records it
+    assert f"Read on {facts.TERMS_READ}." in html

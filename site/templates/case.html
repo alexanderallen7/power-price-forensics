@@ -1,7 +1,10 @@
 {% extends "base.html" %}
+{% from "_parts.html" import in_short, details %}
 {% block main %}
 <section class="opening shell">
   <h1>{% block headline %}{% endblock %}</h1>
+  {% call in_short() %}{{ short }}{% endcall %}
+  <p class="window">{{ window_note }}</p>
   <p class="lede">{% block lede %}{% endblock %}</p>
   <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
     <a href="#replay">Replay</a>
@@ -86,6 +89,7 @@
 
 <section class="shell" id="fine">
   <h2>Every interval</h2>
+  {% call details("every real-time price at one location") %}
   <div class="prose">
     {% block fine_intro %}{% endblock %}
   </div>
@@ -100,15 +104,18 @@
     <div class="chart" id="c-fine"></div>
     <p class="source">{{ price_source | join(" ") }}</p>
   </figure>
+  {% endcall %}
 </section>
 
 <section class="shell" id="locations">
   <h2>Every location</h2>
+  {% call details("the table of every location, and what this page does and does not show") %}
   <div class="table-wrap"><table id="t-locations" class="fit"></table></div>
   <p class="source">Times are {{ clock }} time. Hours count {{ interval }} intervals. {{ price_source | join(" ") }}</p>
   <div class="prose">
     {% block reading %}{% endblock %}
   </div>
+  {% endcall %}
   <p class="onward">
     {% block onward %}{% endblock %}
   </p>

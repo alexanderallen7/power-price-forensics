@@ -66,6 +66,13 @@
     timer = setTimeout(() => drawn.forEach((d) => d()), 150);
   });
 
+  // A chart inside a closed Details box has no width to measure, so it is drawn again when the box opens.
+  document.addEventListener("toggle", (event) => {
+    if (!event.target.open) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => drawn.forEach((d) => d()), 0);
+  }, true);
+
   function axisBottom(g, scale, h, opts = {}) {
     const a = g.append("g").attr("class", "axis").attr("transform", `translate(0,${h})`)
       .call(d3.axisBottom(scale).ticks(opts.ticks || 6).tickSize(4).tickFormat(opts.format || null).tickValues(opts.values || null));

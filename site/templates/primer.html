@@ -1,7 +1,13 @@
 {% extends "base.html" %}
+{% from "_parts.html" import in_short, details %}
 {% block description %}A one-page, plain-English introduction to wholesale electricity prices: how they are set, why they depend on location, and what day-ahead and real-time mean.{% endblock %}
 {% block main %}
 <section class="opening shell">
+  <h1>{{ primer_title }}</h1>
+  {% call in_short() %}
+  <p>Power is sold twice for every hour: once the day before, in the day-ahead market, and again as it is used, in the real-time market. Both prices depend on where on the grid you are.</p>
+  <p>This site measures the gap between those two prices and the hours when the real-time price jumps. This page explains the handful of ideas the other pages lean on, and it assumes no background.</p>
+  {% endcall %}
   <div class="prose primer">
 {{ primer }}
   </div>

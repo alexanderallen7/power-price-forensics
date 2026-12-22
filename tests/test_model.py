@@ -182,3 +182,55 @@ def test_fingerprint_changes_with_the_data_and_the_settings(made_up):
     assert base != model.fingerprint(moved, features.PRICE_FEATURES, model.PARAMS)
     assert base != model.fingerprint(table, features.PRICE_FEATURES, {**model.PARAMS, "num_leaves": 15})
     assert base != model.fingerprint(table, features.PRICE_FEATURES[:-1], model.PARAMS)
+
+
+# ---------------------------------------------------------------------------------------------
+# Fitting and predicting apart, so the daily update can keep a quarter's models
+# ---------------------------------------------------------------------------------------------
+
+def first_block(table: pd.DataFrame):
+    days = pd.DatetimeIndex(table["local_date"])
+    train = np.asarray(days <= FIRST - pd.Timedelta(days=model.TRAIN_GAP_DAYS))
+    test = np.asarray((days >= FIRST) & (days < FIRST + pd.DateOffset(months=1)))
+    return model.design(table, features.PRICE_FEATURES), train, test
+
+
+def test_fitting_then_predicting_gives_what_the_walk_forward_gives(made_up):
+    _, table, preds = made_up
+    X, train, test = first_block(table)
+    fitted = model.fit_models(X[train], table.loc[train, model.TARGETS], FAST)
+    again = model.predict(fitted, X[test])
+    stored = preds[preds["local_date"] < FIRST + pd.DateOffset(months=1)]
+    assert np.array_equal(again[model.PRED_COLUMNS].to_numpy(), stored[model.PRED_COLUMNS].to_numpy())
+
+
+def test_models_written_out_and_read_back_forecast_the_same(made_up):
+    _, table, _ = made_up
+    X, train, test = first_block(table)
+    fitted = model.fit_models(X[train], table.loc[train, model.TARGETS], FAST)
+    back = model.loads(model.dumps(fitted))
+    assert set(back) == set(model.PRED_COLUMNS)
+    assert np.array_equal(model.predict(back, X[test]).to_numpy(), model.predict(fitted, X[test]).to_numpy())
+
+
+def test_an_event_that_never_happened_is_kept_as_its_rate():
+    frame = synth.hourly("pjm", "2022-01-01", 120, premium=lambda f, rng: -5.0 - rng.random(len(f)))
+    table = table_from(frame)
+    X, train, test = first_block(table)
+    back = model.loads(model.dumps(model.fit_models(X[train], table.loc[train, model.TARGETS], FAST)))
+    assert back["p_up"] == 0.0                              # real time was never above day-ahead
+    assert (model.predict(back, X[test])["p_up"] == 0.0).all()
+
+
+@pytest.mark.parametrize("day,start", [
+    ("2026-12-21", "2026-10-01"), ("2026-01-01", "2026-01-01"), ("2025-06-23", "2025-04-01"),
+    ("2022-03-31", "2022-01-01"),
+])
+def test_a_day_belongs_to_the_block_that_starts_its_quarter(day, start):
+    assert model.block_start(pd.Timestamp(day)) == pd.Timestamp(start)
+
+
+def test_block_starts_agree_with_the_walk_forward_schedule():
+    days = pd.date_range("2022-01-01", "2023-12-31", freq="D")
+    for start, _, test in model.splits(days):
+        assert {model.block_start(d) for d in days[test]} == {start}

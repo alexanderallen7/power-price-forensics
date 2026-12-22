@@ -4,6 +4,9 @@ One-hour virtual positions sized from the model's predicted premium (real-time m
 Every rule is in `Rules` and was fixed in the plan before anything here ran. The shuffle test
 reassigns each location's daily signals to random days and runs the same rules, which keeps the
 mix of buys and sells and removes only the timing.
+
+`RUN2` is a second set of sizing rules, added after the planned run's result (docs/plan.md,
+section 9): a fixed share of the bankroll at risk each day and a cap on the energy traded.
 """
 from __future__ import annotations
 
@@ -35,6 +38,11 @@ class Rules:
     var_min_days: int = 30
     lag_days: int = 2             # sizing sees the bankroll and the variance as of the end of D-2
     flat_mwh: float | None = None   # if set: this size on every trade, no bankroll, no caps, no stop
+    risk_share: float | None = None     # if set: each day's positions risk this share of the bankroll in total
+    exposure_cap: float | None = None   # with risk_share: day-ahead value traded in a day, as a share of the bankroll
+
+
+RUN2 = Rules(risk_share=0.01, exposure_cap=1.0)
 
 
 def trailing_sd(market: str, hourly: pd.DataFrame, rules: Rules = Rules()) -> pd.DataFrame:
@@ -54,7 +62,8 @@ class Book:
     """Location-hours laid out for the simulation.
 
     Rows need market, zone, ts_utc, local_date, local_hour, prem (what happened), signal (the
-    predicted premium) and sd (for sizing). They are sorted by day, market, hour and location so
+    predicted premium) and sd (for sizing). The second run also needs da, the day-ahead price.
+    They are sorted by day, market, hour and location so
     that a day, a market within a day and a market-hour are each one run of rows.
     """
 
@@ -64,6 +73,8 @@ class Book:
         self.prem = rows["prem"].to_numpy(dtype=float)
         self.signal = rows["signal"].to_numpy(dtype=float)
         self.var = rows["sd"].to_numpy(dtype=float) ** 2
+        self.sd = rows["sd"].to_numpy(dtype=float)
+        self.da_size = np.abs(rows["da"].to_numpy(dtype=float))
         self.tradable = ~np.isnan(self.prem) & ~np.isnan(self.var) & (self.var > 0)
 
         dates = pd.DatetimeIndex(rows["local_date"])
@@ -90,19 +101,37 @@ class Book:
         self.cell_of_row = cells.get_indexer(pair)
         self.n_cells = len(cells)
         self.cell_start = np.searchsorted(cells.get_level_values(0), np.arange(len(self.zones) + 1))
+        self.cell_day = np.asarray(cells.get_level_values(1))
+        self.zone_market = np.array([name.split("|")[0] for name in self.zones])
         self.hour_of_row = rows["local_hour"].to_numpy()
         total, count = np.zeros((self.n_cells, 24)), np.zeros((self.n_cells, 24))
         ok = ~np.isnan(self.signal)
         np.add.at(total, (self.cell_of_row[ok], self.hour_of_row[ok]), self.signal[ok])
         np.add.at(count, (self.cell_of_row[ok], self.hour_of_row[ok]), 1.0)
-        self.signal_cells = np.where(count > 0, total / np.maximum(count, 1), np.nan)
+        cells_signal = np.where(count > 0, total / np.maximum(count, 1), np.nan)
+        self.signal_cells = np.vstack([cells_signal, np.full((1, 24), np.nan)])      # the last row is "no forecast"
 
-    def permutations(self, k: int, rng: np.random.Generator) -> np.ndarray:
-        """`k` reassignments of days: each location's cells permuted among themselves."""
+    def permutations(self, k: int, rng: np.random.Generator, together: bool = False) -> np.ndarray:
+        """`k` reassignments of days. Each location's days are permuted among themselves; with
+        `together`, every location in a market is given the same donor day, which keeps the way a
+        market's locations move with each other. A location with no forecast on its donor day
+        sits that day out."""
         out = np.empty((k, self.n_cells), dtype=np.int64)
-        for z in range(len(self.zones)):
-            block = np.arange(self.cell_start[z], self.cell_start[z + 1])
-            out[:, block] = rng.permuted(np.tile(block, (k, 1)), axis=1)
+        if not together:
+            for z in range(len(self.zones)):
+                block = np.arange(self.cell_start[z], self.cell_start[z + 1])
+                out[:, block] = rng.permuted(np.tile(block, (k, 1)), axis=1)
+            return out
+        for market in pd.unique(self.zone_market):
+            zones = np.flatnonzero(self.zone_market == market)
+            days = np.unique(np.concatenate([self.cell_day[self.cell_start[z]:self.cell_start[z + 1]] for z in zones]))
+            donor = rng.permuted(np.tile(np.arange(len(days)), (k, 1)), axis=1)      # position of each day's donor day
+            for z in zones:
+                block = np.arange(self.cell_start[z], self.cell_start[z + 1])
+                where = np.searchsorted(days, self.cell_day[block])
+                cell_at = np.full(len(days), self.n_cells, dtype=np.int64)
+                cell_at[where] = block
+                out[:, block] = cell_at[donor[:, where]]
         return out
 
     def shuffled_signal(self, perm: np.ndarray, lo: int, hi: int) -> np.ndarray:
@@ -152,6 +181,8 @@ def simulate(book: Book, rules: Rules = Rules(), perm: np.ndarray | None = None)
             size = rules.kelly * bank[:, None] * edge / book.var[None, lo:hi]
         if flat:
             size = np.where(go, rules.flat_mwh, 0.0)
+        elif rules.risk_share is not None:
+            size = _risk_sizes(book, rules, go, edge, bank, lo, hi)
         else:
             size = np.where(go, np.minimum(size, rules.cap_location), 0.0)
             g_lo, g_hi = np.searchsorted(book.group_start, [lo, hi])
@@ -174,6 +205,22 @@ def simulate(book: Book, rules: Rules = Rules(), perm: np.ndarray | None = None)
         if keep:
             mwh[0, lo:hi], profit_rows[0, lo:hi] = size[0], pnl[0]
     return Result(daily, day_trades, trades, wins, mwh_total, market_profit, ~alive, mwh, profit_rows)
+
+
+def _risk_sizes(book: Book, rules: Rules, go: np.ndarray, edge: np.ndarray, bank: np.ndarray, lo: int, hi: int) -> np.ndarray:
+    """The second run's sizes for one day. The day's risk, MWh times each location's standard
+    deviation summed over its trades, is `risk_share` of the bankroll, split in proportion to edge
+    over variance. The day-ahead value of the energy traded is held to `exposure_cap` of the
+    bankroll by scaling every position down together."""
+    with np.errstate(invalid="ignore", divide="ignore"):
+        weight = np.where(go, edge / book.var[None, lo:hi], 0.0)
+        risk = (weight * np.where(go, book.sd[None, lo:hi], 0.0)).sum(axis=1)
+        size = weight * np.where(risk > 0, rules.risk_share * bank / np.where(risk > 0, risk, 1.0), 0.0)[:, None]
+        if rules.exposure_cap is not None:
+            value = (size * np.where(go, book.da_size[None, lo:hi], 0.0)).sum(axis=1)
+            most = rules.exposure_cap * bank
+            size = size * np.where(value > most, most / np.where(value > 0, value, 1.0), 1.0)[:, None]
+    return size
 
 
 def sharpe(daily: np.ndarray) -> float:
@@ -237,19 +284,21 @@ def summary_by_market(book: Book, res: Result) -> pd.DataFrame:
 
 
 def shuffle_test(book: Book, rules: Rules = Rules(), n: int = SHUFFLES, seed: int = SHUFFLE_SEED,
-                 chunk: int = SHUFFLE_CHUNK, real: Result | None = None) -> dict:
-    """The same rules on `n` reassignments of each location's daily signals.
+                 chunk: int = SHUFFLE_CHUNK, real: Result | None = None, together: bool = False) -> dict:
+    """The same rules on `n` reassignments of each location's daily signals, or with `together`
+    of each market's.
 
     The rule is called profitable only if its profit is positive and above the 95th percentile
     of the shuffled runs.
     """
     real = real or simulate(book, rules)
     rng = np.random.default_rng(seed)
-    paths, by_market = [], []
+    paths, by_market, stopped = [], [], []
     for start in range(0, n, chunk):
-        res = simulate(book, rules, book.permutations(min(chunk, n - start), rng))
+        res = simulate(book, rules, book.permutations(min(chunk, n - start), rng, together=together))
         paths.append(np.cumsum(res.daily, axis=1))
         by_market.append(res.market_profit)
+        stopped.extend(res.stopped.tolist())
     paths, by_market = np.vstack(paths), np.vstack(by_market)
     profits = paths[:, -1].copy()
     profit = float(real.daily[0].sum())
@@ -257,6 +306,7 @@ def shuffle_test(book: Book, rules: Rules = Rules(), n: int = SHUFFLES, seed: in
     p95 = float(band[2, -1])
     return {
         "profits": profits,
+        "stopped": float(np.mean(stopped)),
         "by_market": by_market,
         "band": band,
         "profit": profit,
@@ -276,7 +326,7 @@ def make_book(preds: dict[str, pd.DataFrame], hourly: dict[str, pd.DataFrame], r
     frames = []
     for market, p in preds.items():
         sd = trailing_sd(market, hourly[market], rules)
-        part = p[features.KEYS + ["prem", "prem_mean"]].merge(sd, on=["zone", "local_date"], how="left")
+        part = p[features.KEYS + ["da", "prem", "prem_mean"]].merge(sd, on=["zone", "local_date"], how="left")
         part = part.rename(columns={"prem_mean": "signal"})
         part.insert(0, "market", market)
         frames.append(part)
@@ -330,6 +380,8 @@ def study_book(book: Book, rules: Rules = Rules(), shuffles: int = SHUFFLES, see
     by_market = summary_by_market(book, res)
     shuffle = shuffle_test(book, rules, n=shuffles, seed=seed, real=res)
     by_market["shuffle_percentile"] = shuffle["market_percentile"]
+    # Added after the second run's result: the same test with a market's locations kept together.
+    shuffle_market = shuffle_test(book, rules, n=shuffles, seed=seed, real=res, together=True)
 
     daily = pd.DataFrame({"local_date": book.days, "profit": res.daily[0], "trades": res.day_trades[0]})
     daily["cum"] = daily["profit"].cumsum()
@@ -370,6 +422,7 @@ def study_book(book: Book, rules: Rules = Rules(), shuffles: int = SHUFFLES, see
     flat_markets["always_short_per_mwh"] = flat_markets["market"].map(short).to_numpy()
     flat = {"total": summary(book, flat_res, flat_rules), "by_market": flat_markets, "sides": side_summary(book, flat_res),
             "shuffle": flat_shuffle, "test": spreads.hac_mean_test(flat_res.daily[0], config.HAC_LAGS),
+            "shuffle_market": shuffle_test(book, flat_rules, n=shuffles, seed=seed, real=flat_res, together=True),
             "markets_above_95": int((flat_markets["shuffle_percentile"] > PASS_SHARE).sum())}
     daily["flat_cum"] = np.cumsum(flat_res.daily[0])
     daily["flat_lo"], daily["flat_mid"], daily["flat_hi"] = flat_shuffle["band"]
@@ -377,6 +430,11 @@ def study_book(book: Book, rules: Rules = Rules(), shuffles: int = SHUFFLES, see
     per_market = per_market.reindex(book.days).fillna(0.0).cumsum()
     for market in book.markets:
         daily[f"cum_{market}"] = per_market[market].to_numpy()
+
+    second = second_run(book, shuffles=shuffles, seed=seed)
+    daily["run2_cum"] = np.cumsum(second["result"].daily[0])
+    daily["run2_bankroll"] = second["rules"].bankroll + daily["run2_cum"]
+    daily["run2_lo"], daily["run2_mid"], daily["run2_hi"] = second["shuffle"]["band"]
 
     years = daily.assign(year=daily["local_date"].dt.year).groupby("year", as_index=False).agg(
         profit=("profit", "sum"), trades=("trades", "sum"), days=("profit", "size"))
@@ -387,7 +445,58 @@ def study_book(book: Book, rules: Rules = Rules(), shuffles: int = SHUFFLES, see
         costs[cost] = summary(book, simulate(book, other), other)
 
     return {"rules": rules, "book": book, "result": res, "total": total, "by_market": by_market, "sides": side_summary(book, res),
-            "daily": daily, "by_year": years, "costs": costs, "shuffle": shuffle, "shuffles": shuffles, "flat": flat}
+            "daily": daily, "by_year": years, "costs": costs, "shuffle": shuffle, "shuffles": shuffles, "flat": flat,
+            "second": second, "shuffle_market": shuffle_market}
+
+
+def second_run(book: Book, rules: Rules = RUN2, shuffles: int = SHUFFLES, seed: int = SHUFFLE_SEED) -> dict:
+    """The second run (docs/plan.md, section 9): the same signals and costs, with a fixed share of
+    the bankroll at risk each day, a cap on the energy traded and a stop at zero. Added after the
+    planned run's result."""
+    res = simulate(book, rules)
+    total = summary(book, res, rules)
+    size, placed = res.mwh[0], res.mwh[0] > 0
+    daily = res.daily[0]
+    path = rules.bankroll + np.cumsum(daily)
+    # what each day's sizing saw: the bankroll as of the end of the day `lag_days` back
+    seen = np.r_[np.full(rules.lag_days, rules.bankroll), path[:-rules.lag_days]] if len(path) > rules.lag_days else np.full(len(path), rules.bankroll)
+    day_risk = np.bincount(book.day_of_row, weights=size * np.where(placed, book.sd, 0.0), minlength=len(book.days))
+    day_value = np.bincount(book.day_of_row, weights=size * np.where(placed, book.da_size, 0.0), minlength=len(book.days))
+    day_mwh = np.bincount(book.day_of_row, weights=size, minlength=len(book.days))
+    on = day_mwh > 0
+    risk_share = np.where(on, day_risk / np.where(seen > 0, seen, 1.0), 0.0)
+    value_share = np.where(on, day_value / np.where(seen > 0, seen, 1.0), 0.0)
+    capped = on & (risk_share < rules.risk_share * (1 - 1e-9))
+    low = int(np.argmin(path))
+    peak = int(np.argmax(np.cumsum(daily)))
+    traded = np.flatnonzero(on)
+    total.update({
+        "return_pct": float(total["profit"] / rules.bankroll),
+        "low_bankroll": float(min(rules.bankroll, path.min())), "low_day": book.days[low],
+        "peak": float(np.cumsum(daily).max()), "peak_day": book.days[peak],
+        "worst_day": book.days[int(np.argmin(daily))], "worst_day_profit": float(daily.min()),
+        "worst_day_share": float((daily / np.where(seen > 0, seen, 1.0)).min()),
+        "max_day_mwh": float(day_mwh.max()), "median_day_mwh": float(np.median(day_mwh[on])) if on.any() else 0.0,
+        "max_day_risk_share": float(risk_share.max()), "max_day_value_share": float(value_share.max()),
+        "days_capped": int(capped.sum()),
+        "last_trade_day": book.days[traded[-1]] if len(traded) else None,
+    })
+    by_market = summary_by_market(book, res)
+    shuffle = shuffle_test(book, rules, n=shuffles, seed=seed, real=res)
+    by_market["shuffle_percentile"] = shuffle["market_percentile"]
+    # Checks added after seeing this run finish with a profit (docs/plan.md, amendment log).
+    ranked = np.sort(daily)[::-1]
+    best = int(np.argmax(daily))
+    total.update({
+        "best_day": book.days[best], "best_day_profit": float(daily[best]),
+        "best10_profit": float(ranked[:10].sum()), "worst10_profit": float(ranked[-10:].sum()),
+        "without_best10": float(daily.sum() - ranked[:10].sum()),
+    })
+    years = pd.DataFrame({"year": book.days.year, "profit": daily, "traded": on})
+    by_year = years.groupby("year", as_index=False).agg(profit=("profit", "sum"), days=("traded", "sum"))
+    return {"rules": rules, "result": res, "total": total, "by_market": by_market, "shuffle": shuffle,
+            "by_year": by_year, "test": spreads.hac_mean_test(daily, config.HAC_LAGS),
+            "shuffle_market": shuffle_test(book, rules, n=shuffles, seed=seed, real=res, together=True)}
 
 
 def _date_text(day: pd.Timestamp) -> str:
@@ -522,6 +631,9 @@ def register(res: Results, s: dict) -> None:
         "one megawatt-hour a trade: markets whose profit is above 95% of their own shuffled runs")
     flat_positive = int((flat["by_market"]["profit"] > 0).sum())
     add("flat.markets_positive", flat_positive, fmt_int(flat_positive), "one megawatt-hour a trade: markets with a profit after costs")
+    _register_second(add, add_run, s["second"])
+    _register_market_shuffle(add, "shuffle_market", "planned run", s["shuffle_market"])
+    _register_market_shuffle(add, "flat.shuffle_market", "one megawatt-hour a trade", s["flat"]["shuffle_market"])
     positive = int((s["by_market"]["profit"] > 0).sum())
     add("summary.markets", len(s["by_market"]), fmt_int(len(s["by_market"])), "markets in the test")
     add("summary.markets_positive", positive, fmt_int(positive), "markets with a profit after costs")
@@ -530,18 +642,103 @@ def register(res: Results, s: dict) -> None:
     add("summary.years_positive", years_positive, fmt_int(years_positive), "calendar years with a profit after costs")
 
 
-def run(res: Results, log=print) -> dict:
-    panel = store.read_table("markets_hourly")
-    preds = {m: model.load(m) for m in markets.ORDER}
-    hourly = {m: model.hourly(m, panel) for m in markets.ORDER}
-    s = study(preds, hourly)
+def _register_second(add, add_run, second: dict) -> None:
+    """The second run's numbers, under trading.run2."""
+    rules, total, shuffle = second["rules"], second["total"], second["shuffle"]
+    label = "second run"
+    add("run2.rules.risk_share", rules.risk_share, fmt_pct(rules.risk_share, 0), f"{label}: share of the bankroll at risk across a day's trades")
+    add("run2.rules.exposure_cap", rules.exposure_cap, fmt_pct(rules.exposure_cap, 0),
+        f"{label}: most day-ahead value of energy traded in a day, as a share of the bankroll")
+    add_run("run2.total", f"{label}, all markets", total)
+    add("run2.total.drawdown_pct", total["drawdown_pct"], fmt_pct(total["drawdown_pct"], 1), f"{label}: worst fall from a peak as a share of the bankroll at that peak")
+    add("run2.total.return_pct", total["return_pct"], fmt_pct(total["return_pct"], 1), f"{label}: profit over the whole test as a share of the starting bankroll")
+    add("run2.total.end_bankroll", total["end_bankroll"], fmt_usd(total["end_bankroll"], 0), f"{label}: bankroll at the end")
+    add("run2.total.low_bankroll", total["low_bankroll"], fmt_usd(total["low_bankroll"], 0), f"{label}: lowest bankroll reached")
+    add("run2.total.low_day", str(total["low_day"].date()), _date_text(total["low_day"]), f"{label}: day of the lowest bankroll")
+    add("run2.total.peak", total["peak"], fmt_usd(total["peak"], 0), f"{label}: highest cumulative profit reached")
+    add("run2.total.peak_day", str(total["peak_day"].date()), _date_text(total["peak_day"]), f"{label}: day of the highest cumulative profit")
+    add("run2.total.worst_day", str(total["worst_day"].date()), _date_text(total["worst_day"]), f"{label}: day with the largest loss")
+    add("run2.total.worst_day_profit", total["worst_day_profit"], fmt_usd(total["worst_day_profit"], 0), f"{label}: profit on that day")
+    add("run2.total.worst_day_share", total["worst_day_share"], fmt_pct(total["worst_day_share"], 1),
+        f"{label}: largest one-day loss as a share of the bankroll the day's sizes were set from")
+    add("run2.total.stopped", total["stopped"], _yes_no(total["stopped"]), f"{label}: whether the bankroll reached zero")
+    add("run2.total.days_traded", total["days_traded"], fmt_int(total["days_traded"]), f"{label}: days with at least one trade")
+    add("run2.total.max_day_mwh", total["max_day_mwh"], fmt_int(total["max_day_mwh"]), f"{label}: most megawatt-hours traded in one day")
+    add("run2.total.median_day_mwh", total["median_day_mwh"], fmt_int(total["median_day_mwh"]), f"{label}: megawatt-hours traded on the median trading day")
+    add("run2.total.max_day_value_share", total["max_day_value_share"], fmt_pct(total["max_day_value_share"], 0),
+        f"{label}: largest day-ahead value of a day's trades as a share of the bankroll")
+    add("run2.total.days_capped", total["days_capped"], fmt_int(total["days_capped"]), f"{label}: days the cap on energy traded scaled positions down")
+    if total["last_trade_day"] is not None:
+        add("run2.total.last_trade_day", str(total["last_trade_day"].date()), _date_text(total["last_trade_day"]), f"{label}: last day with a trade")
+    tripwire = bool(total["sharpe"] > TRIPWIRE_SHARPE)
+    add("run2.total.tripwire", tripwire, _yes_no(tripwire), f"{label}: Sharpe ratio high enough to be audited as a bug")
+    add("run2.shuffle.percentile", shuffle["percentile"], fmt_pct(shuffle["percentile"], 1), f"{label}: share of shuffled runs the real run made more than")
+    add("run2.shuffle.beaten_by", shuffle["beaten_by"], fmt_int(shuffle["beaten_by"]), f"{label}: shuffled runs that made at least as much as the real run")
+    add("run2.shuffle.p05", shuffle["p05"], fmt_usd(shuffle["p05"], 0), f"{label}: 5th percentile of shuffled profit")
+    add("run2.shuffle.median", shuffle["median"], fmt_usd(shuffle["median"], 0), f"{label}: median shuffled profit")
+    add("run2.shuffle.p95", shuffle["p95"], fmt_usd(shuffle["p95"], 0), f"{label}: 95th percentile of shuffled profit")
+    add("run2.shuffle.profitable", shuffle["profitable"], _yes_no(shuffle["profitable"]),
+        f"{label}: profit above zero and above the 95th percentile of the shuffled runs")
+    add("run2.shuffle.lost_all", shuffle["lost_all"], fmt_pct(shuffle["lost_all"], 1), f"{label}: share of shuffled runs that lost the whole bankroll or more")
+    add("run2.shuffle.stopped", shuffle["stopped"], fmt_pct(shuffle["stopped"], 1), f"{label}: share of shuffled runs stopped at a bankroll of zero")
+    for row in second["by_market"].to_dict("records"):
+        name = markets.MARKETS[row["market"]].name if row["market"] in markets.MARKETS else row["market"]
+        add_run(f"run2.{row['market']}", f"{name}, {label}", row)
+        add(f"run2.{row['market']}.shuffle_percentile", row["shuffle_percentile"], fmt_pct(row["shuffle_percentile"], 1),
+            f"{name}, {label}: share of shuffled runs this market's real profit was above")
+    positive = int((second["by_market"]["profit"] > 0).sum())
+    add("run2.summary.markets_positive", positive, fmt_int(positive), f"{label}: markets with a profit after costs")
+    # checks added after seeing this run's result
+    add("run2.total.best_day", str(total["best_day"].date()), _date_text(total["best_day"]), f"{label}: day with the largest gain")
+    add("run2.total.best_day_profit", total["best_day_profit"], fmt_usd(total["best_day_profit"], 0), f"{label}: profit on that day")
+    add("run2.total.best10_profit", total["best10_profit"], fmt_usd(total["best10_profit"], 0), f"{label}: profit on its ten best days together")
+    add("run2.total.worst10_profit", total["worst10_profit"], fmt_usd(total["worst10_profit"], 0), f"{label}: profit on its ten worst days together")
+    add("run2.total.without_best10", total["without_best10"], fmt_usd(total["without_best10"], 0), f"{label}: profit on every day but its ten best")
+    test = second["test"]
+    add("run2.test.mean", test["mean"], fmt_usd(test["mean"]), f"{label}: average profit per day")
+    add("run2.test.p", test["p"], "below 0.001" if test["p"] < 0.001 else fmt_num(test["p"], 2),
+        f"{label}: p-value that average daily profit is zero (Newey-West)")
+    different = bool(test["p"] < 0.05)
+    add("run2.test.different", different, _yes_no(different), f"{label}: average daily profit distinguishable from zero at the 5% level")
+    for row in second["by_year"].to_dict("records"):
+        add(f"run2.year.{int(row['year'])}.profit", row["profit"], fmt_usd(row["profit"], 0), f"{label}: profit after costs in {int(row['year'])}")
+    years_positive = int((second["by_year"]["profit"] > 0).sum())
+    add("run2.summary.years_positive", years_positive, fmt_int(years_positive), f"{label}: calendar years with a profit after costs")
+    _register_market_shuffle(add, "run2.shuffle_market", label, second["shuffle_market"])
+
+
+def _register_market_shuffle(add, prefix: str, label: str, shuffle: dict) -> None:
+    """The shuffle that keeps a market's locations together, added after the second run's result."""
+    note = f"{label}, shuffle that moves all of a market's locations to the same donor day"
+    add(f"{prefix}.percentile", shuffle["percentile"], fmt_pct(shuffle["percentile"], 1), f"{note}: share of shuffled runs the real run made more than")
+    add(f"{prefix}.beaten_by", shuffle["beaten_by"], fmt_int(shuffle["beaten_by"]), f"{note}: shuffled runs that made at least as much as the real run")
+    add(f"{prefix}.p05", shuffle["p05"], fmt_usd(shuffle["p05"], 0), f"{note}: 5th percentile of shuffled profit")
+    add(f"{prefix}.median", shuffle["median"], fmt_usd(shuffle["median"], 0), f"{note}: median shuffled profit")
+    add(f"{prefix}.p95", shuffle["p95"], fmt_usd(shuffle["p95"], 0), f"{note}: 95th percentile of shuffled profit")
+    add(f"{prefix}.profitable", shuffle["profitable"], _yes_no(shuffle["profitable"]),
+        f"{note}: profit positive and above the 95th percentile of the shuffled runs")
+
+
+def run(res: Results, log=print, study_result: dict | None = None) -> dict:
+    """Run the study on the seven markets' stored forecasts, or register one already run."""
+    s = study_result
+    if s is None:
+        panel = store.read_table("markets_hourly")
+        preds = {m: model.load(m) for m in markets.ORDER}
+        hourly = {m: model.hourly(m, panel) for m in markets.ORDER}
+        s = study(preds, hourly)
     res.drop_prefix("trading.")
     register(res, s)
 
     store.write_table("t_trading_daily", s["daily"])
     store.write_table("t_trading_markets", s["by_market"])
     store.write_table("t_trading_years", s["by_year"])
-    store.write_table("t_trading_shuffles", pd.DataFrame({"profit": s["shuffle"]["profits"], "flat": s["flat"]["shuffle"]["profits"]}))
+    store.write_table("t_trading_shuffles", pd.DataFrame({
+        "profit": s["shuffle"]["profits"], "flat": s["flat"]["shuffle"]["profits"], "run2": s["second"]["shuffle"]["profits"],
+        "profit_market": s["shuffle_market"]["profits"], "flat_market": s["flat"]["shuffle_market"]["profits"],
+        "run2_market": s["second"]["shuffle_market"]["profits"]}))
+    store.write_table("t_trading_run2_years", s["second"]["by_year"])
+    store.write_table("t_trading_run2", s["second"]["by_market"])
     store.write_table("t_trading_flat", s["flat"]["by_market"])
     runs = {s["rules"].cost: s["total"], **s["costs"]}
     keep = ["profit", "trades", "mwh", "hit_rate", "profit_per_mwh", "sharpe", "drawdown"]
@@ -549,4 +746,7 @@ def run(res: Results, log=print) -> dict:
     total, shuffle = s["total"], s["shuffle"]
     log(f"backtest: {total['trades']:,} trades, profit {total['profit']:,.0f}, Sharpe {total['sharpe']:.2f}, "
         f"above {shuffle['percentile']:.1%} of {len(shuffle['profits'])} shuffles")
+    two = s["second"]
+    log(f"second run: {two['total']['trades']:,} trades, profit {two['total']['profit']:,.0f}, lowest bankroll "
+        f"{two['total']['low_bankroll']:,.0f}, Sharpe {two['total']['sharpe']:.2f}, above {two['shuffle']['percentile']:.1%} of the shuffles")
     return s

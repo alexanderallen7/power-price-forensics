@@ -1,0 +1,11 @@
+{# Pieces every page uses. #}
+{% macro in_short() %}
+<div class="in-short"><p class="in-short-label">In short</p>{{ caller() }}</div>
+{% endmacro %}
+{% macro details(summary, id=None) %}
+<details class="more"{% if id %} id="{{ id }}"{% endif %}><summary>Details: {{ summary }}</summary>
+<div class="more-body">
+{{ caller() }}
+</div>
+</details>
+{% endmacro %}

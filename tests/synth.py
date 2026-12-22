@@ -56,3 +56,19 @@ def nyiso_extras(frame: pd.DataFrame, seed: int = 1) -> tuple[pd.DataFrame, pd.D
     state = fc.groupby(["file_date", "ts_utc"], as_index=False)["forecast_mw"].sum().assign(zone="NYISO")
     fc = pd.concat([fc, state], ignore_index=True)
     return extras.drop(columns=["local_date", "local_hour"]), fc
+
+
+def explore_inputs(frame: pd.DataFrame, market: str = "pjm", seed: int = 2) -> dict:
+    """Market-wide demand, the operator's demand forecast and a temperature forecast for every
+    hour `frame` covers, in the shape the exploratory inputs are read in."""
+    from ppf.ingest import tempfc
+    rng = np.random.default_rng(seed)
+    stamps = pd.DatetimeIndex(sorted(frame["ts_utc"].unique()))
+    hour = stamps.tz_convert(markets.MARKETS[market].tz).hour
+    demand = 30000 + 5000 * np.sin((hour - 16) / 24 * 2 * np.pi) + rng.normal(0, 300, len(stamps))
+    load = pd.DataFrame({"ts_utc": stamps, "demand_mw": demand.round(0),
+                         "forecast_mw": (demand + rng.normal(0, 500, len(stamps))).round(0)})
+    temps = pd.DataFrame({"ts_utc": stamps, "temp_f": (55 + 10 * np.sin((hour - 15) / 24 * 2 * np.pi)
+                                                         + rng.normal(0, 3, len(stamps))).round(1)})
+    temps["public_utc"] = tempfc.public_at(temps["ts_utc"])
+    return {"demand": load, "temps": temps}

@@ -8,10 +8,11 @@ from __future__ import annotations
 import numpy as np
 import pandas as pd
 
-from . import features, markets, model, scores, spreads, store
+from . import config, features, markets, model, scores, spreads, store
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_usd
 
 TRIPWIRE_MAE = 0.10        # an improvement over the day-ahead price larger than this is audited as a bug
+COUNT_WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
 NEEDED = ["prem", "da", "rt", "bench_q50", "base_up"] + model.PRED_COLUMNS
 BENCH_Q = [model.qname(q).replace("prem_", "bench_") for q in model.QUANTILES]
 
@@ -132,7 +133,7 @@ def yes_no(flag: bool) -> str:
     return "yes" if flag else "no"
 
 
-def register(res: Results, prefix: str, name: str, ev: dict, verdict: dict | None) -> None:
+def register(res: Results, prefix: str, name: str, ev: dict, verdict: dict | None, n_markets: int = 7) -> None:
     src = "ppf.benchmark.run"
     add = lambda key, value, text, note: res.add(f"{prefix}.{key}", value, text, src, f"{name}: {note}")
     add("n_hours", ev["n_hours"], fmt_int(ev["n_hours"]), "location-hours scored")
@@ -190,7 +191,7 @@ def register(res: Results, prefix: str, name: str, ev: dict, verdict: dict | Non
         add(f"{event}.bss_vs_level", e["bss_vs_level"], fmt_pct(e["bss_vs_level"], 1),
             f"Brier skill of the model against that price-level rate, for {what}")
     if verdict is not None:
-        add("rule1", verdict["rule1"], yes_no(verdict["rule1"]), "lower error than day-ahead, significant after Benjamini-Hochberg across the seven markets")
+        add("rule1", verdict["rule1"], yes_no(verdict["rule1"]), f"lower error than day-ahead, significant after Benjamini-Hochberg across the {COUNT_WORDS[n_markets]} markets")
         add("rule2", verdict["rule2"], yes_no(verdict["rule2"]), "Brier skill above zero with an interval that excludes zero")
         add("adds", verdict["adds"], yes_no(verdict["adds"]), "both parts of the decision rule met")
         add("worse", verdict["worse"], yes_no(verdict["worse"]), "higher error than day-ahead, significant after the same correction")
@@ -221,99 +222,138 @@ def quarters_worse(ev: dict) -> tuple[int, int]:
     return int((mine > da).sum()), int(len(da))
 
 
-def register_summary(res: Results, evals: dict[str, dict], verdicts: dict[str, dict]) -> None:
-    """Numbers that sum up every headline market."""
-    src = "ppf.benchmark.run"
+def register_summary(res: Results, evals: dict[str, dict], verdicts: dict[str, dict], prefix: str = "model",
+                     src: str = "ppf.benchmark.run") -> None:
+    """Numbers that sum up every headline market of one set of scores."""
     head = list(evals.values())
     count = lambda flag: int(sum(verdicts[m][flag] for m in evals))  # noqa: E731
-    res.add("model.summary.markets", len(head), fmt_int(len(head)), src, "markets scored")
-    res.add("model.summary.hours", int(sum(e["n_hours"] for e in head)), fmt_int(sum(e["n_hours"] for e in head)), src,
-            "location-hours scored across the seven markets")
-    res.add("model.summary.adds", count("adds"), fmt_int(count("adds")), src, "markets where both parts of the decision rule are met")
-    res.add("model.summary.rule1", count("rule1"), fmt_int(count("rule1")), src, "markets where rule 1 is met")
-    res.add("model.summary.rule2", count("rule2"), fmt_int(count("rule2")), src, "markets where rule 2 is met")
-    res.add("model.summary.tripwire", count("tripwire"), fmt_int(count("tripwire")), src,
+    res.add(f"{prefix}.summary.markets", len(head), fmt_int(len(head)), src, "markets scored")
+    res.add(f"{prefix}.summary.hours", int(sum(e["n_hours"] for e in head)), fmt_int(sum(e["n_hours"] for e in head)), src,
+            f"location-hours scored across the {COUNT_WORDS[len(head)]} markets")
+    res.add(f"{prefix}.summary.adds", count("adds"), fmt_int(count("adds")), src, "markets where both parts of the decision rule are met")
+    res.add(f"{prefix}.summary.rule1", count("rule1"), fmt_int(count("rule1")), src, "markets where rule 1 is met")
+    res.add(f"{prefix}.summary.rule2", count("rule2"), fmt_int(count("rule2")), src, "markets where rule 2 is met")
+    res.add(f"{prefix}.summary.tripwire", count("tripwire"), fmt_int(count("tripwire")), src,
             "markets where the improvement is large enough to be audited as a bug")
-    res.add("model.summary.worse", count("worse"), fmt_int(count("worse")), src,
+    res.add(f"{prefix}.summary.worse", count("worse"), fmt_int(count("worse")), src,
             "markets where the model's error is the higher one, significant after Benjamini-Hochberg")
     events = lambda name: [e["events"][name] for e in head]  # noqa: E731
     for name in model.EVENTS:
         above = int(sum(e["lo"] > 0 for e in events(name)))
         below = int(sum(e["hi"] < 0 for e in events(name)))
-        res.add(f"model.summary.{name}.above", above, fmt_int(above), src, f"markets with Brier skill above zero and an interval that excludes zero, event {name}")
-        res.add(f"model.summary.{name}.below", below, fmt_int(below), src, f"markets with Brier skill below zero and an interval that excludes zero, event {name}")
+        res.add(f"{prefix}.summary.{name}.above", above, fmt_int(above), src, f"markets with Brier skill above zero and an interval that excludes zero, event {name}")
+        res.add(f"{prefix}.summary.{name}.below", below, fmt_int(below), src, f"markets with Brier skill below zero and an interval that excludes zero, event {name}")
         low, high = min(e["bss"] for e in events(name)), max(e["bss"] for e in events(name))
-        res.add(f"model.summary.{name}.bss_low", low, fmt_pct(low, 1), src, f"lowest Brier skill across markets, event {name}")
-        res.add(f"model.summary.{name}.bss_high", high, fmt_pct(high, 1), src, f"highest Brier skill across markets, event {name}")
+        res.add(f"{prefix}.summary.{name}.bss_low", low, fmt_pct(low, 1), src, f"lowest Brier skill across markets, event {name}")
+        res.add(f"{prefix}.summary.{name}.bss_high", high, fmt_pct(high, 1), src, f"highest Brier skill across markets, event {name}")
         most = int(sum(e["bss_level"] >= 0.5 * e["bss"] for e in events(name) if e["bss"] > 0))
-        res.add(f"model.summary.{name}.level_most", most, fmt_int(most), src,
+        res.add(f"{prefix}.summary.{name}.level_most", most, fmt_int(most), src,
                 f"markets where the price-level rate has at least half the model's skill, event {name}")
     shift_lower = int(sum(e["mae_shift"] < e["mae_da"] for e in head))
-    res.add("model.summary.shift_lower_mae", shift_lower, fmt_int(shift_lower), src,
+    res.add(f"{prefix}.summary.shift_lower_mae", shift_lower, fmt_int(shift_lower), src,
             "markets where day-ahead moved by the trailing median has lower error than day-ahead")
     median_beats_shift = int(sum(e["mae_median"] < e["mae_shift"] for e in head))
-    res.add("model.summary.median_beats_shift", median_beats_shift, fmt_int(median_beats_shift), src,
+    res.add(f"{prefix}.summary.median_beats_shift", median_beats_shift, fmt_int(median_beats_shift), src,
             "markets where the model's median has lower error than the trailing-median shift")
     covers = [e["cover90_model"] for e in head]
-    res.add("model.summary.cover90_low", min(covers), fmt_pct(min(covers), 1), src, "lowest share of outcomes inside the model's 90% band")
-    res.add("model.summary.cover90_high", max(covers), fmt_pct(max(covers), 1), src, "highest share of outcomes inside the model's 90% band")
-    res.add("model.settings.level_buckets", scores.LEVEL_BUCKETS, fmt_int(scores.LEVEL_BUCKETS), src, "groups of yesterday's price in the price-level rate")
+    res.add(f"{prefix}.summary.cover90_low", min(covers), fmt_pct(min(covers), 1), src, "lowest share of outcomes inside the model's 90% band")
+    res.add(f"{prefix}.summary.cover90_high", max(covers), fmt_pct(max(covers), 1), src, "highest share of outcomes inside the model's 90% band")
+    if prefix == "model":
+        res.add("model.settings.level_buckets", scores.LEVEL_BUCKETS, fmt_int(scores.LEVEL_BUCKETS), src, "groups of yesterday's price in the price-level rate")
     lower = int(sum(e["mae_model"] < e["mae_da"] for e in head))
-    res.add("model.summary.lower_mae", lower, fmt_int(lower), src, "markets where the model's error is the lower one, significant or not")
+    res.add(f"{prefix}.summary.lower_mae", lower, fmt_int(lower), src, "markets where the model's error is the lower one, significant or not")
     lower_median = int(sum(e["mae_median"] < e["mae_da"] for e in head))
-    res.add("model.summary.lower_mae_median", lower_median, fmt_int(lower_median), src,
+    res.add(f"{prefix}.summary.lower_mae_median", lower_median, fmt_int(lower_median), src,
             "markets where day-ahead plus the predicted median has the lower error")
     better_pinball = int(sum(e["pinball_model"] < e["pinball_bench"] for e in head))
-    res.add("model.summary.lower_pinball", better_pinball, fmt_int(better_pinball), src,
+    res.add(f"{prefix}.summary.lower_pinball", better_pinball, fmt_int(better_pinball), src,
             "markets where the model's quantiles score better than the trailing-year quantiles")
     changes = [e["mae_change"] for e in head]
-    res.add("model.summary.mae_change_best", min(changes), fmt_pct(min(changes), 1), src, "best change in error across markets")
-    res.add("model.summary.mae_change_worst", max(changes), fmt_pct(max(changes), 1), src, "worst change in error across markets")
+    res.add(f"{prefix}.summary.mae_change_best", min(changes), fmt_pct(min(changes), 1), src, "best change in error across markets")
+    res.add(f"{prefix}.summary.mae_change_worst", max(changes), fmt_pct(max(changes), 1), src, "worst change in error across markets")
     ratios = [e["mae_price_median"] / e["mae_da"] for e in head]
-    res.add("model.summary.price_ratio_low", min(ratios), fmt_num(min(ratios), 1), src,
+    res.add(f"{prefix}.summary.price_ratio_low", min(ratios), fmt_num(min(ratios), 1), src,
             "smallest multiple by which the model's own price forecast misses more than the day-ahead price")
-    res.add("model.summary.price_ratio_high", max(ratios), fmt_num(max(ratios), 1), src, "largest such multiple")
+    res.add(f"{prefix}.summary.price_ratio_high", max(ratios), fmt_num(max(ratios), 1), src, "largest such multiple")
     corrs = [e["corr"] for e in head if not np.isnan(e["corr"])]
     if corrs:
-        res.add("model.summary.corr_low", min(corrs), fmt_num(min(corrs), 2), src, "lowest correlation between predicted and actual premium across markets")
-        res.add("model.summary.corr_high", max(corrs), fmt_num(max(corrs), 2), src, "highest such correlation")
+        res.add(f"{prefix}.summary.corr_low", min(corrs), fmt_num(min(corrs), 2), src, "lowest correlation between predicted and actual premium across markets")
+        res.add(f"{prefix}.summary.corr_high", max(corrs), fmt_num(max(corrs), 2), src, "highest such correlation")
     gains = [-e["mae_shift_change"] for e in head]
-    res.add("model.summary.shift_gain_low", min(gains), fmt_pct(min(gains), 1), src, "smallest cut in error from the trailing-median shift")
-    res.add("model.summary.shift_gain_high", max(gains), fmt_pct(max(gains), 1), src, "largest cut in error from the trailing-median shift")
+    res.add(f"{prefix}.summary.shift_gain_low", min(gains), fmt_pct(min(gains), 1), src, "smallest cut in error from the trailing-median shift")
+    res.add(f"{prefix}.summary.shift_gain_high", max(gains), fmt_pct(max(gains), 1), src, "largest cut in error from the trailing-median shift")
     shift_wins = int(sum(e["mae_shift"] <= e["mae_median"] for e in head))
-    res.add("model.summary.shift_beats_median", shift_wins, fmt_int(shift_wins), src,
+    res.add(f"{prefix}.summary.shift_beats_median", shift_wins, fmt_int(shift_wins), src,
             "markets where the trailing-median shift has error at or below the model's median")
     closer = int(sum(abs(e["cover90_bench"] - 0.9) < abs(e["cover90_model"] - 0.9) for e in head))
-    res.add("model.summary.bench_cover_closer", closer, fmt_int(closer), src,
+    res.add(f"{prefix}.summary.bench_cover_closer", closer, fmt_int(closer), src,
             "markets where the trailing-year 90% band is closer to 90% than the model's")
     tallies = [quarters_worse(e) for e in head]
     worse, quarters = sum(t[0] for t in tallies), sum(t[1] for t in tallies)
-    res.add("model.summary.quarters", quarters, fmt_int(quarters), src, "market-quarters scored")
-    res.add("model.summary.quarters_worse", worse, fmt_int(worse), src, "market-quarters where the model's error was above day-ahead error")
-    res.add("model.summary.quarters_worse_share", worse / quarters, fmt_pct(worse / quarters, 0), src, "share of market-quarters where the model's error was above day-ahead error")
+    res.add(f"{prefix}.summary.quarters", quarters, fmt_int(quarters), src, "market-quarters scored")
+    res.add(f"{prefix}.summary.quarters_worse", worse, fmt_int(worse), src, "market-quarters where the model's error was above day-ahead error")
+    res.add(f"{prefix}.summary.quarters_worse_share", worse / quarters, fmt_pct(worse / quarters, 0), src, "share of market-quarters where the model's error was above day-ahead error")
     every = int(sum(t[0] == t[1] for t in tallies))
-    res.add("model.summary.markets_worse_every_quarter", every, fmt_int(every), src, "markets where the model's error was above day-ahead error in every quarter")
+    res.add(f"{prefix}.summary.markets_worse_every_quarter", every, fmt_int(every), src, "markets where the model's error was above day-ahead error in every quarter")
+
+
+def against(preds: pd.DataFrame, other: pd.DataFrame) -> dict:
+    """One model's point forecast against another's, on the location-hours both have: mean
+    absolute error of each and a Diebold-Mariano test on daily error differences (the other
+    model's error minus this one's, so a positive mean favors this one)."""
+    keys = ["zone", "ts_utc"]
+    both = preds[keys + ["local_date", "prem", "prem_mean"]].merge(other[keys + ["prem_mean"]], on=keys, suffixes=("", "_other"))
+    both = both.dropna(subset=["prem", "prem_mean", "prem_mean_other"])
+    days = pd.DatetimeIndex(both["local_date"])
+    mine = np.abs(both["prem"].to_numpy() - both["prem_mean"].to_numpy())
+    theirs = np.abs(both["prem"].to_numpy() - both["prem_mean_other"].to_numpy())
+    return {"n_hours": int(len(both)), "mae": float(mine.mean()), "mae_other": float(theirs.mean()),
+            "change": float(mine.mean() / theirs.mean() - 1.0),
+            "dm": scores.diebold_mariano(scores.daily_mean(theirs, days), scores.daily_mean(mine, days))}
+
+
+def score(res: Results, prefix: str, tables: str, items: list[tuple], heads: list[str], log=print,
+          src: str = "ppf.benchmark.run") -> tuple[dict, dict]:
+    """Score a set of stored forecasts and register them under `prefix`.
+
+    `items` are (key, market, variant, window, label). `heads` are the keys the decision rule and
+    the summary run over. Returns (scores by key, verdicts by key).
+    """
+    panels: dict[str, pd.DataFrame] = {}
+    evals, labels = {}, {}
+    for key, market, variant, window, label in items:
+        if window not in panels:
+            panels[window] = model.read_panel(window)
+        hourly = model.hourly(market, panels[window], window)
+        evals[key] = evaluate(market, model.load(market, variant, window), hourly)
+        labels[key] = label
+        log(f"  {key}: {evals[key]['n_hours']:,} hours, day-ahead MAE {evals[key]['mae_da']:.2f}, "
+            f"model {evals[key]['mae_model']:.2f}, p {evals[key]['dm']['p']:.3f}")
+    verdicts = decide({k: evals[k] for k in heads})
+
+    res.drop_prefix(f"{prefix}.")
+    for key, ev in evals.items():
+        register(res, f"{prefix}.{key}", labels[key], ev, verdicts.get(key), n_markets=len(heads))
+    register_summary(res, {k: evals[k] for k in heads}, verdicts, prefix, src)
+
+    store.write_table(f"{tables}_scores", pd.DataFrame([scalar_row(k, e) for k, e in evals.items()]))
+    store.write_table(f"{tables}_events", pd.DataFrame([{"key": k, "event": name, **e} for k, ev in evals.items()
+                                                        for name, e in ev["events"].items()]))
+    for name in ("reliability", "by_month", "by_hour"):
+        store.write_table(f"{tables}_{name}", pd.concat([ev[name].assign(key=k) for k, ev in evals.items()], ignore_index=True))
+    store.write_table(f"{tables}_verdicts", pd.DataFrame([{"key": k, **v} for k, v in verdicts.items()]))
+    log(f"{prefix}: rule met in {sum(v['adds'] for v in verdicts.values())} of {len(verdicts)} markets")
+    return evals, verdicts
 
 
 def run(res: Results, log=print) -> dict:
-    panel = store.read_table("markets_hourly")
-    evals, labels = {}, {}
-    for market in markets.ORDER:
-        hourly = model.hourly(market, panel)
-        for variant in model.variants(market):
-            key = key_of(market, variant)
-            evals[key] = evaluate(market, model.load(market, variant), hourly)
-            labels[key] = markets.MARKETS[market].name + ("" if key == market else f", {variant} model")
-            log(f"  {key}: {evals[key]['n_hours']:,} hours, day-ahead MAE {evals[key]['mae_da']:.2f}, "
-                f"model {evals[key]['mae_model']:.2f}, p {evals[key]['dm']['p']:.3f}")
-    verdicts = decide({m: evals[m] for m in markets.ORDER})
+    """The seven-market scores, through June 22, 2025 where EIA's files end."""
+    items = [(key_of(m, v), m, v, model.SEVEN, markets.MARKETS[m].name + ("" if v == model.HEADLINE[m] else f", {v} model"))
+             for m in markets.ORDER for v in model.variants(m)]
+    evals, _ = score(res, "model", "t_model", items, list(markets.ORDER), log)
+    panel = model.read_panel(model.SEVEN)
     checks = {m: lag_check(model.hourly(m, panel).query("local_date >= @model.FIRST_TEST")) for m in markets.ORDER}
-
-    res.drop_prefix("model.")
     src = "ppf.benchmark.run"
-    for key, ev in evals.items():
-        register(res, f"model.{key}", labels[key], ev, verdicts.get(key))
-    register_summary(res, {m: evals[m] for m in markets.ORDER}, verdicts)
     for market, check in checks.items():
         label = markets.MARKETS[market].name
         for lag, word in ((-1, "before"), (0, "same"), (1, "after")):
@@ -323,14 +363,104 @@ def run(res: Results, log=print) -> dict:
     aligned = int(sum(check[0] > max(check[-1], check[1]) for check in checks.values()))
     res.add("model.check.aligned", aligned, fmt_int(aligned), src, "markets where the two prices line up best in the same hour")
     register_settings(res)
+    return evals
 
-    store.write_table("t_model_scores", pd.DataFrame([scalar_row(k, e) for k, e in evals.items()]))
-    store.write_table("t_model_events", pd.DataFrame([{"key": k, "event": name, **e} for k, ev in evals.items()
-                                                      for name, e in ev["events"].items()]))
-    for name in ("reliability", "by_month", "by_hour"):
-        store.write_table(f"t_model_{name}", pd.concat([ev[name].assign(key=k) for k, ev in evals.items()], ignore_index=True))
-    store.write_table("t_model_verdicts", pd.DataFrame([{"key": k, **v} for k, v in verdicts.items()]))
-    log(f"benchmark: rule met in {sum(v['adds'] for v in verdicts.values())} of {len(verdicts)} markets")
+
+def same_forecasts(mine: pd.DataFrame, stored: pd.DataFrame, through: pd.Timestamp) -> dict:
+    """Two sets of forecasts compared row by row up to a day: how many rows both have, how many
+    are identical in every predicted number, and the largest difference."""
+    keys = ["zone", "ts_utc"]
+    stored = stored[stored["local_date"] <= through]
+    both = stored[keys + model.PRED_COLUMNS].merge(mine[keys + model.PRED_COLUMNS], on=keys, suffixes=("", "_mine"))
+    gaps = np.abs(np.column_stack([both[c].to_numpy() - both[f"{c}_mine"].to_numpy() for c in model.PRED_COLUMNS]))
+    return {"n": int(len(both)), "n_identical": int((gaps.max(axis=1) == 0).sum()) if len(both) else 0,
+            "max_gap": float(gaps.max()) if len(both) else float("nan")}
+
+
+def run_main(res: Results, log=print) -> dict:
+    """The four-market window's scores, and the check that the forecasts for the months both
+    windows cover came out the same (docs/plan.md, section 9)."""
+    from . import extend
+    src = "ppf.benchmark.run_main"
+    order = list(extend.MARKETS)
+    items = [(key_of(m, v), m, v, model.MAIN,
+              markets.MARKETS[m].name + ", four-market window" + ("" if v == model.HEADLINE[m] else f", {v} model"))
+             for m in order for v in model.variants(m)]
+    evals, _ = score(res, "main.model", "t_main_model", items, order, log, src=src)
+
+    n_all = same_all = 0
+    for market in order:
+        through = pd.Timestamp(extend.study_end(market))
+        if through < pd.Timestamp(config.END):
+            continue                    # prices before that day had gaps filled, so the forecasts may differ
+        for variant in model.variants(market):
+            got = same_forecasts(model.load(market, variant, model.MAIN), model.load(market, variant, model.SEVEN), through)
+            k = f"main.model.same.{key_of(market, variant)}"
+            note = f"{markets.MARKETS[market].name}, {variant} model, forecasts through {through:%Y-%m-%d}: "
+            res.add(f"{k}.n", got["n"], fmt_int(got["n"]), f"{src}", note + "location-hours forecast in both the first study and the four-market window")
+            res.add(f"{k}.identical", got["n_identical"], fmt_int(got["n_identical"]), src, note + "of those, identical in every predicted number")
+            res.add(f"{k}.max_gap", got["max_gap"], fmt_usd(got["max_gap"]), src, note + "largest difference in any predicted number")
+            n_all, same_all = n_all + got["n"], same_all + got["n_identical"]
+            log(f"  {market} {variant}: {got['n_identical']:,} of {got['n']:,} forecasts identical to the first study's")
+    res.add("main.model.same.n", n_all, fmt_int(n_all), src, "forecasts made in both the first study and the four-market window, New York and Texas through 2025")
+    res.add("main.model.same.identical", same_all, fmt_int(same_all), src, "of those, identical in every predicted number")
+    return evals
+
+
+EXPLORE_GROUPS = {"load": "ld_", "forecast": "ldfc_", "temp": "tf_"}
+
+
+def run_explore(res: Results, log=print) -> dict:
+    """The exploratory model's scores against the day-ahead price, and against each market's
+    headline model on the same location-hours (docs/plan.md, section 9)."""
+    src = "ppf.benchmark.run_explore"
+    order = list(markets.ORDER)
+    items = [(m, m, model.EXPLORE, model.window_of(m), markets.MARKETS[m].name + ", exploratory model") for m in order]
+    evals, _ = score(res, "explore", "t_explore", items, order, log, src=src)
+
+    versus = {}
+    for market in order:
+        window = model.window_of(market)
+        versus[market] = against(model.load(market, model.EXPLORE, window), model.load(market, None, window))
+    passed = spreads.benjamini_hochberg([versus[m]["dm"]["p"] for m in order])
+    rows = []
+    for market, significant in zip(order, passed):
+        v, name, k = versus[market], markets.MARKETS[market].name, f"explore.{market}.vs"
+        better = bool(significant and v["dm"]["mean"] > 0)
+        worse = bool(significant and v["dm"]["mean"] < 0)
+        res.add(f"{k}.n_hours", v["n_hours"], fmt_int(v["n_hours"]), src, f"{name}: location-hours forecast by both the exploratory and the headline model")
+        res.add(f"{k}.mae_headline", v["mae_other"], fmt_usd(v["mae_other"]), src, f"{name}: mean absolute error of day-ahead plus the headline model on those hours")
+        res.add(f"{k}.mae", v["mae"], fmt_usd(v["mae"]), src, f"{name}: mean absolute error of day-ahead plus the exploratory model on those hours")
+        res.add(f"{k}.change", v["change"], fmt_pct(v["change"], 1), src, f"{name}: exploratory model error relative to the headline model's")
+        res.add(f"{k}.dm_p", v["dm"]["p"], p_text(v["dm"]["p"]), src, f"{name}: Diebold-Mariano p-value, exploratory against headline model, two-sided")
+        res.add(f"{k}.better", better, yes_no(better), src, f"{name}: exploratory error below the headline model's, significant after Benjamini-Hochberg across the seven markets")
+        res.add(f"{k}.worse", worse, yes_no(worse), src, f"{name}: exploratory error above the headline model's, significant after the same correction")
+        res.add(f"explore.{market}.window", model.window_of(market), "four-market window" if model.window_of(market) == model.MAIN else "seven-market window",
+                src, f"{name}: the window the exploratory model was fit and scored on")
+        rows.append({"market": market, "window": model.window_of(market), "n_hours": v["n_hours"], "mae_headline": v["mae_other"],
+                     "mae_explore": v["mae"], "change": v["change"], "dm_p": v["dm"]["p"], "better": better, "worse": worse,
+                     "mae_da": evals[market]["mae_da"], "change_vs_da": evals[market]["mae_change"],
+                     "headline_change_vs_da": v["mae_other"] / evals[market]["mae_da"] - 1.0})
+        log(f"  {market}: exploratory {v['mae']:.2f} against headline {v['mae_other']:.2f} ({v['change']:+.1%}), p {v['dm']['p']:.3f}")
+    table = pd.DataFrame(rows)
+    store.write_table("t_explore_versus", table)
+    count = lambda col: int(table[col].sum())  # noqa: E731
+    lower = int((table["change"] < 0).sum())
+    res.add("explore.summary.vs_lower", lower, fmt_int(lower), src, "markets where the exploratory model's error is below the headline model's, significant or not")
+    res.add("explore.summary.vs_better", count("better"), fmt_int(count("better")), src, "markets where that is significant after Benjamini-Hochberg")
+    res.add("explore.summary.vs_worse", count("worse"), fmt_int(count("worse")), src, "markets where the exploratory model's error is significantly above the headline model's")
+    res.add("explore.summary.vs_change_best", float(table["change"].min()), fmt_pct(table["change"].min(), 1), src, "best change in error against the headline model across markets")
+    res.add("explore.summary.vs_change_worst", float(table["change"].max()), fmt_pct(table["change"].max(), 1), src, "worst change in error against the headline model across markets")
+    n_extra = len(features.EXPLORE_FEATURES)
+    res.add("explore.settings.inputs_extra", n_extra, fmt_int(n_extra), "ppf.features", "inputs the exploratory model adds to each market's headline model")
+    for group, start in EXPLORE_GROUPS.items():
+        n = sum(name.startswith(start) and (group != "load" or not name.startswith("ldfc_")) for name in features.EXPLORE_FEATURES)
+        res.add(f"explore.settings.inputs_{group}", n, fmt_int(n), "ppf.features", f"of those, inputs in the {group} group")
+    from .ingest import tempfc
+    first = pd.Timestamp(tempfc.FIRST_DAY)
+    res.add("explore.settings.temp_first", str(first.date()), f"{first:%B} {first.day}, {first.year}", "ppf.ingest.tempfc", "first day of the archive of past temperature forecasts")
+    res.add("explore.settings.temp_cities", len(next(iter(tempfc.CITIES.values()))), fmt_int(len(next(iter(tempfc.CITIES.values())))),
+            "ppf.ingest.tempfc", "cities per market whose forecast temperatures are averaged")
     return evals
 
 

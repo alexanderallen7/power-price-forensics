@@ -1,0 +1,104 @@
+name: Daily refresh
+
+# Once a day: fetch the newest prices from each grid operator, store today's
+# forecast, recompute the "Yesterday on the grid" numbers, commit what was
+# stored and publish the site. Nothing here needs a key or a paid service.
+
+on:
+  schedule:
+    # 15:30 UTC, after every operator has posted the previous day's prices.
+    - cron: "30 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    # A normal run takes a few minutes. The first run of each three-month
+    # block fits four markets' models, which is the slow part.
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install
+        run: pip install -e .
+
+      # The fitted models of the current three-month block are kept between
+      # runs. Without them the run fits them again, which is slower and
+      # changes nothing else.
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/models
+          key: models-${{ github.run_id }}
+          restore-keys: models-
+      - name: Note which models were restored
+        id: before
+        run: echo "list=$(ls data/models 2>/dev/null | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Fetch, forecast, recompute and build the site
+        id: refresh
+        run: python -m ppf refresh
+
+      # Prices and forecasts are committed even when a later step failed, so
+      # a forecast is never made twice. The page's numbers are committed only
+      # when the whole run passed, including the site's number check.
+      - name: Commit what the run stored
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live
+          if [ "${{ steps.refresh.outcome }}" = "success" ]; then
+            git add site/data/live results/live.json RESULTS.md
+          fi
+          if git diff --cached --quiet; then
+            echo "Nothing new to commit."
+            exit 0
+          fi
+          git commit -m "Daily refresh for $(date -u +%Y-%m-%d)"
+          for attempt in 1 2 3; do
+            git pull --rebase --autostash origin "${{ github.ref_name }}" && git push && exit 0
+            sleep 10
+          done
+          exit 1
+
+      - name: Note which models are there now
+        id: after
+        if: always()
+        run: echo "list=$(ls data/models 2>/dev/null | sha256sum | cut -c1-16)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/save@v4
+        if: always() && steps.after.outputs.list != steps.before.outputs.list
+        with:
+          path: data/models
+          key: models-${{ steps.after.outputs.list }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  # Publishes the site built above. In the repository settings, Pages must
+  # have its source set to "GitHub Actions".
+  deploy:
+    needs: refresh
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

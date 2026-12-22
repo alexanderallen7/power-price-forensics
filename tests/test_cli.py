@@ -6,17 +6,34 @@ from ppf import cli
 
 def test_phase1_runs_every_new_york_step_in_dependency_order():
     steps = cli.expand("phase1")
-    assert steps == ["panel", "nyiso", "results", "sitedata", "figures", "site", "readme"]
+    assert steps == ["panel", "nyiso", "facts", "results", "sitedata", "figures", "site", "readme"]
 
 
 def test_phase2_builds_the_market_table_before_comparing_and_writing():
     steps = cli.expand("phase2")
-    assert steps == ["markets", "compare", "cases", "results", "sitedata", "figures", "site", "readme"]
+    assert steps == ["markets", "compare", "cases", "facts", "results", "sitedata", "figures", "site", "readme"]
 
 
 def test_phase3_fits_then_scores_then_trades():
     steps = cli.expand("phase3")
-    assert steps == ["model", "benchmark", "backtest", "results", "sitedata", "figures", "site", "readme"]
+    assert steps == ["model", "benchmark", "backtest", "facts", "results", "sitedata", "figures", "site", "readme"]
+
+
+def test_phase4_builds_the_live_store_checks_it_and_then_runs_one_day():
+    steps = cli.expand("phase4")
+    assert steps == ["livebuild", "livecheck", "daily", "facts", "results", "sitedata", "figures", "site", "readme"]
+
+
+def test_the_scheduled_refresh_uses_only_what_is_in_the_repository():
+    steps = cli.expand("refresh")
+    assert steps == ["daily", "results", "site"]
+    needs_study_tables = {"ingest", "panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest",
+                          "sitedata", "figures", "livebuild", "livecheck"}
+    assert not set(steps) & needs_study_tables
+
+
+def test_rebuilding_the_study_does_not_touch_the_live_store():
+    assert not set(cli.expand("all")) & {"livebuild", "livecheck", "daily"}
 
 
 def test_model_command_takes_markets_and_a_force_flag(monkeypatch):
@@ -35,8 +52,21 @@ def test_all_downloads_first_then_runs_every_study_step_once_before_the_outputs(
     steps = cli.expand("all")
     assert steps[0] == "ingest"
     assert steps[1:9] == ["panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest"]
-    assert steps[9:] == cli.OUTPUTS
+    assert steps[9:13] == ["inputs", "window", "fit", "score"]
+    assert steps[13:] == cli.OUTPUTS
     assert len(steps) == len(set(steps))
+
+
+def test_phase5_extends_the_window_then_fits_and_scores_on_it():
+    steps = cli.expand("phase5")
+    assert steps == ["inputs", "window", "fit", "score", "facts", "results", "sitedata", "figures", "site", "readme"]
+
+
+def test_fit_command_takes_markets_and_a_force_flag(monkeypatch):
+    seen = {}
+    monkeypatch.setitem(cli.COMMANDS, "fit", (lambda args: seen.update(market=args.market, force=args.force), "stub"))
+    assert cli.main(["fit", "--market", "spp", "--force"]) == 0
+    assert seen == {"market": ["spp"], "force": True}
 
 
 def test_every_step_in_a_sequence_is_a_real_command():
@@ -81,7 +111,8 @@ def commands_named_in(path: Path) -> set[str]:
     return set(MENTION.findall(path.read_text(encoding="utf-8")))
 
 
-@pytest.mark.parametrize("relative", ["README.md", "docs/README.template.md", ".github/workflows/ci.yml"])
+@pytest.mark.parametrize("relative", ["README.md", "docs/README.template.md", ".github/workflows/ci.yml",
+                                      ".github/workflows/daily-refresh.yml"])
 def test_every_command_a_file_names_exists(relative):
     named = commands_named_in(ROOT / relative)
     assert named, f"{relative} names no commands"
@@ -98,3 +129,26 @@ def test_ci_runs_the_tests_and_the_site_build_without_downloading():
     assert "python -m pytest" in text and "python -m ppf site" in text
     assert "ingest" not in commands_named_in(ROOT / ".github" / "workflows" / "ci.yml")
     assert "all" not in commands_named_in(ROOT / ".github" / "workflows" / "ci.yml")
+
+
+def test_the_daily_workflow_runs_the_refresh_on_a_schedule_and_saves_what_it_stored():
+    text = (ROOT / ".github" / "workflows" / "daily-refresh.yml").read_text(encoding="utf-8")
+    assert "schedule:" in text and "cron:" in text and "workflow_dispatch" in text
+    assert commands_named_in(ROOT / ".github" / "workflows" / "daily-refresh.yml") == {"refresh"}
+    for path in ("live", "site/data/live", "results/live.json", "RESULTS.md"):
+        assert path in text, f"the workflow does not commit {path}"
+    assert "contents: write" in text
+
+
+def test_no_workflow_holds_a_key_or_asks_for_a_paid_service():
+    for path in (ROOT / ".github" / "workflows").glob("*.yml"):
+        text = path.read_text(encoding="utf-8").lower()
+        assert "api_key:" not in text and "password" not in text
+        assert "runs-on: ubuntu-latest" in text          # the free hosted runner for public repositories
+
+
+def test_the_build_counts_are_registered_before_the_pages_that_show_them():
+    for name in ("phase1", "phase5", "all"):
+        steps = cli.expand(name)
+        assert steps.index("facts") < steps.index("results") < steps.index("site")
+    assert "facts" not in cli.expand("refresh")              # the daily job leaves the study's numbers alone

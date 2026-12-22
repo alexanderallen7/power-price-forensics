@@ -1,14 +1,145 @@
 {% extends "base.html" %}
-{% block description %}How the study was done: data sources, the spike rule, the tests, the changes made after the plan was written and the limits.{% endblock %}
+{% from "_parts.html" import in_short, details %}
+{% block description %}How the study was done: the sources and what their terms allow, the two windows, the spike rule, the tests, the changes made after the plan was written and the limits.{% endblock %}
 {% block main %}
 <section class="opening shell">
   <h1>Methods and limits</h1>
-  <p class="lede">Every rule and threshold was written down before the data was examined. Every number on this site is stored in one registry, and the site will not build if a page shows a number that is not in it.</p>
+  {% call in_short() %}
+  <p>Every rule and threshold was written down before the data was examined. Each later change is logged with whether it came before or after a result.</p>
+  <p>Every number on this site is stored in one registry, and the site will not build if a page shows a number that is not in it.</p>
+  <p>Prices come from four grid operators' own files and from a federal copy for the other three markets, which ends June 22, 2025.</p>
+  {% endcall %}
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#rules">The rules in brief</a>
+    <a href="#sources">Sources and terms</a>
+    <a href="#windows">Two windows</a>
+    <a href="#honest">How numbers are checked</a>
+    <a href="#limits">Limits</a>
+    <a href="#more">Everything else</a>
+  </nav>
+</section>
 
+<section class="shell" id="rules">
+  <h2>The rules in brief</h2>
   <div class="prose">
-    <h2>Data</h2>
-    <p>All of it is public and free, and none of it needs an account. The New York study uses NYISO's own reports.</p>
+    <ul>
+      <li><strong>Spike.</strong> A real-time price at or above the larger of {{ r('plan.spike_floor') }} per megawatt-hour and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days. Each location is measured against its own recent prices.</li>
+      <li><strong>Gap.</strong> The day-ahead price minus the real-time price for the same location and hour. Its average is tested against zero with errors that allow for one bad day moving many hours at once.</li>
+      <li><strong>A market's number.</strong> The plain average across its hubs and zones, so every location counts the same.</li>
+      <li><strong>The forecast model.</strong> It may use only what was public before each market's day-ahead bidding deadline. It counts as adding something only if the day-ahead price plus its forecast has a lower error by more than chance and its call on the direction of the gap scores above a base rate.</li>
+      <li><strong>The trading test.</strong> Rules fixed before any forecast existed, a cost on every trade, and a comparison with the same signals shuffled across days.</li>
+    </ul>
+    <p>The full plan, with every threshold, is <a href="{{ site.repo }}/blob/main/docs/plan.md">docs/plan.md</a> in the repository.</p>
   </div>
+</section>
+
+<section class="shell" id="sources">
+  <h2>Sources and what their terms allow</h2>
+  <div class="prose">
+    <p>All of the data is public and free, and none of it needs an account. Each source's terms of use were read on {{ terms_read }}. An operator's own files are used only if its terms allow its data to be republished or place no restriction on it, because this site publishes charts and files made from it.</p>
+  </div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Source</th><th>What this project takes from it</th><th>What its terms say</th></tr></thead>
+      <tbody>
+        {% for s in sources %}
+        <tr><td class="name">{{ s.name }}</td><td>{{ s.used_for }}</td><td>{{ s.terms }} <a href="{{ s.link }}">Terms</a></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="prose">
+    <p>PJM's, MISO's and ISO-NE's own files are not read. Their prices come from the copy the U.S. Energy Information Administration published and stopped updating, so for those three markets every page says the same thing: data ends June 22, 2025. NYISO's notice does not address data files in either direction, and its prices are used with the source named under every chart.</p>
+  </div>
+</section>
+
+<section class="shell" id="windows">
+  <h2>Two windows</h2>
+  <div class="prose">
+    <p>Numbers on this site come from one of two periods, and each page says which.</p>
+    <ul>
+      <li><strong>Four markets, {{ r('main.window.start') }} to {{ r('main.window.end') }}.</strong> NYISO, ERCOT, SPP and CAISO, from each operator's own files. This is the main result. It covers {{ r('main.data.rows') }} location-hours at {{ r('main.data.locations') }} hubs and zones.</li>
+      <li><strong>Seven markets, {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}.</strong> The same four plus PJM, MISO and ISO-NE, which end where the federal copy ends. This was the first comparison made, and it is kept as a second table.</li>
+    </ul>
+    <p>The model was scored on both. Scoring starts in {{ r('model.settings.first_test') }} in each, since the first year is needed to train. The four-market window was added after the seven-market results had been seen, and it is logged that way. The New York study is separate and covers 2021 through 2025.</p>
+  </div>
+</section>
+
+<section class="shell" id="honest">
+  <h2>How the numbers are kept honest</h2>
+  <div class="prose">
+    <p>Analysis code writes each number it reports into a registry, with the function that produced it. <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> is printed from that registry, {{ r('build.numbers') }} numbers in all. Pages pull their numbers from it by name. The build reads every finished page and stops if it finds a number that did not come from the registry. Years, calendar dates, clock times, the phrase "per 1,000 hours" and the worked examples in the primer are the only exceptions.</p>
+    <p>Charts are drawn from summary files written by the same code from the same tables. {{ r('build.tests') }} automated tests cover each source's file parser, the clock-change days, the spike rule, the market and storm measures, and the build check. For the model they check that no input was public after a deadline, that changing later outcomes cannot move an earlier forecast, and that the trading code finds nothing when the gap is noise.</p>
+    <p>The plan has an amendment log with {{ r('build.amendments') }} entries. {{ r('build.amendments_after') }} were made after a result or a first look at the data, and {{ r('build.amendments_before') }} before. Each is listed under <a href="#changes">changes made after the plan</a> below.</p>
+  </div>
+</section>
+
+<section class="shell" id="limits">
+  <h2>Limits</h2>
+  <div class="prose">
+    <ul>
+      <li>Prices are at hubs and zones. Prices at single plants or substations, where congestion is sharpest, can behave differently.</li>
+      <li>Three of the seven markets stop on June 22, 2025, and the federal copy they come from has missing days that cannot be filled from sources this project may use.</li>
+      <li>The record is short and a few events dominate it: 2022 in the Northeast and February 2021 in Texas and the Plains. A different six years could rank the markets differently.</li>
+      <li>Each market's number weights its locations equally. It is an average of places and says nothing about how much power is bought at each.</li>
+      <li>The model is one model with settings fixed in advance. It did not improve on the day-ahead price, and that says nothing about what a different model could do.</li>
+      <li>The trading test is on paper. A flat cost per megawatt-hour stands in for each market's fees and collateral rules, and a trade is assumed not to move the price.</li>
+      <li>Everything said about what comes with a spike is an association.</li>
+    </ul>
+  </div>
+  {% call details("the full list of limits, study by study") %}
+  <div class="prose">
+    <p>For the New York study:</p>
+    <ul>
+      <li>This is zones, and prices at single plants or substations can behave differently.</li>
+      <li>Five years is a short record and 2022 dominates it. A different five years could rank the causes differently.</li>
+      <li>Temperature is one reanalysis grid point per zone. It is not a weather-station reading and not a population-weighted average.</li>
+      <li>Fuel mix is statewide. It says nothing about which plants were running inside a congested zone.</li>
+      <li>Plant and transmission outages are not in the data, and they are behind many spikes.</li>
+      <li>The steady gap between NYISO's published load and its forecast is unexplained.</li>
+      <li>The day-ahead comparison uses hourly prices. A spike that lasts ten minutes can vanish in an hourly average, so that comparison covers {{ r('nyiso.q3.h1_spike_hours') }} spike hours and leaves short spikes out.</li>
+      <li>Everything in the causes section is an association.</li>
+      <li>The study's files were downloaded once. Later days are added from NYISO's daily files, and nothing goes back for corrections NYISO made later to the study's years.</li>
+    </ul>
+    <p>For the market comparisons and the storms:</p>
+    <ul>
+      <li>PJM, MISO and ISO-NE come from EIA's copy, which holds the prices each operator published first and ends June 22, 2025. Later corrections are missing. So are between {{ r('markets.data.eia_missing_low') }} and {{ r('markets.data.eia_missing_high') }} of location-hours across the five markets EIA's copy was first used for.</li>
+      <li>In the four-market window, SPP's and CAISO's missing hours before June 22, 2025 were filled from each operator's own archive where it still has them. CAISO's service answers for about the last three years, so {{ r('main.fill.caiso.da.days_left') }} of its day-ahead days and {{ r('main.fill.caiso.rt.days_left') }} of its real-time days are still short of an hour.</li>
+      <li>EIA's copy of MISO's real-time prices has {{ r('markets.copy.miso.repeat_hours') }} hours, on {{ r('markets.copy.miso.repeat_days') }} days, in which every hub's price is the same as the hour before, to the cent. {{ r('markets.copy.miso.repeat_last_hours') }} of them are the last hour of a day, and those include June 18 to June 22, 2025, the last five days of the file. Prices at every hub do not all stand still at once, so these are faults in the copy. They are {{ r('markets.copy.miso.repeat_share') }} of MISO's real-time location-hours. MISO's own file would replace them, and its terms do not allow that use, so the seven-market numbers include them as EIA published them.</li>
+      <li>Markets have different numbers of locations, from {{ r('markets.q6.spp.locations') }} in SPP to {{ r('markets.q6.pjm.locations') }} in PJM, and each market's number weights its locations equally.</li>
+      <li>Price caps differ by market and have changed over time. ERCOT's was {{ r('cases.uri.offer_cap') }} during Uri and was lowered afterward, so the highest price ERCOT can reach is lower in the later years.</li>
+      <li>ERCOT prices have no separate losses part, and scarcity enters through an adder. The comparison uses the full price everywhere and does not split it.</li>
+      <li>A hub is a set of nodes with no single address. Maps draw each hub at a representative point.</li>
+      <li>Two storms are two events. The pages describe them and do not generalize from them.</li>
+    </ul>
+    <p>For the model and the trading test:</p>
+    <ul>
+      <li>The preregistered model sees only prices and the calendar outside New York. Outage schedules, transmission limits and fuel prices are not in any model here.</li>
+      <li>The exploratory model was added after the preregistered results were known. Its inputs and settings were fixed before it was scored and it was run once, but it is a second look and its scores are labeled that way.</li>
+      <li>The scored period starts in {{ r('model.settings.first_test') }}, so it holds Winter Storm Elliott and leaves out Winter Storm Uri.</li>
+      <li>The planned trading rule's caps allow {{ r('trading.rules.max_daily_mwh') }} megawatt-hours in a day on a {{ r('trading.rules.bankroll') }} bankroll, which is why it could gain and lose many times its starting money. That is a flaw in the rule as planned, and it was left as written.</li>
+      <li>The second trading run, the flat-size run and the stricter shuffle were all added after the planned result. They would need new data before they count as findings.</li>
+    </ul>
+    <p>For the daily update:</p>
+    <ul>
+      <li>PJM, MISO and ISO-NE are not updated. Their own files are not read.</li>
+      <li>The tally is one model's record on the days since the study. It is not a test, and a good or bad stretch in it does not change the study's result.</li>
+      <li>Only forecasts committed on their own morning can be verified from the repository's history. A forecast made by a later run catching up on a missed day is counted apart.</li>
+      <li>A price an operator corrects after the job has fetched it stays as first fetched.</li>
+      <li>New York's real-time prices on {{ r('livecheck.nyiso_fill.days') }} days of July 2026 are this project's arithmetic on NYISO's 5-minute prices and not a file NYISO published. The rule matched NYISO's own hourly price wherever both exist, and it could not be checked on the days it was needed for.</li>
+      <li>The page depends on four public websites keeping their file layouts. When one changes, that market keeps its last day until the parser is fixed.</li>
+    </ul>
+  </div>
+  {% endcall %}
+</section>
+
+<section class="shell" id="more">
+  <h2>Everything else</h2>
+  <div class="prose">
+    <p>Each box below opens. The same material, with every threshold, is in <a href="{{ site.repo }}/blob/main/docs/plan.md">the plan</a>.</p>
+  </div>
+
+  {% call details("the New York study's data and rules", id="newyork") %}
   <div class="table-wrap">
     <table>
       <thead><tr><th>What</th><th>Source</th><th>Detail</th></tr></thead>
@@ -25,59 +156,64 @@
   </div>
   <div class="prose">
     <p>The New York study covers 2021 through 2025 and the {{ r('plan.zones') }} New York load zones. The price files also carry {{ r('plan.proxies') }} border points for trade with neighbors, which are stored and left out of the analysis. Raw files are kept with checksums and never downloaded twice. Parsed data is stored as Parquet files split by month, {{ r('nyiso.data.rows') }} rows in {{ r('nyiso.data.partitions') }} files, and queried with DuckDB.</p>
-    <p>The seven-market comparison and the two storm pages add these.</p>
+    <h3>Time and units</h3>
+    <p>Prices are in dollars per megawatt-hour. Every time stamp is converted to UTC and stored as the start of its interval. NYISO stamps 5-minute prices at the end of the interval and hourly prices at the start, and the pipeline puts both on the same footing. Days with 23 hours and 25 hours at the clock changes are kept as they are. Charts show each market's own clock: Eastern for NYISO, PJM and ISO-NE, Central for ERCOT and SPP, and Pacific for CAISO. MISO runs its market on Eastern Standard Time all year, and its days and hours follow that clock.</p>
+    <h3>The parts of a price</h3>
+    <p>NYISO's convention is that price equals energy plus losses minus congestion. This study stores congestion with the sign flipped, so price equals energy plus losses plus congestion and a positive number always means a higher price. Energy is not published directly. It is taken as price minus the other two parts, and the zones agree on it to within {{ r('plan.energy_tol') }} in every interval.</p>
+    <h3>The spike rule</h3>
+    <p>A 5-minute zonal price is a spike when it is at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times the zone's median real-time price over the prior {{ r('plan.baseline_days') }} operating days. The plan calls this rule S1. The median uses only days before the one being judged, and it needs at least {{ r('plan.baseline_min_days') }} of them. Spike intervals in the same zone are joined into one event when they are {{ r('plan.event_gap') }} minutes apart or less.</p>
+    <p>Two checks were set in advance. R1 is a flat {{ r('plan.spike_floor') }}. R2 is each zone's own {{ r('plan.r2_pct') }} percentile for the month. For comparing day-ahead with real-time, and for comparing markets, the same rule is applied to hourly prices. The plan calls that H1.</p>
+    <h3>Sorting spikes by type</h3>
+    <p>A spike is system-wide when the energy part alone is at or above the zone's threshold. It is local congestion when energy plus losses is below the threshold. Anything else was tipped over by losses. This sorting is done for New York only.</p>
+    <h3>Day-ahead against real-time</h3>
+    <p>The gap is the day-ahead price minus the hourly real-time price for the same location and hour. Averages are tested against zero with Newey-West standard errors on daily means, using {{ r('plan.hac_lags') }} lags, because one bad day moves many hours at once. The New York zone-by-hour table runs {{ r('nyiso.q4.grid_cells') }} tests, so it uses Benjamini-Hochberg control of the false discovery rate at {{ r('plan.fdr') }}.</p>
+    <h3>What comes with a spike</h3>
+    <p>New York zone-hours are grouped by load, temperature, hour, season, fuel mix and load forecast error, and the spike rate in each group is compared with a base group. A logistic regression then includes all of them, with a separate baseline for each zone and year and standard errors grouped by day. Results are reported as associations.</p>
   </div>
+  {% endcall %}
+
+  {% call details("comparing markets, and how the four-market window was built", id="compare") %}
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Market</th><th>Source</th><th>Locations</th><th>Real-time price as published</th></tr></thead>
+      <thead><tr><th>Market</th><th>Locations</th><th>Real-time price as published</th><th>Window</th></tr></thead>
       <tbody>
-        <tr><td class="name">NYISO</td><td>NYISO's reports, as above</td><td>{{ r('markets.q6.nyiso.locations') }} load zones</td><td>Hourly</td></tr>
-        <tr><td class="name">ERCOT</td><td>ERCOT's yearly settlement point price files</td><td>{{ r('markets.q6.ercot.locations') }} hubs and load zones</td><td>Every {{ r('cases.uri.ercot.interval_minutes') }} minutes</td></tr>
-        <tr><td class="name">PJM</td><td>EIA's Wholesale Electricity Market Portal</td><td>{{ r('markets.q6.pjm.locations') }} hubs and zones</td><td>Hourly, and every five minutes for the storm page</td></tr>
-        <tr><td class="name">MISO</td><td>EIA's portal</td><td>{{ r('markets.q6.miso.locations') }} hubs</td><td>Hourly</td></tr>
-        <tr><td class="name">SPP</td><td>EIA's portal, with repriced intervals from SPP's own portal</td><td>{{ r('markets.q6.spp.locations') }} hubs</td><td>Every five minutes</td></tr>
-        <tr><td class="name">CAISO</td><td>EIA's portal</td><td>{{ r('markets.q6.caiso.locations') }} trading hubs</td><td>Every five minutes</td></tr>
-        <tr><td class="name">ISO-NE</td><td>EIA's portal</td><td>The Internal Hub and its load zones, {{ r('markets.q6.isone.locations') }} in all</td><td>Hourly</td></tr>
+        <tr><td class="name">NYISO</td><td>{{ r('markets.q6.nyiso.locations') }} load zones</td><td>Hourly</td><td>Both</td></tr>
+        <tr><td class="name">ERCOT</td><td>{{ r('markets.q6.ercot.locations') }} hubs and load zones</td><td>Every {{ r('cases.uri.ercot.interval_minutes') }} minutes</td><td>Both</td></tr>
+        <tr><td class="name">SPP</td><td>{{ r('markets.q6.spp.locations') }} hubs</td><td>Every five minutes</td><td>Both</td></tr>
+        <tr><td class="name">CAISO</td><td>{{ r('markets.q6.caiso.locations') }} trading hubs</td><td>Every five minutes</td><td>Both</td></tr>
+        <tr><td class="name">PJM</td><td>{{ r('markets.q6.pjm.locations') }} hubs and zones</td><td>Hourly, and every five minutes for the storm page</td><td>Seven markets only. Data ends June 22, 2025.</td></tr>
+        <tr><td class="name">MISO</td><td>{{ r('markets.q6.miso.locations') }} hubs</td><td>Hourly</td><td>Seven markets only. Data ends June 22, 2025.</td></tr>
+        <tr><td class="name">ISO-NE</td><td>The Internal Hub and its load zones, {{ r('markets.q6.isone.locations') }} in all</td><td>Hourly</td><td>Seven markets only. Data ends June 22, 2025.</td></tr>
       </tbody>
     </table>
   </div>
   <div class="prose">
-    <p>EIA republished each operator's price files and stopped updating them in June 2025. PJM's own data service needs a free account, so PJM comes from EIA's copy and the comparison ends where that file ends, on {{ r('markets.q6.window_end') }}. Load for the storm pages comes from ERCOT's hourly load archive, EIA's copy of PJM's load and NYISO's own report. Storm temperatures are Open-Meteo's ERA5 values at fixed cities.</p>
-
-    <h2>Time and units</h2>
-    <p>Prices are in dollars per megawatt-hour. Every time stamp is converted to UTC and stored as the start of its interval. NYISO stamps 5-minute prices at the end of the interval and hourly prices at the start, and the pipeline puts both on the same footing. Days with 23 hours and 25 hours at the clock changes are kept as they are.</p>
-    <p>Charts show each market's own clock: Eastern for NYISO, PJM and ISO-NE, Central for ERCOT and SPP, and Pacific for CAISO. MISO runs its market on Eastern Standard Time all year, and its days and hours follow that clock.</p>
-
-    <h2>The parts of a price</h2>
-    <p>NYISO's convention is that price equals energy plus losses minus congestion. This study stores congestion with the sign flipped, so price equals energy plus losses plus congestion and a positive number always means a higher price. Energy is not published directly. It is taken as price minus the other two parts, and the zones agree on it to within {{ r('plan.energy_tol') }} in every interval.</p>
-
-    <h2>The spike rule</h2>
-    <p>A 5-minute zonal price is a spike when it is at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times the zone's median real-time price over the prior {{ r('plan.baseline_days') }} operating days. The plan calls this rule S1. The median uses only days before the one being judged, and it needs at least {{ r('plan.baseline_min_days') }} of them. Spike intervals in the same zone are joined into one event when they are {{ r('plan.event_gap') }} minutes apart or less.</p>
-    <p>Two checks were set in advance. R1 is a flat {{ r('plan.spike_floor') }}. R2 is each zone's own {{ r('plan.r2_pct') }} percentile for the month. For comparing day-ahead with real-time, and for comparing markets, the same rule is applied to hourly prices. The plan calls that H1.</p>
-
-    <h2>Sorting spikes by type</h2>
-    <p>A spike is system-wide when the energy part alone is at or above the zone's threshold. It is local congestion when energy plus losses is below the threshold. Anything else was tipped over by losses. This sorting is done for New York only.</p>
-
-    <h2>Day-ahead against real-time</h2>
-    <p>The gap is the day-ahead price minus the hourly real-time price for the same location and hour. Averages are tested against zero with Newey-West standard errors on daily means, using {{ r('plan.hac_lags') }} lags, because one bad day moves many hours at once. The New York zone-by-hour table runs {{ r('nyiso.q4.grid_cells') }} tests, so it uses Benjamini-Hochberg control of the false discovery rate at {{ r('plan.fdr') }}.</p>
-
-    <h2>What comes with a spike</h2>
-    <p>New York zone-hours are grouped by load, temperature, hour, season, fuel mix and load forecast error, and the spike rate in each group is compared with a base group. A logistic regression then includes all of them, with a separate baseline for each zone and year and standard errors grouped by day. Results are reported as associations.</p>
-
-    <h2>Comparing seven markets</h2>
-    <p>The comparison covers {{ r('markets.data.locations') }} hubs and zones over {{ r('markets.q6.window_days') }} days, from {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}. The list of locations was fixed once each source was confirmed and before any comparison was run.</p>
+    <p>The list of locations was fixed once each source was confirmed and before any comparison was run.</p>
     <ul>
       <li><strong>Hourly real-time price.</strong> The source's own hourly price where it publishes one, which is NYISO, PJM, MISO and ISO-NE. Elsewhere it is the plain average of the settlement intervals in the hour: four in ERCOT, twelve in SPP and CAISO. An hour with fewer than half of its intervals is dropped and counted.</li>
       <li><strong>Spikes.</strong> Rule H1, the same in every market. Rates are spike hours per 1,000 hours that have a real-time price and a baseline.</li>
-      <li><strong>Market numbers.</strong> Each market's number is the plain average across its locations, so every hub and zone counts the same. One reference location per market is reported next to it: Hudson Valley for NYISO, North Hub for ERCOT, Western Hub for PJM, Indiana Hub for MISO, South Hub for SPP, the southern California hub for CAISO and the Internal Hub for ISO-NE.</li>
-      <li><strong>Tests.</strong> The average gap is tested per market at the reference location and across all locations, {{ r('markets.q6.tests') }} tests in all, with the same Newey-West errors and Benjamini-Hochberg control at {{ r('plan.fdr') }}.</li>
-      <li><strong>Missing days.</strong> A missing hour is left missing and never filled. Because EIA's files have gaps that NYISO's and ERCOT's do not, every market number is computed a second time on only the {{ r('markets.q6.common_days') }} days that all seven markets cover in full.</li>
-      <li><strong>Second source.</strong> EIA's copy of NYISO and ERCOT prices is compared, hour by hour, with each operator's own files. The <a href="markets.html">comparison page</a> reports the share that match to the cent and the largest difference.</li>
+      <li><strong>Market numbers.</strong> Each market's number is the plain average across its locations. One reference location per market is reported next to it: Hudson Valley for NYISO, North Hub for ERCOT, Western Hub for PJM, Indiana Hub for MISO, South Hub for SPP, the southern California hub for CAISO and the Internal Hub for ISO-NE.</li>
+      <li><strong>Tests.</strong> The average gap is tested per market at the reference location and across all locations, with the same Newey-West errors and Benjamini-Hochberg control at {{ r('plan.fdr') }} across the tests of one window: {{ r('main.q6.tests') }} in the four-market window and {{ r('markets.q6.tests') }} in the seven-market one.</li>
+      <li><strong>Missing days.</strong> A missing hour is left missing and never estimated. In the seven-market window every market number is computed a second time on only the {{ r('markets.q6.common_days') }} days that all seven markets cover in full.</li>
+      <li><strong>Second source.</strong> EIA's copy of NYISO and ERCOT prices is compared, hour by hour, with each operator's own files. The <a href="markets.html#coverage">comparison page</a> reports the share that match to the cent.</li>
       <li><strong>SPP repricing.</strong> SPP reprices some intervals after the fact and posts each one as a file. Those values replace EIA's first-published prices, latest revision first.</li>
     </ul>
+    <h3>Building the four-market window</h3>
+    <ul>
+      <li><strong>Prices.</strong> Each market keeps the prices the first comparison used up to where that copy ends, {{ r('markets.q6.window_end') }} for SPP and CAISO and the end of 2025 for NYISO and ERCOT. After that the prices are the operator's own daily files. {{ r('main.data.rows_added') }} location-hours were added this way.</li>
+      <li><strong>Filling EIA's gaps.</strong> Where EIA's copy has no price for an hour before {{ r('markets.q6.window_end') }}, SPP's archive and CAISO's OASIS service were asked for it. Only missing hours are filled, {{ r('main.fill.hours_filled') }} location-hours in all, and a price EIA has is never replaced.</li>
+      <li><strong>SPP.</strong> {{ r('main.fill.spp.da.days_asked') }} days had a missing day-ahead hour and {{ r('main.fill.spp.rt.days_asked') }} a missing real-time hour. All were filled. On hours both sources have, SPP's day-ahead prices matched EIA's within a cent in {{ r('main.fill.spp.da.check_share') }} of {{ r('main.fill.spp.da.check_n') }} location-hours, and its real-time prices in {{ r('main.fill.spp.rt.check_share') }} of {{ r('main.fill.spp.rt.check_n') }}. The real-time differences are SPP's later repricing.</li>
+      <li><strong>CAISO.</strong> {{ r('main.fill.caiso.da.days_asked') }} days had a missing day-ahead hour and {{ r('main.fill.caiso.rt.days_asked') }} a missing real-time hour. CAISO's service answers for about the last three years, so {{ r('main.fill.caiso.da.days_left') }} day-ahead days and {{ r('main.fill.caiso.rt.days_left') }} real-time days are still short. Its real-time prices matched EIA's within a cent in {{ r('main.fill.caiso.rt.check_share') }} of {{ r('main.fill.caiso.rt.check_n') }} location-hours that both have.</li>
+      <li><strong>ERCOT.</strong> ERCOT's daily page for November 1, 2026, the day the clocks fell back, has no day-ahead prices. That 25-hour day is read from ERCOT's yearly file of the same prices, and so is any later day whose page turns out blank.</li>
+      <li><strong>What is still missing.</strong> Those older CAISO days, and every gap in EIA's PJM, MISO and ISO-NE files, since those operators' own archives are not used.</li>
+      <li><strong>Same forecasts.</strong> NYISO's and ERCOT's prices through 2025 are the same in both windows, so the model's forecasts for those years had to come out the same. {{ r('main.model.same.identical') }} of {{ r('main.model.same.n') }} did.</li>
+    </ul>
+  </div>
+  {% endcall %}
 
-    <h2>The storm pages</h2>
-    <p>The windows were fixed before either was opened: {{ r('cases.uri.start') }} to {{ r('cases.uri.end') }} for Uri in ERCOT, and {{ r('cases.elliott.start') }} to {{ r('cases.elliott.end') }} for Elliott in PJM and NYISO.</p>
+  {% call details("the storm pages", id="storms") %}
+  <div class="prose">
+    <p>The windows were fixed before either was opened: {{ r('cases.uri.start') }} to {{ r('cases.uri.end') }} for Uri in ERCOT, and {{ r('cases.elliott.start') }} to {{ r('cases.elliott.end') }} for Elliott in PJM and NYISO. Load comes from ERCOT's hourly load archive, EIA's copy of PJM's load and NYISO's own report. Temperatures are Open-Meteo's ERA5 values at fixed cities.</p>
     <ul>
       <li><strong>Resolution.</strong> The finest each source has: ERCOT's {{ r('cases.uri.ercot.interval_minutes') }}-minute settlement point prices, and 5-minute prices for PJM and NYISO.</li>
       <li><strong>When a location was hit.</strong> Its first interval at or above the spike threshold, computed from that location's own prior {{ r('plan.baseline_days') }} days.</li>
@@ -87,20 +223,34 @@
       <li><strong>Replay.</strong> One step per hour, each location colored by its average real-time price in that hour on a scale that stays fixed for the whole storm.</li>
       <li><strong>Explanations.</strong> The charts describe what the prices did. Statements about why come from the joint FERC and NERC reports linked on each page.</li>
     </ul>
+  </div>
+  {% endcall %}
 
-    <h2 id="model">The forecast model</h2>
+  {% call details("the forecast model and the exploratory model", id="model") %}
+  <div class="prose">
     <p>The model forecasts the gap the day-ahead market leaves: the real-time price minus the day-ahead price for the same location and hour. For each hour of the next day it gives the average gap, {{ r('model.settings.quantiles') }} quantiles of it, and the probability of three events: real-time above day-ahead, real-time more than {{ r('model.settings.event_level') }} above, and real-time more than {{ r('model.settings.event_level') }} below.</p>
     <ul>
-      <li><strong>What the model may see.</strong> Only values that were public before that market stopped taking day-ahead bids on the day before. Each input is stored with the time it became public, and the code stops if one is at or after the deadline. The <a href="model.html#built">model page</a> lists the seven deadlines.</li>
-      <li><strong>Two sets of inputs.</strong> A prices model with {{ r('model.settings.inputs_prices') }} inputs runs in every market. New York also has a model with {{ r('model.settings.inputs_extra') }} more, from load, the load forecast and temperature, and that one is New York's reported result. The other six markets have no load or weather in this project's data.</li>
+      <li><strong>What the model may see.</strong> Only values that were public before that market stopped taking day-ahead bids on the day before. Each input is stored with the time it became public, and the code stops if one is at or after the deadline. The <a href="model.html#built">model page</a> lists the deadlines.</li>
+      <li><strong>Two sets of inputs.</strong> A prices model with {{ r('model.settings.inputs_prices') }} inputs runs in every market. New York also has a model with {{ r('model.settings.inputs_extra') }} more, from NYISO's load, load forecast and temperature, and that one is New York's reported result.</li>
       <li><strong>Walk-forward.</strong> LightGBM models are refit every {{ r('model.settings.refit_months') }} months on every day up to {{ r('model.settings.gap_days') }} days before the quarter they forecast. Scoring starts in {{ r('model.settings.first_test') }}. The settings were written in the plan and nothing was tuned on the scored period.</li>
       <li><strong>Scores.</strong> Average absolute error for the price, Brier score and log loss for the probabilities, and pinball loss for the quantiles. Each is set against something with no model in it: the day-ahead price itself, and rates and quantiles from the trailing {{ r('model.settings.bench_days') }} days.</li>
-      <li><strong>The test it had to pass.</strong> Two things, both written in advance. The day-ahead price plus the model's average gap needs a lower average error, by a Diebold-Mariano test that holds after the Benjamini-Hochberg correction across the seven markets. And its Brier skill at calling real-time above day-ahead needs a 95% interval that sits above zero.</li>
+      <li><strong>The test it had to pass.</strong> Two things, both written in advance. The day-ahead price plus the model's average gap needs a lower average error, by a Diebold-Mariano test that holds after the Benjamini-Hochberg correction across the markets of the window. And its Brier skill at calling real-time above day-ahead needs a 95% interval that sits above zero.</li>
       <li><strong>Intervals.</strong> Skill intervals come from resampling whole days, {{ r('model.settings.boot_draws') }} draws, since the hours of one day move together.</li>
       <li><strong>Tripwire.</strong> An error more than {{ r('model.settings.tripwire') }} below the day-ahead price's would have been treated as a bug and audited before anything was written up.</li>
     </ul>
+    <h3>The exploratory model</h3>
+    <p>A second model was added after the preregistered results were known. It adds {{ r('explore.settings.inputs_extra') }} inputs to each market's model and changes nothing else: the same settings, the same refits, the same scores and the same deadline rule.</p>
+    <ul>
+      <li><strong>Load.</strong> {{ r('explore.settings.inputs_load') }} inputs from the hourly demand each grid operator reports to EIA, which EIA publishes as form EIA-930. Demand for an hour is taken as public the next morning.</li>
+      <li><strong>The operator's load forecast.</strong> {{ r('explore.settings.inputs_forecast') }} inputs from the day-ahead demand forecast in the same EIA files. It is used only where its publication time is before the market's deadline.</li>
+      <li><strong>Temperature forecasts.</strong> {{ r('explore.settings.inputs_temp') }} inputs from archived GFS weather forecasts, through Open-Meteo, averaged over {{ r('explore.settings.temp_cities') }} cities per market. Each forecast used was issued before the deadline. The archive starts on {{ r('explore.settings.temp_first') }}, and earlier days have no temperature input.</li>
+      <li><strong>How it is read.</strong> It is scored against the day-ahead price exactly as the preregistered model is, and against the preregistered model on the hours both forecast. It was run once. Its scores sit beside the preregistered ones and do not replace them.</li>
+    </ul>
+  </div>
+  {% endcall %}
 
-    <h2 id="trading">The paper trading test</h2>
+  {% call details("the paper trading test", id="trading") %}
+  <div class="prose">
     <p>A virtual trade buys or sells power in the day-ahead market and closes the position at the real-time price, so it makes or loses the gap between the two. The test trades the model's forecasts under rules written into the plan before any forecast existed. The <a href="trading.html#rules">trading page</a> lists them.</p>
     <ul>
       <li><strong>Profit.</strong> A trade that buys day-ahead earns the megawatt-hours times the real-time price minus the day-ahead price, less the cost per megawatt-hour. A trade that sells day-ahead earns the reverse.</li>
@@ -110,62 +260,89 @@
       <li><strong>Cost checks.</strong> The rule is rerun from the start at {{ r('trading.rules.cost_low') }} and {{ r('trading.rules.cost_high') }} per megawatt-hour.</li>
       <li><strong>Hand check.</strong> Three days of the planned run were recomputed outside the trading code from the stored forecasts and prices. Trade counts matched exactly and profit matched to within a few dollars of rounding.</li>
     </ul>
-
-    <h2 id="changes">Changes made after the plan</h2>
-    <p>The plan has an amendment log with fifteen entries. Four were made after seeing results. Five were made for the model before any forecast was scored, two after a first look at the data and before any result, three before any data was examined, and one changes only how numbers are printed.</p>
+    <h3>The second run</h3>
     <ul>
-      <li><strong>After results.</strong> Three descriptive numbers were added to the model's scores: the error of the day-ahead price moved by the prior year's median gap, the skill of a rate that knows only yesterday's day-ahead price, and the range of the model's forecasts with their correlation to what happened. The first scores showed the model's median gap helping in {{ r('model.summary.lower_mae_median') }} markets and one event forecast with skill in all {{ r('model.summary.down10.above') }}. These numbers check whether either one needs a model. None is part of the test the model had to pass.</li>
-      <li><strong>After results.</strong> The trading test was run a second time at a flat one megawatt-hour per trade, with no bankroll, no caps and no stop, along with a comparison against selling day-ahead in every hour. The planned rule lost its bankroll, and so did {{ r('trading.shuffle.lost_all') }} of the shuffled runs, so the planned result says more about the sizing rule than about the forecasts. The planned result stands as the answer and the flat run is reported next to it.</li>
-      <li><strong>After results.</strong> Load forecast error is measured against the usual gap between published actual load and the forecast, {{ r('nyiso.q3.error_offset') }}, instead of against zero. The as-published version is reported next to it.</li>
-      <li><strong>After results.</strong> Two descriptive numbers were added for each market: the median gap, and the average gap with the market's heaviest spike month left out. The first run showed SPP's day-ahead price far above real-time, nearly all of it from one month, and these show how much of an average is a single month. Neither is tested.</li>
+      <li><strong>Sizing.</strong> Each day's trades are sized so that their risks add up to {{ r('trading.run2.rules.risk_share') }} of the bankroll. A trade's risk is its megawatt-hours times the standard deviation of that location's hourly gap over the same {{ r('trading.rules.var_days') }} days, and the day's risk is split among trades in proportion to predicted edge over variance, the shape the planned rule used.</li>
+      <li><strong>Exposure cap.</strong> The day-ahead value of a day's trades may not exceed {{ r('trading.run2.rules.exposure_cap') }} of the bankroll. It never bound: the largest day reached {{ r('trading.run2.total.max_day_value_share') }}.</li>
+      <li><strong>Stop.</strong> Trading ends for good at a bankroll of zero. The lowest it reached was {{ r('trading.run2.total.low_bankroll') }}.</li>
+      <li><strong>Checks added after its result.</strong> A Newey-West test that its average daily profit is zero, the profit in its ten best days and by year, and a shuffle that moves every location in a market to the same donor day. That shuffle was then run for the planned and flat-size runs too.</li>
+    </ul>
+  </div>
+  {% endcall %}
+
+  {% call details("the daily update", id="live") %}
+  <div class="prose">
+    <p>The <a href="yesterday.html">Yesterday</a> page is rebuilt by a scheduled job that runs once a day at 15:30 UTC. The study's numbers are never recomputed by it. It adds a second set, whose names start with <code>live</code> in RESULTS.md, and those change from day to day.</p>
+    <ul>
+      <li><strong>Sources.</strong> Each operator's own daily files, for the four markets whose terms allow it or do not restrict it: NYISO's daily zonal price files, ERCOT's settlement point price pages, SPP's file browser and CAISO's OASIS service.</li>
+      <li><strong>The store.</strong> Hourly day-ahead and real-time prices for the four markets are kept in the repository. Through {{ r('main.window.end') }} they are the four-market window's prices. After that they are whatever the job has fetched. Hourly prices follow the same rule as the comparison: the mean of the 5-minute or 15-minute prices where the operator publishes those.</li>
+      <li><strong>Days NYISO's hourly file lacks.</strong> NYISO's archive of hourly real-time prices is missing {{ r('livecheck.nyiso_fill.days') }} days: {{ r('livecheck.nyiso_fill.days_text') }}. For a day more than three days old that is in neither NYISO's daily file nor that archive, the job builds the hourly price from NYISO's 5-minute archive. Each row's price counts for the time since the row before it, including the extra dispatch runs NYISO makes between the regular intervals, and an hour in which a single row would stand for more than a quarter of an hour is left out. On the {{ r('livecheck.nyiso_fill.days_both') }} days of June, July and August 2026 that both archives hold, the built price was within a cent of NYISO's own in {{ r('livecheck.nyiso_fill.share') }} of {{ r('livecheck.nyiso_fill.n') }} zone-hours. A plain mean of the regular intervals matched in {{ r('livecheck.nyiso_fill.plain_share') }} and missed by as much as {{ r('livecheck.nyiso_fill.plain_max_gap') }}. The {{ r('livecheck.nyiso_fill.hours') }} zone-hours built this way are {{ r('livecheck.nyiso_fill.hours_share') }} of New York's hours from January 1 to November 30, 2026 and {{ r('livecheck.nyiso_fill.error_share') }} of the day-ahead price's absolute error over them, and they include hourly prices up to {{ r('livecheck.nyiso_fill.top_price') }}.</li>
+      <li><strong>Checking the daily files.</strong> Where both exist, the operator's daily files were compared with the first comparison's copy, hour by hour. Two prices within {{ r('livecheck.tolerance') }} count as agreeing. The table below has each market.</li>
+      <li><strong>Same code as the study.</strong> The job builds the model's inputs and fits its models with the study's functions, including the check that stops the run if an input became public at or after a bidding deadline. As a test, it was run on the four-market window's own prices for the last block of the window: {{ r('livecheck.replay.identical') }} of {{ r('livecheck.replay.n') }} forecasts came out identical to the stored ones.</li>
+      <li><strong>Nothing from the day itself.</strong> For five days in each market's latest three-month block, the stored forecasts were made again from a store that ends where the forecast day begins: every real-time price from the start of that day on was removed, and every price after it. {{ r('livecheck.cutoff.identical') }} of {{ r('livecheck.cutoff.n') }} forecasts came out identical, so none of them used a price from the day it forecasts.</li>
+      <li><strong>When a forecast is made.</strong> On the first run that has the previous day's real-time prices, normally the morning of the day being forecast. It is stored with the time it was made and never overwritten. Of each forecast the store keeps the average gap, the median gap, the two ends of the range drawn on the page, and the probability that real-time lands above day-ahead.</li>
+      <li><strong>The tally.</strong> The same scores as the model page, from December 1, 2026, the day after the four-market window ends. No test is attached to it. If it ever shows the model cutting the day-ahead error by more than {{ r('model.settings.tripwire') }} over a month or more, the job stops before publishing.</li>
+    </ul>
+  </div>
+  <div class="table-wrap">
+    <table class="fit">
+      <thead><tr><th>Market</th><th>Days compared</th><th class="num">Day-ahead hours</th><th class="num">Within a cent</th><th class="num">Largest gap</th><th class="num">Real-time hours</th><th class="num">Within a cent</th><th class="num">Largest gap</th></tr></thead>
+      <tbody>
+        {% for key, name, days in [('nyiso', 'NYISO', 'December 2025'), ('ercot', 'ERCOT', 'December 2025'), ('spp', 'SPP', 'June 1 to June 22, 2025'), ('caiso', 'CAISO', 'June 1 to June 22, 2025')] %}
+        <tr>
+          <td class="name">{{ name }}</td><td class="name">{{ days }}</td>
+          <td class="num">{{ r('livecheck.' ~ key ~ '.da.n') }}</td><td class="num">{{ r('livecheck.' ~ key ~ '.da.share') }}</td><td class="num">{{ r('livecheck.' ~ key ~ '.da.max_gap') }}</td>
+          <td class="num">{{ r('livecheck.' ~ key ~ '.rt.n') }}</td><td class="num">{{ r('livecheck.' ~ key ~ '.rt.share') }}</td><td class="num">{{ r('livecheck.' ~ key ~ '.rt.max_gap') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="source">Location-hours present in both the first comparison's copy and the operator's daily files. Gaps in dollars per megawatt-hour. Sources: the operators' daily files against EIA's portal for SPP and CAISO, and against the operator's own archive files for NYISO and ERCOT.</p>
+  <div class="prose">
+    <p>Day-ahead prices agree in every hour except {{ r('livecheck.ercot.da.outside') }} location-hours in ERCOT, where the largest gap is {{ r('livecheck.ercot.da.max_gap') }}. The real-time differences are these.</p>
+    <ul>
+      <li><strong>CAISO.</strong> {{ r('livecheck.caiso.rt.outside') }} location-hours, on {{ r('livecheck.caiso.rt.days_outside_text') }}. The largest gap is {{ r('livecheck.caiso.rt.max_gap') }}. The cause was not traced. A price CAISO corrected after EIA took its copy would look like this, and that was not checked against CAISO's correction notices.</li>
+      <li><strong>ERCOT.</strong> {{ r('livecheck.ercot.rt.outside') }} location-hours, on {{ r('livecheck.ercot.rt.days_outside_text') }}, with a largest gap of {{ r('livecheck.ercot.rt.max_gap') }}. All are the same hour, the last of the day. The cause was not traced.</li>
+      <li><strong>SPP.</strong> {{ r('livecheck.spp.rt.outside') }} location-hours, on {{ r('livecheck.spp.rt.days_outside_text') }}, with a largest gap of {{ r('livecheck.spp.rt.max_gap') }}. The cause was not traced.</li>
+    </ul>
+    <p>NYISO's archive is a monthly zip of the same daily files, so its row only confirms that the two code paths read them the same way. ERCOT's row compares its web pages with its yearly spreadsheets. SPP publishes hourly prices for a closed month in one file and 5-minute prices for recent days in many. Over June 1 to June 22, 2025 the monthly file matched the mean of the 5-minute prices within a cent in {{ r('livecheck.spp_month.share') }} of {{ r('livecheck.spp_month.n') }} location-hours, with a largest gap of {{ r('livecheck.spp_month.max_gap') }}.</p>
+  </div>
+  {% endcall %}
+
+  {% call details("changes made after the plan", id="changes") %}
+  <div class="prose">
+    <p>These are the entries of the plan's amendment log, newest first. The <a href="{{ site.repo }}/blob/main/docs/plan.md#amendment-log">log itself</a> has the full text of each.</p>
+    <ul>
+      <li><strong>After the study's results, before any tally on the four-market store.</strong> A rebuild of the live store now makes every stored forecast again. The first build of the four-market store had kept the forecasts for December 1 to December 21, 2026 that the earlier six-market store made from its own prices and model fits. The cut-off check caught the mismatch, and with every forecast made again all of them match.</li>
+      <li><strong>After results.</strong> A count of the hours in which EIA's copy of MISO's real-time prices repeats the hour before at every hub. It changes no price and no study number.</li>
+      <li><strong>After the four-market comparison was first run, before any model was scored on it.</strong> ERCOT's day-ahead prices for November 1, 2026 come from ERCOT's yearly file, because its daily page for that day has no price table. ERCOT's average gap is the same to the cent.</li>
+      <li><strong>After the second trading run's result.</strong> Three checks were added next to that run: a test that its average daily profit is zero, its profit in its ten best days and by year, and a shuffle that keeps each market's locations together. The run had finished with a profit and above every run of the plan's shuffle, and these check how much weight that can bear. The plan's shuffle test and every number from it stay as registered.</li>
+      <li><strong>After results.</strong> The exploratory model, with load, the operators' load forecasts and temperature forecasts as added inputs. Its inputs, sources, timing rules and settings were fixed before any of its scores were computed, and it was run once.</li>
+      <li><strong>After the planned trading run's result.</strong> The second trading run. Its two sizes, {{ r('trading.run2.rules.risk_share') }} of the bankroll at risk and an exposure cap of {{ r('trading.run2.rules.exposure_cap') }}, were fixed before it was run and were not tuned.</li>
+      <li><strong>After results.</strong> SPP's and CAISO's missing hours before {{ r('markets.q6.window_end') }} are filled from each operator's own archive in the four-market window. The seven-market numbers are not recomputed.</li>
+      <li><strong>After results.</strong> The four-market window through {{ r('main.window.end') }}, with the comparison and the model scoring rerun on it. By then the daily tally had already scored the same model on most of the added days, so the added months are not untouched data.</li>
+      <li><strong>After results.</strong> Each source's terms of use were read, and MISO's and ISO-NE's own files were dropped because their terms do not allow republishing or building on them. Both markets left the daily update. No study number changed.</li>
+      <li><strong>After New York's first tally.</strong> The {{ r('livecheck.nyiso_fill.days') }} days NYISO's hourly archive lacks were built from its 5-minute archive by the rule described under the daily update. The rule and its check were written into the plan before any forecast for those days was made or scored.</li>
+      <li><strong>After the overlap results.</strong> Two counts were added to the check of the daily files against the first comparison's copy: how many differing hours have that copy repeating the hour before, and the operating days on which any hour differs. No number was changed.</li>
+      <li><strong>After a first look at the tally.</strong> The cut-off check described under the daily update was added because California's tally showed the model slightly ahead of the day-ahead price. The check found nothing and no number was changed.</li>
+      <li><strong>After results.</strong> Three descriptive numbers were added to the model's scores: the error of the day-ahead price moved by the prior year's median gap, the skill of a rate that knows only yesterday's day-ahead price, and the range of the model's forecasts with their correlation to what happened. None is part of the test the model had to pass.</li>
+      <li><strong>After results.</strong> The trading test was run again at a flat one megawatt-hour per trade, with no bankroll, no caps and no stop, along with a comparison against selling day-ahead in every hour. The planned result stands as the answer and the flat run is reported next to it.</li>
+      <li><strong>After results.</strong> Load forecast error in the New York study is measured against the usual gap between published actual load and the forecast, {{ r('nyiso.q3.error_offset') }}, instead of against zero. The as-published version is reported next to it.</li>
+      <li><strong>After results.</strong> Two descriptive numbers were added for each market: the median gap, and the average gap with the market's heaviest spike month left out. Neither is tested.</li>
+      <li><strong>Printing only.</strong> A number that ends in an exact half now rounds away from zero, the way a browser does it. Six hour counts on the Uri page moved by a tenth of an hour and no stored value changed.</li>
       <li><strong>Before any forecast was scored.</strong> Five entries for the model. MISO's bidding deadline was corrected to Eastern prevailing time. The inputs and the time each one becomes public were fixed. So were the scoring and trading details the plan had left open. One more error was added to the report, the day-ahead price plus the model's median gap. And the models are refit every {{ r('model.settings.refit_months') }} months where the plan said every month, for run time. The monthly fits had been started and were stopped before any forecast was stored.</li>
-      <li><strong>After the data quality log, before any comparison number.</strong> SPP's repriced intervals replace EIA's first-published ones, and every market number is also computed on the days all seven markets cover.</li>
+      <li><strong>Before any live number.</strong> The daily update was written out in full once each operator's files had been confirmed, in two entries.</li>
+      <li><strong>After the data quality log, before any comparison number.</strong> SPP's repriced intervals replace EIA's first-published ones, and every seven-market number is also computed on the days all seven markets cover.</li>
       <li><strong>After the first run, before any storm number was written up.</strong> Load for Uri comes from ERCOT's own archive, because EIA's copy has no ERCOT load for the days of the storm.</li>
-      <li><strong>Before results.</strong> The sources for the six new markets were replaced and confirmed, and the locations, reference locations, market clocks, hourly price rule, window, quality checks and storm measures were fixed.</li>
+      <li><strong>Before results.</strong> The sources for the six markets beyond New York were confirmed, and the locations, reference locations, market clocks, hourly price rule, window, quality checks and storm measures were fixed.</li>
       <li><strong>Before results.</strong> No spike is flagged when fewer than {{ r('plan.baseline_min_days') }} of the prior {{ r('plan.baseline_days') }} days have data. This never applies inside the study window.</li>
       <li><strong>Before results.</strong> The plan left the group boundaries for load, forecast error, wind and gas open. They were set without looking at spike outcomes.</li>
-      <li><strong>Printing only.</strong> A number that ends in an exact half now rounds away from zero, the way a browser does it. Before that, a page and RESULTS.md could differ by one in the last digit. Six hour counts on the Uri page moved by a tenth of an hour and no stored value changed.</li>
     </ul>
+  </div>
+  {% endcall %}
 
-    <h2>How the numbers are kept honest</h2>
-    <p>Analysis code writes each number it reports into a registry, with the function that produced it. <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> is printed from that registry. Pages pull their numbers from it by name. The build reads every finished page and stops if it finds a number that did not come from the registry. Years, calendar dates, clock times, the phrase "per 1,000 hours" and the worked examples in the primer are the only exceptions.</p>
-    <p>Charts are drawn from summary files written by the same code from the same tables. Automated tests cover each source's file parser, the clock-change days, the price identity, the spike rule, the SPP repricing, the market and storm measures, and the build check. For the model they check that no input was public after a deadline, that changing later outcomes cannot move an earlier forecast, and that the trading code finds nothing when the gap is noise.</p>
-
-    <h2>Limits</h2>
-    <p>For the New York study:</p>
-    <ul>
-      <li>This is zones, and prices at single plants or substations can behave differently.</li>
-      <li>Five years is a short record and 2022 dominates it. A different five years could rank the causes differently.</li>
-      <li>Temperature is one reanalysis grid point per zone. It is not a weather-station reading and not a population-weighted average.</li>
-      <li>Fuel mix is statewide. It says nothing about which plants were running inside a congested zone.</li>
-      <li>Plant and transmission outages are not in the data, and they are behind many spikes.</li>
-      <li>The steady gap between NYISO's published load and its forecast is unexplained.</li>
-      <li>The day-ahead comparison uses hourly prices. A spike that lasts ten minutes can vanish in an hourly average, so that comparison covers {{ r('nyiso.q3.h1_spike_hours') }} spike hours and leaves short spikes out.</li>
-      <li>Everything in the causes section is an association.</li>
-      <li>The files were downloaded once. Later corrections by NYISO will only show up once the daily update is running.</li>
-    </ul>
-    <p>For the seven markets and the storms:</p>
-    <ul>
-      <li>Five markets come from EIA's copy, which holds the prices each operator published first. Later corrections are missing, except SPP's repriced intervals.</li>
-      <li>EIA's files are missing between {{ r('markets.data.eia_missing_low') }} and {{ r('markets.data.eia_missing_high') }} of location-hours. Nothing is filled in, and the version on common days is shown next to the full one.</li>
-      <li>The comparison stops on {{ r('markets.q6.window_end') }}, so 2025 is a part year.</li>
-      <li>Markets have different numbers of locations, from {{ r('markets.q6.spp.locations') }} in SPP to {{ r('markets.q6.pjm.locations') }} in PJM, and each market's number weights its locations equally. It is an average of places and says nothing about how much power is bought at each.</li>
-      <li>Price caps differ by market and have changed over time. ERCOT's was {{ r('cases.uri.offer_cap') }} during Uri and was lowered afterward, so the highest price ERCOT can reach is lower in the later years.</li>
-      <li>ERCOT prices have no separate losses part, and scarcity enters through an adder. The comparison uses the full price everywhere and does not split it.</li>
-      <li>A hub is a set of nodes with no single address. Maps draw each hub at a representative point.</li>
-      <li>Two storms are two events. The pages describe them and do not generalize from them.</li>
-    </ul>
-
-    <p>For the model and the trading test:</p>
-    <ul>
-      <li>This is one model with settings fixed in advance. It did not improve on the day-ahead price, and that says nothing about what a different model could do.</li>
-      <li>Six of the seven markets' models see only prices and the calendar. Outage schedules, transmission limits, fuel prices and weather forecasts are not in any of them.</li>
-      <li>The scored period starts in {{ r('model.settings.first_test') }}, so it holds Winter Storm Elliott and leaves out Winter Storm Uri.</li>
-      <li>The trading test is on paper. A flat cost per megawatt-hour stands in for each market's fees and collateral rules, and a trade is assumed not to move the price.</li>
-      <li>The planned rule's caps allow far more megawatt-hours in a day than its bankroll can carry, which is why it could gain and lose many times its starting money. That is a flaw in the rule as planned, and it was left as written.</li>
-      <li>The market-by-market results at a flat size are seven separate comparisons from a run added after results. They would need new data before they count as findings.</li>
-    </ul>
-
+  <div class="prose">
     <h2>Running it yourself</h2>
     <p>The <a href="{{ site.repo }}">repository</a> has the code, the plan, the tests and instructions. One command downloads the data and rebuilds every number, figure and page.</p>
   </div>

@@ -1,8 +1,14 @@
 {% extends "base.html" %}
+{% from "_parts.html" import in_short %}
 {% block main %}
 <section class="opening shell">
   <h1>Day-ahead power prices are right on average and miss most spikes</h1>
-  <p class="lede">In New York from 2021 through 2025, the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price averaged {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level. The same comparison across seven U.S. markets, and two winter storms replayed hour by hour, are below.</p>
+  {% call in_short() %}
+  <p>This is a study of U.S. wholesale electricity prices, built from {{ r('build.rows_millions') }} million rows of public data and refreshed every morning.</p>
+  <p>In New York the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level.</p>
+  <p>A forecasting model built to improve on the day-ahead price made its error larger in every market it was tested in, and trading on that forecast lost money.</p>
+  {% endcall %}
+  <p class="window">The New York figures cover 2021 through 2025. Each finding below names the markets and dates it comes from.</p>
 </section>
 
 <section class="trace" aria-labelledby="trace-title">
@@ -19,28 +25,61 @@
 <section class="shell">
   <ul class="findings">
     <li>
-      <h3>Texas spikes most often and the Midwest least</h3>
-      <p>Under one rule in seven markets, the average ERCOT location spent {{ r('markets.q6.ercot.spike_rate') }} of every 1,000 hours at spike level, against {{ r('markets.q6.miso.spike_rate') }} in MISO. One year carries most of each market's count: 2022 holds {{ r('markets.q6.nyiso.top_year_share') }} of New York's spike hours and {{ r('markets.q6.isone.top_year_share') }} of New England's.</p>
+      <h3>Texas spikes most often and California least</h3>
+      <p class="when">Four markets, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
+      <p>Under one rule, the average ERCOT location spent {{ r('main.q6.ercot.spike_rate') }} of every 1,000 hours at spike level, against {{ r('main.q6.caiso.spike_rate') }} in CAISO. <a href="markets.html">Compare the markets</a>, including all seven through {{ r('markets.q6.window_end') }}.</p>
     </li>
     <li>
-      <h3>In five of seven markets the two prices average out the same</h3>
-      <p>Only California and New England show a day-ahead price that runs above real-time by more than chance, by {{ r('markets.q6.caiso.test_all.mean') }} and {{ r('markets.q6.isone.test_all.mean') }}. In the median hour day-ahead is a little higher in every market, and a small number of real-time spikes take that back.</p>
+      <h3>In most markets the two prices average out the same</h3>
+      <p class="when">Four markets, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
+      <p>In {{ r('main.q6.markets_without_gap') }} of {{ r('main.q6.markets') }} markets the average day-ahead price cannot be told apart from the average real-time price. California's day-ahead price ran {{ r('main.q6.caiso.test_all.mean') }} higher.</p>
     </li>
     <li>
       <h3>In a storm the day-ahead price runs a day behind</h3>
-      <p>On December 24, 2022, in Winter Storm Elliott, PJM's day-ahead price at Western Hub was {{ r('cases.elliott.pjm.ref.day_1224.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. The next day it was {{ r('cases.elliott.pjm.ref.day_1225.da') }} against {{ r('cases.elliott.pjm.ref.day_1225.rt') }}. In Winter Storm Uri, Texas prices held near the {{ r('cases.uri.offer_cap') }} cap for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours straight.</p>
+      <p class="when">Winter storms of February 2021 and December 2022. PJM data ends {{ r('model.pjm.last') }}.</p>
+      <p>On December 24, 2022, in Winter Storm Elliott, PJM's day-ahead price at Western Hub was {{ r('cases.elliott.pjm.ref.day_1224.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. The next day it was {{ r('cases.elliott.pjm.ref.day_1225.da') }} against {{ r('cases.elliott.pjm.ref.day_1225.rt') }}. Replay <a href="elliott.html">Elliott</a> or <a href="uri.html">Uri</a> hour by hour.</p>
     </li>
     <li>
-      <h3>A forecasting model added error in all seven markets</h3>
-      <p>A model that saw only data published before each market's bidding deadline raised the forecast error in all {{ r('model.summary.markets') }} markets, by {{ r('model.summary.mae_change_best') }} to {{ r('model.summary.mae_change_worst') }}. A <a href="trading.html">paper trading rule</a> built on it was up {{ r('trading.total.peak') }} on {{ r('trading.total.peak_day') }} and had lost that and its {{ r('trading.rules.bankroll') }} bankroll by {{ r('trading.total.last_trade_day') }}. The <a href="model.html">model page</a> has the scores.</p>
+      <h3>A forecasting model added error in every market</h3>
+      <p class="when">Four markets, {{ r('model.settings.first_test') }} to {{ r('main.window.end_month') }}, and seven through {{ r('model.pjm.last') }}</p>
+      <p>The model saw only data published before each market's bidding deadline. Adding its forecast to the day-ahead price raised the error in all {{ r('main.model.summary.markets') }} markets of the main window, by {{ r('main.model.summary.mae_change_best') }} to {{ r('main.model.summary.mae_change_worst') }}, and in all {{ r('model.summary.markets') }} of the earlier test. A second model with load and weather inputs, labeled exploratory, lost in {{ of('explore.summary.worse', 'explore.summary.markets') }} markets too. <a href="model.html">See the model</a>.</p>
+    </li>
+    <li>
+      <h3>Trading on the forecast lost money, as its scores predicted</h3>
+      <p class="when">Seven markets, {{ r('model.settings.first_test') }} to December 2025. PJM, MISO and ISO-NE data ends {{ r('model.pjm.last') }}.</p>
+      <p>A paper trading rule fixed in advance lost money, and so did a plain version that traded one megawatt-hour on every signal: {{ r('trading.flat.profit_per_mwh') }} per megawatt-hour over {{ r('trading.flat.trades') }} trades. The <a href="trading.html">trading page</a> has both runs and a second sizing rule added afterward.</p>
+    </li>
+    <li>
+      <h3>The numbers keep being checked every morning</h3>
+      <p class="when">Four markets, every day from December 1, 2026</p>
+      <p>A scheduled job fetches each day's prices from NYISO, ERCOT, SPP and CAISO and stores the model's forecast before the day it covers. <a href="yesterday.html">Yesterday on the grid</a> shows the latest day and keeps a running score of the model on days the study never saw.</p>
     </li>
   </ul>
 </section>
 
+<section class="shell" aria-labelledby="built">
+  <h2 id="built">How it's built</h2>
+  <div class="prose">
+    <p>The subject is electricity, and the work is what a data team does anywhere: pull messy public files on a schedule, reconcile sources that disagree, test a model against a hard baseline without letting it see the future, and report the answer when the answer is no.</p>
+  </div>
+  <ul class="built">
+    <li><b>{{ r('build.rows_millions') }} million</b> rows of prices, load, forecasts and weather processed</li>
+    <li><b>{{ r('build.sources_read') }}</b> public data sources, each with its terms of use read and recorded</li>
+    <li><b>{{ r('build.tests') }}</b> automated tests, run on every change</li>
+    <li><b>{{ r('build.numbers') }}</b> numbers in a registry that every page is checked against</li>
+  </ul>
+  <div class="prose">
+    <p>A scheduled GitHub Actions job fetches each morning's prices, stores the model's forecast before the day it covers, and rebuilds this site. The build stops if a number on any page is missing from the registry, so no figure can be typed in by hand.</p>
+    <p>The analysis plan was written before the data was examined. Its log records all {{ r('build.amendments') }} changes since, and the {{ r('build.amendments_after') }} made after seeing a result are labeled that way.</p>
+  </div>
+  <p class="stack"><b>Stack:</b> Python, DuckDB, Parquet, LightGBM, statsmodels and D3. GitHub Actions runs the tests and the daily refresh, and GitHub Pages hosts the site.</p>
+</section>
+
 <section class="shell" aria-labelledby="where">
   <h2 id="where">Where prices spike</h2>
+  <p class="window">Seven markets, {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}. PJM, MISO and ISO-NE data ends {{ r('markets.q6.window_end') }}.</p>
   <div class="prose">
-    <p>The map shows {{ r('markets.data.locations') }} trading hubs and zones in the seven organized U.S. power markets. An hourly price counts as a spike when it reaches the larger of {{ r('plan.spike_floor') }} per megawatt-hour and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days. That rule was written down before the data was examined.</p>
+    <p>The map shows {{ r('markets.data.locations') }} trading hubs and zones in the seven organized U.S. power markets. An hourly price counts as a spike when it reaches the larger of {{ r('plan.spike_floor') }} per megawatt-hour and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days.</p>
   </div>
   <div class="controls">
     <div>
@@ -65,26 +104,22 @@
       </div>
       <div class="chart" id="rank"></div>
     </div>
-    <p class="source">Sources: NYISO and ERCOT price files, and EIA's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. State outlines: U.S. Census Bureau, via us-atlas. Hubs are drawn at a representative point, since a hub is a set of nodes and has no single address. {{ r('markets.q6.partial_year') }} runs through {{ r('markets.q6.window_end') }}.</p>
+    <p class="source">Sources: NYISO and ERCOT price files, and EIA's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. State outlines: U.S. Census Bureau, via us-atlas. Hubs are drawn at a representative point, since a hub is a set of nodes and has no single address. {{ r('markets.q6.partial_year') }} runs through {{ r('markets.q6.window_end') }}, where PJM, MISO and ISO-NE data ends.</p>
   </figure>
   <div class="prose">
-    <p>Slide through the years and the picture changes more by year than by place. In 2021 the dark dots are in Texas and the Plains. In 2022 they spread to the Northeast and California. By 2024 most of the map is pale. The <a href="markets.html">seven-market comparison</a> has the tables behind the map, and the storm pages replay <a href="uri.html">February 2021 in Texas</a> and <a href="elliott.html">December 2022 in PJM and New York</a> hour by hour.</p>
-  </div>
-
-  <h2>What this is</h2>
-  <div class="prose">
-    <p>Power Price Forensics is a study of U.S. wholesale electricity prices built from public market data. The deepest part is the <a href="nyiso.html">New York study</a>, which reads {{ r('nyiso.data.rows_millions') }} million rows of 5-minute prices, load, forecasts and fuel mix. The seven-market comparison covers {{ r('markets.data.rows') }} location-hours of hourly prices. Every number on these pages is traced to the code that produced it.</p>
-    <p>If you have never looked at a power market, start with the <a href="primer.html">primer</a>. It is one page.</p>
+    <p>Slide through the years and the picture changes more by year than by place. In 2021 the dark dots are in Texas and the Plains. In 2022 they spread to the Northeast and California. By 2024 most of the map is pale.</p>
   </div>
   <p class="onward">
-    <a href="markets.html">Compare the seven markets</a>
-    <a href="model.html">See how the forecast model scored</a>
-    <a href="uri.html">Replay Winter Storm Uri</a>
-    <a href="explorer.html">Open the spike explorer</a>
     <a href="methods.html">See the methods and limits</a>
+    <a href="primer.html">New to power markets? Read the primer</a>
+    <a href="nyiso.html">Read the New York study</a>
+    <a href="explorer.html">Open the spike explorer</a>
   </p>
-  <p class="status">Still to come: a daily update, with a page for yesterday's prices.</p>
+  {% if has('live.updated') %}
+  <p class="status">Four of the seven markets update every morning. <a href="yesterday.html">Yesterday on the grid</a> has each one's latest day and how the model's forecast compared with what happened. Last updated {{ r('live.updated') }}.</p>
+  {% endif %}
 </section>
+
 {% endblock %}
 {% block scripts %}
 <script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>

@@ -91,6 +91,12 @@ def write_phase2(data_dir, rng):
     }
     (data_dir / "markets").mkdir(parents=True)
     (data_dir / "markets" / "markets.json").write_text(json.dumps(markets))
+    four = ["nyiso", "ercot", "spp", "caiso"]
+    main = {**markets, "window": {"start": "2021-01-01", "end": "2022-11-30"},
+            "markets": [m for m in markets["markets"] if m["key"] in four],
+            "market": [m for m in markets["market"] if m["market"] in four],
+            "market_year": [m for m in markets["market_year"] if m["market"] in four]}
+    (data_dir / "markets" / "main.json").write_text(json.dumps(main))
     (data_dir / "cases").mkdir(parents=True)
     uri = made_up_case("uri", "Winter Storm Uri", [("ERCOT", ["north", "south", "west"])], 3, rng, [50, 200, 1000, 5000, 8900])
     elliott = made_up_case("elliott", "Winter Storm Elliott", [("PJM", ["western"]), ("NYISO", ["hudson"])], 3, rng,
@@ -143,16 +149,50 @@ def write_phase3(data_dir, rng):
         "cum": cum.round().tolist(), "profit": float(cum[-1]), "p95": float(mid[-1] + 9000),
         "band": {"lo": (mid - 9000).round().tolist(), "mid": mid.round().tolist(), "hi": (mid + 9000).round().tolist()},
         "shuffles": {"edges": [-20000.0, 0.0, 20000.0], "count": [480, 520]},
+        "bankroll": 100000.0, "bankroll_path": (100000 + cum).round().tolist(),
+        "run2": {"bankroll": (100000 + cum / 20).round().tolist(), "profit": float(cum[-1] / 20)},
     }
+    four = ["nyiso", "ercot", "spp", "caiso"]
+    main = {"markets": [m for m in model["markets"] if m["key"] in four], "events": [e for e in model["events"] if e["key"] in four]}
     (data_dir / "model").mkdir(parents=True)
     (data_dir / "model" / "model.json").write_text(json.dumps(model))
+    (data_dir / "model" / "main.json").write_text(json.dumps(main))
     (data_dir / "model" / "trading.json").write_text(json.dumps(trading))
 
 
 def test_phase_three_figures_are_in_the_set():
     assert {"model_vs_day_ahead.png", "paper_trading.png"} <= set(figures.FIGURES)
-    assert figures.FIGURES["model_vs_day_ahead.png"]["data"] == "model/model.json"
     assert figures.FIGURES["paper_trading.png"]["data"] == "model/trading.json"
+
+
+def test_each_window_has_its_own_figures():
+    assert figures.FIGURES["markets_spike_rate.png"]["data"] == "markets/main.json"
+    assert figures.FIGURES["markets_spike_rate_seven.png"]["data"] == "markets/markets.json"
+    assert figures.FIGURES["model_vs_day_ahead.png"]["data"] == "model/main.json"
+    assert figures.FIGURES["model_vs_day_ahead_seven.png"]["data"] == "model/model.json"
+
+
+def test_both_model_figures_are_titled_by_the_finding():
+    for name, count in (("model_vs_day_ahead.png", "four"), ("model_vs_day_ahead_seven.png", "seven")):
+        assert figures.FIGURES[name]["title"] == f"Adding the model's forecast raised the error in all {count} markets"
+
+
+def test_figures_with_the_three_markets_from_the_public_copy_say_where_their_data_ends():
+    for name in ("markets_spike_rate_seven.png", "model_vs_day_ahead_seven.png", "paper_trading.png", "elliott_day_ahead_by_day.png"):
+        spec = figures.FIGURES[name]
+        assert "data ends June 22, 2025" in spec["sub"] + " " + spec["source"], name
+
+
+def test_the_trading_figure_is_titled_by_the_finding_and_draws_both_runs(data_dir, tmp_path):
+    spec = figures.FIGURES["paper_trading.png"]
+    assert "lost money" in spec["title"] and "whole bankroll" not in spec["title"]
+    data = json.loads((data_dir / "model" / "trading.json").read_text())
+    import matplotlib.pyplot as plt
+    with plt.rc_context(figures.STYLE):
+        fig = spec["draw"](spec, data)
+    lines = [line for ax in fig.axes for line in ax.get_lines() if len(line.get_xdata()) == len(data["days"])]
+    plt.close(fig)
+    assert len(lines) == 2                                 # the planned run's bankroll and the second run's
 
 
 def test_phase_two_figures_are_in_the_set():
@@ -178,3 +218,25 @@ def test_same_data_gives_an_identical_replay(data_dir, tmp_path):
     one = figures.build_replay(out=tmp_path / "one", data_dir=data_dir, log=lambda *_: None)
     two = figures.build_replay(out=tmp_path / "two", data_dir=data_dir, log=lambda *_: None)
     assert one.read_bytes() == two.read_bytes()
+
+
+def _png_size(path):
+    import struct
+    head = path.read_bytes()[:24]
+    assert head[:8] == PNG_MAGIC
+    return struct.unpack(">II", head[16:24])
+
+
+def test_the_link_preview_is_a_1200_by_630_png_drawn_from_the_hero_data(data_dir, tmp_path):
+    path = figures.build_preview(tmp_path / "assets", data_dir, log=lambda _: None)
+    assert path.name == "preview.png" and _png_size(path) == (1200, 630)
+    again = figures.build_preview(tmp_path / "again", data_dir, log=lambda _: None)
+    assert path.read_bytes() == again.read_bytes()
+    assert path.stat().st_size < 400_000                    # link previews are fetched by chat apps on phones
+
+
+def test_the_icons_are_square_pngs_of_the_sizes_the_pages_link(tmp_path):
+    paths = figures.build_icons(tmp_path, log=lambda _: None)
+    assert {p.name: _png_size(p) for p in paths} == {"favicon.png": (48, 48), "apple-touch-icon.png": (180, 180)}
+    again = figures.build_icons(tmp_path / "again", log=lambda _: None)
+    assert [p.read_bytes() for p in paths] == [p.read_bytes() for p in again]

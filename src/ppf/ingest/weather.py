@@ -32,15 +32,23 @@ def parse(payload: dict, zone: str) -> pd.DataFrame:
     })
 
 
+def year_span(year: int, start_year: int, first_month: int = 1, last=None) -> tuple[str, str]:
+    """The first and last day asked for in one year. `last` cuts the final year short."""
+    month = first_month if year == start_year else 1
+    end = f"{year}-12-31"
+    if last is not None and last.year == year:
+        end = str(last)
+    return f"{year}-{month:02d}-01", end
+
+
 def ingest_nyiso(cache: http.Cache, start_year: int, end_year: int, first_month: int = 1,
-                 pause: float = 1.0, log=print) -> None:
+                 pause: float = 1.0, log=print, last=None) -> None:
     """One request per zone and year, cached. Written as one partition per year (month=01)."""
     for year in range(start_year, end_year + 1):
         frames = []
         fetched = False
         for zone, (_, _, _, lat, lon) in config.NYISO_ZONES.items():
-            month = first_month if year == start_year else 1
-            start, end = f"{year}-{month:02d}-01", f"{year}-12-31"
+            start, end = year_span(year, start_year, first_month, last)
             rel = f"weather/nyiso/{zone.replace(' ', '_').replace('.', '')}_{start}_{end}.json"
             was_cached = cache.has(rel)
             content = cache.get(request_url(lat, lon, start, end), rel)
