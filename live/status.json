@@ -1,9 +1,8 @@
 {
  "caiso": {
-  "checked_utc": "2026-12-23T20:52:23Z",
+  "checked_utc": "2026-12-24T20:48:11Z",
   "error": null,
   "days": {
-   "2026-12-09": {"da": "first", "rt": "first"},
    "2026-12-10": {"da": "first", "rt": "first"},
    "2026-12-11": {"da": "first", "rt": "first"},
    "2026-12-12": {"da": "first", "rt": "first"},
@@ -17,14 +16,14 @@
    "2026-12-20": {"da": "first", "rt": "first"},
    "2026-12-21": {"da": "first", "rt": "first"},
    "2026-12-22": {"da": "first", "rt": "first"},
-   "2026-12-23": {"da": "first"}
+   "2026-12-23": {"da": "first", "rt": "first"},
+   "2026-12-24": {"da": "first"}
   }
  },
  "ercot": {
-  "checked_utc": "2026-12-23T20:52:23Z",
+  "checked_utc": "2026-12-24T20:48:11Z",
   "error": null,
   "days": {
-   "2026-12-09": {"da": "first", "rt": "first"},
    "2026-12-10": {"da": "first", "rt": "first"},
    "2026-12-11": {"da": "first", "rt": "first"},
    "2026-12-12": {"da": "first", "rt": "first"},
@@ -38,14 +37,14 @@
    "2026-12-20": {"da": "first", "rt": "first"},
    "2026-12-21": {"da": "first", "rt": "first"},
    "2026-12-22": {"da": "first", "rt": "first"},
-   "2026-12-23": {"da": "first"}
+   "2026-12-23": {"da": "first", "rt": "first"},
+   "2026-12-24": {"da": "first"}
   }
  },
  "nyiso": {
-  "checked_utc": "2026-12-23T20:52:23Z",
+  "checked_utc": "2026-12-24T20:48:11Z",
   "error": null,
   "days": {
-   "2026-12-09": {"da": "first", "rt": "first"},
    "2026-12-10": {"da": "first", "rt": "first"},
    "2026-12-11": {"da": "first", "rt": "first"},
    "2026-12-12": {"da": "first", "rt": "first"},
@@ -59,14 +58,14 @@
    "2026-12-20": {"da": "first", "rt": "first"},
    "2026-12-21": {"da": "first", "rt": "first"},
    "2026-12-22": {"da": "first", "rt": "first"},
-   "2026-12-23": {"da": "first"}
+   "2026-12-23": {"da": "first", "rt": "first"},
+   "2026-12-24": {"da": "first"}
   }
  },
  "spp": {
-  "checked_utc": "2026-12-23T20:52:23Z",
+  "checked_utc": "2026-12-24T20:48:11Z",
   "error": null,
   "days": {
-   "2026-12-09": {"da": "first", "rt": "first"},
    "2026-12-10": {"da": "first", "rt": "first"},
    "2026-12-11": {"da": "first", "rt": "first"},
    "2026-12-12": {"da": "first", "rt": "first"},
@@ -80,7 +79,8 @@
    "2026-12-20": {"da": "first", "rt": "first"},
    "2026-12-21": {"da": "first", "rt": "first"},
    "2026-12-22": {"da": "first", "rt": "first"},
-   "2026-12-23": {"da": "first"}
+   "2026-12-23": {"da": "first", "rt": "first"},
+   "2026-12-24": {"da": "first"}
   }
  }
 }
