@@ -74,6 +74,11 @@ def pct(value: float, _pos=None) -> str:
     return f"{value * 100:.0f}%"
 
 
+def pct_tenths(value: float, _pos=None) -> str:
+    """For axes whose ticks fall between whole percents."""
+    return f"{value * 100:.1f}%"
+
+
 def nice_step(raw: float) -> float:
     """Smallest round step at or above raw (1, 1.5, 2, 2.5, 3, 4, 5, 6, 8 or 10 times a power of ten)."""
     if raw <= 0:
@@ -372,8 +377,7 @@ def draw_premium(spec, home, study):
 # ---------------------------------------------------------------------------------------------
 
 ENDS = "PJM, MISO and ISO-NE data ends June 22, 2025."
-SRC_MARKETS = ("Source: NYISO and ERCOT price files, and EIA's Wholesale Electricity Market Portal for PJM, MISO, SPP, "
-               "CAISO and ISO-NE. " + ENDS)
+SRC_MARKETS = "Source: NYISO and ERCOT price files, and EIA's wholesale market portal for the other five. " + ENDS
 SRC_MAIN = ("Source: NYISO, ERCOT, SPP and CAISO price files, with EIA's Wholesale Electricity Market Portal for SPP and "
             "CAISO through June 22, 2025.")
 SRC_URI = "Source: ERCOT settlement point prices and ERCOT's hourly load archive. Times are Central."
@@ -581,7 +585,7 @@ def draw_model(spec, data):
               bool(r.get("rule1") or r.get("worse"))) for r in rows]
     skill = [(up[r["key"]]["bss"], up[r["key"]]["lo"], up[r["key"]]["hi"], up[r["key"]]["lo"] > 0 or up[r["key"]]["hi"] < 0) for r in rows]
     interval_panel(f.axes(0.85, 4.3, 1.38, 1.05), error, names, lambda v: usd_cents(v), usd_cents)
-    interval_panel(f.axes(4.3, 0.3, 1.38, 1.05), skill, None, pct_signed, pct)
+    interval_panel(f.axes(4.3, 0.3, 1.38, 1.05), skill, None, pct_signed, pct_tenths)
     f.note(0.85, f.h - 0.98, "Error removed by adding the model", va="center", color=INK)
     f.note(4.3, f.h - 0.98, "Skill at calling real-time above day-ahead", va="center", color=INK)
     f.note(0.85, 0.72, "$/MWh. Left of zero, the model added error.", fontsize=8.5)
@@ -682,12 +686,12 @@ FIGURES: dict[str, dict] = {
     },
     "model_vs_day_ahead.png": {
         "title": MODEL_TITLE_MAIN,
-        "sub": "Walk-forward forecasts of the gap between real-time and day-ahead prices in four markets, January 2022 to November 2026",
+        "sub": "Walk-forward forecasts of the gap between real-time and day-ahead prices, January 2022 to November 2026",
         "source": SRC_MODEL_MAIN, "draw": draw_model, "data": "model/main.json",
     },
     "model_vs_day_ahead_seven.png": {
         "title": "Adding the model's forecast raised the error in all seven markets",
-        "sub": "The preregistered test: the same forecasts in seven markets, January 2022 to June 22, 2025 (2025 for NYISO and ERCOT)",
+        "sub": "The preregistered test: the same forecasts, January 2022 to June 22, 2025 (December 2025 for NYISO and ERCOT)",
         "source": SRC_MODEL + " " + ENDS, "draw": draw_model, "data": "model/model.json",
     },
     "paper_trading.png": {

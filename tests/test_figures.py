@@ -4,7 +4,7 @@ import json
 import numpy as np
 import pytest
 
-from ppf import figures, sitedata
+from ppf import config, figures, sitedata
 
 PNG_MAGIC = b"\x89PNG\r\n\x1a\n"
 
@@ -128,8 +128,28 @@ def test_same_data_gives_identical_figures(data_dir, tmp_path):
     assert [p.read_bytes() for p in one] == [p.read_bytes() for p in two]
 
 
-def test_every_figure_carries_a_source_line():
+def draw_from_site_data(name):
+    """One figure laid out from the committed site data, as the README shows it."""
+    import matplotlib.pyplot as plt
+    folder, spec = config.SITE_SRC / "data", figures.FIGURES[name]
+    files = [spec["data"]] if "data" in spec else ["nyiso/home.json", "nyiso/study.json"]
+    with plt.rc_context(figures.STYLE):
+        fig = spec["draw"](spec, *(json.loads((folder / f).read_text(encoding="utf-8")) for f in files))
+        fig.canvas.draw()
+    return fig
+
+
+def test_every_figure_carries_a_source_line_and_no_text_runs_off_its_edge():
+    import matplotlib.pyplot as plt
     assert all(spec["source"].startswith("Source") for spec in figures.FIGURES.values())
+    cut = []
+    for name in figures.FIGURES:
+        fig = draw_from_site_data(name)
+        width, height = fig.canvas.get_width_height()
+        boxes = [(t.get_text(), t.get_window_extent()) for t in fig.texts]      # title, subtitle, notes and source
+        plt.close(fig)
+        cut += [(name, text) for text, b in boxes if b.x0 < 0 or b.y0 < 0 or b.x1 > width or b.y1 > height]
+    assert not cut
 
 
 def write_phase3(data_dir, rng):
@@ -172,9 +192,18 @@ def test_each_window_has_its_own_figures():
     assert figures.FIGURES["model_vs_day_ahead_seven.png"]["data"] == "model/model.json"
 
 
-def test_both_model_figures_are_titled_by_the_finding():
+def test_both_model_figures_are_titled_by_the_finding_and_label_their_ticks_exactly():
+    import matplotlib.pyplot as plt
     for name, count in (("model_vs_day_ahead.png", "four"), ("model_vs_day_ahead_seven.png", "seven")):
         assert figures.FIGURES[name]["title"] == f"Adding the model's forecast raised the error in all {count} markets"
+        fig = draw_from_site_data(name)
+        skill = fig.axes[1]
+        low, high = skill.get_xlim()
+        ticks = [(value, label.get_text()) for value, label in zip(skill.get_xticks(), skill.get_xticklabels())
+                 if low <= value <= high]
+        plt.close(fig)
+        assert len(ticks) >= 3
+        assert all(abs(float(text.rstrip("%")) / 100 - value) < 1e-9 for value, text in ticks), ticks
 
 
 def test_figures_with_the_three_markets_from_the_public_copy_say_where_their_data_ends():
