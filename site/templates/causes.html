@@ -171,7 +171,7 @@
   <div class="prose">
     <p>The two readings of the reports have {{ r(ny ~ "monitor.coding.both") }} mentions in common in New York and gave {{ r(ny ~ "monitor.coding.same") }} of them the same kind. In SPP it was {{ r(spp ~ "monitor.coding.same") }} of {{ r(spp ~ "monitor.coding.both") }}. Of the drivers a monitor gives that a check above can see, {{ r(ny ~ "monitor.drivers_seen") }} of {{ r(ny ~ "monitor.drivers") }} were seen in New York and {{ r(spp ~ "monitor.drivers_seen") }} of {{ r(spp ~ "monitor.drivers") }} in SPP. SPP's monitor blames low wind {{ r(spp ~ "monitor.driver.low_wind.named") }} times and the check saw it in none of them. The check compares output with the forecast, and the monitor means that wind was low or falling.</p>
   </div>
-  <div class="table-wrap"><table>
+  <div class="table-wrap"><table class="monitor-table">
     <thead><tr><th>Dates</th><th>Area the monitor means</th><th>Its kind</th><th>Kind here</th><th>Line or path it names</th><th>Largest line here is on it</th></tr></thead>
     {% for m, name in (("nyiso", "New York"), ("spp", "SPP")) %}
     <tbody>
