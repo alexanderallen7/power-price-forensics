@@ -11,13 +11,13 @@ Every other key is a study number and changes only when the study is rerun.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 30 | 30 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 31 | 31 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 18 | 18 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 19 | 19 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
@@ -35,7 +35,7 @@ Every other key is a study number and changes only when the study is rerun.
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 3,357 | 3357 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 3,361 | 3361 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
@@ -1089,8 +1089,12 @@ Every other key is a study number and changes only when the study is rerun.
 | `livecheck.caiso.da.outside` | 0 | 0 | `ppf.livebuild.overlap` | CAISO day-ahead, 2025-06-01 to 2025-06-22: location-hours that differ by more than a cent |
 | `livecheck.caiso.da.repeats` | 0 | 0 | `ppf.livebuild.repeats` | CAISO day-ahead, 2025-06-01 to 2025-06-22: of the hours that differ, those where the study's copy repeats its own price of the hour before |
 | `livecheck.caiso.da.share` | 100.00% | 1 | `ppf.livebuild.overlap` | CAISO day-ahead, 2025-06-01 to 2025-06-22: share of them that agree within a cent |
+| `livecheck.caiso.rt.corrected` | 9 | 9 | `ppf.livebuild.register_caiso_records` | CAISO real-time: of the location-hours that differ, those in the three hours of June 3, 2025 that CAISO says it corrected |
 | `livecheck.caiso.rt.days_outside` | 4 | 4 | `ppf.livebuild.days_outside` | CAISO real-time, 2025-06-01 to 2025-06-22: operating days with at least one hour that differs |
 | `livecheck.caiso.rt.days_outside_text` | June 3 and June 11 to June 13, 2025 | ['2025-06-03', '2025-06-11', '2025-06-12', '2025-06-13'] | `ppf.livebuild.days_outside` | CAISO real-time, 2025-06-01 to 2025-06-22: those days |
+| `livecheck.caiso.rt.example_caiso` | $27.99 | 27.9879 | `ppf.livebuild.register_caiso_records` | NP-15, June 3, 2025, hour ending 11: the price in CAISO's file now |
+| `livecheck.caiso.rt.example_eia` | $68.41 | 68.4133 | `ppf.livebuild.register_caiso_records` | NP-15, June 3, 2025, hour ending 11: the price in EIA's copy |
+| `livecheck.caiso.rt.filled` | 11 | 11 | `ppf.livebuild.register_caiso_records` | of the location-hours that differ, those in hours of June 11 to 13, 2025 that CAISO lists as price fills |
 | `livecheck.caiso.rt.max_gap` | $43.70 | 43.7003 | `ppf.livebuild.overlap` | CAISO real-time, 2025-06-01 to 2025-06-22: largest difference |
 | `livecheck.caiso.rt.n` | 1,584 | 1584 | `ppf.livebuild.overlap` | CAISO real-time, 2025-06-01 to 2025-06-22: location-hours in both the study's copy and the operator's daily files |
 | `livecheck.caiso.rt.outside` | 20 | 20 | `ppf.livebuild.overlap` | CAISO real-time, 2025-06-01 to 2025-06-22: location-hours that differ by more than a cent |

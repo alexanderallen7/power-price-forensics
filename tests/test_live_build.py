@@ -186,10 +186,17 @@ def test_the_overlap_check_reports_how_many_differences_are_repeated_hours():
 
 
 def test_the_overlap_check_names_the_days_that_differ():
-    got = livebuild.overlap("spp", study(), files=None, fetch=fake_fetch({("rt", 3): 0.5}, skip=(date(2025, 6, 9),)))
+    fetch = fake_fetch({("rt", 3): 0.5}, skip=(date(2025, 6, 9),))
+    got = livebuild.overlap("spp", study(), files=None, fetch=fetch)
     assert got["da"]["days_outside"] == []
     assert len(got["rt"]["days_outside"]) == 21 and date(2025, 6, 9) not in got["rt"]["days_outside"]
     assert got["rt"]["days_outside"][0] == date(2025, 6, 1)
+    # The hour that differs starts at 3 a.m., so an operator's notice would call it hour ending 4. Two hubs
+    # differ in it on June 1. Nothing differs an hour later, and June 9 was never compared.
+    mine = study()[livebuild.KEYS + ["rt"]].rename(columns={"rt": "price"})
+    theirs = pd.concat([rows for _, rows, _ in fetch("spp", "rt", livebuild.days_between(*livebuild.OVERLAP["spp"]), None, None)])
+    listed = {(date(2025, 6, 1), 4), (date(2025, 6, 2), 5), (date(2025, 6, 9), 4)}
+    assert livebuild.outside_in("spp", mine, theirs, listed) == 2
 
 
 def test_days_are_written_out_the_way_a_page_would_say_them():

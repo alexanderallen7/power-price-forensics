@@ -21,6 +21,14 @@ KEYS = live.KEYS
 TOLERANCE = 0.01
 # The last month in which the first study's copy and the operator's daily files both exist.
 OVERLAP = {m: (extend.study_end(m).replace(day=1), extend.study_end(m)) for m in live.MARKETS}
+# Hours of the overlap days that CAISO's own records say it changed in its 5-minute market, as (operating day, hour
+# ending). They come from the Price Correction Summary on OASIS (oasis.caiso.com, Atlas Reference, Messages), read for
+# June 1 to 22, 2025 on December 28, 2026. It lists June 3 as "interval replacement" for a data input error, and the
+# minutes of CAISO's June 12, 2025 market update call name the same three hours. It lists the others as "price fill"
+# and gives no reason. It also has price fills on June 7, where the two copies agree. It lists hours and no prices.
+CAISO_CORRECTED = {(date(2025, 6, 3), 10), (date(2025, 6, 3), 11), (date(2025, 6, 3), 12)}
+CAISO_FILLED = {(date(2025, 6, 11), 24), (date(2025, 6, 12), 24), (date(2025, 6, 13), 1), (date(2025, 6, 13), 2)}
+CAISO_EXAMPLE = ("NP-15", pd.Timestamp("2025-06-03 10:00", tz="America/Los_Angeles"))      # hour ending 11
 CUTOFF_DAYS = 5         # days per market made again from a cut-off store
 # The month NYISO's hourly real-time archive is short of days, and the month on each side of it.
 NYISO_FILL_MONTHS = [(2026, 6), (2026, 7), (2026, 8)]
@@ -48,6 +56,14 @@ def days_outside(market: str, mine: pd.DataFrame, theirs: pd.DataFrame, toleranc
     both = mine.merge(theirs[KEYS + ["price"]], on=KEYS, suffixes=("", "_theirs")).dropna(subset=["price", "price_theirs"])
     outside = both[(both["price"] - both["price_theirs"]).abs() > tolerance + 1e-9]
     return sorted({pd.Timestamp(d).date() for d in live.local_days(market, outside["ts_utc"])}) if len(outside) else []
+
+
+def outside_in(market: str, mine: pd.DataFrame, theirs: pd.DataFrame, hours: set, tolerance: float = TOLERANCE) -> int:
+    """Of the location-hours where the two copies differ, how many fall in a set of (operating day, hour ending)."""
+    both = mine.merge(theirs[KEYS + ["price"]], on=KEYS, suffixes=("", "_theirs")).dropna(subset=["price", "price_theirs"])
+    outside = both[(both["price"] - both["price_theirs"]).abs() > tolerance + 1e-9]
+    local = outside["ts_utc"].dt.tz_convert(markets.MARKETS[market].tz)
+    return sum((start.date(), start.hour + 1) in hours for start in local)
 
 
 def days_text(days: list[date]) -> str:
@@ -105,6 +121,23 @@ def overlap(market: str, study: pd.DataFrame, files, fetch=daily.fetch_days) -> 
         out[kind] = {**agreement(mine, theirs), "n_repeats": repeats(mine, theirs)["n_repeats"],
                      "days_outside": days_outside(market, mine, theirs)}
     return out
+
+
+def register_caiso_records(res: Results, study: pd.DataFrame, files) -> None:
+    """Set CAISO's differing real-time hours against the hours its own records say it changed, and register the counts."""
+    days = days_between(*OVERLAP["caiso"])
+    theirs = pd.concat([rows for _, rows, _ in daily.fetch_days("caiso", "rt", days, files, date.max)], ignore_index=True)
+    mine = study[KEYS + ["rt"]].rename(columns={"rt": "price"})
+    k, src = "livecheck.caiso.rt", "ppf.livebuild.register_caiso_records"
+    corrected, filled = (outside_in("caiso", mine, theirs, hours) for hours in (CAISO_CORRECTED, CAISO_FILLED))
+    res.add(f"{k}.corrected", corrected, fmt_int(corrected), src,
+            "CAISO real-time: of the location-hours that differ, those in the three hours of June 3, 2025 that CAISO says it corrected")
+    res.add(f"{k}.filled", filled, fmt_int(filled), src,
+            "of the location-hours that differ, those in hours of June 11 to 13, 2025 that CAISO lists as price fills")
+    zone, start = CAISO_EXAMPLE
+    for name, frame, note in (("example_eia", mine, "the price in EIA's copy"), ("example_caiso", theirs, "the price in CAISO's file now")):
+        price = float(frame.loc[(frame["zone"] == zone) & (frame["ts_utc"] == start), "price"].iloc[0])
+        res.add(f"{k}.{name}", price, fmt_usd(price), src, f"{zone}, June 3, 2025, hour ending 11: {note}")
 
 
 def spp_month_against_intervals(files, days: list[date]) -> dict:
@@ -268,6 +301,8 @@ def check(res: Results, log=print) -> None:
                     note + "of the hours that differ, those where the study's copy repeats its own price of the hour before")
             worst_share, total = min(worst_share, g["share_within"]), total + g["n"]
             log(f"  {market} {label}: {g['n']:,} hours, {g['share_within']:.4%} within a cent, largest gap ${g['max_gap']:.2f}")
+        if market == "caiso":
+            register_caiso_records(res, study, files)
     res.add("livecheck.all.n", total, fmt_int(total), f"{src}.check", "location-hours compared across the four markets and both prices")
     res.add("livecheck.all.worst_share", worst_share, fmt_pct(worst_share, 2), f"{src}.check", "lowest share within a cent among the eight comparisons")
 

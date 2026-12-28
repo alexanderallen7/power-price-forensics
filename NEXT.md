@@ -26,7 +26,7 @@ The request was for six markets. It became four because of MISO and ISO-NE. Both
 
 **The live store** was rebuilt for four markets. The tally now starts on December 1, 2026 in all four. The cut-off check caught a real problem on the way: the first rebuild kept forecasts for December 1 to 21 that the old six-market store had made from its own prices and model fits. A rebuild now makes every forecast again, and all 3,480 checked forecasts match.
 
-**The plan's amendment log** has 30 entries, 18 made after seeing a result and 12 before. Section 9 of `docs/plan.md` defines everything added in this round.
+**The plan's amendment log** has 31 entries, 19 made after seeing a result and 12 before. Section 9 of `docs/plan.md` defines everything added in this round.
 
 `python -m ppf phase5` reruns this round from the stored data: the exploratory inputs, the main window, the model fits and the scoring, then every output. `python -m ppf livebuild` and `python -m ppf livecheck` rebuild and check the live store.
 
@@ -39,10 +39,11 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - CI passed on the first push: the tests, the site build with its number check, the README check and the deploy.
 - "Daily refresh" was started once by hand on 2026-12-22 and passed. The store already held prices and forecasts through that day, so the run downloaded nothing and fit no model. Its commit changed only the times each market was last checked.
 - The live site was opened at 1280 px and 390 px after the first deploy, every page with its toggles open. The link preview image loads from the live address.
+- The scheduled run on 2026-12-23 was the first to download prices and fit models on GitHub. All four operators' sites answered it, and the step that downloads, fits and builds took a little over six minutes. The runs from 2026-12-24 to 2026-12-27 each stored a new day of prices and forecasts on their own, using the models kept from the 23rd.
 
 **What has not.**
 
-- A run that downloads prices and fits models. Not yet seen on a GitHub runner: whether each operator's site answers requests from GitHub's addresses, how long four markets' model fits take there (the job allows two hours, and they took a little over three minutes with four threads on a desktop), and the step that keeps fitted models between runs. The first run that does all three is the scheduled one on 2026-12-23. Its log is in the Actions tab.
+- A refit at the start of a new three-month block. The next block starts on 2027-01-01, so the run that makes that day's forecast has to fit all four markets again.
 - A link preview checker and a real phone. Both are still worth a look.
 
 **Worth knowing about the workflows.**
@@ -65,7 +66,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 8. **MISO is where the exploratory model helped** (18.8% lower error than the preregistered model, p = 0.007). That is one of seven comparisons, made after results, on a market whose data ends in June 2025. It would need new data to count.
 9. **Most of the tally's forecasts were made in one pass on 2026-12-22.** Only a forecast committed on its own morning can be verified from the repository's history. The Yesterday page counts the two kinds apart, and that column grows by one a day once the job runs.
 10. **ERCOT's real-time prices have no second source in the daily job.** A settled day-ahead day whose daily page has no table is read from ERCOT's yearly file. Real-time has no such fallback.
-11. **Three sets of real-time differences in the overlap check were not traced.** CAISO: 20 location-hours on June 3 and June 11 to 13, 2025, by as much as $43.70. ERCOT: 13 on December 4, 2025, by as much as $1.87. SPP: 2 on June 10, 2025.
+11. **Two sets of real-time differences in the overlap check were not traced.** ERCOT: 13 location-hours on December 4, 2025, by as much as $1.87, all in the last hour before ERCOT moved to a new real-time system at midnight. SPP: 2 on June 10, 2025. CAISO's 20, by as much as $43.70, match hours its own records say it corrected (9 on June 3, 2025) or filled in (11 on June 11 to 13, with no reason given). Those records list the hours but no prices, so the cause is not proven.
 12. **A correction an operator posts after the job has fetched a day is not picked up.**
 13. **A file layout change stops one market.** The parsers refuse a file whose columns they do not know. The market keeps its last day and the run's log names the file. The fix is a new fixture in `tests/fixtures/daily/` and a parser change.
 14. **Page length.** With the toggles closed, the main pages run 600 to 850 words of text and captions. That is closer to three minutes than two at an ordinary reading pace.

@@ -2,14 +2,14 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "18",
-  "value": 18
+  "text": "19",
+  "value": 19
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "3,357",
-  "value": 3357
+  "text": "3,361",
+  "value": 3361
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -4949,6 +4949,12 @@
   "text": "100.00%",
   "value": 1.0
  },
+ "livecheck.caiso.rt.corrected": {
+  "note": "CAISO real-time: of the location-hours that differ, those in the three hours of June 3, 2025 that CAISO says it corrected",
+  "source": "ppf.livebuild.register_caiso_records",
+  "text": "9",
+  "value": 9
+ },
  "livecheck.caiso.rt.days_outside": {
   "note": "CAISO real-time, 2025-06-01 to 2025-06-22: operating days with at least one hour that differs",
   "source": "ppf.livebuild.days_outside",
@@ -4965,6 +4971,24 @@
    "2025-06-12",
    "2025-06-13"
   ]
+ },
+ "livecheck.caiso.rt.example_caiso": {
+  "note": "NP-15, June 3, 2025, hour ending 11: the price in CAISO's file now",
+  "source": "ppf.livebuild.register_caiso_records",
+  "text": "$27.99",
+  "value": 27.987929999999995
+ },
+ "livecheck.caiso.rt.example_eia": {
+  "note": "NP-15, June 3, 2025, hour ending 11: the price in EIA's copy",
+  "source": "ppf.livebuild.register_caiso_records",
+  "text": "$68.41",
+  "value": 68.41334333333333
+ },
+ "livecheck.caiso.rt.filled": {
+  "note": "of the location-hours that differ, those in hours of June 11 to 13, 2025 that CAISO lists as price fills",
+  "source": "ppf.livebuild.register_caiso_records",
+  "text": "11",
+  "value": 11
  },
  "livecheck.caiso.rt.max_gap": {
   "note": "CAISO real-time, 2025-06-01 to 2025-06-22: largest difference",
