@@ -241,7 +241,7 @@
       <li><strong>Two more fits.</strong> One also hides the three days on either side, which shows how much an answer leans on its neighbors. The other sees the {{ r('rules.causes.forward_days') }} days before and nothing later, which is all a daily page can have.</li>
       <li><strong>New York's two files.</strong> NYISO stamps line costs by the minute of the dispatch run and prices by the interval, and the two drift apart when it runs extra dispatches. They are paired run by run, and an interval that can't be paired is not used. {{ r('causes.nyiso.data.used_share') }} of the 5-minute intervals could be.</li>
       <li><strong>SPP by the hour.</strong> A line's cost for an hour is the average of its 5-minute costs. An hour with a repriced interval is left out, because the line costs belong to the first run. {{ r('causes.spp.data.used_share') }} of the hours could be used.</li>
-      <li><strong>The range.</strong> The days of the fit are drawn again {{ r('rules.causes.resamples') }} times and the weights refit each time. The range is the 95% interval of the dollars that gives.</li>
+      <li><strong>The range.</strong> The days of the fit are drawn again {{ r('rules.causes.resamples') }} times and the weights refit each time. The range is the 95% interval of the dollars that gives. When a line was at its limit on only a few of those days there is little to redraw, and the range is probably too narrow.</li>
       <li><strong>Lines that move together.</strong> When the costs of two limits rise and fall as one, a fit can't tell them apart, and they are listed as one.</li>
     </ul>
     <h3>When a line is named</h3>
