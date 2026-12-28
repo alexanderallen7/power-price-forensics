@@ -3,6 +3,8 @@
 Rules enforced on every built page:
   - a number in prose must sit in a span produced by r('key'), and the span's text must equal the
     registered text for that key;
+  - a name or a note that may hold digits, such as a line's name, must sit in a span produced by
+    t(text), and the text must be one that ppf.causes_report wrote to site/data/causes;
   - any other number in visible text must be structural (a year, "5-minute", a clock time) or sit
     inside an element with class "example";
   - no em dashes, and no claim that anything beats the market.
@@ -27,8 +29,9 @@ from .results import Results, load_all
 NAV = [
     ("index.html", "Home"),
     ("yesterday.html", "Yesterday"),
-    ("Findings", [("markets.html", "Seven markets"), ("nyiso.html", "New York study")]),
-    ("Storms", [("uri.html", "Winter Storm Uri"), ("elliott.html", "Winter Storm Elliott")]),
+    ("Findings", [("causes.html", "Why prices spiked"), ("markets.html", "Seven markets"), ("nyiso.html", "New York study")]),
+    ("Case studies", [("longisland.html", "Long Island, June 2025"), ("sppspike.html", "SPP, December 2026"),
+                      ("uri.html", "Winter Storm Uri"), ("elliott.html", "Winter Storm Elliott")]),
     ("Model", [("model.html", "Forecast model"), ("trading.html", "Trading test")]),
     ("explorer.html", "Explorer"),
     ("About", [("primer.html", "Primer"), ("methods.html", "Methods")]),
@@ -58,6 +61,7 @@ ALLOWED = [
     r"\b\d{1,2}:\d{2} UTC\b",                      # the time of day the daily job runs
     r"\b5% to 95% range\b",                        # the name of the model's range
     r"\b[SNZ]P-\d{2}\b",                           # CAISO's three trading hubs
+    r"\bpage \d+\b",                              # a page of a report
 ]
 NUMBER = re.compile(r"-?\$?\d[\d,]*(?:\.\d+)?%?")
 BANNED = [("\u2014", "em dash"), ("\u2013", "en dash"), ("beats the market", "claim"), ("beat the market", "claim"),
@@ -88,6 +92,22 @@ def note_span(res: Results, key: str) -> Markup:
     return Markup(f'<span class="n long" data-note="{escape(key)}">{escape(res._get(key)["note"])}</span>')
 
 
+def term_span(text: str) -> Markup:
+    return Markup(f'<span class="term">{escape(text)}</span>')
+
+
+def words_in(content) -> set[str]:
+    """Every piece of text in a file of words, in lower case: a page may start a sentence with one."""
+    if isinstance(content, str):
+        return {content.lower()}
+    inside = content.values() if isinstance(content, dict) else content if isinstance(content, list) else ()
+    return set().union(*(words_in(x) for x in inside))
+
+
+def capital(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
 def _strip_allowed(text: str) -> str:
     for pattern in ALLOWED:
         text = re.sub(pattern, " ", text)
@@ -104,6 +124,7 @@ class _Walker(HTMLParser):
         self.stack: list[tuple[str, str]] = []      # (tag, mode)
         self.loose: list[str] = []
         self.spans: list[dict] = []
+        self.terms: list[str] = []
 
     def _mode(self) -> str:
         for _, mode in reversed(self.stack):
@@ -124,6 +145,9 @@ class _Walker(HTMLParser):
         elif tag == "span" and "n" in classes:
             mode = "span"
             self.spans.append({"key": a.get("data-k"), "note": a.get("data-note"), "text": ""})
+        elif tag == "span" and "term" in classes:
+            mode = "term"
+            self.terms.append("")
         self.stack.append((tag, mode))
 
     def handle_endtag(self, tag):
@@ -138,12 +162,14 @@ class _Walker(HTMLParser):
             self.loose.append(data)
         elif mode == "span":
             self.spans[-1]["text"] += data
+        elif mode == "term":
+            self.terms[-1] += data
 
 
-def check_html(html: str, res: Results) -> list[str]:
+def check_html(html: str, res: Results, words: set[str] = frozenset()) -> list[str]:
     walker = _Walker()
     walker.feed(html)
-    problems = []
+    problems = [f"text {term[:60]!r} is not in site/data/causes" for term in walker.terms if term.lower() not in words]
     for span in walker.spans:
         key = span["key"] or span["note"]
         if key not in res.entries:
@@ -190,6 +216,13 @@ def ordered_keys(res: Results, prefix: str, first: list[str]) -> list[str]:
     return sorted(found, key=lambda k: (rank.get(k[len(prefix):], len(first)), k))
 
 
+def causes_context(src: Path | None = None) -> dict:
+    """The words that go with the numbers on causes, by file, and how many locations each market has."""
+    folder = Path(src or config.SITE_SRC) / "data" / "causes"
+    found = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted(folder.glob("*.json"))}
+    return {"causes": found, "causes_places": {m: len(s["zones"]) - 1 for m, s in found.get("scores", {}).items()}}
+
+
 def environment(res: Results, src: Path) -> Environment:
     env = Environment(loader=FileSystemLoader(str(src / "templates")), undefined=StrictUndefined,
                       autoescape=True, trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
@@ -197,7 +230,9 @@ def environment(res: Results, src: Path) -> Environment:
                        of=lambda key, total: count_span(res, key, total),
                        has=lambda key: key in res.entries, site=SITE, sources=facts.SOURCES, terms_read=facts.TERMS_READ,
                        keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
-                       ordered=lambda prefix, first: ordered_keys(res, prefix, first))
+                       ordered=lambda prefix, first: ordered_keys(res, prefix, first),
+                       r_value=res.value, t=term_span)
+    env.filters["cap"] = lambda text: Markup(capital(text)) if isinstance(text, Markup) else capital(text)
     return env
 
 
@@ -239,7 +274,7 @@ def live_context(src: Path | None = None) -> dict:
 
 def default_context() -> dict:
     title, body = split_title(render_markdown(config.ROOT / "docs" / "primer.md"))
-    return {"primer": body, "primer_title": title, "live": live_context()}
+    return {"primer": body, "primer_title": title, "live": live_context(), **causes_context()}
 
 
 def build(res: Results | None = None, src: Path | None = None, out: Path | None = None,
@@ -251,11 +286,12 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
     pages = pages or PAGES
     env = environment(res, src)
     version = tree_version(src / "assets", src / "data")
+    words = words_in((context or {}).get("causes", {}))
     rendered, problems = {}, []
     for name, title in pages:
         html = tidy(env.get_template(name).render(title=title, page=name, pages=pages, nav=NAV, v=version, **(context or {})))
         rendered[name] = html
-        for p in check_html(html, res) + style_problems(html):
+        for p in check_html(html, res, words) + style_problems(html):
             problems.append(f"{name}: {p}")
     if problems:
         raise SiteError("site build refused:\n  " + "\n  ".join(problems))

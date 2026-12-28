@@ -221,6 +221,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e03.unexplained` | -$666 | -666.336 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e03.usual` | $31.82 | 31.82 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e03.week_predicted` | $11,072 | 11071.8 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.nyiso.e03.week_r2` | 0.78 | 0.78399 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.nyiso.e04
 
@@ -436,6 +437,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e09.unexplained` | $762 | 761.643 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e09.usual` | $43.67 | 43.6692 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e09.week_predicted` | $3,265 | 3265.49 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.nyiso.e09.week_r2` | 0.43 | 0.425032 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.nyiso.e10
 
@@ -1324,6 +1326,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e37.unexplained` | $49 | 48.9155 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e37.usual` | $34.10 | 34.1 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e37.week_predicted` | $2,586 | 2586.15 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.nyiso.e37.week_r2` | 0.30 | 0.295863 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.nyiso.e38
 
@@ -1529,6 +1532,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e43.unexplained` | $309 | 308.987 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e43.usual` | $68.88 | 68.88 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e43.week_predicted` | $2,312 | 2311.96 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.nyiso.e43.week_r2` | 0.99 | 0.988466 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.nyiso.e44
 
@@ -2021,10 +2025,17 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.monitor.m37.rank` | 31 | 31 | `ppf.causes_report.register` | place of the matched event in this study's list, by size |
 | `causes.nyiso.monitor.on_path` | 1 | 1 | `ppf.causes_report.register` | of those, events where a named line is on the monitor's path |
 | `causes.nyiso.monitor.opposite` | 4 | 4 | `ppf.causes_report.register` | events where one says market-wide and the other local |
+| `causes.nyiso.monitor.partial` | 13 | 13 | `ppf.causes_report.register` | events where one gives both kinds and the other gives only one of them |
 | `causes.nyiso.monitor.paths` | 6 | 6 | `ppf.causes_report.register` | events for which the monitor names a line or path |
 | `causes.nyiso.monitor.reports` | 23 | 23 | `ppf.causes_report.register` | reports read |
 | `causes.nyiso.monitor.scored` | 26 | 26 | `ppf.causes_report.register` | of those, events that are scored |
 | `causes.nyiso.monitor.with_spike` | 23 | 23 | `ppf.causes_report.register` | of those, events with a spike under this study's rule |
+
+## causes.nyiso.places
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.nyiso.places` | 11 | 11 | `ppf.causes_report.register` | hubs or zones of the market in this study |
 
 ## causes.nyiso.shortcut
 

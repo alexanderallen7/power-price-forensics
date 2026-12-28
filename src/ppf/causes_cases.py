@@ -313,7 +313,8 @@ def spp(res: Results) -> dict:
             "energy": on_grid(wide["energy"]["North Hub"], grid), "regulation": on_grid(up, grid),
             "costliest": [{"cost": None if t not in top.index else round(float(top.loc[t, "size"]), 2),
                            "label": "" if t not in top.index else line_names.label("spp", top.loc[t, "facility"])} for t in grid],
-            "wind": on_grid(mix["wind"], grid, 0), "seen": seen}
+            "named": {name: {"plain": line_names.plain("spp", top.loc[ts, "facility"]), "label": line_names.label("spp", top.loc[ts, "facility"])}
+                      for name, ts in (("top", peak), ("at_peak", at))}, "seen": seen}
 
 
 def run(res: Results, resamples: int = weights.RESAMPLES) -> dict[str, dict]:

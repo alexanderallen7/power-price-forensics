@@ -1,0 +1,144 @@
+{# One event of the list on causes.html, and the parts of it that a case page prints as well.
+   Every sentence is fixed, and every number in it is registered. #}
+{% set CHECKS = {
+  "reserves": ("Reserve prices", "above"),
+  "demand": ("Demand over the forecast from the morning before", "above"),
+  "renewables": ("Wind and solar output, minus the forecast", "below"),
+  "plants": ("Power plant capacity out of service", "above"),
+  "imports": ("Power scheduled in from other grids, minus power out", "below"),
+  "log": ("Steps in the operator's log by then", None),
+  "lines_out": ("Lines that went out in the hour before", None),
+} %}
+{% macro line_cell(x) %}
+{% if x.plain %}{{ t(x.plain | cap) }}<span class="under">{{ t(x.label) }}</span>{% else %}{{ t(x.label | cap) }}{% endif %}
+{% endmacro %}
+
+{% macro answer(e) %}
+{% if e.kind == "market-wide" %}Every location paid more{% elif e.verdict == "not explained" %}Not explained by public data{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
+{% endmacro %}
+
+{% macro sureness(e) %}
+{% if e.kind == "market-wide" %}none{% elif e.verdict == "not explained" %}no{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
+{% endmacro %}
+
+{# What each line added to the event's congestion charge, and what is left over. #}
+{% macro dollars(k, e) %}
+  <table class="ev-table dollars-table">
+    <thead><tr><th>Line at its limit</th><th class="num">Dollars it added</th><th class="num">Range</th></tr></thead>
+    <tbody>
+      {% for x in e.lines %}
+      <tr><td>{{ line_cell(x) }}</td><td class="num">{{ r(k ~ x.id ~ ".dollars") }}</td><td class="num">{{ r(k ~ x.id ~ ".range") }}</td></tr>
+      {% endfor %}
+      {% if e.others %}
+      <tr><td>{% if r_value(k ~ "others") == 1 %}{{ r(k ~ "others") }} other line{% else %}{{ r(k ~ "others") }} other lines{% endif %}, small or uncertain</td><td class="num">{{ r(k ~ "other_dollars") }}</td><td></td></tr>
+      {% endif %}
+      <tr><td>Not accounted for{% if r_value(k ~ "unexplained") < 0 %}<span class="under">The lines add up to more than the charge.</span>{% endif %}</td><td class="num">{{ r(k ~ "unexplained") }}</td><td></td></tr>
+      <tr class="total"><td>Congestion charge through those hours</td><td class="num">{{ r(k ~ "congestion") }}</td><td></td></tr>
+    </tbody>
+  </table>
+  {% if not e.lines %}
+  <p>No single line has a range clear of zero, so none is named.</p>
+  {% endif %}
+  {% if e.rare %}
+  <p>{% if r_value(k ~ "rare") == 1 %}One more line was at its limit on too few days to weigh: {{ t(e.rare[0]) }}.{% else %}{{ r(k ~ "rare") }} more lines were at their limit on too few days to weigh. The costliest: {% for x in e.rare %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}.{% endif %}</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro how_sure(k, e) %}
+  <p>{% if e.kind == "market-wide" %}The split comes straight from the operator's published prices, and no line has to be estimated.
+  {% else %}
+  {% if e.verdict == "firm" %}<b>Firm.</b> The same line comes out on top when the week around each day is hidden from the fit.{{ " " }}
+  {% elif e.verdict == "leans on nearby days" %}<b>Leans on nearby days.</b>{{ " " }}
+    {% if "close" in e.week_fails %}With the week around each day hidden, the lines add up to {{ r(k ~ "week_predicted") }}, more than {{ r("rules.causes.miss") }} off the charge. {% endif %}
+    {% if "fit" in e.week_fails %}With the week around each day hidden, the fit's R-squared here drops to {{ r(k ~ "week_r2") }}, below the {{ r("rules.causes.r2") }} it needs. {% endif %}
+    {% if "top" in e.week_fails %}With the week around each day hidden, no line is large enough and clear enough of zero to be named. {% endif %}
+  {% else %}<b>Not explained by public data.</b>{{ " " }}
+    {% if "fit" in e.fails %}The fit's R-squared at this location is {{ r(k ~ "r2") }}, below the {{ r("rules.causes.r2") }} it needs. {% endif %}
+    {% if "paired" in e.fails %}Only {{ r(k ~ "matched") }} of the event's intervals have usable line costs. {% endif %}
+    {% if "close" in e.fails %}The lines add up to {{ r(k ~ "predicted") }}, more than {{ r("rules.causes.miss") }} off the charge{% if r(k ~ "matched_charge") != r(k ~ "congestion") %} of {{ r(k ~ "matched_charge") }} in the intervals with usable line costs{% endif %}. {% endif %}
+    {% if "top" in e.fails %}{% if e.top_fail == "share" %}The line with the most dollars carries less than a third of the charge. {% else %}The line with the most dollars has a range that reaches zero. {% endif %}{% endif %}
+    The table shows the numbers anyway.{{ " " }}
+  {% endif %}
+  {% if "fit" not in e.fails %}On the other days around it, the fit's R-squared here is {{ r(k ~ "r2") }}. {% endif %}
+  {% if r_value(k ~ "matched") < 0.995 and "paired" not in e.fails %}Line costs could be matched to {{ r(k ~ "matched") }} of its intervals, and the rest count as not accounted for.{% endif %}
+  {% endif %}</p>
+{% endmacro %}
+
+{# The checks of the peak hour. #}
+{% macro checked(k, e, outage=True) %}
+  <table class="ev-table checks-table">
+    <thead><tr><th>Check</th><th class="num">In the peak hour</th><th class="num">Unusual</th><th class="seen">Seen</th></tr></thead>
+    <tbody>
+      {% for c in e.checks %}
+      <tr><td>{{ CHECKS[c.check][0] }}</td>
+        {% if c.level %}<td class="num">{{ r(k ~ c.check ~ ".value") }}</td><td class="num">{{ CHECKS[c.check][1] }} {{ r(k ~ c.check ~ ".line") }}</td>
+        {% elif c.check == "log" %}<td colspan="2">{% if e.log %}{{ e.log | join(", ") | cap }}{% else %}None{% endif %}</td>
+        {% else %}<td colspan="2">{% if e.out %}{% for x in e.out %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}, {{ r(k ~ "out_at") }}{% else %}None{% endif %}</td>{% endif %}
+        <td class="seen">{{ "Yes" if c.seen else "No" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if e.out and outage %}
+  <p>{% if e.likely %}That outage is a likely trigger. A new outage at that voltage shows up in only {{ r(k ~ "out_share") }} of the hours of the month before.{% else %}A new outage at that voltage shows up in {{ r(k ~ "out_share") }} of the hours of the month before{% if e.kind == "market-wide" %}, and an outage in one place can't raise the part of the price every location shares, so it is listed and not called a trigger.{% else %}. The study calls an outage likely only at {{ r("rules.causes.rare") }} or less, so this one is listed and not called a trigger.{% endif %}{% endif %}</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro monitor_notes(e) %}
+  {% if e.monitor %}
+  <ul class="ev-notes">
+    {% for x in e.monitor %}
+    <li>{{ t(x.note) }}{{ " (About the day-ahead market.)" if x.day_ahead }} <a href="{{ x.link }}">{{ t(x.source) }}, page {{ x.page }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>Its reports give no cause for these dates.</p>
+  {% endif %}
+{% endmacro %}
+
+{% macro event(m, e, total, case_page=None) %}
+{% set k = "causes." ~ m ~ "." ~ e.id ~ "." %}
+<li data-rank="{{ e.id[1:] | int }}" data-kind="{{ e.kind }}" data-sure="{{ sureness(e) | trim }}">
+<details class="event" id="{{ m }}-{{ e.id }}">
+<summary>
+  <span class="ev-date">{{ r(k ~ "date") }}</span>
+  <span class="ev-place">{{ e.place }}{% if e.city %} ({{ e.city }}){% endif %}</span>
+  <span class="ev-size">{{ r(k ~ "size") }}</span>
+  <span class="ev-kind">{{ e.kind | cap }}</span>
+  <span class="ev-answer{{ ' quiet' if (sureness(e) | trim) in ('none', 'no') }}">{{ answer(e) }}</span>
+</summary>
+<div class="ev-body">
+  <h4>What happened</h4>
+  <p>Buying one megawatt {{ e.where }}{% if e.city %}, around {{ e.city }},{% endif %} {% if r_value(k ~ "hours") == 1 %}in its {{ r(k ~ "hours") }} spike hour{% else %}through its {{ r(k ~ "hours") }} spike hours{% endif %} cost {{ r(k ~ "size") }} more than usual. The highest hour averaged {{ r(k ~ "peak") }} and began {{ r(k ~ "peak_at") }}. The usual price was {{ r(k ~ "usual") }}. {% if has(k ~ "peak5") %}The highest 5-minute price was {{ r(k ~ "peak5") }}, beginning {{ r(k ~ "peak5_at") }}. {% endif %}
+  {% if r_value(k ~ "locations") == total %}{% if total == 2 %}Both hubs spiked.{% else %}All {{ r("causes." ~ m ~ ".places") }} zones spiked.{% endif %}{% elif r_value(k ~ "locations") == 1 %}No other {{ "hub" if total == 2 else "zone" }} spiked.{% else %}In all, {{ r(k ~ "locations") }} of the {{ r("causes." ~ m ~ ".places") }} zones spiked.{% endif %}</p>
+  {% if case_page %}
+  <p><a href="{{ case_page }}">See this one minute by minute</a>. It was studied before the rules were fixed, so it counts in no score.</p>
+  {% elif e.worked %}
+  <p>This one was studied before the rules were fixed, so it counts in no score.</p>
+  {% endif %}
+
+  <h4>What kind of spike</h4>
+  <table class="ev-table">
+    <tbody>
+      <tr><td>The part every location shares (energy and losses), above its usual level</td><td class="num">{{ r(k ~ "shared_above") }}</td></tr>
+      <tr><td>Congestion {{ e.where }}, above its usual level</td><td class="num">{{ r(k ~ "congestion_above") }}</td></tr>
+    </tbody>
+  </table>
+  <p>{% if r_value(k ~ "shared_above") < 0 %}The shared part was below its usual level, so all of the rise was congestion.{% elif r_value(k ~ "congestion_above") < 0 %}Congestion was below its usual level, so all of the rise was the shared part.{% else %}Congestion was {{ r(k ~ "local_share") }} of the rise.{% endif %}{{ " " }}{% if e.kind == "both" %}This study counts that as both local and market-wide.{% else %}This study counts that as {{ e.kind }}.{% endif %}</p>
+
+  {% if e.kind != "market-wide" %}
+  <h4>Which lines, in dollars</h4>
+  {{ dollars(k, e) }}
+  {% endif %}
+
+  <h4>How sure this is</h4>
+  {{ how_sure(k, e) }}
+
+  <h4>What else was going on in the peak hour</h4>
+  {{ checked(k, e) }}
+
+  <h4>What the market monitor said</h4>
+  {{ monitor_notes(e) }}
+</div>
+</details>
+</li>
+{% endmacro %}

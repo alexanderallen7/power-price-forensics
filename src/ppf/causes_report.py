@@ -12,7 +12,8 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import cases, causes, causes_study, checks, clean, config, line_names, markets, monitors, pairing, sitedata, store
+from . import (cases, causes, causes_study, checks, clean, config, line_names, markets, monitors, pairing, sitedata, store,
+               weights)
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_usd
 
 SRC = "ppf.causes_report.register"
@@ -55,6 +56,17 @@ def days_text(first: pd.Timestamp, last: pd.Timestamp) -> str:
 
 def place(market: str, zone: str) -> str:
     return {x.key: x.label for x in markets.MARKETS[market].locations}[zone]
+
+
+def whereabouts(market: str, zone: str) -> dict:
+    """A location for a sentence: its name, the words that put something there, and the city it is around."""
+    name = place(market, zone)
+    if market != "nyiso":
+        return {"place": name, "where": f"at the {name}", "city": None}
+    city = config.NYISO_ZONES[zone][2]
+    if zone in ("N.Y.C.", "LONGIL"):
+        return {"place": name, "where": f"{'in' if zone == 'N.Y.C.' else 'on'} {name}", "city": None}
+    return {"place": name, "where": f"in the {name} zone", "city": city}
 
 
 def slug(line: str) -> str:
@@ -114,7 +126,7 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame) -> tuple[list[
     if e.peak5 is not None and not pd.isna(e.peak5):
         numbers += [("peak5", e.peak5, fmt_usd(e.peak5), f"highest 5-minute price, {per}"),
                     ("peak5_at", str(e.peak5_utc), cases.when(e.peak5_utc, m.tz), f"start of that interval, {clock}")]
-    words = {"event": e.event, "year": int(first.year), "place": where, "kind": e.kind, "verdict": e.verdict, "worked": bool(e.worked),
+    words = {"event": e.event, "year": int(first.year), **whereabouts(market, e.zone), "kind": e.kind, "verdict": e.verdict, "worked": bool(e.worked),
              "fails": [f for f in e.fails.split(";") if f] if isinstance(e.fails, str) else [],
              "lines": [], "others": False, "rare": [], "checks": [], "log": [], "out": [], "likely": False}
     if e.kind in ("local", "both"):
@@ -132,7 +144,9 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame) -> tuple[list[
         if "close" in words["fails"]:
             numbers.append(("matched_charge", e.actual_paired, usd(e.actual_paired), "congestion charge in the intervals with usable line costs"))
         if e.verdict == "leans on nearby days":
-            numbers.append(("week_predicted", e.week_predicted, usd(e.week_predicted), "what the line costs add up to with the week around each day hidden"))
+            numbers += [("week_predicted", e.week_predicted, usd(e.week_predicted), "what the line costs add up to with the week around each day hidden"),
+                        ("week_r2", e.week_r2, fmt_num(e.week_r2, 2), "R-squared at this location with the week around each day hidden")]
+            words["week_fails"] = [f for f in e.week_fails.split(";") if f]
         for n, line in enumerate(listed.itertuples(), start=1):
             names = " and ".join(line_names.label(market, x) for x in line.lines)
             numbers += [(f"l{n}.dollars", line.dollars, usd(line.dollars), f"{names}: dollars of the congestion charge"),
@@ -182,6 +196,7 @@ def overall(add, market: str) -> dict:
     table = lambda name: store.read_table(f"causes_{market}_{name}")        # noqa: E731
     everything, events, lines = table("all"), table("events"), table("lines")
     kinds = everything["kind"].value_counts()
+    add("places", len(markets.MARKETS[market].locations), "hubs or zones of the market in this study")
     add("events.total", len(everything), "spike events in the window")
     for kind in KINDS:
         add(f"events.{kind}", int(kinds.get(kind, 0)), f"events that were {kind}, over every event")
@@ -278,6 +293,7 @@ def comparison(add, market: str) -> list[dict]:
                        ("largest_on_path", "events with a path where the line with the most dollars, named or not, is on it"),
                        ("drivers", "drivers the monitor gives that a check here can see"), ("drivers_seen", "of those, drivers the checks saw")):
         add(f"monitor.{name}", t[name], note)
+    add("monitor.partial", t["with_spike"] - t["agree"] - t["opposite"], "events where one gives both kinds and the other gives only one of them")
     if t["with_spike"] >= ENOUGH:
         low, high = wilson(t["agree"], t["with_spike"])
         add("monitor.agree_share", t["agree"] / t["with_spike"], "share of scored events where both give the same kind", lambda v: fmt_pct(v, 0))
@@ -324,8 +340,29 @@ def report(res: Results, market: str) -> dict:
     return words
 
 
+def rules(res: Results) -> None:
+    """The plan's fixed settings for this part of the study, for the pages that state them."""
+    res.drop_prefix("rules.causes.")
+    whole = lambda v: fmt_pct(v, 0)        # noqa: E731
+    for name, value, text, note in (
+            ("list", causes.LIST_SIZE, fmt_int, "events explained in each market, the largest first"),
+            ("local_low", causes.SHARED_MAX, whole, "local share at or below which an event is market-wide"),
+            ("local_high", causes.LOCAL_MIN, whole, "local share at or above which an event is local"),
+            ("r2", causes.MIN_R2, fmt_num, "R-squared the main fit needs at the location before a line is named"),
+            ("miss", causes.WITHIN, whole, "most the lines may miss the charge by before no line is named"),
+            ("days", weights.WINDOW, fmt_int, "days on each side of an event's day in the main fit"),
+            ("forward_days", weights.FORWARD, fmt_int, "days before in the forward fit"),
+            ("resamples", weights.RESAMPLES, fmt_int, "times the days are resampled for a line's range"),
+            ("shown", SHOWN, whole, "least share of the charge a listed line carried"),
+            ("unusual", checks.HIGH, whole, "share of the month's hours a level has to pass to count as unusual"),
+            ("rare", checks.RARE, whole, "most of the ordinary hours that may hold a new outage for one to be called likely"),
+            ("quick_floor", causes.SHORTCUT_FROM, usd, "congestion at a location before the costliest line is compared with the one that moved the price most")):
+        res.add(f"rules.causes.{name}", value, text(value), "docs/plan.md, section 10", note)
+
+
 def register(res: Results, log=print) -> dict[str, dict]:
     res.drop_prefix("causes.")
+    rules(res)
     out = {}
     for market in causes_study.MARKETS:
         out[market] = report(res, market)

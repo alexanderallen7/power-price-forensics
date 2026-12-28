@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, details %}
+{% from "_causes.html" import CHECKS %}
+{% set case = "spp1213" %}
+{% set c = "causes.spp.case." %}
+{% block description %}SPP's price spike of December 13, 2026, replayed five minutes at a time: both trading hubs jumped together while costly power lines elsewhere in the market made almost no difference.{% endblock %}
+{% block main %}
+<section class="opening shell">
+  <h1>SPP's price hit {{ r(c ~ "south.price") }} for five minutes on December 13, 2026, and no power line was behind it</h1>
+  {% call in_short() %}
+  <p>At {{ r(c ~ "at") }} SPP's North Hub went from {{ r(c ~ "north.before") }} to {{ r(c ~ "north.price") }} per megawatt-hour and its South Hub from {{ r(c ~ "south.before") }} to {{ r(c ~ "south.price") }}. Five minutes later they were at {{ r(c ~ "north.after") }} and {{ r(c ~ "south.after") }}.</p>
+  <p>The part of the price that every location shares was {{ r(c ~ "north.energy") }}. Congestion, the part that comes from full lines, was {{ r(c ~ "north.congestion") }} at one hub and {{ r(c ~ "south.congestion") }} at the other.</p>
+  <p>The public files show the market was short of fast reserves for a few minutes. They don't show why.</p>
+  {% endcall %}
+  <p class="window">From SPP's own price, line, reserve and output files. Times are Central. This day is after the study's window, so it isn't among the {{ r("rules.causes.list") }} biggest events.</p>
+  <p class="lede">SPP runs the grid for the central states from North Dakota to Oklahoma. That evening some of its lines were costly for hours and the hubs barely noticed. Then the hubs jumped together with hardly any congestion in the price. A spike like that has no line to blame.</p>
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#replay">Replay</a>
+    <a href="#lines">The costly lines</a>
+    <a href="#short">A few minutes short</a>
+    <a href="#hour-view">The hour as a whole</a>
+    <a href="#checks">What else was going on</a>
+    <a href="#limits">Limits</a>
+  </nav>
+</section>
+
+<section class="shell" id="replay">
+  <h2>Five minutes at a time</h2>
+  <div class="prose">
+    <p>Press play to run from 5 p.m. to 10 p.m., or drag the slider. It starts at the highest price.</p>
+  </div>
+  <div class="replay-bar">
+    <button type="button" id="play" aria-pressed="false">Play</button>
+    <p class="now" id="now"></p>
+    <input type="range" id="hour" step="1" aria-label="Time shown">
+  </div>
+  <div class="two-col replay">
+    <figure>
+      <h3>What made up the price at the time shown</h3>
+      <table class="ev-table now-table">
+        <thead><tr><th></th><th class="num">North Hub</th><th class="num">South Hub</th></tr></thead>
+        <tbody>
+          <tr><td>Energy, the same everywhere</td><td class="num" data-now="energy">{{ r(c ~ "north.energy") }}</td><td class="num" data-now="energy">{{ r(c ~ "south.energy") }}</td></tr>
+          <tr><td>Congestion</td><td class="num" data-now="northcongestion">{{ r(c ~ "north.congestion") }}</td><td class="num" data-now="southcongestion">{{ r(c ~ "south.congestion") }}</td></tr>
+          <tr><td>Losses</td><td class="num" data-now="northlosses">{{ r(c ~ "north.losses") }}</td><td class="num" data-now="southlosses">{{ r(c ~ "south.losses") }}</td></tr>
+          <tr class="total"><td>Price</td><td class="num" data-now="northprice">{{ r(c ~ "north.price") }}</td><td class="num" data-now="southprice">{{ r(c ~ "south.price") }}</td></tr>
+        </tbody>
+      </table>
+      <h3 class="now-title">Elsewhere in SPP at that time</h3>
+      <table class="ev-table now-table">
+        <tbody>
+          <tr><td>Costliest line</td><td class="num" data-now="line">{{ t(causes.spp1213.named.at_peak.label) }}</td></tr>
+          <tr><td>What its limit cost</td><td class="num" data-now="cost">{{ r(c ~ "lines.at_peak") }}</td></tr>
+          <tr><td>Price of fast reserves</td><td class="num" data-now="regulation">{{ r(c ~ "regulation.during") }}</td></tr>
+        </tbody>
+      </table>
+    </figure>
+    <figure>
+      <h3>Price at SPP's two hubs</h3>
+      <p class="figure-sub">The orange line marks the time shown. Click any chart to jump there.</p>
+      <ul class="legend" id="k-price"></ul>
+      <div class="chart" id="p-price"></div>
+      <h3 class="now-title">The costliest line and the price of fast reserves</h3>
+      <div class="chart" id="p-cost"></div>
+      <div class="chart" id="p-regulation"></div>
+    </figure>
+  </div>
+  <p class="source">Source: SPP's 5-minute hub prices, line costs and reserve prices. Fast reserves are what SPP calls regulation-up: plants that stand ready to raise output within seconds. The highest price of any reserve zone is shown.</p>
+</section>
+
+<section class="shell" id="lines">
+  <h2>The costly lines weren't it</h2>
+  <div class="prose">
+    <p>From 5 p.m. to 10 p.m. there were {{ r(c ~ "lines.intervals") }} five-minute intervals, and in {{ r(c ~ "lines.costly") }} of them some line's limit in SPP cost {{ r(c ~ "lines.level") }} or more. In those intervals congestion at either hub never passed {{ r(c ~ "lines.congestion") }}.</p>
+    <p>The costliest of the evening was {{ t(causes.spp1213.named.top.plain) }}, at {{ r(c ~ "lines.top") }} from {{ r(c ~ "lines.top_at") }}. The hubs were at {{ r(c ~ "lines.top_north") }} and {{ r(c ~ "lines.top_south") }} at the time. As the hubs peaked, the costliest line was {{ t(causes.spp1213.named.at_peak.plain) }} at {{ r(c ~ "lines.at_peak") }}.</p>
+    <p>Naming the costliest line at the peak would have blamed that one. Its limit was costly where it stands. It had almost nothing to do with what the hubs paid.</p>
+  </div>
+</section>
+
+<section class="shell" id="short">
+  <h2>A few minutes short</h2>
+  <div class="prose">
+    <p>The price of fast reserves jumped in the same five minutes, from {{ r(c ~ "regulation.before") }} to {{ r(c ~ "regulation.during") }}. At {{ r(c ~ "second.at") }} the hubs jumped again, to {{ r(c ~ "second.north") }} and {{ r(c ~ "second.south") }}. By {{ r(c ~ "regulation.calm_at") }} fast reserves cost {{ r(c ~ "regulation.calm") }}. Energy and fast reserves going up together and coming back within minutes is what a market looks like when it is short for a moment.</p>
+    <p>Wind had been falling and gas and coal plants had been rising to cover it. None of that was unusual for the month, as the checks below show.</p>
+  </div>
+  <div class="table-wrap"><table class="fit">
+    <thead><tr><th>Output in megawatts</th><th class="num">An hour before</th><th class="num">Five minutes before</th><th class="num">At the peak</th></tr></thead>
+    <tbody>
+      {% for key, name in (("wind", "Wind"), ("gas", "Natural gas"), ("coal", "Coal"), ("hydro", "Hydro")) %}
+      <tr><td>{{ name }}</td>{% for w in ("hour_ago", "before", "during") %}<td class="num">{{ r(c ~ "mix." ~ key ~ "." ~ w) }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Source: SPP's generation mix file. Smaller sources are left out.</p>
+</section>
+
+<section class="shell" id="hour-view">
+  <h2>The hour as a whole</h2>
+  <div class="prose">
+    <p>This study counts spikes by the hour. The hour from 8 p.m. averaged {{ r(c ~ "hour.north.rt") }} at the North Hub, enough to count, and nearly all of the rise was the shared part. So by the same rule as every event on the list, this one is market-wide. The day-ahead market, which sets prices the day before, saw nothing coming.</p>
+  </div>
+  <div class="table-wrap"><table class="fit">
+    <thead><tr><th>The hour from 8 p.m.</th><th class="num">Real-time</th><th class="num">Day-ahead</th><th class="num">Usual</th><th class="num">Congestion's part of the rise</th></tr></thead>
+    <tbody>
+      {% for key, name in (("north", "North Hub"), ("south", "South Hub")) %}
+      <tr><td>{{ name }}</td>{% for w in ("rt", "da", "usual", "local_share") %}<td class="num">{{ r(c ~ "hour." ~ key ~ "." ~ w) }}</td>{% endfor %}</tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Dollars per megawatt-hour. Usual is the median price of the {{ r('plan.baseline_days') }} days before.</p>
+</section>
+
+<section class="shell" id="checks">
+  <h2>What else was going on</h2>
+  <div class="prose">
+    <p>Of the five things SPP publishes that this study checks, only reserve prices stood out. The checks use the whole hour from 8 p.m., so the reserve price here is that hour's average.</p>
+  </div>
+  <div class="ev-body flat">
+  <table class="ev-table checks-table">
+    <thead><tr><th>Check</th><th class="num">In the peak hour</th><th class="num">Unusual</th><th class="seen">Seen</th></tr></thead>
+    <tbody>
+      {% for key in causes.spp.checks %}
+      <tr><td>{{ CHECKS[key][0] }}</td><td class="num">{{ r(c ~ "check." ~ key ~ ".value") }}</td><td class="num">{{ CHECKS[key][1] }} {{ r(c ~ "check." ~ key ~ ".line") }}</td><td class="seen">{{ "Yes" if causes.spp1213.seen[key] else "No" }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <div class="prose">
+    <h3>What the market monitor said</h3>
+    <p>Nothing yet. SPP's Market Monitoring Unit reports by season, and the newest report read for this study covers the summer of 2026.</p>
+  </div>
+</section>
+
+<section class="shell" id="limits">
+  <h2>What this page does and does not show</h2>
+  <div class="prose">
+    <ul>
+      <li>The split into energy, congestion and losses is SPP's own. Nothing on this page had to be estimated.</li>
+      <li>The market was short for a few minutes. Which plant, forecast or schedule left it short isn't in the public files, and nothing here says anyone did anything wrong.</li>
+      <li>This day was studied before the rules were fixed, so it's left out of every score.</li>
+    </ul>
+  </div>
+  <p class="onward">
+    <a href="causes.html">Why prices spiked</a>
+    <a href="longisland.html">Long Island, June 24, 2025</a>
+    <a href="markets.html">Compare the seven markets</a>
+    <a href="methods.html#causes">Methods</a>
+  </p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/replay.js?v={{ v }}"></script>
+{% endblock %}

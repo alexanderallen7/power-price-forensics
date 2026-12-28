@@ -67,7 +67,7 @@ def test_every_series_of_a_replay_covers_every_step(name, steps):
     assert d["steps"] == steps and 0 <= d["peak"] < steps
     places = d.get("zones", d.get("hubs"))
     assert all(len(x["price"]) == steps for x in places)
-    for key in ("shared", "congestion", "reserve", "dayahead", "energy", "regulation", "costliest", "wind"):
+    for key in ("shared", "congestion", "reserve", "dayahead", "energy", "regulation", "costliest"):
         assert key not in d or len(d[key]) == steps, key
     assert all(len(x["values"]) == steps for x in d.get("lines", []))
 

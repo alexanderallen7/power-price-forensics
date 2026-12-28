@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+{% from "_parts.html" import in_short, details %}
+{% from "_causes.html" import line_cell, dollars, how_sure, checked, monitor_notes %}
+{% set case = "longisland" %}
+{% set c = "causes.nyiso.case." %}
+{% set e = causes.nyiso.events | selectattr("event", "equalto", "nyiso-20250624-13") | first %}
+{% set k = "causes.nyiso." ~ e.id ~ "." %}
+{% set cable = c ~ "record.line.DUNWODIE_345_SHORE_RD_345_1." %}
+{% block description %}Long Island's record power price of June 24, 2025, replayed five minutes at a time: what every zone paid, what each full line added, and what New York's grid operator logged.{% endblock %}
+{% block main %}
+<section class="opening shell">
+  <h1>Long Island's power hit {{ r(c ~ "record.price") }} on June 24, 2025, and one full cable added {{ r(cable ~ "dollars") }} of it</h1>
+  {% call in_short() %}
+  <p>At {{ r(c ~ "record.at") }} the whole state was short of reserves, and every zone was paying for it. That shared part of Long Island's price was {{ r(c ~ "record.shared") }}.</p>
+  <p>The other {{ r(c ~ "record.congestion") }} was congestion, the charge for getting power to Long Island past full lines. The cable from Westchester was {{ r(c ~ "record.cable_share") }} of that.</p>
+  <p>The day before, the day-ahead market had priced that hour at {{ r(c ~ "dayahead") }}. It averaged {{ r(c ~ "realtime") }}.</p>
+  {% endcall %}
+  <p class="window">From New York's own price, line and log files. Times are Eastern. The dollars by line are this study's estimate, made with June 24 hidden from the fit.</p>
+  <p class="lede">No New York zone has had a higher 5-minute price since 2021. This page runs through the afternoon and evening, takes the highest price apart line by line, and then adds up all {{ r(k ~ "hours") }} hours of the spike.</p>
+  <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
+    <a href="#replay">Replay</a>
+    <a href="#logged">What the operator logged</a>
+    <a href="#record">The highest price, line by line</a>
+    <a href="#whole">The whole spike</a>
+    <a href="#checks">What else was going on</a>
+    <a href="#limits">Limits</a>
+  </nav>
+</section>
+
+<section class="shell" id="replay">
+  <h2>Five minutes at a time</h2>
+  <div class="prose">
+    <p>Press play to run from noon to midnight, or drag the slider. It starts at the highest price of the day.</p>
+  </div>
+  <div class="replay-bar">
+    <button type="button" id="play" aria-pressed="false">Play</button>
+    <p class="now" id="now"></p>
+    <input type="range" id="hour" step="1" aria-label="Time shown">
+  </div>
+  <p class="source said" id="said"></p>
+  <div class="two-col replay">
+    <figure>
+      <h3>Real-time price in each New York zone</h3>
+      <p class="figure-sub">Each dot is one of the {{ r("causes.nyiso.places") }} zones, colored by its price at the time shown.</p>
+      <div class="chart" id="map"></div>
+      <ul class="legend" id="map-key"></ul>
+      <h3 class="now-title">Long Island at the time shown</h3>
+      <table class="ev-table now-table">
+        <tbody>
+          <tr><td>The part every zone pays</td><td class="num" data-now="shared">{{ r(c ~ "record.shared") }}</td></tr>
+          <tr><td>Congestion</td><td class="num" data-now="congestion">{{ r(c ~ "record.congestion") }}</td></tr>
+          <tr class="total"><td>Price</td><td class="num" data-now="price">{{ r(c ~ "record.price") }}</td></tr>
+          <tr><td>The cable from Westchester's part of the congestion</td><td class="num" data-now="cable">{{ r(cable ~ "dollars") }}</td></tr>
+          <tr><td>Day-ahead price for the hour</td><td class="num" data-now="dayahead">{{ r(c ~ "dayahead") }}</td></tr>
+          <tr><td>Highest reserve price in the state</td><td class="num" data-now="reserve">{{ r(c ~ "reserve.during") }}</td></tr>
+        </tbody>
+      </table>
+    </figure>
+    <figure>
+      <h3>Long Island's price and its two parts</h3>
+      <p class="figure-sub">The orange line marks the time shown. Click any chart to jump there.</p>
+      <ul class="legend" id="k-price"></ul>
+      <div class="chart" id="p-price"></div>
+      <h3 class="now-title">What each full line added</h3>
+      <ul class="legend" id="k-lines"></ul>
+      <div class="chart" id="p-lines"></div>
+      <div class="chart" id="p-reserve"></div>
+    </figure>
+  </div>
+  <p class="source">Sources: NYISO 5-minute prices, line costs, reserve prices and day-ahead prices. A gap in the second chart is a time whose line costs couldn't be matched to a price. State outlines: U.S. Census Bureau, via us-atlas.</p>
+  <div class="prose">
+    <p>Prices were high everywhere. As the record began, the next highest zone was {{ r(c ~ "record.next_zone") }} at {{ r(c ~ "record.next") }}, and the lowest was {{ r(c ~ "record.lowest_zone") }} at {{ r(c ~ "record.lowest") }}. Reserves are plants paid to stand by. The highest reserve price in the state went from {{ r(c ~ "reserve.before") }} to {{ r(c ~ "reserve.during") }} in the same five minutes.</p>
+    <p>Long Island paid far more than its neighbors because the lines into it were full. The second chart shows the cable from Westchester carrying most of that, and it was already near the top before the record.</p>
+  </div>
+</section>
+
+<section class="shell" id="logged">
+  <h2>What the operator logged</h2>
+  <ol class="log" id="log">
+    <li data-key="called"><b>{{ r(c ~ "log.called") }}</b> Large customers who are paid to cut their use are called on for the afternoon and evening.</li>
+    <li data-key="out"><b>{{ r(c ~ "log.out") }}</b> Two circuits at Astoria, in Queens, go out.</li>
+    <li data-key="pickup"><b>{{ r(c ~ "log.pickup") }}</b> The operator starts a reserve pickup, which tells plants on standby to raise output.</li>
+    <li data-key="purchase"><b>{{ r(c ~ "log.purchase") }}</b> It logs an emergency purchase of {{ r(c ~ "log.purchase_mw") }} megawatts, the first of {{ r(c ~ "log.purchases") }} by the end of the evening.</li>
+    <li data-key="record"><b>{{ r(c ~ "log.record") }}</b> The record price begins. It holds until {{ r(c ~ "record.until") }}.</li>
+    <li data-key="pickup_end"><b>{{ r(c ~ "log.pickup_end") }}</b> The reserve pickup ends.</li>
+    <li data-key="emergency"><b>{{ r(c ~ "log.emergency") }}</b> The operator declares a major emergency state.</li>
+    <li data-key="alert"><b>{{ r(c ~ "log.alert") }}</b> It steps down to an alert.</li>
+    <li data-key="normal"><b>{{ r(c ~ "log.normal") }}</b> It returns to normal.</li>
+  </ol>
+  <p class="source">Source: NYISO's real-time events, operational announcements and line outage files. The two circuits are listed as {{ t(e.out[0]) }} and {{ t(e.out[1]) }}.</p>
+  <div class="prose">
+    <p>The circuits went out {{ r(c ~ "log.gap") }} minutes before the record, and the timing fits a trigger. This study still stops short of calling it a likely one. The plan allows that word when a new outage at the same voltage turns up in {{ r("rules.causes.rare") }} or less of the hours of the month before, and here it was {{ r(k ~ "out_share") }}. The outage may have mattered. The public files can't settle it.</p>
+  </div>
+</section>
+
+<section class="shell" id="record">
+  <h2>The highest price, line by line</h2>
+  <div class="prose">
+    <p>As the record began, {{ r(c ~ "record.lines") }} lines were at their limit. Of those, {{ r(c ~ "record.tied") }} cost {{ r(c ~ "ceiling") }}, the highest cost any line in New York has reached since 2021. What a line costs isn't what it did to Long Island. The cable added {{ r(cable ~ "dollars") }} and a line in the western Adirondacks at the same cost added {{ r(c ~ "record.line.ADIRNDCK_230_PORTER_230_1.dollars") }}.</p>
+    <p>With June 24 hidden from the fit, the lines add up to {{ r(c ~ "record.predicted") }}. That leaves {{ r(c ~ "record.unexplained") }} of the {{ r(c ~ "record.congestion") }} not accounted for. The <a href="causes.html#method">main page</a> has this as a chart.</p>
+  </div>
+  <div class="table-wrap"><table class="stack">
+    <thead><tr><th>Line at its limit</th><th class="num">Cost of the limit</th><th class="num">Dollars on Long Island</th><th class="num">Range</th></tr></thead>
+    <tbody>
+      {% for x in causes.longisland.record.rows %}
+      {% set l = c ~ "record.line." ~ x.key ~ "." %}
+      <tr><td>{{ line_cell(x) }}</td><td class="num">{{ r(l ~ "cost") }}</td><td class="num">{{ r(l ~ "dollars") }}</td><td class="num">{{ r(l ~ "range") }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="source">Dollars per megawatt-hour. The range is a 95% interval, from drawing the days of the fit again {{ r("rules.causes.resamples") }} times.</p>
+</section>
+
+<section class="shell" id="whole">
+  <h2>The whole spike</h2>
+  <div class="prose">
+    <p>The spike lasted {{ r(k ~ "hours") }} hours, and buying one megawatt through all of them cost {{ r(k ~ "size") }} more than usual. The part every zone paid rose by {{ r(k ~ "shared_above") }} and congestion on Long Island by {{ r(k ~ "congestion_above") }}. That makes it both local and market-wide by this study's rule.</p>
+  </div>
+  <div class="ev-body flat">
+  {{ dollars(k, e) }}
+  <h3>How sure this is</h3>
+  {{ how_sure(k, e) }}
+  </div>
+  <div class="prose">
+    <p>So the five minutes at the top are explained better than the {{ r(k ~ "hours") }} hours around them. June 23 and June 25 belong to the same heat wave, and the answer for the whole spike leans on them.</p>
+  </div>
+</section>
+
+<section class="shell" id="checks">
+  <h2>What else was going on</h2>
+  <div class="ev-body flat">
+  {{ checked(k, e, outage=False) }}
+  </div>
+  <div class="prose">
+    <h3>What the market monitor said</h3>
+  </div>
+  <div class="ev-body flat">
+  {{ monitor_notes(e) }}
+  </div>
+  <div class="prose">
+    <p>Those passages are about the whole state, and they agree with this page that reserves were short everywhere. The quarterly report also says, on <a href="{{ e.monitor[0].link.split("#")[0] }}#page=10">page 10</a>, that lines on Long Island caused more congestion that quarter than any other group. One reason it gives is that lines from Shore Road to Lake Success and from Valley Stream to Stewart Avenue were kept switched off to control voltage. Lines on both of those routes are in the tables above. It doesn't say what any one line added on June 24.</p>
+  </div>
+</section>
+
+<section class="shell" id="limits">
+  <h2>What this page does and does not show</h2>
+  <div class="prose">
+    <ul>
+      <li>New York doesn't publish how much each line counts in each zone. The dollars by line are estimated from the days around June 24.</li>
+      <li>A full cable says where the extra price came from. It doesn't say why Long Island needed so much power from outside that day, and nothing here says anyone did anything wrong.</li>
+      <li>This day was studied before the rules were fixed, so it's left out of every score.</li>
+    </ul>
+  </div>
+  <p class="onward">
+    <a href="causes.html">Why prices spiked</a>
+    <a href="sppspike.html">SPP, December 13, 2026</a>
+    <a href="nyiso.html">The New York study</a>
+    <a href="methods.html#causes">Methods</a>
+  </p>
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="assets/vendor/d3.v7.9.0.min.js?v={{ v }}"></script>
+<script src="assets/charts.js?v={{ v }}"></script>
+<script src="assets/replay.js?v={{ v }}"></script>
+{% endblock %}

@@ -11,7 +11,7 @@ from ppf import line_names
     ("nyiso", "CENTRAL EAST - VC | 23330", "Central East interface"),
     ("spp", "XFMR CIMARRON - CIMARRON", "Cimarron transformer, 345 to 138 kV"),
     ("spp", "LN NEBRCTY - SUB3456", "Nebraska City to Sub 3456, 345 kV"),
-    ("spp", "LN ARENDS - FOSTRACB", "ARENDS to FOSTRACB"),
+    ("spp", "LN ARENDS - FOSTRACB", "Arends to FOSTRACB"),
 ])
 def test_an_operators_name_is_put_in_words(market, name, said):
     assert line_names.label(market, name) == said

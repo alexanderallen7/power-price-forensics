@@ -47,7 +47,7 @@ def event(**change):
     base = dict(event="x", rank=3, zone="LONGIL", start_utc=at - pd.Timedelta(hours=2), end_utc=at + pd.Timedelta(hours=1), size=2000.0, hours=3,
                 peak=900.0, peak_utc=at, usual=40.0, locations=11, local_share=0.5, shared_above=1000.0, congestion_above=1100.0,
                 peak5=1200.0, peak5_utc=at, kind="both", verdict="firm", worked=False, fails="", congestion=1000.0, predicted=1070.0,
-                unexplained=-70.0, r2=0.9, share_paired=1.0, actual_paired=1000.0, week_predicted=1100.0)
+                unexplained=-70.0, r2=0.9, share_paired=1.0, actual_paired=1000.0, week_predicted=1100.0, week_r2=0.81, week_fails="")
     return SimpleNamespace(**{**base, **change})
 
 
@@ -84,7 +84,8 @@ def test_a_market_wide_event_shows_no_lines_and_never_a_likely_trigger():
 
 def test_the_stricter_answer_is_printed_only_when_the_event_leans_on_nearby_days():
     assert "week_predicted" not in made(event())[0]
-    assert made(event(verdict="leans on nearby days"))[1]["week_predicted"] == "$1,100"
+    value, text, words = made(event(verdict="leans on nearby days", week_predicted=1300.0, week_fails="close"))
+    assert text["week_predicted"] == "$1,300" and value["week_r2"] == 0.81 and words["week_fails"] == ["close"]
 
 
 def test_a_check_is_registered_with_its_level_and_what_counts_as_unusual():
@@ -98,6 +99,26 @@ def test_when_the_largest_line_fails_the_bar_the_reason_is_kept(clear, why):
     t = lines()
     t.loc[0, "clear"] = clear
     assert made(event(verdict="not explained", fails="top"), listed=t)[2]["top_fail"] == why
+
+
+@pytest.mark.parametrize("market,zone,said,city", [
+    ("nyiso", "LONGIL", "on Long Island", None),
+    ("nyiso", "N.Y.C.", "in New York City", None),
+    ("nyiso", "CAPITL", "in the Capital zone", "Albany"),
+    ("spp", "North Hub", "at the North Hub", None),
+])
+def test_a_location_reads_as_a_place(market, zone, said, city):
+    words = cr.whereabouts(market, zone)
+    assert words["where"] == said and words["city"] == city
+
+
+def test_the_pages_state_the_settings_the_code_runs_on(tmp_path):
+    from ppf import causes, checks, weights
+    res = results.Results(tmp_path / "r.json")
+    cr.rules(res)
+    assert res.value("rules.causes.days") == weights.WINDOW and res.value("rules.causes.rare") == checks.RARE
+    assert res.value("rules.causes.r2") == causes.MIN_R2 and res.text("rules.causes.miss") == "20%"
+    assert res.text("rules.causes.local_high") == "75%" and res.text("rules.causes.local_low") == "25%"
 
 
 # --- the numbers and words that are committed -----------------------------------------------

@@ -3552,6 +3552,23 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 |---|---|---|---|---|
 | `plan.zones` | 11 | 11 | `ppf.config` | NYISO load zones |
 
+## rules.causes
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `rules.causes.days` | 45 | 45 | `docs/plan.md, section 10` | days on each side of an event's day in the main fit |
+| `rules.causes.forward_days` | 90 | 90 | `docs/plan.md, section 10` | days before in the forward fit |
+| `rules.causes.list` | 50 | 50 | `docs/plan.md, section 10` | events explained in each market, the largest first |
+| `rules.causes.local_high` | 75% | 0.75 | `docs/plan.md, section 10` | local share at or above which an event is local |
+| `rules.causes.local_low` | 25% | 0.25 | `docs/plan.md, section 10` | local share at or below which an event is market-wide |
+| `rules.causes.miss` | 20% | 0.2 | `docs/plan.md, section 10` | most the lines may miss the charge by before no line is named |
+| `rules.causes.quick_floor` | $200 | 200 | `docs/plan.md, section 10` | congestion at a location before the costliest line is compared with the one that moved the price most |
+| `rules.causes.r2` | 0.5 | 0.5 | `docs/plan.md, section 10` | R-squared the main fit needs at the location before a line is named |
+| `rules.causes.rare` | 20% | 0.2 | `docs/plan.md, section 10` | most of the ordinary hours that may hold a new outage for one to be called likely |
+| `rules.causes.resamples` | 1,000 | 1000 | `docs/plan.md, section 10` | times the days are resampled for a line's range |
+| `rules.causes.shown` | 3% | 0.03 | `docs/plan.md, section 10` | least share of the charge a listed line carried |
+| `rules.causes.unusual` | 95% | 0.95 | `docs/plan.md, section 10` | share of the month's hours a level has to pass to count as unusual |
+
 ## trading.caiso
 
 | Key | Shown as | Exact value | Produced by | Note |

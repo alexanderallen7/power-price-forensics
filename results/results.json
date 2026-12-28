@@ -2597,6 +2597,12 @@
   "text": "$11,072",
   "value": 11071.804846362778
  },
+ "causes.nyiso.e03.week_r2": {
+  "note": "R-squared at this location with the week around each day hidden",
+  "source": "ppf.causes_report.register",
+  "text": "0.78",
+  "value": 0.7839896565816024
+ },
  "causes.nyiso.e04.congestion": {
   "note": "congestion charge, added up over the spike hours",
   "source": "ppf.causes_report.register",
@@ -3745,6 +3751,12 @@
   "source": "ppf.causes_report.register",
   "text": "$3,265",
   "value": 3265.49445492258
+ },
+ "causes.nyiso.e09.week_r2": {
+  "note": "R-squared at this location with the week around each day hidden",
+  "source": "ppf.causes_report.register",
+  "text": "0.43",
+  "value": 0.4250319945958094
  },
  "causes.nyiso.e10.congestion": {
   "note": "congestion charge, added up over the spike hours",
@@ -8333,6 +8345,12 @@
   "text": "$2,586",
   "value": 2586.1543513543998
  },
+ "causes.nyiso.e37.week_r2": {
+  "note": "R-squared at this location with the week around each day hidden",
+  "source": "ppf.causes_report.register",
+  "text": "0.30",
+  "value": 0.29586345809952375
+ },
  "causes.nyiso.e38.congestion": {
   "note": "congestion charge, added up over the spike hours",
   "source": "ppf.causes_report.register",
@@ -9421,6 +9439,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,312",
   "value": 2311.964898313516
+ },
+ "causes.nyiso.e43.week_r2": {
+  "note": "R-squared at this location with the week around each day hidden",
+  "source": "ppf.causes_report.register",
+  "text": "0.99",
+  "value": 0.9884661017227294
  },
  "causes.nyiso.e44.congestion": {
   "note": "congestion charge, added up over the spike hours",
@@ -12041,6 +12065,12 @@
   "text": "4",
   "value": 4
  },
+ "causes.nyiso.monitor.partial": {
+  "note": "events where one gives both kinds and the other gives only one of them",
+  "source": "ppf.causes_report.register",
+  "text": "13",
+  "value": 13
+ },
  "causes.nyiso.monitor.paths": {
   "note": "events for which the monitor names a line or path",
   "source": "ppf.causes_report.register",
@@ -12064,6 +12094,12 @@
   "source": "ppf.causes_report.register",
   "text": "23",
   "value": 23
+ },
+ "causes.nyiso.places": {
+  "note": "hubs or zones of the market in this study",
+  "source": "ppf.causes_report.register",
+  "text": "11",
+  "value": 11
  },
  "causes.nyiso.shortcut.LONGIL.n": {
   "note": "intervals with fitted congestion of at least $200",
@@ -14206,6 +14242,12 @@
   "source": "ppf.causes_report.register",
   "text": "$1,189",
   "value": 1188.8117239185349
+ },
+ "causes.spp.e10.week_r2": {
+  "note": "R-squared at this location with the week around each day hidden",
+  "source": "ppf.causes_report.register",
+  "text": "0.95",
+  "value": 0.9512415377723444
  },
  "causes.spp.e11.congestion": {
   "note": "congestion charge, added up over the spike hours",
@@ -18981,7 +19023,7 @@
   ]
  },
  "causes.spp.e41.l3.dollars": {
-  "note": "ANITA to ANTA_TP: dollars of the congestion charge",
+  "note": "Anita to ANTA_TP: dollars of the congestion charge",
   "source": "ppf.causes_report.register",
   "text": "$12",
   "value": 12.423519969455224
@@ -21425,6 +21467,12 @@
   "text": "0",
   "value": 0
  },
+ "causes.spp.monitor.partial": {
+  "note": "events where one gives both kinds and the other gives only one of them",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
+ },
  "causes.spp.monitor.paths": {
   "note": "events for which the monitor names a line or path",
   "source": "ppf.causes_report.register",
@@ -21448,6 +21496,12 @@
   "source": "ppf.causes_report.register",
   "text": "7",
   "value": 7
+ },
+ "causes.spp.places": {
+  "note": "hubs or zones of the market in this study",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.spp.shortcut.all.n": {
   "note": "intervals with fitted congestion of at least $200",
@@ -38155,6 +38209,78 @@
   "source": "ppf.config",
   "text": "11",
   "value": 11
+ },
+ "rules.causes.days": {
+  "note": "days on each side of an event's day in the main fit",
+  "source": "docs/plan.md, section 10",
+  "text": "45",
+  "value": 45
+ },
+ "rules.causes.forward_days": {
+  "note": "days before in the forward fit",
+  "source": "docs/plan.md, section 10",
+  "text": "90",
+  "value": 90
+ },
+ "rules.causes.list": {
+  "note": "events explained in each market, the largest first",
+  "source": "docs/plan.md, section 10",
+  "text": "50",
+  "value": 50
+ },
+ "rules.causes.local_high": {
+  "note": "local share at or above which an event is local",
+  "source": "docs/plan.md, section 10",
+  "text": "75%",
+  "value": 0.75
+ },
+ "rules.causes.local_low": {
+  "note": "local share at or below which an event is market-wide",
+  "source": "docs/plan.md, section 10",
+  "text": "25%",
+  "value": 0.25
+ },
+ "rules.causes.miss": {
+  "note": "most the lines may miss the charge by before no line is named",
+  "source": "docs/plan.md, section 10",
+  "text": "20%",
+  "value": 0.2
+ },
+ "rules.causes.quick_floor": {
+  "note": "congestion at a location before the costliest line is compared with the one that moved the price most",
+  "source": "docs/plan.md, section 10",
+  "text": "$200",
+  "value": 200.0
+ },
+ "rules.causes.r2": {
+  "note": "R-squared the main fit needs at the location before a line is named",
+  "source": "docs/plan.md, section 10",
+  "text": "0.5",
+  "value": 0.5
+ },
+ "rules.causes.rare": {
+  "note": "most of the ordinary hours that may hold a new outage for one to be called likely",
+  "source": "docs/plan.md, section 10",
+  "text": "20%",
+  "value": 0.2
+ },
+ "rules.causes.resamples": {
+  "note": "times the days are resampled for a line's range",
+  "source": "docs/plan.md, section 10",
+  "text": "1,000",
+  "value": 1000
+ },
+ "rules.causes.shown": {
+  "note": "least share of the charge a listed line carried",
+  "source": "docs/plan.md, section 10",
+  "text": "3%",
+  "value": 0.03
+ },
+ "rules.causes.unusual": {
+  "note": "share of the month's hours a level has to pass to count as unusual",
+  "source": "docs/plan.md, section 10",
+  "text": "95%",
+  "value": 0.95
  },
  "trading.caiso.drawdown": {
   "note": "CAISO: worst fall from a peak",

@@ -334,12 +334,13 @@ def _real_base(tmp_path, res, page="markets.html", title="Seven markets"):
 def test_the_menu_has_seven_entries_and_names_every_page_once():
     tops = [entry[0] if isinstance(entry[1], str) else entry[0] for entry in sitebuild.NAV]
     assert [e[1] if isinstance(e[1], str) else e[0] for e in sitebuild.NAV] == [
-        "Home", "Yesterday", "Findings", "Storms", "Model", "Explorer", "About"]
+        "Home", "Yesterday", "Findings", "Case studies", "Model", "Explorer", "About"]
     assert len(tops) == 7
     listed = [p for entry in sitebuild.NAV for p in ([entry] if isinstance(entry[1], str) else entry[1])]
     assert sorted(listed) == sorted(sitebuild.PAGES)
     groups = {entry[0]: [label for _, label in entry[1]] for entry in sitebuild.NAV if not isinstance(entry[1], str)}
-    assert groups == {"Findings": ["Seven markets", "New York study"], "Storms": ["Winter Storm Uri", "Winter Storm Elliott"],
+    assert groups == {"Findings": ["Why prices spiked", "Seven markets", "New York study"],
+                      "Case studies": ["Long Island, June 2025", "SPP, December 2026", "Winter Storm Uri", "Winter Storm Elliott"],
                       "Model": ["Forecast model", "Trading test"], "About": ["Primer", "Methods"]}
 
 
@@ -421,3 +422,58 @@ def test_every_page_can_list_the_sources_and_their_terms(tmp_path, res):
         assert f"<td>{source.name}</td>" in html and source.link in html
     assert "Bars reproducing, distributing or making derivative works" in html       # MISO's line, as the plan records it
     assert f"Read on {facts.TERMS_READ}." in html
+
+
+# --------------------------------------------------------------------------------------------- why prices spiked
+
+def test_a_name_with_digits_must_be_one_the_study_wrote(res):
+    words = sitebuild.words_in({"lines": [{"label": "Dunwoodie to Shore Road, 345 kV"}], "notes": {"a": "the cable from Westchester"}})
+    assert words == {"dunwoodie to shore road, 345 kv", "the cable from westchester"}
+    good = sitebuild.term_span("Dunwoodie to Shore Road, 345 kV")
+    assert sitebuild.check_html(page(f"<p>{good}</p>"), res, words) == []
+    start = sitebuild.term_span(sitebuild.capital("the cable from Westchester"))
+    assert sitebuild.check_html(page(f"<p>{start}</p>"), res, words) == []                      # a sentence may start with one
+    assert "is not in site/data/causes" in sitebuild.check_html(page(f"<p>{sitebuild.term_span('Leeds, 345 kV')}</p>"), res, words)[0]
+    assert "345" in sitebuild.check_html(page("<p>Dunwoodie to Shore Road, 345 kV</p>"), res, words)[0]     # and never outside its span
+
+
+def test_a_page_of_a_report_can_be_cited_but_a_count_of_pages_is_a_number(res):
+    assert sitebuild.check_html(page("<p>The report, page 154</p>"), res) == []
+    assert sitebuild.check_html(page("<p>It has 154 pages.</p>"), res)
+
+
+@pytest.fixture(scope="module")
+def causes_pages(tmp_path_factory):
+    """The three pages about causes, built the way the daily job builds them: from committed files alone."""
+    from ppf import config, results
+    names = ("causes.html", "longisland.html", "sppspike.html")
+    out = tmp_path_factory.mktemp("causes") / "out"
+    sitebuild.build(results.load_all(), src=config.SITE_SRC, out=out, pages=[p for p in sitebuild.PAGES if p[0] in names],
+                    context=sitebuild.default_context(), log=lambda _: None)
+    return {name: (out / name).read_text(encoding="utf-8") for name in names}
+
+
+def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages):
+    import re
+    html = causes_pages["causes.html"]
+    for market, words in ((m, sitebuild.causes_context()["causes"][m]) for m in ("nyiso", "spp")):
+        for e in words["events"]:
+            card = re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', html, re.S).group()
+            assert ("Not explained by public data" in card) == (e["verdict"] == "not explained"), e["id"]
+            assert ("Every location paid more" in card) == (e["kind"] == "market-wide"), e["id"]
+            assert ("is a likely trigger" in card) == e["likely"], e["id"]
+            assert "What the market monitor said" in card and "How sure this is" in card
+
+
+def test_the_event_the_method_was_built_on_links_to_its_replay_and_counts_in_no_score(causes_pages):
+    html, words = causes_pages["causes.html"], sitebuild.causes_context()["causes"]
+    worked = [e["id"] for m in ("nyiso", "spp") for e in words[m]["events"] if e["worked"]]
+    assert len(worked) == 3 and html.count("counts in no score") == len(worked)                # June 23, 24 and 25, 2025
+    assert html.count('<a href="longisland.html">See this one minute by minute</a>') == 1
+    assert "left out of every score" in causes_pages["longisland.html"] and "left out of every score" in causes_pages["sppspike.html"]
+
+
+def test_no_page_about_causes_claims_proof_or_blame(causes_pages):
+    for name, html in causes_pages.items():
+        assert "proved" not in html and "proof" not in html, name
+        assert "nothing here says" in html and "did anything wrong" in html, name

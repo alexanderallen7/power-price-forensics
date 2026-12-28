@@ -415,6 +415,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e10.unexplained` | $41 | 40.8759 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.spp.e10.usual` | $20.87 | 20.8741 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.spp.e10.week_predicted` | $1,189 | 1188.81 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.spp.e10.week_r2` | 0.95 | 0.951242 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.spp.e11
 
@@ -1347,7 +1348,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e41.l1.range` | $198 to $210 | 197.715 to 209.996 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e41.l2.dollars` | $76 | 75.9256 | `ppf.causes_report.register` | Eastowne to Iatan, 345 kV: dollars of the congestion charge |
 | `causes.spp.e41.l2.range` | $49 to $84 | 48.6742 to 84.1069 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e41.l3.dollars` | $12 | 12.4235 | `ppf.causes_report.register` | ANITA to ANTA_TP: dollars of the congestion charge |
+| `causes.spp.e41.l3.dollars` | $12 | 12.4235 | `ppf.causes_report.register` | Anita to ANTA_TP: dollars of the congestion charge |
 | `causes.spp.e41.l3.range` | $9 to $25 | 8.81234 to 24.8693 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e41.local_share` | 47% | 0.470249 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e41.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1815,10 +1816,17 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.monitor.m07.rank` | 18 | 18 | `ppf.causes_report.register` | place of the matched event in this study's list, by size |
 | `causes.spp.monitor.on_path` | 0 | 0 | `ppf.causes_report.register` | of those, events where a named line is on the monitor's path |
 | `causes.spp.monitor.opposite` | 0 | 0 | `ppf.causes_report.register` | events where one says market-wide and the other local |
+| `causes.spp.monitor.partial` | 3 | 3 | `ppf.causes_report.register` | events where one gives both kinds and the other gives only one of them |
 | `causes.spp.monitor.paths` | 1 | 1 | `ppf.causes_report.register` | events for which the monitor names a line or path |
 | `causes.spp.monitor.reports` | 31 | 31 | `ppf.causes_report.register` | reports read |
 | `causes.spp.monitor.scored` | 7 | 7 | `ppf.causes_report.register` | of those, events that are scored |
 | `causes.spp.monitor.with_spike` | 7 | 7 | `ppf.causes_report.register` | of those, events with a spike under this study's rule |
+
+## causes.spp.places
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.spp.places` | 2 | 2 | `ppf.causes_report.register` | hubs or zones of the market in this study |
 
 ## causes.spp.shortcut
 
