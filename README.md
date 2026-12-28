@@ -283,6 +283,7 @@ python -m ppf all
 | `python -m ppf phase3` | The forecasting model, its scores, the paper trading test and every output, in order |
 | `python -m ppf phase4` | Build the live store, check it against the study's copy, run the daily job once and write every output, in order |
 | `python -m ppf phase5` | The four-market window, the exploratory model, their scores and every output, in order |
+| `python -m ppf phase6` | Why prices spiked: line costs, their fit, the biggest events, the monitors' reports and every output, in order |
 | `python -m ppf refresh` | What the scheduled job runs: the daily job, then RESULTS.md and the site |
 | `python -m ppf panel` | Build the New York analysis tables and the data quality log |
 | `python -m ppf nyiso` | Run the New York study and register its numbers |
@@ -296,6 +297,10 @@ python -m ppf all
 | `python -m ppf window` | Build the four-market table through the last complete month, rerun the comparison on it and register the numbers |
 | `python -m ppf fit` | Fit the models for the four-market window and the exploratory models |
 | `python -m ppf score` | Score every model in both windows and register the numbers |
+| `python -m ppf lines` | Download and parse line costs, outages, reserve prices, flows and operators' logs for New York and SPP |
+| `python -m ppf linefit` | Fit how each line's cost moves each location's price, day by day |
+| `python -m ppf explain` | Explain the biggest price events and compare them with the monitors' reports |
+| `python -m ppf causes` | Register the numbers on causes and write the words that go with them |
 | `python -m ppf livebuild` | Build the live store: the study's prices, then every day since from the operators' files, with forecasts |
 | `python -m ppf livecheck` | Compare the operators' files with the study's copy, replay the study's last forecasts through the daily code, and register the numbers |
 | `python -m ppf daily` | Fetch the newest days, store the day's forecast and compute the Yesterday page's numbers |
@@ -330,12 +335,13 @@ Each source's terms of use were read before its files were used. This table is t
 
 | Source | What comes from it | What its terms say |
 |---|---|---|
-| NYISO | Its own price, load, load forecast and fuel mix files, for every date. | Says nothing on reusing its data files. It grants no license and names no restriction on data. |
+| NYISO | Its own price, load, load forecast and fuel mix files, for every date, and its line cost, outage, reserve price, flow and log files. | Says nothing on reusing its data files. It grants no license and names no restriction on data. |
 | ERCOT | Its own settlement point price and load files, for every date. | Public data may be used, reproduced and redistributed in compilations, charts and analyses. |
-| SPP | Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. | Copying and distribution are allowed with a citation, for non-commercial use. |
+| SPP | Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. Its line cost, reserve price, forecast, outage and flow files, and its market monitor's reports. | Copying and distribution are allowed with a citation, for non-commercial use. |
 | CAISO | Its own price files after June 22, 2025, and hours EIA's copy lacks before then. | Material may be used if CAISO is credited and its notices are kept. |
 | EIA | PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand and demand forecasts. | Public domain. It asks for a source line with a date. |
 | Open-Meteo | Temperature: ERA5 history and archived GFS forecasts. | Data is under CC BY 4.0. The free service is for non-commercial use. |
+| Potomac Economics | Facts from its reports as New York's market monitor, each with a link and a page. None is copied. | No terms page was found. Its site carries a copyright line. |
 | PJM | Not read. PJM's prices come from EIA's copy and end June 22, 2025. | Data Miner data may not be redistributed by non-members. |
 | MISO | Not read. MISO's prices come from EIA's copy and end June 22, 2025. | Bars reproducing, distributing or making derivative works of site content, and bars scripted access. |
 | ISO-NE | Not read. ISO-NE's prices come from EIA's copy and end June 22, 2025. | Says duplication or non-personal use of its content may violate copyright. It grants no permission. |

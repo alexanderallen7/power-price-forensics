@@ -145,6 +145,40 @@ def cmd_daily(args) -> None:
     res.save()
 
 
+def cmd_lines(args) -> None:
+    from . import causes_data
+    from .ingest import http
+    cache = http.Cache(config.RAW)
+    causes_data.ingest_nyiso(cache)
+    causes_data.parse_nyiso()
+    causes_data.build_nyiso()
+    for name in causes_data.ingest_spp(cache):
+        print(f"  not on SPP's site: {name}")
+    causes_data.parse_spp()
+    causes_data.build_spp()
+
+
+def cmd_linefit(args) -> None:
+    from . import causes_study
+    for market in causes_study.MARKETS:
+        causes_study.fit(market)
+
+
+def cmd_explain(args) -> None:
+    from . import causes_study
+    for market in causes_study.MARKETS:
+        causes_study.explain(market)
+
+
+def cmd_causes(args) -> None:
+    from . import causes_cases, causes_report
+    from .results import Results
+    res = Results.load()
+    words = causes_report.register(res)
+    causes_report.write(words, causes_cases.run(res))
+    res.save()
+
+
 def cmd_facts(args) -> None:
     from . import facts
     from .results import Results
@@ -206,6 +240,10 @@ COMMANDS = {
     "window": (cmd_window, "build the four-market table through the last complete month and rerun the comparison on it"),
     "fit": (cmd_fit, "fit the four-market window's models and the exploratory model (skips markets already current)"),
     "score": (cmd_score, "score both against the day-ahead price and register the numbers"),
+    "lines": (cmd_lines, "download and parse what the study of causes reads: line costs, outages, reserve prices, flows and logs"),
+    "linefit": (cmd_linefit, "fit how each line's cost moves each location's price, day by day (Q14)"),
+    "explain": (cmd_explain, "explain the 50 biggest price events in each market and compare them with the monitors' reports (Q13 to Q16)"),
+    "causes": (cmd_causes, "register the numbers on causes and write the words that go with them"),
     "livebuild": (cmd_livebuild, "build the live store: the study's prices, then every operator day and forecast since"),
     "livecheck": (cmd_livecheck, "check the operators' daily files against the study's copy and register the numbers"),
     "daily": (cmd_daily, "fetch the newest days, store today's forecast and recompute the live numbers"),
@@ -230,10 +268,12 @@ SEQUENCES = {
                "the live store, its checks and one daily run, then site and README"),
     "phase5": (["inputs", "window", "fit", "score"] + OUTPUTS,
                "the extension: the four-market window through the last complete month, its model scores and the exploratory model"),
+    "phase6": (["lines", "linefit", "explain", "causes"] + OUTPUTS,
+               "why prices spiked: the line costs, their fit, the biggest events and the monitors' reports, then site and README"),
     "refresh": (["daily", "results", "site"],
                 "what the scheduled job runs: one daily run, then RESULTS.md and the site"),
     "all": (["ingest", "panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest",
-             "inputs", "window", "fit", "score"] + OUTPUTS,
+             "inputs", "window", "fit", "score", "lines", "linefit", "explain", "causes"] + OUTPUTS,
             "download anything missing, then rebuild everything"),
 }
 

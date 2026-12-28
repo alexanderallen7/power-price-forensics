@@ -1,0 +1,177 @@
+"""Registered numbers and words for each event (ppf.causes_report), from made-up tables and from the ones committed."""
+import json
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from ppf import causes_report as cr, config, results
+
+
+@pytest.mark.parametrize("first,last,said", [
+    ("2025-06-24", "2025-06-24", "June 24, 2025"),
+    ("2022-12-23", "2022-12-25", "December 23 to 25, 2022"),
+    ("2026-01-30", "2026-02-02", "January 30 to February 2, 2026"),
+    ("2022-12-31", "2023-01-01", "December 31, 2022 to January 1, 2023"),
+])
+def test_a_run_of_days_reads_as_dates(first, last, said):
+    assert cr.days_text(pd.Timestamp(first), pd.Timestamp(last)) == said
+
+
+@pytest.mark.parametrize("raw,said", [
+    ("SPP MMU QSOM Winter 2024", "Quarterly State of the Market Report Winter 2024"),
+    ("SPP MMU QSOM fall 2025", "Quarterly State of the Market Report Fall 2025"),
+    ("SPP MMU Quarterly State of the Market Report Winter 2022 v2", "Quarterly State of the Market Report Winter 2022"),
+    ("SPP MMU 2026 Winter Weather Event Report final", "2026 Winter Weather Event Report"),
+    ("Quarterly Report - 2025 Q2", "Quarterly Report, 2025 Q2"),
+    ("2025 State of the Market Report for the New York ISO Markets", "2025 State of the Market Report for the New York ISO Markets"),
+])
+def test_a_reports_file_name_is_not_its_title(raw, said):
+    assert cr.report_title(raw) == said
+
+
+CABLE, SECOND, SMALL, WIDE, RARE = ("DUNWODIE 345 SHORE_RD 345 1", "VNWAGNER 345 LEEDS 345 1", "ELWOOD 138 GREENLWN 138 1",
+                                    "LAKSUCSS 138 SHORE_RD 138 1", "STEWRTAV 138 VALLYSTR 138 2")
+
+
+def lines():
+    rows = [([CABLE], 700.0, 650.0, 760.0, False), ([SECOND], 200.0, 120.0, 260.0, False), ([SMALL], 20.0, 5.0, 30.0, False),
+            ([WIDE], 150.0, -10.0, 300.0, False), ([RARE], np.nan, np.nan, np.nan, True)]
+    t = pd.DataFrame(rows, columns=["lines", "dollars", "low", "high", "rare"])
+    return t.assign(cost=100.0, clear=t["low"] > 0)
+
+
+def event(**change):
+    at = pd.Timestamp("2025-06-24T22:00Z")
+    base = dict(event="x", rank=3, zone="LONGIL", start_utc=at - pd.Timedelta(hours=2), end_utc=at + pd.Timedelta(hours=1), size=2000.0, hours=3,
+                peak=900.0, peak_utc=at, usual=40.0, locations=11, local_share=0.5, shared_above=1000.0, congestion_above=1100.0,
+                peak5=1200.0, peak5_utc=at, kind="both", verdict="firm", worked=False, fails="", congestion=1000.0, predicted=1070.0,
+                unexplained=-70.0, r2=0.9, share_paired=1.0, actual_paired=1000.0, week_predicted=1100.0)
+    return SimpleNamespace(**{**base, **change})
+
+
+def seen(rows=()):
+    return pd.DataFrame(rows, columns=["check", "seen", "value", "line", "detail"])
+
+
+def made(e, checks=(), listed=None):
+    numbers, words = cr.card("nyiso", e, lines() if listed is None else listed, seen(checks))
+    return {name: value for name, value, _, _ in numbers}, {name: text for name, _, text, _ in numbers}, words
+
+
+def test_only_lines_with_a_clear_range_and_a_real_share_are_listed():
+    assert [x[0] for x in cr.shown(lines(), 1000.0)["lines"]] == [CABLE, SECOND]
+
+
+def test_listed_lines_the_others_and_the_rest_add_up_to_the_charge():
+    value, text, words = made(event())
+    assert [x["id"] for x in words["lines"]] == ["l1", "l2"] and words["others"]
+    assert value["l1.dollars"] + value["l2.dollars"] + value["other_dollars"] + value["unexplained"] == pytest.approx(value["congestion"])
+    assert value["others"] == 2                                # the wide one and the small one
+    assert text["l1.range"] == "$650 to $760"
+    assert value["rare"] == 1 and words["rare"] == ["Stewart Avenue to Valley Stream, 138 kV, circuit 2"]
+
+
+def test_a_market_wide_event_shows_no_lines_and_never_a_likely_trigger():
+    outage = [("outages", True, 0.05, 0.2, ["2025-06-24T21:41:00+00:00 ASTORIAW-ASTORIAG_138_24124L"])]
+    value, _, words = made(event(kind="market-wide", verdict="no line needed"), outage)
+    assert "congestion" not in value and words["lines"] == [] and words["likely"] is False
+    assert made(event(), outage)[2]["likely"] is True          # the same outage before a spike with a local part
+    often = [("outages", True, 0.217, 0.2, outage[0][4])]
+    assert made(event(), often)[2]["likely"] is False          # new outages in more than a fifth of ordinary hours
+
+
+def test_the_stricter_answer_is_printed_only_when_the_event_leans_on_nearby_days():
+    assert "week_predicted" not in made(event())[0]
+    assert made(event(verdict="leans on nearby days"))[1]["week_predicted"] == "$1,100"
+
+
+def test_a_check_is_registered_with_its_level_and_what_counts_as_unusual():
+    value, text, words = made(event(), [("reserves", False, 5.0, 20.0, None), ("imports", True, -40.0, 10.0, None)])
+    assert words["checks"] == [{"check": "reserves", "seen": False, "level": True}, {"check": "imports", "seen": True, "level": True}]
+    assert text["reserves.value"] == "$5.00" and text["reserves.line"] == "$20.00" and text["imports.value"] == "-40 MW"
+
+
+@pytest.mark.parametrize("clear,why", [(True, "share"), (False, "range")])
+def test_when_the_largest_line_fails_the_bar_the_reason_is_kept(clear, why):
+    t = lines()
+    t.loc[0, "clear"] = clear
+    assert made(event(verdict="not explained", fails="top"), listed=t)[2]["top_fail"] == why
+
+
+# --- the numbers and words that are committed -----------------------------------------------
+
+@pytest.fixture(scope="module")
+def registry():
+    return results.Results.load()
+
+
+def words_of(market):
+    return json.loads((config.SITE_SRC / "data" / "causes" / f"{market}.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("market", ["nyiso", "spp"])
+def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
+    checked = 0
+    for e in words_of(market)["events"]:
+        v = lambda name: registry.value(f"causes.{market}.{e['id']}.{name}")        # noqa: E731,B023
+        if e["kind"] == "market-wide":
+            assert f"causes.{market}.{e['id']}.congestion" not in registry.entries
+            continue
+        parts = [v(f"{x['id']}.dollars") for x in e["lines"]] + ([v("other_dollars")] if e["others"] else []) + [v("unexplained")]
+        assert sum(parts) == pytest.approx(v("congestion"), abs=0.01), e["id"]
+        for x in e["lines"]:
+            low, high = v(f"{x['id']}.range")
+            assert 0 < low <= v(f"{x['id']}.dollars") <= high, (e["id"], x["name"])
+        checked += 1
+    assert checked >= 20
+
+
+@pytest.mark.parametrize("market", ["nyiso", "spp"])
+def test_not_explained_shows_whenever_the_bar_is_not_met_and_only_then(registry, market):
+    for e in words_of(market)["events"]:
+        if e["kind"] == "market-wide":
+            assert e["verdict"] == "no line needed"
+            continue
+        v = lambda name: registry.value(f"causes.{market}.{e['id']}.{name}")        # noqa: E731,B023
+        charge = v("matched_charge") if "close" in e["fails"] else v("congestion")
+        weak = {"fit": v("r2") < 0.5, "paired": v("matched") < 0.5}
+        assert all((name in e["fails"]) == bad for name, bad in weak.items()), e["id"]
+        if "close" in e["fails"]:
+            assert abs(v("predicted") - charge) > 0.2 * abs(charge), e["id"]
+        if "top" in e["fails"] and e["top_fail"] == "share" and e["lines"]:
+            assert v("l1.dollars") < charge / 3, e["id"]
+        assert ("top_fail" in e) == ("top" in e["fails"]), e["id"]
+        assert (e["verdict"] == "not explained") == bool(e["fails"]), e["id"]
+
+
+def test_the_record_event_matches_the_figures_checked_by_hand(registry):
+    text = lambda name: registry.text(f"causes.nyiso.e03.{name}")        # noqa: E731
+    assert text("date") == "June 24, 2025" and text("hours") == "10" and text("size") == "$15,089"
+    assert text("peak5") == "$7,337.77" and text("peak5_at") == "June 24 at 5:45 p.m."
+    assert text("l1.dollars") == "$4,520" and text("l1.range") == "$4,240 to $4,702"
+
+
+@pytest.mark.parametrize("market", ["nyiso", "spp"])
+def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
+    words = words_of(market)
+    count = lambda name: registry.value(f"causes.{market}.{name}")        # noqa: E731
+    kinds = [e["kind"] for e in words["events"]]
+    assert len(kinds) == count("list.size") == 50
+    assert {k: kinds.count(k) for k in cr.KINDS} == {k: count(f"list.{k}") for k in cr.KINDS}
+    verdicts = [e["verdict"] for e in words["events"]]
+    assert verdicts.count("not explained") == count("list.unexplained") and verdicts.count("firm") == count("list.firm")
+    tops = [e["lines"][0]["name"] for e in words["events"] if e["verdict"] in ("firm", "leans on nearby days")]
+    assert {x["name"]: tops.count(x["name"]) for x in words["lines"]} == {x["name"]: count(f"line.{x['name']}.top") for x in words["lines"]}
+    assert len(tops) == count("list.named")
+
+
+@pytest.mark.parametrize("market", ["nyiso", "spp"])
+def test_every_mention_links_to_the_page_of_a_listed_report(market):
+    from ppf import monitors
+    known = set(monitors.reports()["link"])
+    for e in words_of(market)["events"]:
+        for m in e["monitor"]:
+            link, page = m["link"].split("#page=")
+            assert link in known and int(page) == m["page"]

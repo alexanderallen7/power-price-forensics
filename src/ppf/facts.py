@@ -13,6 +13,7 @@ from . import config
 from .results import Results, fmt_int, fmt_num
 
 TERMS_READ = "December 22, 2026"
+TERMS_READ_AGAIN = "December 28, 2026"       # for the files the study of causes added
 
 
 @dataclass(frozen=True)
@@ -25,13 +26,14 @@ class Source:
 
 
 SOURCES = [
-    Source("NYISO", "Its own price, load, load forecast and fuel mix files, for every date.",
+    Source("NYISO", "Its own price, load, load forecast and fuel mix files, for every date, and its line cost, outage, reserve price, flow and log files.",
            "Says nothing on reusing its data files. It grants no license and names no restriction on data.",
            "https://www.nyiso.com/legal-notice"),
     Source("ERCOT", "Its own settlement point price and load files, for every date.",
            "Public data may be used, reproduced and redistributed in compilations, charts and analyses.",
            "https://www.ercot.com/help/terms"),
-    Source("SPP", "Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then.",
+    Source("SPP", "Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. Its line cost, reserve price, "
+           "forecast, outage and flow files, and its market monitor's reports.",
            "Copying and distribution are allowed with a citation, for non-commercial use.",
            "https://www.spp.org/terms-conditions/"),
     Source("CAISO", "Its own price files after June 22, 2025, and hours EIA's copy lacks before then.",
@@ -43,6 +45,9 @@ SOURCES = [
     Source("Open-Meteo", "Temperature: ERA5 history and archived GFS forecasts.",
            "Data is under CC BY 4.0. The free service is for non-commercial use.",
            "https://open-meteo.com/en/licence"),
+    Source("Potomac Economics", "Facts from its reports as New York's market monitor, each with a link and a page. None is copied.",
+           "No terms page was found. Its site carries a copyright line.",
+           "https://www.potomaceconomics.com/"),
     Source("PJM", "Not read. PJM's prices come from EIA's copy and end June 22, 2025.",
            "Data Miner data may not be redistributed by non-members.",
            "https://www.pjm.com/-/media/DotCom/etools/edatafeed/data-license-agreement-edata-feed-data-miner-2.pdf", read=False),
@@ -61,6 +66,23 @@ def store_counts(manifest: Path | None = None) -> dict:
     entries = {name: e for name, e in listed.items() if "rows" in e}       # the rest are notes on source files
     datasets = {"/".join(name.split("/")[:2]) for name in entries}
     return {"rows": int(sum(e["rows"] for e in entries.values())), "partitions": len(entries), "datasets": len(datasets)}
+
+
+def causes_counts(lake: Path | None = None) -> dict:
+    """The same for the files the study of causes reads, from each Parquet file's own footer. Their manifest
+    keeps checksums and no counts."""
+    import pyarrow.parquet as pq
+
+    from . import causes_data
+    lake = Path(lake or config.LAKE)
+    rows = files = 0
+    found = set()
+    for market, names in causes_data.STORED.items():
+        for name in names:
+            for f in sorted((lake / market / name).rglob("*.parquet")):
+                rows, files = rows + pq.ParquetFile(f).metadata.num_rows, files + 1
+                found.add((market, name.removesuffix("_day")))      # SPP's latest days are the same table, a file a day
+    return {"rows": int(rows), "partitions": files, "datasets": len(found)}
 
 
 def amendments(text: str) -> dict:
@@ -87,7 +109,8 @@ def count_tests(folder: Path | None = None) -> int:
 def register(res: Results, counts: dict | None = None, raw_files: int | None = None, tests: int | None = None,
              plan: dict | None = None) -> None:
     src = "ppf.facts.register"
-    counts = counts or store_counts()
+    if counts is None:
+        counts = {k: n + causes_counts()[k] for k, n in store_counts().items()}
     raw_files = sum(1 for f in config.RAW.rglob("*") if f.is_file()) if raw_files is None else raw_files
     tests = count_tests() if tests is None else tests
     plan = plan or amendments((config.ROOT / "docs" / "plan.md").read_text(encoding="utf-8"))

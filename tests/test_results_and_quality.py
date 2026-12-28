@@ -218,3 +218,22 @@ def test_saving_the_merged_registry_is_refused(tmp_path):
     study.save()
     with pytest.raises(ValueError):
         results.load_all(tmp_path / "results.json", tmp_path / "live.json").save()
+
+
+def test_numbers_about_causes_are_printed_in_a_file_for_each_market(tmp_path):
+    res = results.Results(tmp_path / "results.json")
+    res.add("nyiso.q1.spikes", 5, "5", source="s")
+    res.add("causes.nyiso.e01.size", 34210.4, "$34,210", source="s")
+    res.add("causes.nyiso.e01.l1.range", [9.12345678, 20.0], "$9 to $20", source="s")
+    res.add("causes.spp.e01.size", 79750.0, "$79,750", source="s")
+    main = res.write_markdown(tmp_path / "RESULTS.md").read_text(encoding="utf-8")
+    assert "`nyiso.q1.spikes`" in main and "causes.nyiso.e01" not in main
+    assert "(results/causes_nyiso.md)" in main and "(results/causes_spp.md)" in main
+    mine = (tmp_path / "results" / "causes_nyiso.md").read_text(encoding="utf-8")
+    assert "## causes.nyiso.e01" in mine and "9.12346 to 20" in mine and "spp" not in mine
+
+
+def test_every_printed_results_file_is_small_enough_for_github_to_show():
+    from ppf import config
+    for path in [config.RESULTS_MD, *(config.ROOT / "results").glob("*.md")]:
+        assert path.stat().st_size < 512 * 1024, path.name

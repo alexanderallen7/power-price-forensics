@@ -53,13 +53,20 @@ def test_all_downloads_first_then_runs_every_study_step_once_before_the_outputs(
     assert steps[0] == "ingest"
     assert steps[1:9] == ["panel", "nyiso", "markets", "compare", "cases", "model", "benchmark", "backtest"]
     assert steps[9:13] == ["inputs", "window", "fit", "score"]
-    assert steps[13:] == cli.OUTPUTS
+    assert steps[13:17] == ["lines", "linefit", "explain", "causes"]
+    assert steps[17:] == cli.OUTPUTS
     assert len(steps) == len(set(steps))
 
 
 def test_phase5_extends_the_window_then_fits_and_scores_on_it():
     steps = cli.expand("phase5")
     assert steps == ["inputs", "window", "fit", "score", "facts", "results", "sitedata", "figures", "site", "readme"]
+
+
+def test_phase6_reads_the_line_files_then_fits_then_explains_then_registers():
+    steps = cli.expand("phase6")
+    assert steps == ["lines", "linefit", "explain", "causes", "facts", "results", "sitedata", "figures", "site", "readme"]
+    assert cli.expand("all").index("score") < cli.expand("all").index("lines") and "causes" not in cli.expand("refresh")
 
 
 def test_fit_command_takes_markets_and_a_force_flag(monkeypatch):

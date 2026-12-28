@@ -105,12 +105,22 @@ def early_spike_days(parts: pd.DataFrame, before: pd.Timestamp) -> set:
     return set(rows.loc[rows["price"] >= spikes.threshold(rows["baseline"].to_numpy()), "local_date"])
 
 
+def hourly(market: str) -> pd.DataFrame:
+    """The market's hourly prices over the study's window, with rule H1 applied."""
+    rows = store.read_table("main_hourly")
+    return rows[rows["market"] == market].assign(zone=lambda d: d["zone"].astype(str)).reset_index(drop=True)
+
+
+def in_window(ts: pd.Series, tz: str) -> np.ndarray:
+    """Which moments fall on a day of the study's window."""
+    days = clean.local_parts(ts, tz)["local_date"]
+    return ((days >= causes.FIRST_DAY) & (days <= causes.LAST_DAY)).to_numpy()
+
+
 def load(market: str) -> Study:
     tz = markets.MARKETS[market].tz
-    hourly = store.read_table("main_hourly")
-    hourly = hourly[hourly["market"] == market].assign(zone=lambda d: d["zone"].astype(str)).reset_index(drop=True)
     parts = causes.usual_parts(store.read_table(f"causes_{market}_parts").assign(zone=lambda d: d["zone"].astype(str)), tz)
-    events = causes.find(market, hourly)
+    events = causes.find(market, hourly(market))
     days = clean.local_parts(events.hours["ts_utc"], tz)["local_date"]
     five = None
     if market == "nyiso":

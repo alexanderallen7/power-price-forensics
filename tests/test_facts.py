@@ -9,7 +9,7 @@ from ppf.results import Results
 
 def test_every_source_says_what_it_is_used_for_and_what_its_terms_allow():
     names = [s.name for s in facts.SOURCES]
-    assert names == ["NYISO", "ERCOT", "SPP", "CAISO", "EIA", "Open-Meteo", "PJM", "MISO", "ISO-NE"]
+    assert names == ["NYISO", "ERCOT", "SPP", "CAISO", "EIA", "Open-Meteo", "Potomac Economics", "PJM", "MISO", "ISO-NE"]
     for s in facts.SOURCES:
         assert s.used_for and s.terms and s.link.startswith("https://"), s.name
         assert s.terms.endswith(".") and "\u2014" not in s.terms
@@ -52,7 +52,7 @@ def test_register_writes_the_counts_the_home_page_shows(tmp_path):
                    plan={"total": 27, "after": 14, "before": 13})
     assert res.text("build.rows") == "33,377,222" and res.text("build.rows_millions") == "33.4"
     assert res.text("build.tests") == "700" and res.text("build.raw_files") == "8,812"
-    assert res.value("build.sources") == len(facts.SOURCES) and res.value("build.sources_read") == 6
+    assert res.value("build.sources") == len(facts.SOURCES) and res.value("build.sources_read") == 7
     assert res.text("build.amendments") == "27" and res.text("build.amendments_after") == "14"
     assert res.value("build.numbers") == 1                # the study's numbers, not counting these
 
@@ -80,3 +80,15 @@ def test_tests_are_counted_when_the_projects_settings_make_pytest_quieter(tmp_pa
     (tmp_path / "test_two.py").write_text("def test_a():\n    pass\n\ndef test_b():\n    pass\n")
     (tmp_path / "test_one.py").write_text("def test_c():\n    pass\n")
     assert facts.count_tests(tmp_path) == 3
+
+
+def test_rows_of_the_line_files_are_counted_from_the_files_themselves(tmp_path):
+    import pandas as pd
+
+    from ppf import store
+    store.write_partition("nyiso", "lines", 2026, 1, pd.DataFrame({"a": range(5)}), tmp_path)
+    store.write_partition("nyiso", "rt5m", 2026, 1, pd.DataFrame({"a": range(99)}), tmp_path)        # already in the main manifest
+    store.write_partition("spp", "lines_hourly", 2026, 1, pd.DataFrame({"a": range(7)}), tmp_path)
+    (tmp_path / "spp" / "lines_hourly_day").mkdir(parents=True)
+    pd.DataFrame({"a": range(2)}).to_parquet(tmp_path / "spp" / "lines_hourly_day" / "20261227.parquet")
+    assert facts.causes_counts(tmp_path) == {"rows": 14, "partitions": 3, "datasets": 2}

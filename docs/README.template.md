@@ -283,6 +283,7 @@ python -m ppf all
 | `python -m ppf phase3` | The forecasting model, its scores, the paper trading test and every output, in order |
 | `python -m ppf phase4` | Build the live store, check it against the study's copy, run the daily job once and write every output, in order |
 | `python -m ppf phase5` | The four-market window, the exploratory model, their scores and every output, in order |
+| `python -m ppf phase6` | Why prices spiked: line costs, their fit, the biggest events, the monitors' reports and every output, in order |
 | `python -m ppf refresh` | What the scheduled job runs: the daily job, then RESULTS.md and the site |
 | `python -m ppf panel` | Build the New York analysis tables and the data quality log |
 | `python -m ppf nyiso` | Run the New York study and register its numbers |
@@ -296,6 +297,10 @@ python -m ppf all
 | `python -m ppf window` | Build the four-market table through the last complete month, rerun the comparison on it and register the numbers |
 | `python -m ppf fit` | Fit the models for the four-market window and the exploratory models |
 | `python -m ppf score` | Score every model in both windows and register the numbers |
+| `python -m ppf lines` | Download and parse line costs, outages, reserve prices, flows and operators' logs for New York and SPP |
+| `python -m ppf linefit` | Fit how each line's cost moves each location's price, day by day |
+| `python -m ppf explain` | Explain the biggest price events and compare them with the monitors' reports |
+| `python -m ppf causes` | Register the numbers on causes and write the words that go with them |
 | `python -m ppf livebuild` | Build the live store: the study's prices, then every day since from the operators' files, with forecasts |
 | `python -m ppf livecheck` | Compare the operators' files with the study's copy, replay the study's last forecasts through the daily code, and register the numbers |
 | `python -m ppf daily` | Fetch the newest days, store the day's forecast and compute the Yesterday page's numbers |

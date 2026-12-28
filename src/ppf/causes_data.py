@@ -74,6 +74,7 @@ def _parse_nyiso(job: tuple[str, int, int]) -> tuple[tuple[str, int, int], int]:
 
 STORE_NAME = {"lines": "lines", "line_outages": "line_outages", "events_log": "events_log", "messages": "messages",
               "reserve_prices": "reserve_prices", "flows": "flows", "prices": "rt5m_more"}
+STORED = {"nyiso": tuple(STORE_NAME.values()), "spp": ("lines_hourly", "lines_hourly_day")}      # what this module writes to the store
 
 
 def parse_nyiso(workers: int = 6, log=print) -> None:
