@@ -205,10 +205,20 @@ def together(panel: Panel, fitted: Fit, level: float = TOGETHER) -> list[np.ndar
     return [np.flatnonzero(group == g) for g in np.unique(group)]
 
 
+def draws(m: int, n: int = RESAMPLES, seed: int = SEED) -> np.ndarray:
+    """How often each of `m` days is picked when `m` days are drawn with replacement, `n` times."""
+    if not m:
+        return np.zeros((n, 0))
+    return np.random.default_rng(seed).multinomial(m, np.full(m, 1 / m), size=n).astype(float)
+
+
 def resampled(panel: Panel, fitted: Fit, zone: int, penalty: float, n: int = RESAMPLES, seed: int = SEED,
-              only: np.ndarray | None = None) -> np.ndarray:
-    """Weights at one location with the fit's days drawn again, whole, `n` times. Draws x constraints."""
+              only: np.ndarray | None = None, times: np.ndarray | None = None) -> np.ndarray:
+    """Weights at one location with the fit's days drawn again, whole, `n` times. Draws x constraints.
+    `times` gives the draws when several fits have to share them, one column for each of the fit's days."""
     k, m = len(fitted.cols), len(fitted.used)
+    times = draws(m, n, seed) if times is None else times
+    n = len(times)
     if not k:
         return np.zeros((n, 0))
     place = np.full(len(panel.names), -1)
@@ -220,8 +230,6 @@ def resampled(panel: Panel, fitted: Fit, zone: int, penalty: float, n: int = RES
         ok = at >= 0
         G[row][np.ix_(at[ok], at[ok])] = d.G[np.ix_(ok, ok)]
         C[row][at[ok]] = d.C[ok, zone]
-    rng = np.random.default_rng(seed)
-    times = rng.multinomial(m, np.full(m, 1 / m), size=n).astype(float)
     flat, ridge = G.reshape(m, k * k), penalty * np.eye(k)
     out = np.empty((n, k))
     for start in range(0, n, 100):

@@ -161,6 +161,17 @@ def test_lines_the_fit_cannot_tell_apart_are_one_entry():
     assert out["entries"][0]["dollars"] == pytest.approx(1800, rel=0.02)
 
 
+def test_the_range_of_a_long_event_is_as_wide_as_its_days_together():
+    """Neighboring days are fit on nearly the same window, so their errors move together. Drawing each
+    day's resamples on its own would let them cancel and make the range too narrow."""
+    f, _, _ = fits(noise=40.0)
+    whole = lambda d: pd.date_range(d, periods=24, freq="h", tz="America/New_York").tz_convert("UTC")
+    first, second = whole("2022-06-08"), whole("2022-06-09")
+    width = lambda h: (lambda e: e["high"] - e["low"])(next(
+        e for e in causes.explain_lines(f, "LONGIL", h, 0.0, resamples=400)["entries"] if e["lines"] == ["CABLE | 1"]))
+    assert width(first.append(second)) > 0.9 * (width(first) + width(second))
+
+
 def test_leaning_on_nearby_days_is_said_when_only_the_stricter_fit_fails():
     good = {"passes": True, "top": {"lines": ["CABLE | 1"]}}
     assert causes.verdict(good, {"passes": False, "top": None}) == "leans on nearby days"

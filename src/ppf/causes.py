@@ -200,6 +200,11 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
     tz = markets.MARKETS[fits.market].tz
     wanted = pd.DatetimeIndex(hours)
     local = wanted.tz_convert(tz).tz_localize(None).normalize()
+    # Neighboring days are fit on nearly the same window, so an event's days share one set of draws.
+    # A calendar day drawn twice counts twice in every window that holds it.
+    windows = {day: weights.days_used(panel, day, kind) for day in local.unique()}
+    pool = sorted(set().union(*windows.values()))
+    drawn, column = weights.draws(len(pool), resamples), {i: n for n, i in enumerate(pool)}
     dollars: dict[int, float] = {}
     draws: dict[int, np.ndarray] = {}
     rare: dict[int, float] = {}
@@ -219,14 +224,15 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
             continue
         n_paired += int(inside.sum())
         paired += float(d.Y[inside, z].sum())
-        fitted = weights.fit(panel, weights.days_used(panel, day, kind), fits.penalty)
+        fitted = weights.fit(panel, windows[day], fits.penalty)
         cost = d.X[inside].sum(axis=0)              # a line's dollars are its weight times its summed cost
         known = fitted.knows(d)
         w = fitted.on(d)[:, z]
         predicted += float(cost @ w)
         active = np.abs(d.X[inside]).sum(axis=0) > 0
         at = np.searchsorted(fitted.cols, d.cols[known & active])
-        sample = weights.resampled(panel, fitted, z, fits.penalty, n=resamples, only=at) if len(at) else np.zeros((resamples, 0))
+        sample = (weights.resampled(panel, fitted, z, fits.penalty, only=at, times=drawn[:, [column[i] for i in windows[day]]])
+                  if len(at) else np.zeros((resamples, 0)))
         for j, col in enumerate(d.cols[known & active]):
             k = np.flatnonzero(d.cols == col)[0]
             dollars[col] = dollars.get(col, 0.0) + float(cost[k] * w[k])
