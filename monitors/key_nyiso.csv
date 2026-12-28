@@ -1,0 +1,38 @@
+entry,first_day,last_day,zones,effect,run,reasons,kind,at_limit,out,pages,use
+nyiso-20210526-J,2021-05-26,2021-05-26,J,reserves,rt,local_shortage;thunderstorm_alert,local,,,NY-2021-annual p299,scored
+nyiso-20210811-K,2021-08-11,2021-08-13,K,reserves,rt,line_outages;local_shortage;high_demand,both,,Y49;Y50,NY-2021-Q3 p11;NY-2021-annual p32,scored
+nyiso-20210825-K,2021-08-25,2021-08-27,K,reserves;energy,rt,line_outages;local_shortage;high_demand;operator_action,both,,Y49;Y50,NY-2021-Q3 p11;NY-2021-annual p139,scored
+nyiso-20210825-all,2021-08-25,2021-08-25,A;B;C;D;E;F;G;H;I;J;K,reserves,rt,reserves_short;high_demand,market-wide,,,NY-2021-Q3 p17;NY-2021-annual p307,scored
+nyiso-20220719-F,2022-07-19,2022-07-20,F,energy,rt,operator_action;line_outages,both,,Greenbush station,NY-2022-annual p331,scored
+nyiso-20220808-J,2022-08-08,2022-08-08,J,reserves,rt,local_shortage,local,,,NY-2022-annual p324,scored
+nyiso-20220808-all,2022-08-08,2022-08-08,A;B;C;D;E;F;G;H;I;J;K,reserves,rt,reserves_short;high_demand,market-wide,,,NY-2022-Q3 p15;NY-2022-annual p332,scored
+nyiso-20221223-all,2022-12-23,2022-12-24,A;B;C;D;E;F;G;H;I;J;K,energy;reserves,rt,reserves_short;demand_over_forecast;plant_outages;fuel_cost;low_imports;operator_action,market-wide,,,NY-2022-annual p40,scored
+nyiso-20230705-J,2023-07-05,2023-07-07,J,congestion,unstated,high_demand;line_limits,both,,,NY-2023-Q3 p11,scored
+nyiso-20230726-J,2023-07-26,2023-07-29,J,congestion,unstated,high_demand;line_limits,both,,,NY-2023-Q3 p11,scored
+nyiso-20230905-J,2023-09-05,2023-09-07,J,reserves;congestion,rt,local_shortage;high_demand;line_limits,both,,,NY-2023-annual p308;NY-2023-Q3 p11,scored
+nyiso-20230905-all,2023-09-05,2023-09-07,A;B;C;D;E;F;G;H;I;J;K,reserves,rt,reserves_short;high_demand,market-wide,,,NY-2023-Q3 p16;NY-2023-annual p321,scored
+nyiso-20240618-J,2024-06-18,2024-06-21,J,congestion,da,high_demand;line_limits,both,,,NY-2024-Q2 p9,day-ahead only
+nyiso-20240618-all,2024-06-18,2024-06-18,A;B;C;D;E;F;G;H;I;J;K,reserves,rt,reserves_short;high_demand,market-wide,,,NY-2024-Q2 p70,scored
+nyiso-20240708-K,2024-07-08,2024-07-10,K,congestion,da,high_demand;line_limits,both,Elwood and Brentwood 69 kV,,NY-2024-Q3 p10,day-ahead only
+nyiso-20240710-J,2024-07-10,2024-07-10,J,reserves,rt,local_shortage,local,,,NY-2024-annual p300,scored
+nyiso-20240710-all,2024-07-10,2024-07-10,A;B;C;D;E;F;G;H;I;J;K,reserves,rt,reserves_short;high_demand;plant_outages,market-wide,Gordon Rd.-Rotterdam 230kv,,NY-2024-Q3 p63,scored
+nyiso-20240715-FGHIJK,2024-07-15,2024-07-18,F;G;H;I;J;K,congestion,da,high_demand;line_limits,both,Central to East;Capital to Hudson Valley,,NY-2024-Q3 p61,day-ahead only
+nyiso-20240715-K,2024-07-15,2024-07-17,K,congestion,da,high_demand;line_limits,both,Elwood and Brentwood 69 kV,,NY-2024-Q3 p10,day-ahead only
+nyiso-20240715-all,2024-07-15,2024-07-16,A;B;C;D;E;F;G;H;I;J;K,reserves;energy,rt,reserves_short;high_demand;plant_outages;operator_action,market-wide,,,NY-2024-Q3 p19;NY-2024-annual p151,scored
+nyiso-20240801-K,2024-08-01,2024-08-02,K,congestion,da,high_demand;line_limits,both,Elwood and Brentwood 69 kV,,NY-2024-Q3 p10,day-ahead only
+nyiso-20240801-all,2024-08-01,2024-08-01,A;B;C;D;E;F;G;H;I;J;K,reserves;energy,rt,reserves_short;high_demand;operator_action,market-wide,,,NY-2024-Q3 p19;NY-2024-annual p151,scored
+nyiso-20250121-all,2025-01-21,2025-01-21,A;B;C;D;E;F;G;H;I;J;K,energy;reserves,rt,reserves_short;operator_action,market-wide,,,NY-2025-annual p389,scored
+nyiso-20250623-all,2025-06-23,2025-06-25,A;B;C;D;E;F;G;H;I;J;K,energy;reserves;congestion,both,reserves_short;high_demand;plant_outages;fuel_cost;low_imports;local_shortage;operator_action,both,,,NY-2025-Q2 p11;NY-2025-annual p154,worked example
+nyiso-20250701-HIJK,2025-07-01,2025-07-01,H;I;J;K,congestion,rt,thunderstorm_alert;line_limits;line_outages,local,Lovett-Buchanan 345 kV,Y87,NY-2025-annual p109,scored
+nyiso-20250715-J,2025-07-15,2025-07-15,J,reserves,rt,local_shortage,local,,,NY-2025-annual p326,scored
+nyiso-20250725-HIJK,2025-07-25,2025-07-25,H;I;J;K,congestion,rt,thunderstorm_alert;line_limits,local,Lovett-Buchanan 345 kV,,NY-2025-annual p109,scored
+nyiso-20250725-JK,2025-07-25,2025-07-25,J;K,energy,rt,operator_action,market-wide,,,NY-2025-annual p389,scored
+nyiso-20250728-all,2025-07-28,2025-07-30,A;B;C;D;E;F;G;H;I;J;K,energy;reserves,rt,reserves_short;high_demand;operator_action,market-wide,,,NY-2025-annual p389;NY-2025-Q3 p124,scored
+nyiso-20250730-HIJK,2025-07-30,2025-07-30,H;I;J;K,congestion,rt,thunderstorm_alert;line_limits,local,Lovett-Buchanan 345 kV,,NY-2025-annual p109,scored
+nyiso-20260701-GHIJK,2026-07-01,2026-07-04,G;H;I;J;K,congestion,both,high_demand;line_limits;line_outages;thunderstorm_alert,both,Chestror-Shoemaker 138 kV;Capital to Hudson Valley,,NY-2026-Q3 p9,scored
+nyiso-20260701-K,2026-07-01,2026-07-04,K,congestion,da,high_demand;line_limits,both,Northport;Elwood;Pilgrim,,NY-2026-Q3 p10,day-ahead only
+nyiso-20260701-all,2026-07-01,2026-07-04,A;B;C;D;E;F;G;H;I;J;K,congestion,da,high_demand;line_limits,both,,,NY-2026-Q3 p9,day-ahead only
+nyiso-20260714-GHIJK,2026-07-14,2026-07-15,G;H;I;J;K,congestion,both,high_demand;line_limits;line_outages;thunderstorm_alert,both,Chestror-Shoemaker 138 kV;Capital to Hudson Valley,,NY-2026-Q3 p9,scored
+nyiso-20260714-K,2026-07-14,2026-07-15,K,congestion,da,high_demand;line_limits,both,Northport;Elwood;Pilgrim,,NY-2026-Q3 p10,day-ahead only
+nyiso-20260714-all,2026-07-14,2026-07-15,A;B;C;D;E;F;G;H;I;J;K,congestion,da,high_demand;line_limits,both,,,NY-2026-Q3 p9,day-ahead only
+nyiso-20260806-all,2026-08-06,2026-08-07,A;B;C;D;E;F;G;H;I;J;K,congestion,da,high_demand;line_limits,both,,,NY-2026-Q3 p9,day-ahead only

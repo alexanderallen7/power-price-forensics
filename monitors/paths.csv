@@ -1,0 +1,19 @@
+market,path,line,basis
+nyiso,Gordon Rd.-Rotterdam 230kv,GORDONRD 230 ROTTRDAM 230 1,same line
+nyiso,Lovett-Buchanan 345 kV,BUCHAN_S 345 LOVETT 345 1,same line
+nyiso,Chestror-Shoemaker 138 kV,CHESTROR 138 SHOEMAKR 138 1,same line
+nyiso,Capital to Hudson Valley,CHESTROR 138 SHOEMAKR 138 1,NY-2026-Q3 page 9
+nyiso,Capital to Hudson Valley,LEEDS 345 N.SCTLND 345 1,NY-2025-Q2 page 109
+nyiso,Capital to Hudson Valley,PLSNTVLY 345 LEEDS 345 1,NY-2025-Q2 page 109
+nyiso,Capital to Hudson Valley,CRICKVLY 345 PLSNTVLY 345 1,NY-2022-Q3 page 9
+nyiso,Capital to Hudson Valley,CRICKVLY 345 PLSNTVLY 345 2,NY-2022-Q3 page 9
+nyiso,Capital to Hudson Valley,PLSNTVLY 345 ATHENS 345 1,NY-2022-Q3 page 63
+nyiso,Capital to Hudson Valley,ATHENS 345 LEEDS 345 1,on the Leeds to Pleasant Valley route
+nyiso,Capital to Hudson Valley,VNWAGNER 345 LEEDS 345 1,on the Leeds to Pleasant Valley route
+nyiso,Capital to Hudson Valley,PLSNTVLY 345 VNWAGNER 345 1,on the Leeds to Pleasant Valley route
+nyiso,Capital to Hudson Valley,PLSNTVLY 345 VNWAGNER 345 2,on the Leeds to Pleasant Valley route
+nyiso,Capital to Hudson Valley,KNICRBKR 345 N.SCTLND 345 1,on the New Scotland to Pleasant Valley route
+nyiso,Capital to Hudson Valley,LEEDS 345 HURLYAVE 345 1,leads from Leeds into the Hudson Valley
+spp,RUSERUANOFTS,RUSERUANOFTS,same constraint name
+spp,TEMP92_25953,TEMP92_25953,same constraint name
+spp,TMP307_26438,TMP307_26438,same constraint name

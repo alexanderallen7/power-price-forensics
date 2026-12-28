@@ -1,0 +1,8 @@
+entry,first_day,last_day,zones,effect,run,reasons,kind,at_limit,out,pages,use
+spp-20210211-all,2021-02-11,2021-02-20,north;south,energy;reserves;congestion,both,reserves_short;high_demand;plant_outages;fuel_cost;low_imports;low_wind;line_limits;line_outages;ramp_short,both,RUSERUANOFTS;TEMP92_25953;TMP307_26438,,SPP-2021-Winter p78;SPP-event-2021-winter p51;SPP-2021-annual p121;SPP-2021-annual p15,scored
+spp-20221221-all,2022-12-21,2022-12-26,north;south,energy;reserves,both,reserves_short;ramp_short;plant_outages;fuel_cost,market-wide,,,SPP-2023-Winter p73,scored
+spp-20240113-all,2024-01-13,2024-01-22,north;south,energy;reserves;congestion,both,reserves_short;ramp_short;high_demand;plant_outages;low_wind;fuel_cost,market-wide,,,SPP-2024-Winter p62;SPP-2024-annual p128,scored
+spp-20240826-all,2024-08-26,2024-08-27,north;south,energy,both,high_demand;plant_outages;low_wind;reserves_short,market-wide,,,SPP-2024-Summer p62;SPP-2024-annual p87,scored
+spp-20250218-all,2025-02-18,2025-02-21,north;south,energy;reserves,both,plant_outages;low_wind;reserves_short;ramp_short;high_demand,market-wide,,,SPP-2025-Winter p34;SPP-event-2025-February p2,scored
+spp-20260123-all,2026-01-23,2026-01-28,north;south,energy;reserves,both,reserves_short;ramp_short;high_demand;fuel_cost;low_wind,market-wide,,,SPP-event-2026-winter p10,scored
+spp-20260127-north,2026-01-27,2026-01-29,north,energy,both,low_wind;ramp_short,market-wide,,,SPP-event-2026-winter p10,scored

@@ -88,6 +88,41 @@ one area, and `both` when there is at least one of each.
 
 ## Two codings
 
-Each market's reports were coded twice, by two passes that saw neither each other's answers nor any
-result of this study. `coding_1` and `coding_2` hold them as they were made. Differences were settled
-from the report's page, and the settled key is `key_nyiso.csv` and `key_spp.csv`.
+Each market's reports were coded twice, by two passes that did not see each other's answers. Both knew
+this project's published numbers on how often prices spike. Neither had seen anything from it on why a
+price spiked, because none of that had been worked out. `coding_1.csv` and `coding_2.csv` hold them as
+they were made.
+
+Two mentions count as the same one when they come from the same report and share a day, a location and
+something said to be high or short. Each is used once, starting with the pairs that overlap most.
+
+| Market | First pass | Second pass | Found by both | Same kind |
+|---|---|---|---|---|
+| New York | 42 | 45 | 39 | 34 |
+| SPP | 12 | 13 | 11 | 10 |
+
+## How differences were settled
+
+Every difference was settled from the report's page. `settled_nyiso.csv` and `settled_spp.csv` list each
+mention with the decision and the reason for it, including the four that were dropped. The rules above
+left some cases open, and these were added while settling. No event had been run through the method.
+
+- **Charts.** A chart of a named day counts as the report saying so when it shows a statewide reserve
+  price of $300 or more, or a cost of $1,000 or more for a named line. Only the days that pass are kept.
+- **Congestion.** When congestion is the only thing a report says was high, lines at their limits are
+  part of the reason, so `line_limits` is always coded.
+- **Paths.** A path covers the zones it leads into. The reports define `Capital to Hudson Valley` as
+  lines leading into Southeast New York, and `Central to East` as lines into eastern New York.
+- **Lines at their limit and lines that were out** are kept apart, as `at_limit` and `out`. Only the first
+  can be compared with the lines this study names. `paths.csv` says which of the operator's lines sit on
+  each path or line a monitor names.
+
+## The key
+
+`key_nyiso.csv` and `key_spp.csv` are made from the settled mentions. Mentions of the same locations
+whose dates overlap are one event, with the dates, reasons and lines of all of them. The `use` column says
+what happens to it:
+
+- `scored`: compared with this study's answer, if a price spiked there under the study's rule.
+- `day-ahead only`: listed and not scored. The spikes in this study are in real-time prices.
+- `worked example`: June 23 to 25, 2025, which was looked at before the rules were written.
