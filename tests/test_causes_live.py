@@ -271,10 +271,16 @@ LOCAL = {"kind": "local", "shared_above": -4.2, "congestion_above": 508.4, "cong
 
 def test_the_plain_name_and_the_operators_go_with_the_dollars(tmp_path):
     words, texts = told(tmp_path, LOCAL, "nyiso")
-    assert words["lines"][0] == {"id": "l1", "plain": "the cable from Westchester to Long Island", "label": "Dunwoodie to Shore Road, 345 kV"}
+    assert words["lines"][0] == {"id": "l1", "plain": "one of the two cables from Westchester to Long Island", "label": "Dunwoodie to Shore Road, 345 kV"}
+    assert words["lines"][1]["plain"] == "a line inland from where the Dunwoodie cable lands"       # the sentence before said which cable
     assert len(words["lines"]) == 2                             # one line per market, so two at most
     assert texts["l1.dollars"] == "$389" and texts["l1.range"] == "$342 to $431" and texts["charge"] == "$509"
     assert words["where"] == "on Long Island"
+
+
+def test_a_line_at_the_cables_landing_says_which_cable_when_no_sentence_has(tmp_path):
+    words, _ = told(tmp_path, {**LOCAL, "lines": LOCAL["lines"][1:]}, "nyiso")
+    assert words["lines"][0]["plain"] == "a line inland from where one of the two cables from Westchester lands"
 
 
 def test_a_part_below_its_usual_level_is_said_in_words_and_not_with_a_minus_sign(tmp_path):

@@ -13,7 +13,7 @@ import pandas as pd
 
 from . import (cases, causes, causes_data, causes_report, causes_study, checks, clean, config, line_names, markets, spikes, store,
                weights)
-from .ingest import spp_causes
+from .ingest import nyiso_causes, spp_causes
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_usd
 
 SRC = "ppf.causes_cases.run"
@@ -22,6 +22,7 @@ HOUR = pd.Timedelta(hours=1)
 NY_DAY, NY_ZONE = pd.Timestamp("2025-06-24"), "LONGIL"
 NY_FROM = 12                        # the page's charts start at this hour and run to midnight
 NY_LINES = 3                        # lines drawn on their own in the chart of the evening
+OTHER_CABLE = r"SPRNBRK.*(?:EGRDNCTR|UNIONHBS)"       # Sprain Brook to East Garden City, under both names of its far end
 SPP_DAY = pd.Timestamp("2026-12-13")
 SPP_HOURS = (17, 22)                # the evening its page covers
 COSTLY = 1000.0                     # a line this costly is counted on SPP's page
@@ -99,6 +100,17 @@ def ny_timeline(day: pd.Timestamp, record: pd.Timestamp) -> dict[str, pd.Timesta
             "normal": first("now operating in normal state")}
 
 
+def other_cable(day: pd.Timestamp) -> dict[str, int]:
+    """Rows of NYISO's files for one day that have the second cable from Westchester at its limit, and that list it
+    as out of service. Read from the files as they came, because the store keeps only when each outage began."""
+    found = {}
+    for name, dataset, column in (("full", "lines", "Limiting Facility"), ("out", "line_outages", "Equipment Name")):
+        month = (config.RAW / nyiso_causes.raw_path(dataset, day.year, day.month)).read_bytes()
+        text = dict(nyiso_causes.days_in_zip(month))[day.date()]
+        found[name] = int(nyiso_causes.frame(text)[column].astype(str).str.contains(OTHER_CABLE, regex=True).sum())
+    return found
+
+
 def long_island(res: Results, resamples: int = weights.RESAMPLES) -> dict:
     """The highest 5-minute price in New York's data, and the ten hours around it."""
     tz, prefix = config.NYISO_TZ, "causes.nyiso.case."
@@ -155,10 +167,13 @@ def long_island(res: Results, resamples: int = weights.RESAMPLES) -> dict:
         add(f"record.line.{key}.cost", r.cost, fmt_usd(abs(r.cost), 0), f"{words}: what its limit cost in that interval, without the sign")
         add(f"record.line.{key}.dollars", r.dollars, fmt_usd(r.dollars, 0), f"{words}: dollars of Long Island's price")
         add(f"record.line.{key}.range", [r.low, r.high], f"{fmt_usd(r.low, 0)} to {fmt_usd(r.high, 0)}", "middle 95% over resampled days")
-        rows.append({"key": key, "label": words, "plain": line_names.plain("nyiso", name), "cost": abs(round(r.cost, 2)),
+        rows.append({"key": key, "label": words, "plain": line_names.plain("nyiso", name, after=True), "cost": abs(round(r.cost, 2)),
                      "dollars": round(r.dollars, 2), "low": round(r.low, 2), "high": round(r.high, 2)})
     cable = lines.iloc[0]
-    add("record.cable_share", cable["dollars"] / total["actual"], fmt_pct(cable["dollars"] / total["actual"], 0), "the cable's dollars over the congestion part")
+    add("record.cable_share", cable["dollars"] / total["actual"], fmt_pct(cable["dollars"] / total["actual"], 0), "the Dunwoodie cable's dollars over the congestion part")
+    other = other_cable(NY_DAY)
+    add("other_cable.full", other["full"], fmt_int(other["full"]), "rows of that day's line cost file with the other cable from Westchester, Sprain Brook to East Garden City, at its limit")
+    add("other_cable.out", other["out"], fmt_int(other["out"]), "rows of that day's outage file that list it as out of service")
 
     # the hour's day-ahead price, and the reserve price before and in the record interval
     hourly = causes_study.hourly("nyiso")
@@ -196,7 +211,7 @@ def long_island(res: Results, resamples: int = weights.RESAMPLES) -> dict:
         "peak": int((record - start) / FIVE), "threshold": float(spikes.threshold(np.array([hourly.loc[hour, "baseline"]]))[0]),
         "zones": [{"id": config.zone_letter(z), "label": label[z], "price": on_grid(wide["lbmp"][z], grid)} for z in config.NYISO_ZONE_ORDER],
         "at": config.zone_letter(NY_ZONE), "shared": on_grid(energy + mine["losses"], grid), "congestion": on_grid(mine["congestion"], grid),
-        "lines": [{"label": line_names.plain("nyiso", n), "name": line_names.label("nyiso", n), "values": on_grid(by_line[n], grid)} for n in named]
+        "lines": [{"label": line_names.plain("nyiso", n, after=True), "name": line_names.label("nyiso", n), "values": on_grid(by_line[n], grid)} for n in named]
                  + [{"label": "all other lines", "name": "", "values": on_grid(by_line.drop(columns=named).sum(axis=1), grid)}],
         "reserve": [None if pd.isna(v) else round(float(v), 2) for v in (reserve.asof(t) for t in grid)],
         "dayahead": [round(float(hourly["da"].get(t.floor("h"))), 2) for t in grid],

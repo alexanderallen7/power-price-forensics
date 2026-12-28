@@ -12,7 +12,7 @@
   <h1>Long Island's power hit {{ r(c ~ "record.price") }} on <span class="nowrap">June 24, 2025,</span> and one full cable added {{ r(cable ~ "dollars") }} of it</h1>
   {% call in_short() %}
   <p>At {{ r(c ~ "record.at") }} the whole state was short of reserves, and every zone was paying for it. That shared part of Long Island's price was {{ r(c ~ "record.shared") }}.</p>
-  <p>The other {{ r(c ~ "record.congestion") }} was congestion, the charge for getting power to Long Island past full lines. The cable from Westchester was {{ r(c ~ "record.cable_share") }} of that.</p>
+  <p>The other {{ r(c ~ "record.congestion") }} was congestion, the charge for getting power to Long Island past full lines. One of the two cables from Westchester to Long Island (Dunwoodie to Shore Road) was {{ r(c ~ "record.cable_share") }} of that.</p>
   <p>The day before, the day-ahead market had priced that hour at {{ r(c ~ "dayahead") }}. It averaged {{ r(c ~ "realtime") }}.</p>
   {% endcall %}
   <p class="window">From New York's own price, line and log files. Times are Eastern. The dollars by line are this study's estimate, made with June 24 hidden from the fit.</p>
@@ -50,7 +50,7 @@
           <tr><td>The part every zone pays</td><td class="num" data-now="shared">{{ r(c ~ "record.shared") }}</td></tr>
           <tr><td>Congestion</td><td class="num" data-now="congestion">{{ r(c ~ "record.congestion") }}</td></tr>
           <tr class="total"><td>Price</td><td class="num" data-now="price">{{ r(c ~ "record.price") }}</td></tr>
-          <tr><td>The cable from Westchester's part of the congestion</td><td class="num" data-now="cable">{{ r(cable ~ "dollars") }}</td></tr>
+          <tr><td>The Dunwoodie cable's part of the congestion</td><td class="num" data-now="cable">{{ r(cable ~ "dollars") }}</td></tr>
           <tr><td>Day-ahead price for the hour</td><td class="num" data-now="dayahead">{{ r(c ~ "dayahead") }}</td></tr>
           <tr><td>Highest reserve price in the state</td><td class="num" data-now="reserve">{{ r(c ~ "reserve.during") }}</td></tr>
         </tbody>
@@ -70,7 +70,7 @@
   <p class="source">Sources: NYISO 5-minute prices, line costs, reserve prices and day-ahead prices. A gap in the second chart is a time whose line costs couldn't be matched to a price. State outlines: U.S. Census Bureau, via us-atlas.</p>
   <div class="prose">
     <p>Prices were high everywhere. As the record began, the next highest zone was {{ r(c ~ "record.next_zone") }} at {{ r(c ~ "record.next") }}, and the lowest was {{ r(c ~ "record.lowest_zone") }} at {{ r(c ~ "record.lowest") }}. Reserves are plants paid to stand by. The highest reserve price in the state went from {{ r(c ~ "reserve.before") }} to {{ r(c ~ "reserve.during") }} in the same five minutes.</p>
-    <p>Long Island paid far more than its neighbors because the lines into it were full. The second chart shows the cable from Westchester carrying most of that, and it was already near the top before the record.</p>
+    <p>Long Island paid far more than its neighbors mostly because the Dunwoodie cable was full. The second chart shows it carrying most of the congestion, and it was already near the top before the record. New York's files for that day don't list the other cable, Sprain Brook to East Garden City, at its limit or out of service.</p>
   </div>
 </section>
 
@@ -96,7 +96,7 @@
 <section class="shell" id="record">
   <h2>The highest price, line by line</h2>
   <div class="prose">
-    <p>As the record began, {{ r(c ~ "record.lines") }} lines were at their limit. Of those, {{ r(c ~ "record.tied") }} cost {{ r(c ~ "ceiling") }}, the highest cost any line in New York has reached since 2021. A line's cost doesn't tell you what it did to Long Island. The cable added {{ r(cable ~ "dollars") }} and a line in the western Adirondacks at the same cost added {{ r(c ~ "record.line.ADIRNDCK_230_PORTER_230_1.dollars") }}.</p>
+    <p>As the record began, {{ r(c ~ "record.lines") }} lines were at their limit. Of those, {{ r(c ~ "record.tied") }} cost {{ r(c ~ "ceiling") }}, the highest cost any line in New York has reached since 2021. A line's cost doesn't tell you what it did to Long Island. The Dunwoodie cable added {{ r(cable ~ "dollars") }} and a line in the western Adirondacks at the same cost added {{ r(c ~ "record.line.ADIRNDCK_230_PORTER_230_1.dollars") }}.</p>
     <p>With June 24 hidden from the fit, the lines add up to {{ r(c ~ "record.predicted") }}. That leaves {{ r(c ~ "record.unexplained") }} of the {{ r(c ~ "record.congestion") }} not accounted for. The <a href="causes.html#method">main page</a> has this as a chart.</p>
   </div>
   <div class="table-wrap"><table class="stack">

@@ -27,6 +27,31 @@ def test_a_chart_step_without_a_value_is_empty_and_not_zero():
     assert cc.on_grid(pd.Series([1.234, 5.0], index=[grid[0], grid[2]]), grid) == [1.23, None, 5.0]
 
 
+def test_the_other_cable_is_looked_for_in_the_operators_own_files(tmp_path, monkeypatch):
+    """Both files are read as they came: the store keeps the start of an outage and never its end."""
+    import zipfile
+    limits = ("Time Stamp,Time Zone,Limiting Facility,Facility PTID,Contingency,Constraint Cost($)\n"
+              '"06/24/2025 17:45:00","EDT","{a}",25091,"BASE CASE","-4000.00"\n'
+              '"06/24/2025 17:45:00","EDT","DUNWODIE 345 SPRNBRK 345 1",25000,"TWR: UNIONHBS & Y49","-10.00"\n'
+              '"06/24/2025 17:50:00","EDT","{b}",25105,"BASE CASE","-5.00"\n')
+    outages = 'Timestamp,PTID,Equipment Name,Outage Date/Time\n"06/24/2025 00:05:00",1,"{c}","06/01/2025 08:00:00"\n'
+    first, second = "DUNWODIE 345 SHORE_RD 345 1", "SPRNBRK 345 UNIONHBS 345 1"
+
+    def files(a, b, c):
+        for folder, text in (("constraints", limits.format(a=a, b=b)), ("line_outages", outages.format(c=c))):
+            path = tmp_path / "nyiso" / folder / "202506.zip"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(path, "w") as z:
+                z.writestr(f"20250624{folder}.csv", text)
+                z.writestr(f"20250625{folder}.csv", text.replace(first, second))       # another day never counts
+
+    monkeypatch.setattr(config, "RAW", tmp_path)
+    files(first, first, "DUNWODIE-SHORE_RD_345_Y50")
+    assert cc.other_cable(cc.NY_DAY) == {"full": 0, "out": 0}
+    files(first, second, "SPRNBRK_-EGRDNCTR_345_Y49")           # its old name in one file and its new one in the other
+    assert cc.other_cable(cc.NY_DAY) == {"full": 1, "out": 1}
+
+
 # --- what is committed ----------------------------------------------------------------------
 
 @pytest.fixture(scope="module")
@@ -45,6 +70,11 @@ def test_the_record_price_splits_the_way_the_operator_published_it(text):
     assert (at("at"), at("until")) == ("5:45 p.m.", "5:55 p.m.")
     assert text("nyiso.case.reserve.before") == "$1,434.53" and text("nyiso.case.reserve.during") == "$2,865.00"
     assert text("nyiso.case.dayahead") == "$370.00"
+
+
+def test_new_yorks_files_have_nothing_on_the_other_cable_that_day(text):
+    """The Long Island page says so in words."""
+    assert text("nyiso.case.other_cable.full") == text("nyiso.case.other_cable.out") == "0"
 
 
 def test_the_same_cost_moved_the_price_by_very_different_amounts(text):

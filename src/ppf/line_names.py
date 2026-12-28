@@ -5,6 +5,9 @@ Road, 345 kV". `plain` says what the line is or where it runs for a reader who d
 names, for the lines that carried a real share of one of the biggest events. An abbreviation that is not
 in the tables below is printed as the operator writes it.
 
+Two 345 kV cables run from Westchester to Long Island: Dunwoodie to Shore Road, which NYISO's files also
+call Y50, and Sprain Brook to East Garden City, called Y49. No name here may read as if there were one.
+
 The places come from the monitors' reports where they name the line, from the owner and voltage in SPP's
 own files, and from the towns the stations are named for.
 """
@@ -20,7 +23,7 @@ STATIONS = {
         "CHESTROR": "Chester", "CLRKSCRN": "Clarks Corners", "CODINGTN": "Coddington", "COLTON": "Colton", "COOPERS": "Coopers Corners",
         "CORONA": "Corona", "CRICKVLY": "Cricket Valley", "DOLSONAV": "Dolson Avenue", "DUNWODIE": "Dunwoodie",
         "E13THSTA": "East 13th Street", "E179THST": "East 179th Street", "EFISHKIL": "East Fishkill",
-        "EGRDNCTY": "East Garden City", "ELWOOD": "Elwood", "FARMGTN": "Farmington", "FARRAGUT": "Farragut", "FLATROCK": "Flat Rock",
+        "EGRDNCTR": "East Garden City", "EGRDNCTY": "East Garden City", "ELWOOD": "Elwood", "FARMGTN": "Farmington", "FARRAGUT": "Farragut", "FLATROCK": "Flat Rock",
         "FOXHILLS": "Fox Hills", "FREEPORT": "Freeport", "FRESHKLS": "Fresh Kills", "GARDNVLB": "Gardenville",
         "GLENWDGT": "Glenwood gas turbines", "GLENWOOD": "Glenwood", "GOETHALS": "Goethals", "GORDONRD": "Gordon Road",
         "GOWANUS": "Gowanus", "GRASRIVR": "Grass River", "GREENBSH": "Greenbush", "GREENLWN": "Greenlawn", "GREENWD": "Greenwood",
@@ -34,7 +37,9 @@ STATIONS = {
         "PULASKLI": "Pulaski", "RAINEY": "Rainey", "RAMAPO": "Ramapo", "REGENRON": "Regeneron", "ROCKTVRN": "Rock Tavern",
         "ROSETON": "Roseton", "ROSLYN": "Roslyn", "ROTTRDAM": "Rotterdam", "S.PERRY": "South Perry", "SHOEMAKR": "Shoemaker",
         "SHORE_RD": "Shore Road", "SPRNBRK": "Sprain Brook", "STEWRTAV": "Stewart Avenue", "STONCREK": "Stony Creek",
-        "SYOSSET": "Syosset", "TAYLORVL": "Taylorville", "VALLYSTR": "Valley Stream",
+        "SYOSSET": "Syosset", "TAYLORVL": "Taylorville",
+        "UNIONDHB": "Uniondale Hub", "UNIONHBS": "Uniondale Hub",       # East Garden City's name since 2025
+        "VALLYSTR": "Valley Stream",
         "VERNON": "Vernon", "VNWAGNER": "Van Wagner", "W49TH_ST": "West 49th Street", "WATERSRD": "Waters Road",
         "WETHSRFD": "Wethersfield", "WHEMPSTD": "West Hempstead", "WILLWBRK": "Willowbrook", "WOOD_ST": "Wood Street",
     },
@@ -74,9 +79,11 @@ INTERFACES = {"CENTRAL EAST - VC": "Central East interface", "CONED - LIPA": "Co
 
 PLAIN = {
     "nyiso": {
-        "DUNWODIE 345 SHORE_RD 345 1": "the cable from Westchester to Long Island",
+        "DUNWODIE 345 SHORE_RD 345 1": "one of the two cables from Westchester to Long Island",
+        "SPRNBRK 345 EGRDNCTR 345 1": "one of the two cables from Westchester to Long Island",
+        "SPRNBRK 345 UNIONHBS 345 1": "one of the two cables from Westchester to Long Island",
         "CENTRAL EAST - VC": "the main path from central New York to the Albany area",
-        "CONED - LIPA": "the total flow allowed from the city's system to Long Island",
+        "CONED - LIPA": "the total flow allowed from Con Edison's system to Long Island",
         "PORTER 230 ROTTRDAM 230 1": "a line from the Utica area to Schenectady",
         "GORDONRD 230 ROTTRDAM 230 1": "a line just outside Schenectady",
         "CHESTROR 138 SHOEMAKR 138 1": "a line in Orange County, west of the Hudson",
@@ -87,8 +94,8 @@ PLAIN = {
         "GRASRIVR 115 MOSES 115 1": "a line near Massena, on the St. Lawrence",
         "ALCOA_PA 115 GRASRIVR 115 1": "a line near Massena, on the St. Lawrence",
         "MOTTHAVN 345 DUNWODIE 345 1": "a cable from Westchester into the Bronx",
-        "SHORE_RD 345 SHORE_RD 138 1": "a transformer where the cable from Westchester lands",
-        "LAKSUCSS 138 SHORE_RD 138 1": "a line inland from where the Westchester cable lands",
+        "SHORE_RD 345 SHORE_RD 138 1": "a transformer where one of the two cables from Westchester lands",
+        "LAKSUCSS 138 SHORE_RD 138 1": "a line inland from where one of the two cables from Westchester lands",
         "STEWRTAV 138 VALLYSTR 138 2": "a line in southern Nassau County",
         "BARRETT 138 VALLYSTR 138 1": "a line in southwestern Nassau County",
         "BARRETT 138 VALLYSTR 138 2": "a parallel line in southwestern Nassau County",
@@ -129,6 +136,19 @@ PLAIN = {
     },
 }
 
+# What the same lines are called once a page has said which cable it means.
+CABLE = "DUNWODIE 345 SHORE_RD 345 1"
+AFTER = {
+    "nyiso": {
+        CABLE: "the Dunwoodie cable",
+        "SPRNBRK 345 EGRDNCTR 345 1": "the other cable from Westchester to Long Island",
+        "SPRNBRK 345 UNIONHBS 345 1": "the other cable from Westchester to Long Island",
+        "SHORE_RD 345 SHORE_RD 138 1": "a transformer where the Dunwoodie cable lands",
+        "LAKSUCSS 138 SHORE_RD 138 1": "a line inland from where the Dunwoodie cable lands",
+    },
+    "spp": {},
+}
+
 
 def bare(name: str) -> str:
     """A line's name without the operator's number for it: "A 138 B 138 1 | 25018" to "A 138 B 138 1"."""
@@ -165,9 +185,11 @@ def label(market: str, name: str) -> str:
     return f"{_station(market, a)} to {_station(market, b)}{kv}"
 
 
-def plain(market: str, name: str) -> str:
-    """What the line is, in words that need no knowledge of the grid. Empty when it is not in the table."""
-    return PLAIN[market].get(bare(name), "")
+def plain(market: str, name: str, after: bool = False) -> str:
+    """What the line is, in words that need no knowledge of the grid. Empty when it is not in the table.
+    `after` is for a page or a sentence that has already said which cable from Westchester it means."""
+    words = PLAIN[market].get(bare(name), "")
+    return AFTER[market].get(bare(name), words) if after else words
 
 
 def full(market: str, name: str) -> str:

@@ -66,7 +66,7 @@ def days_in_zip(content: bytes) -> list[tuple[date, str]]:
     return out
 
 
-def _frame(text: str) -> pd.DataFrame:
+def frame(text: str) -> pd.DataFrame:
     out = pd.read_csv(io.StringIO(text), skipinitialspace=True)
     out.columns = [c.strip() for c in out.columns]
     return out
@@ -82,7 +82,7 @@ def _zoned(stamps: pd.Series, zones: pd.Series) -> pd.DatetimeIndex:
 
 def parse_lines(text: str) -> pd.DataFrame:
     """Rows of (run_utc, line, ptid, contingency, cost). `cost` keeps NYISO's sign."""
-    raw = _frame(text)
+    raw = frame(text)
     if raw.empty:
         return pd.DataFrame({"run_utc": pd.Series(dtype="datetime64[ns, UTC]"), "line": pd.Series(dtype=object),
                              "ptid": pd.Series(dtype="int64"), "contingency": pd.Series(dtype=object),
@@ -109,7 +109,7 @@ def voltage(name: str) -> int | None:
 def parse_line_outages(text: str) -> pd.DataFrame:
     """Each outage once: (out_utc, ptid, equipment, kv). The file repeats every open outage in 288
     listings a day, and only the moment each one began is kept."""
-    raw = _frame(text)[["PTID", "Equipment Name", "Outage Date/Time"]].dropna().drop_duplicates()
+    raw = frame(text)[["PTID", "Equipment Name", "Outage Date/Time"]].dropna().drop_duplicates()
     began = clean.read_stamps(raw["Outage Date/Time"])
     raw, began = raw[began.notna()], began[began.notna()]
     # A stamp inside the repeated hour of the fall clock change is read as the first pass.
@@ -146,7 +146,7 @@ def _log_frame(when: list[str], messages: list[str], read) -> pd.DataFrame:
 
 def parse_reserve_prices(text: str) -> pd.DataFrame:
     """Rows of (run_utc, price): the highest price of any reserve or regulation product in any zone."""
-    raw = _frame(text)
+    raw = frame(text)
     raw = raw[raw["Name"].isin(config.NYISO_ZONES)]
     high = raw[RESERVES].max(axis=1).to_numpy(dtype=np.float64)
     out = pd.DataFrame({"run_utc": _zoned(raw["Time Stamp"], raw["Time Zone"]), "price": high})
@@ -156,7 +156,7 @@ def parse_reserve_prices(text: str) -> pd.DataFrame:
 
 def parse_flows(text: str) -> pd.DataFrame:
     """Rows of (ts_utc, imports): megawatts scheduled into New York over every outside tie."""
-    raw = _frame(text)
+    raw = frame(text)
     raw = raw[raw["Interface Name"].str.startswith("SCH - ") & ~raw["Interface Name"].isin(NOT_A_TIE)]
     naive = clean.read_stamps(raw["Timestamp"])
     utc = clean.localize(naive, raw["Interface Name"], config.NYISO_TZ)
@@ -168,7 +168,7 @@ def parse_flows(text: str) -> pd.DataFrame:
 
 def parse_prices(text: str) -> pd.DataFrame:
     """The 5-minute zonal prices with their parts, as the study's own store holds them."""
-    rows = nyiso.parse_prices(_frame(text), "rt5m")
+    rows = nyiso.parse_prices(frame(text), "rt5m")
     return rows[rows["zone"].isin(config.NYISO_ZONES)].reset_index(drop=True)
 
 

@@ -356,7 +356,8 @@ def register(res: Results, market: str, answer: dict | None, zone: str, is_spike
             label = " and ".join(line_names.label(market, x) for x in [line["line"], *line["together"]])
             add(f"l{n}.dollars", line["dollars"], usd(line["dollars"]), f"{label}: dollars of the congestion charge")
             add(f"l{n}.range", [line["low"], line["high"]], f"{usd(line['low'])} to {usd(line['high'])}", f"{label}: middle 95% over resampled days")
-            words["lines"].append({"id": f"l{n}", "plain": line_names.plain(market, line["line"]), "label": label})
+            introduced = any(line_names.bare(x["line"]) == line_names.CABLE for x in a["lines"][:n - 1])
+            words["lines"].append({"id": f"l{n}", "plain": line_names.plain(market, line["line"], introduced), "label": label})
     elif words["reason"] == "paired":
         add("matched", a["matched"], fmt_pct(a["matched"], 0), "share of its intervals with usable line costs")
     elif words["reason"] == "close":
