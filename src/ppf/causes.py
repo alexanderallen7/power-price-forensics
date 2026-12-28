@@ -136,7 +136,7 @@ def kind_of(share: float, shared_max: float = SHARED_MAX, local_min: float = LOC
     return "market-wide" if share <= shared_max else "local" if share >= local_min else "both"
 
 
-def split(hours: pd.DataFrame, parts: pd.DataFrame, by: str = "event") -> pd.DataFrame:
+def split(hours: pd.DataFrame, parts: pd.DataFrame, by: str | list[str] = "event") -> pd.DataFrame:
     """The split of each group of spike hours: what each part added above its usual level, and the kind."""
     rows = hours.merge(parts, on=["zone", "ts_utc"], how="left")
     rows["shared_above"] = rows["shared"] - rows["usual_shared"]
@@ -158,6 +158,19 @@ def split(hours: pd.DataFrame, parts: pd.DataFrame, by: str = "event") -> pd.Dat
 def kinds(events: Events, parts: pd.DataFrame) -> pd.DataFrame:
     """The split of each event at its headline location, in the order of the list."""
     return events.table[["event"]].merge(split(events.hours[events.hours["headline"]], parts), on="event", how="left")
+
+
+def typical(hours: pd.DataFrame, parts: pd.DataFrame) -> pd.DataFrame:
+    """A second count, added after the first one's result. An event's headline is the location where prices
+    rose the most, which is usually the most congested one too. Here each location that spiked is split over
+    its own spike hours, and the median local share across those locations gives the kind. `most_congested`
+    is the location whose congestion rose by the most dollars, or None when two are level."""
+    each = split(hours, parts, ["event", "zone"])
+    middle = lambda shares: float(np.median(shares.to_numpy()))        # noqa: E731  one missing share leaves the event unclassed
+    out = each.groupby("event")["local_share"].agg(zones="size", local_share=middle).reset_index()
+    top = each[each["congestion_above"] == each.groupby("event")["congestion_above"].transform("max")].groupby("event")["zone"].agg(list)
+    return out.assign(kind=[kind_of(s) for s in out["local_share"]],
+                      most_congested=[top[e][0] if len(top.get(e, [])) == 1 else None for e in out["event"]])
 
 
 # ---------------------------------------------------------------------------------------------

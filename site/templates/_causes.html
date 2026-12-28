@@ -124,6 +124,9 @@
     </tbody>
   </table>
   <p>{% if r_value(k ~ "shared_above") < 0 %}The shared part was below its usual level, so all of the rise was congestion.{% elif r_value(k ~ "congestion_above") < 0 %}Congestion was below its usual level, so all of the rise was the shared part.{% else %}Congestion was {{ r(k ~ "local_share") }} of the rise.{% endif %}{{ " " }}{% if e.kind == "both" %}This study counts that as both local and market-wide.{% else %}This study counts that as {{ e.kind }}.{% endif %}</p>
+  {% if e.typical and r_value(k ~ "locations") > 1 %}
+  <p>That is measured {{ e.where }}, where prices rose the most. At the typical zone of the {{ r(k ~ "locations") }} that spiked, {% if r_value(k ~ "typical_share") < 0 %}congestion was below its usual level{% elif r_value(k ~ "typical_share") > 1 %}the shared part was below its usual level{% else %}congestion was {{ r(k ~ "typical_share") }} of the rise{% endif %}, which {% if e.typical == e.kind %}gives the same answer{% elif e.typical == "both" %}counts as both{% else %}counts as {{ e.typical }}{% endif %}.</p>
+  {% endif %}
 
   {% if e.kind != "market-wide" %}
   <h4>Which lines, in dollars</h4>

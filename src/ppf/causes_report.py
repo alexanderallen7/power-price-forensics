@@ -105,8 +105,10 @@ def mentions(market: str, hours: pd.DataFrame, settled: pd.DataFrame, reports: p
     return out
 
 
-def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame) -> tuple[list[tuple], dict]:
-    """One event as (numbers, words). A number is (name, value, text, note)."""
+def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple[float, str] | None = None) -> tuple[list[tuple], dict]:
+    """One event as (numbers, words). A number is (name, value, text, note). `typical` is the local share and the kind
+    at the event's typical location, in a market that has the second count. The pages these words go to say which
+    cable from Westchester is meant in their first lines, so a line gets its shorter name here."""
     m = markets.MARKETS[market]
     where, hour = place(market, e.zone), pd.Timedelta(hours=1)
     first, last = (t.tz_convert(m.tz).tz_localize(None).normalize() for t in (e.start_utc, e.end_utc - hour))
@@ -128,7 +130,10 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame) -> tuple[list[
                     ("peak5_at", str(e.peak5_utc), cases.when(e.peak5_utc, m.tz), f"start of that interval, {clock}")]
     words = {"event": e.event, "year": int(first.year), **whereabouts(market, e.zone), "kind": e.kind, "verdict": e.verdict, "worked": bool(e.worked),
              "fails": [f for f in e.fails.split(";") if f] if isinstance(e.fails, str) else [],
-             "lines": [], "others": False, "rare": [], "checks": [], "log": [], "out": [], "likely": False}
+             "typical": None, "lines": [], "others": False, "rare": [], "checks": [], "log": [], "out": [], "likely": False}
+    if typical is not None:
+        numbers.append(("typical_share", typical[0], fmt_pct(typical[0], 0), "the same share at the typical location: the median across the locations that spiked, each over its own spike hours"))
+        words["typical"] = typical[1]
     if e.kind in ("local", "both"):
         weighed, rare = lines[~lines["rare"]], lines[lines["rare"]]
         listed = shown(lines, e.actual_paired)
@@ -151,7 +156,7 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame) -> tuple[list[
             names = " and ".join(line_names.label(market, x) for x in line.lines)
             numbers += [(f"l{n}.dollars", line.dollars, usd(line.dollars), f"{names}: dollars of the congestion charge"),
                         (f"l{n}.range", [line.low, line.high], f"{usd(line.low)} to {usd(line.high)}", "middle 95% over resampled days")]
-            words["lines"].append({"id": f"l{n}", "name": slug(line.lines[0]), "plain": line_names.plain(market, line.lines[0]), "label": names})
+            words["lines"].append({"id": f"l{n}", "name": slug(line.lines[0]), "plain": line_names.plain(market, line.lines[0], after=True), "label": names})
         others = len(weighed) - len(listed)
         if others:
             left = e.predicted - listed["dollars"].sum()
@@ -191,8 +196,8 @@ def wilson(k: int, n: int) -> tuple[float, float]:
     return float(low), float(high)
 
 
-def overall(add, market: str) -> dict:
-    """The market's own numbers: its events, its fits, its checks and the comparison with its monitor."""
+def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
+    """The market's own numbers: its events, its fits and its checks."""
     table = lambda name: store.read_table(f"causes_{market}_{name}")        # noqa: E731
     everything, events, lines = table("all"), table("events"), table("lines")
     kinds = everything["kind"].value_counts()
@@ -207,6 +212,16 @@ def overall(add, market: str) -> dict:
     for kind in KINDS:
         add(f"list.{kind}", int(mine.get(kind, 0)), f"events on the list that were {kind}")
         add(f"list.thirds.{kind}", int(thirds.get(kind, 0)), f"the same with the lines at one third and two thirds: {kind}")
+    if typical is not None:
+        again = events[["event", "zone"]].merge(typical, on="event", how="left")
+        second, several = again["kind"], again["zones"] > 1
+        for kind in KINDS:
+            add(f"list.typical.{kind}", int((second == kind).sum()), f"events on the list that were {kind} at the typical location, where the local share is the median of those that spiked")
+        add("list.typical.changed", int(((events["kind"].to_numpy() != "market-wide") & (second == "market-wide")).sum()),
+            "events with a local part where prices rose the most that were market-wide at the typical location")
+        add("list.several", int(several.sum()), "events on the list in which more than one location spiked")
+        add("list.several_congested", int((several & (again["zone"].astype(str) == again["most_congested"].astype(str))).sum()),
+            "of those, events where congestion added the most dollars at the main location too")
     for q2, n in events["q2_class"].value_counts().items():
         add(f"list.q2.{q2}", int(n), f"events on the list whose spike hours Q2 mostly classes as {q2}")
     needs = events[events["verdict"] != "no line needed"]
@@ -282,14 +297,14 @@ def overall(add, market: str) -> dict:
         add(f"checks.{c.key}.event_share", c.event_seen / c.event_n, "the same as a share", lambda v: fmt_pct(v, 0))
         add(f"checks.{c.key}.ordinary_share", c.ordinary_seen / c.ordinary_n, "share of ordinary days on which it was seen at the same hour", lambda v: fmt_pct(v, 0))
         add(f"checks.{c.key}.ordinary_n", int(c.ordinary_n), "ordinary days checked")
-    return {"lines": [{"name": slug(n), "plain": line_names.plain(market, n), "label": line_names.label(market, n)} for n in order],
+    return {"lines": [{"name": slug(n), "plain": line_names.plain(market, n, after=True), "label": line_names.label(market, n)} for n in order],
             "checks": list(checks.PUBLISHED[market])}
 
 
-def comparison(add, market: str) -> list[dict]:
+def comparison(add, market: str, typical: pd.DataFrame | None) -> list[dict]:
     """The scores of Q16, and one row of words for each entry of the key."""
     table = store.read_table(f"causes_{market}_monitor")
-    t = causes_study.tally(table)
+    t, whole = causes_study.tally(table), causes_study.whole_market(market)
     reports = monitors.reports()
     add("monitor.reports", int((reports["market"] == market).sum()), "reports read")
     coded = monitors.agreement(market)
@@ -308,6 +323,15 @@ def comparison(add, market: str) -> list[dict]:
         low, high = wilson(t["agree"], t["with_spike"])
         add("monitor.agree_share", t["agree"] / t["with_spike"], "share of scored events where both give the same kind", lambda v: fmt_pct(v, 0))
         add("monitor.agree_range", [low, high], "95% interval of that share", lambda v: f"{fmt_pct(v[0], 0)} to {fmt_pct(v[1], 0)}")
+    second = pd.Series(None, index=table.index, dtype=object)
+    if typical is not None:
+        again = causes_study.tally_typical(table, typical, whole)
+        for name, note in (("whole", "scored events with a spike where the monitor's area is the whole market"), ("whole_agree", "of those, events where both give the same kind"),
+                           ("whole_typical", "the same with this study's kind taken at the typical location"),
+                           ("rest", "scored events with a spike where the monitor's area is smaller"), ("rest_agree", "of those, events where both give the same kind"),
+                           ("typical_agree", "events where both give the same kind when those about the whole market are read at the typical location")):
+            add(f"monitor.{name}", again[name], note)
+        second = causes_study.typical_kind(table, typical, whole).where(table["entry"].isin(whole))
     for reason, (got, of) in t["by_driver"].items():
         add(f"monitor.driver.{reason}.seen", got, f"events where the monitor gives {reason} and the check saw it")
         add(f"monitor.driver.{reason}.named", of, f"events where the monitor gives {reason}")
@@ -319,8 +343,9 @@ def comparison(add, market: str) -> list[dict]:
         if found:
             add(f"{k}.rank", int(r.rank), "place of the matched event in this study's list, by size")
         names = causes_study.zone_codes(market, codes.loc[r.entry, "zones"])
-        area = "Whole market" if len(names) == len(markets.MARKETS[market].locations) else ", ".join(place(market, z) for z in names)
+        area = "Whole market" if r.entry in whole else ", ".join(place(market, z) for z in names)
         rows.append({"id": f"m{n:02d}", "entry": r.entry, "area": area, "use": r.use, "theirs": r.their_kind, "ours": r.our_kind if found else None,
+                     "typical": second[r.Index] if isinstance(second[r.Index], str) else None,
                      "place": place(market, r.zone) if found else None, "verdict": r.verdict if found else None,
                      "path": ", ".join(r.path), "on_path": None if r.on_path is None else bool(r.on_path),
                      "largest_on_path": None if r.largest_on_path is None else bool(r.largest_on_path),
@@ -334,15 +359,17 @@ def report(res: Results, market: str) -> dict:
     def add(name: str, value, note: str, text=fmt_int) -> None:
         res.add(f"causes.{market}.{name}", value, text(value), SRC, note)
 
-    words = overall(add, market)
-    words["monitor"] = comparison(add, market)
-    events, lines, seen = (store.read_table(f"causes_{market}_{n}") for n in ("events", "lines", "checks"))
     hours = causes.find(market, causes_study.hourly(market)).hours
+    typical = causes_study.typical(market, hours)
+    words = overall(add, market, typical)
+    words["monitor"] = comparison(add, market, typical)
+    events, lines, seen = (store.read_table(f"causes_{market}_{n}") for n in ("events", "lines", "checks"))
+    second = {} if typical is None else {t.event: (t.local_share, t.kind) for t in typical.itertuples()}
     settled, reports = monitors.settled(market), monitors.reports().set_index("report")
     words["events"] = []
     for e in events.itertuples():
         key = f"e{e.rank:02d}"
-        numbers, card_words = card(market, e, lines[lines["event"] == e.event], seen[seen["event"] == e.event])
+        numbers, card_words = card(market, e, lines[lines["event"] == e.event], seen[seen["event"] == e.event], second.get(e.event))
         for name, value, text, note in numbers:
             res.add(f"causes.{market}.{key}.{name}", value, text, SRC, note)
         said = mentions(market, hours[hours["event"] == e.event], settled, reports)

@@ -133,6 +133,22 @@ def test_the_scores_count_only_scored_entries_with_a_spike():
     assert (t["drivers"], t["drivers_seen"], t["by_driver"]) == (3, 2, {"low_imports": (1, 2), "reserves_short": (1, 1)})
 
 
+def test_only_an_entry_about_the_whole_market_is_compared_at_the_typical_location():
+    row = lambda entry, use, event, theirs, ours: {"entry": entry, "use": use, "event": event, "their_kind": theirs, "our_kind": ours}      # noqa: E731
+    table = pd.DataFrame([
+        row("w1", "scored", "a", "market-wide", "both"),           # agrees the second time only
+        row("w2", "scored", "b", "market-wide", "market-wide"),    # agrees both times
+        row("w3", "scored", "c", "both", "both"),                  # agrees the first time only
+        row("k1", "scored", "a", "market-wide", "both"),           # the same event, and a report about one zone: stays as it was
+        row("k2", "scored", "b", "local", "local"),
+        row("w4", "scored", None, "market-wide", None),            # no spike
+        row("w5", "worked example", "a", "market-wide", "both")])
+    typical = pd.DataFrame({"event": ["a", "b", "c"], "kind": ["market-wide", "market-wide", "local"]})
+    t = cs.tally_typical(table, typical, {"w1", "w2", "w3", "w4", "w5"})
+    assert t == {"whole": 3, "whole_agree": 2, "whole_typical": 2, "rest": 2, "rest_agree": 1, "typical_agree": 3}
+    assert cs.typical_kind(table, typical, {"w1", "w2", "w3", "w4", "w5"}).tolist()[:5] == ["market-wide", "market-wide", "local", "both", "local"]
+
+
 @pytest.mark.parametrize("reason,seen", [("thunderstorm_alert", False), ("operator_action", True), ("reserves_short", False),
                                          ("high_demand", None), ("plant_outages", None)])
 def test_a_driver_in_the_log_needs_an_entry_of_its_own_kind(reason, seen):

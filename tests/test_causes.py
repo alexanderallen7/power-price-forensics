@@ -95,6 +95,67 @@ def test_an_event_missing_a_part_of_an_hour_is_not_classed():
     assert causes.kinds(causes.find("nyiso", rows), p)["kind"].iloc[0] == "unknown"
 
 
+# --- the second count, at the typical location ------------------------------------------------
+
+def three_zones():
+    """Long Island is the headline and nearly all congestion. The other two paid more for what everyone shares."""
+    rows = {"LONGIL": hours("2022-07-01 10:00", [850, 850]), "WEST": hours("2022-07-01 10:00", [250], zone="WEST"),
+            "NORTH": hours("2022-07-01 11:00", [250], zone="NORTH")}
+    ev = causes.find("nyiso", pd.concat(rows.values()))
+    return ev, rows, pd.concat([parts(rows["LONGIL"], [205.0, 205.0], [645.0, 645.0]), parts(rows["WEST"], [245.0], [5.0]),
+                                parts(rows["NORTH"], [205.0], [45.0])])
+
+
+def test_the_second_count_takes_the_middle_share_of_the_zones_that_spiked():
+    ev, _, p = three_zones()
+    first, second = causes.kinds(ev, p).iloc[0], causes.typical(ev.hours, p).iloc[0]
+    assert ev.table["zone"].tolist() == ["LONGIL"] and first["kind"] == "local"
+    assert second["event"] == first["event"] and second["zones"] == 3
+    assert second["local_share"] == pytest.approx(40 / 200) and second["kind"] == "market-wide"     # shares of 0, 0.2 and 0.8
+    assert second["most_congested"] == "LONGIL"
+
+
+def test_a_zone_counts_once_over_all_of_its_spike_hours():
+    """Long Island has two runs in one event, bridged by the west. It is one zone out of two, and both runs count."""
+    a = hours("2022-07-01 10:00", [450, 40, 40, 40, 250])
+    b = hours("2022-07-01 10:00", [250] * 5, zone="WEST")
+    ev = causes.find("nyiso", pd.concat([a, b]))
+    spiked = a[a["rt_spike"]]
+    p = pd.concat([parts(spiked, [45.0, 245.0], [405.0, 5.0]), parts(b, [245.0] * 5, [5.0] * 5)])
+    assert ev.hours.loc[ev.hours["zone"] == "LONGIL", "run"].nunique() == 2
+    second = causes.typical(ev.hours, p).iloc[0]
+    assert second["zones"] == 2 and second["local_share"] == pytest.approx((400 / 600 + 0) / 2)
+
+
+def test_an_event_with_one_zone_is_the_same_in_both_counts():
+    rows = hours("2022-07-01 10:00", [250, 450])
+    ev, p = causes.find("nyiso", rows), parts(rows, [145.0, 145.0], [105.0, 305.0])
+    first, second = causes.kinds(ev, p).iloc[0], causes.typical(ev.hours, p).iloc[0]
+    assert (second["zones"], second["kind"]) == (1, first["kind"]) and second["local_share"] == first["local_share"]
+
+
+def test_an_event_is_not_classed_a_second_time_when_a_zone_is_missing_a_part():
+    ev, _, p = three_zones()
+    second = causes.typical(ev.hours, p[p["zone"] != "WEST"]).iloc[0]
+    assert np.isnan(second["local_share"]) and second["kind"] == "unknown"
+
+
+def test_the_zone_with_the_most_congestion_need_not_be_the_headline():
+    """The west rose less in all and by more in congestion."""
+    a, b = hours("2022-07-01 10:00", [850]), hours("2022-07-01 10:00", [650], zone="WEST")
+    ev = causes.find("nyiso", pd.concat([a, b]))
+    second = causes.typical(ev.hours, pd.concat([parts(a, [605.0], [245.0]), parts(b, [205.0], [445.0])])).iloc[0]
+    assert ev.table["zone"].tolist() == ["LONGIL"] and second["most_congested"] == "WEST"
+
+
+def test_no_zone_is_the_most_congested_when_two_are_level():
+    """As when a cold snap lifts every zone and none has any congestion."""
+    a, b = hours("2022-07-01 10:00", [850]), hours("2022-07-01 10:00", [650], zone="WEST")
+    ev = causes.find("nyiso", pd.concat([a, b]))
+    second = causes.typical(ev.hours, pd.concat([parts(a, [845.0], [5.0]), parts(b, [645.0], [5.0])])).iloc[0]
+    assert second["zones"] == 2 and second["most_congested"] is None and second["kind"] == "market-wide"
+
+
 # --- lines ----------------------------------------------------------------------------------
 
 LINES = {"CABLE | 1 | BASE CASE": 0.9, "FEEDER | 2 | LOSS OF X": -0.25, "STUB | 3 | BASE CASE": 0.03}

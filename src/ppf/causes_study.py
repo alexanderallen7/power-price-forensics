@@ -15,6 +15,7 @@ import pandas as pd
 from . import causes, causes_data, checks, clean, config, markets, monitors, spikes, store, weights
 
 MARKETS = ("nyiso", "spp")
+TYPICAL = ("nyiso",)                        # markets with a second count at the typical location. SPP has two hubs
 PER_HOUR = {"nyiso": 12, "spp": 1}          # intervals in an hour of each market's line costs
 FITS = {"main": ("main", 45), "week": ("week", 45), "forward": ("forward", 45),
         "main30": ("main", 30), "main90": ("main", 90)}
@@ -120,9 +121,19 @@ def in_window(ts: pd.Series, tz: str) -> np.ndarray:
     return ((days >= causes.FIRST_DAY) & (days <= causes.LAST_DAY)).to_numpy()
 
 
+def price_parts(market: str) -> pd.DataFrame:
+    """The market's hourly price parts with each part's usual level."""
+    return causes.usual_parts(store.read_table(f"causes_{market}_parts").assign(zone=lambda d: d["zone"].astype(str)), markets.MARKETS[market].tz)
+
+
+def typical(market: str, hours: pd.DataFrame) -> pd.DataFrame | None:
+    """The second count of Q13 for every event of a market that has one."""
+    return causes.typical(hours, price_parts(market)) if market in TYPICAL else None
+
+
 def load(market: str) -> Study:
     tz = markets.MARKETS[market].tz
-    parts = causes.usual_parts(store.read_table(f"causes_{market}_parts").assign(zone=lambda d: d["zone"].astype(str)), tz)
+    parts = price_parts(market)
     events = causes.find(market, hourly(market))
     days = clean.local_parts(events.hours["ts_utc"], tz)["local_date"]
     five = None
@@ -312,6 +323,27 @@ def tally(table: pd.DataFrame) -> dict:
             "top_on_path": int((pathed["top_on_path"] == True).sum()), "largest_on_path": int((pathed["largest_on_path"] == True).sum()),  # noqa: E712
             "drivers": len(named), "drivers_seen": len(seen),
             "by_driver": {r: (seen.count(r), named.count(r)) for r in sorted(set(named))}}
+
+
+def whole_market(market: str) -> set[str]:
+    """The entries of the key that are about every location of the market."""
+    return {e.entry for e in monitors.key(market).itertuples() if len(e.zones) == len(markets.MARKETS[market].locations)}
+
+
+def typical_kind(table: pd.DataFrame, typical: pd.DataFrame, whole: set[str]) -> pd.Series:
+    """This study's kind for the second comparison. An entry about the whole market gets the kind of its event at
+    the typical location. Every other entry keeps the kind at its own place."""
+    return table["our_kind"].where(~table["entry"].isin(whole), table["event"].map(typical.set_index("event")["kind"]))
+
+
+def tally_typical(table: pd.DataFrame, typical: pd.DataFrame, whole: set[str]) -> dict:
+    """How often the kinds agree when an entry about the whole market is read at the typical location. Added after
+    the first comparison's result, and it changes no score of `tally`."""
+    met = table[(table["use"] == "scored") & table["event"].notna()]
+    about = met["entry"].isin(whole)
+    first, second = met["our_kind"] == met["their_kind"], typical_kind(met, typical, whole) == met["their_kind"]
+    return {"whole": int(about.sum()), "whole_agree": int(first[about].sum()), "whole_typical": int(second[about].sum()),
+            "rest": int((~about).sum()), "rest_agree": int(first[~about].sum()), "typical_agree": int(second.sum())}
 
 
 def explain(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:

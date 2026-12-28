@@ -10,13 +10,14 @@
 <section class="opening shell">
   <h1>Why prices spiked</h1>
   {% call in_short() %}
-  <p>In New York, {{ r(ny ~ "list.needs") }} of the {{ r(ny ~ "list.size") }} biggest price spikes since 2021 came at least partly from power lines at their limit. The one named most often is the cable from Westchester to Long Island.</p>
-  <p>In SPP, the market for the central states from North Dakota to Oklahoma, {{ r(spp ~ "list.market-wide") }} of the {{ r(spp ~ "list.size") }} biggest were market-wide. Every location paid more at the same time.</p>
-  <p>The official market monitors often put it differently. This study gives the same kind of cause they do for {{ r(ny ~ "monitor.agree") }} of {{ r(ny ~ "monitor.with_spike") }} events in New York and {{ r(spp ~ "monitor.agree") }} of {{ r(spp ~ "monitor.with_spike") }} in SPP.</p>
+  <p>In New York, {{ r(ny ~ "list.needs") }} of the {{ r(ny ~ "list.size") }} biggest price spikes since 2021 came at least partly from power lines at their limit, measured where prices rose the most. At the typical zone that spiked, {{ r(ny ~ "list.typical.market-wide") }} of the {{ r(ny ~ "list.size") }} were market-wide, meaning every location paid more at the same time. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road).</p>
+  <p>In SPP, the market for the central states from North Dakota to Oklahoma, {{ r(spp ~ "list.market-wide") }} of the {{ r(spp ~ "list.size") }} biggest were market-wide.</p>
+  <p>The official market monitors often put it differently. This study gives the same kind of cause they do for {{ r(ny ~ "monitor.agree") }} of {{ r(ny ~ "monitor.with_spike") }} events in New York and {{ r(spp ~ "monitor.agree") }} of {{ r(spp ~ "monitor.with_spike") }} in SPP. Taking New York's statewide events at the typical zone raises the {{ r(ny ~ "monitor.agree") }} to {{ r(ny ~ "monitor.typical_agree") }}. That was added after seeing the {{ r(ny ~ "monitor.agree") }}, and calling every event market-wide would also match {{ r(ny ~ "monitor.common") }}, so the match is weak either way.</p>
   {% endcall %}
   <p class="window">New York and SPP, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}. Texas and California are not covered here yet.</p>
   <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
     <a href="#method">How one price comes apart</a>
+    <a href="#kinds">Local or market-wide</a>
     <a href="#lines">The lines that come up most</a>
     <a href="#events">The biggest events</a>
     <a href="#checks">What else was going on</a>
@@ -39,7 +40,7 @@
     <p class="source">{{ src_ny }} Every line's range is in the table below.</p>
   </figure>
   <div class="prose">
-    <p>In those five minutes {{ r(rec ~ "tied") }} lines were at {{ r("causes.nyiso.case.ceiling") }}, the highest cost any line's limit has reached since 2021. At that same cost, the cable from Westchester added {{ r(cable ~ "dollars") }} to Long Island's price and a line in southern Nassau County added {{ r(nassau ~ "dollars") }}.</p>
+    <p>In those five minutes {{ r(rec ~ "tied") }} lines were at {{ r("causes.nyiso.case.ceiling") }}, the highest cost any line's limit has reached since 2021. At that same cost, the Dunwoodie cable added {{ r(cable ~ "dollars") }} to Long Island's price and a line in southern Nassau County added {{ r(nassau ~ "dollars") }}.</p>
     <p>So the costliest line isn't a safe one to blame. Among all 5-minute intervals since 2021 with at least {{ r("rules.causes.quick_floor") }} of congestion in a New York zone, a different line moved the price more in {{ r(ny ~ "shortcut.all.wrong") }} of them. On Long Island it was {{ r(ny ~ "shortcut.LONGIL.wrong") }}. In SPP, which is studied by the hour, it was {{ r(spp ~ "shortcut.all.wrong") }} of {{ r(spp ~ "shortcut.all.n") }} hours.</p>
     <p>The <a href="longisland.html">Long Island page</a> replays that whole evening.</p>
   </div>
@@ -56,10 +57,31 @@
   {% endcall %}
 </section>
 
+<section class="shell" id="kinds">
+  <h2>Local or market-wide</h2>
+  <div class="prose">
+    <p>The answer depends on where you measure. The first count takes each event at the location where prices rose the most. In {{ r(ny ~ "list.several_congested") }} of the {{ r(ny ~ "list.several") }} New York events that hit more than one zone, congestion added the most dollars there too, so this count leans toward local.</p>
+    <p>The second count was added after seeing the first. It works out congestion's share of the rise at every zone that spiked, each over its own spike hours, and goes by the middle one. Of the {{ r(ny ~ "list.needs") }} New York events with a local part in the first count, {{ r(ny ~ "list.typical.changed") }} are market-wide in the second.</p>
+  </div>
+  <div class="table-wrap"><table class="fit">
+    <thead><tr><th>The {{ r("rules.causes.list") }} biggest events, measured</th><th class="num">Local</th><th class="num">Both</th><th class="num">Market-wide</th></tr></thead>
+    <tbody>
+      <tr class="group"><th colspan="4">New York</th></tr>
+      <tr><td>Where prices rose the most</td><td class="num">{{ r(ny ~ "list.local") }}</td><td class="num">{{ r(ny ~ "list.both") }}</td><td class="num">{{ r(ny ~ "list.market-wide") }}</td></tr>
+      <tr><td>At the typical zone that spiked</td><td class="num">{{ r(ny ~ "list.typical.local") }}</td><td class="num">{{ r(ny ~ "list.typical.both") }}</td><td class="num">{{ r(ny ~ "list.typical.market-wide") }}</td></tr>
+    </tbody>
+    <tbody>
+      <tr class="group"><th colspan="4">SPP</th></tr>
+      <tr><td>Where prices rose the most</td><td class="num">{{ r(spp ~ "list.local") }}</td><td class="num">{{ r(spp ~ "list.both") }}</td><td class="num">{{ r(spp ~ "list.market-wide") }}</td></tr>
+    </tbody>
+  </table></div>
+  <p class="source">Local means {{ r("rules.causes.local_high") }} or more of the rise was congestion, and market-wide means {{ r("rules.causes.local_low") }} or less. SPP is studied at two hubs, too few to have a typical one, so it has no second count.</p>
+</section>
+
 <section class="shell" id="lines">
   <h2>The lines that come up most</h2>
   <div class="prose">
-    <p>Of the {{ r(ny ~ "list.size") }} biggest events in New York, {{ r(ny ~ "list.needs") }} had a local part, and this study could name the line behind {{ r(ny ~ "list.named") }} of them. SPP had {{ r(spp ~ "list.needs") }} with a local part and {{ r(spp ~ "list.named") }} with a named line. The same {{ r(spp ~ "line.count") }} pieces of equipment are behind all of those: {{ t(causes.spp.lines[0].plain) }} and {{ t(causes.spp.lines[1].plain) }}.</p>
+    <p>Of the {{ r(ny ~ "list.size") }} biggest events in New York, {{ r(ny ~ "list.needs") }} had a local part where prices rose the most, and this study could name the line behind {{ r(ny ~ "list.named") }} of them. SPP had {{ r(spp ~ "list.needs") }} with a local part and {{ r(spp ~ "list.named") }} with a named line. The same {{ r(spp ~ "line.count") }} pieces of equipment are behind all of those: {{ t(causes.spp.lines[0].plain) }} and {{ t(causes.spp.lines[1].plain) }}.</p>
   </div>
   <div class="table-wrap"><table class="lines-table stack">
     <thead><tr><th>Line</th><th class="num">Events where it carried the most</th><th class="num">Events where it is listed</th><th class="num">Dollars in those events</th></tr></thead>
@@ -79,7 +101,7 @@
 <section class="shell" id="events">
   <h2>The {{ r("rules.causes.list") }} biggest events in each market</h2>
   <div class="prose">
-    <p>An event is a run of hours in which a location's price was at spike level. The size is how much more than usual one megawatt cost through those hours at the location where that was largest. Open any row for the lines in dollars, what else was going on, how sure the answer is and what the market's official monitor wrote.</p>
+    <p>An event is a run of hours in which a location's price was at spike level. The size is how much more than usual one megawatt cost through those hours at the location where that was largest. The kind is measured there too. Open any row for the lines in dollars, what else was going on, how sure the answer is and what the market's official monitor wrote.</p>
   </div>
   <div class="controls" id="event-controls" hidden>
     <div class="seg" role="group" aria-label="Market">
@@ -140,6 +162,7 @@
   <div class="prose">
     <p>Each market has an independent monitor that reports on its big price events. Every dated event they give a cause for was written down before this method was run on it. The one exception is the June 2025 heat wave, which the method was worked out on, and it doesn't count in the score. The reports were read twice so the two readings could be compared.</p>
     <p><strong>New York.</strong> The reports give a cause for {{ r(ny ~ "monitor.entries") }} events. Of those, {{ r(ny ~ "monitor.scored") }} are scored here and {{ r(ny ~ "monitor.with_spike") }} had a spike by this study's rule. The two answers give the same kind of cause in {{ r(ny ~ "monitor.agree") }} of them, or {{ r(ny ~ "monitor.agree_share") }}, with a 95% interval of {{ r(ny ~ "monitor.agree_range") }}. Calling every event market-wide would have matched {{ r(ny ~ "monitor.common") }}, so this is a weak result. In {{ r(ny ~ "monitor.partial") }} cases one side says both and the other names only one kind. In {{ r(ny ~ "monitor.opposite") }} they say opposite things.</p>
+    <p>A second comparison was added after seeing that result. In {{ r(ny ~ "monitor.whole") }} of the {{ r(ny ~ "monitor.with_spike") }} the monitor is writing about the whole state, so those are taken at the typical zone. That way {{ r(ny ~ "monitor.whole_typical") }} of the {{ r(ny ~ "monitor.whole") }} agree, up from {{ r(ny ~ "monitor.whole_agree") }}. The other {{ r(ny ~ "monitor.rest") }} stay as they were, and {{ r(ny ~ "monitor.rest_agree") }} of them agree. The total is {{ r(ny ~ "monitor.typical_agree") }} of {{ r(ny ~ "monitor.with_spike") }}, the same as calling every event market-wide, so the match is still weak.</p>
     <p>On lines the picture is better, with few cases. The monitor names a line or a path for {{ r(ny ~ "monitor.paths") }} of the events, and the line with the most dollars here is on it in {{ r(ny ~ "monitor.largest_on_path") }}. In only {{ r(ny ~ "monitor.answered") }} of the {{ r(ny ~ "monitor.paths") }} was the evidence strong enough for this study to name a line itself.</p>
     <p><strong>SPP.</strong> The reports give a cause for {{ r(spp ~ "monitor.entries") }} events, too few for a percentage. The two agree on {{ r(spp ~ "monitor.agree") }}. Calling every one market-wide would have matched {{ r(spp ~ "monitor.common") }}. The monitor names a line for {{ r(spp ~ "monitor.paths") }} of them, and this study named none there.</p>
     <p>Monitors usually explain a season or a week and give several reasons at once. This study splits the price of particular hours. Some of the differences may come from that, and this page doesn't settle which answer is right.</p>
@@ -155,7 +178,7 @@
       <tr class="group"><th colspan="6">{{ name }}</th></tr>
       {% for x in causes[m].monitor %}
       <tr><td>{% if x.event %}<a href="#{{ m }}-{{ x.event }}">{{ r("causes." ~ m ~ ".monitor." ~ x.id ~ ".date") }}</a>{% else %}{{ r("causes." ~ m ~ ".monitor." ~ x.id ~ ".date") }}{% endif %}</td>
-        <td>{{ x.area }}</td><td class="nowrap">{{ x.theirs | cap }}</td><td>{% if x.ours %}{{ x.ours | cap }}{% else %}No spike by this study's rule{% endif %}{% if x.use != "scored" %} (not scored){% endif %}</td>
+        <td>{{ x.area }}</td><td class="nowrap">{{ x.theirs | cap }}</td><td>{% if x.ours %}{{ x.ours | cap }}{% if x.typical %}, {{ "the same" if x.typical == x.ours else x.typical }} at the typical zone{% endif %}{% else %}No spike by this study's rule{% endif %}{% if x.use != "scored" %} (not scored){% endif %}</td>
         <td>{{ t(x.path) if x.path else "" }}</td><td>{{ "" if x.largest_on_path is none else ("Yes" if x.largest_on_path else "No") }}</td></tr>
       {% endfor %}
     </tbody>
@@ -197,7 +220,7 @@
       <li>The dollars say how a price was built. They don't say why a line was full or why reserves were short. Lines and plants go out for ordinary reasons, and nothing here says a company did anything wrong.</li>
       <li>How much each line counts at each location is estimated, because the operators don't publish it. The ranges come from redrawing the days around an event. For a line that was full on only a few of those days, the real uncertainty is probably wider than the range shown. {{ r(ny ~ "list.unexplained") }} of New York's events and {{ r(spp ~ "list.unexplained") }} of SPP's stay marked "Not explained by public data."</li>
       <li>Each operator picks the reference point that splits a price into its shared part and congestion. A different one would move some events between local and market-wide.</li>
-      <li>Local means {{ r("rules.causes.local_high") }} or more of the rise was congestion and market-wide means {{ r("rules.causes.local_low") }} or less. With the cutoffs at one third and two thirds, New York's list would have {{ r(ny ~ "list.thirds.local") }} local, {{ r(ny ~ "list.thirds.both") }} both and {{ r(ny ~ "list.thirds.market-wide") }} market-wide, where it now has {{ r(ny ~ "list.local") }}, {{ r(ny ~ "list.both") }} and {{ r(ny ~ "list.market-wide") }}.</li>
+      <li>Local means {{ r("rules.causes.local_high") }} or more of the rise was congestion and market-wide means {{ r("rules.causes.local_low") }} or less. With the cutoffs at one third and two thirds, New York's first count would have {{ r(ny ~ "list.thirds.local") }} local, {{ r(ny ~ "list.thirds.both") }} both and {{ r(ny ~ "list.thirds.market-wide") }} market-wide, where it now has {{ r(ny ~ "list.local") }}, {{ r(ny ~ "list.both") }} and {{ r(ny ~ "list.market-wide") }}.</li>
       <li>SPP is studied by the hour at its two trading hubs. A line that matters to one town won't show up here.</li>
     </ul>
     <p>The rules were fixed before any event on the list was explained, apart from the three in the June 2025 heat wave. The method was worked out on that heat wave and on the SPP spike linked below. The <a href="methods.html#causes">methods page</a> has the detail.</p>

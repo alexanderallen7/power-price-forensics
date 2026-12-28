@@ -101,6 +101,20 @@ def test_when_the_largest_line_fails_the_bar_the_reason_is_kept(clear, why):
     assert made(event(verdict="not explained", fails="top"), listed=t)[2]["top_fail"] == why
 
 
+def test_the_typical_locations_share_is_registered_next_to_the_headlines():
+    numbers, words = cr.card("nyiso", event(), lines(), seen(), typical=(0.189, "market-wide"))
+    text = {name: said for name, _, said, _ in numbers}
+    assert text["local_share"] == "50%" and text["typical_share"] == "19%"
+    assert words["kind"] == "both" and words["typical"] == "market-wide"
+    numbers, words = cr.card("spp", event(zone="North Hub"), lines(), seen())          # two hubs have no typical one
+    assert "typical_share" not in {n[0] for n in numbers} and words["typical"] is None
+
+
+def test_the_cable_goes_by_its_short_name_on_pages_that_introduce_it():
+    words = made(event())[2]
+    assert words["lines"][0]["plain"] == "the Dunwoodie cable" and words["lines"][0]["label"] == "Dunwoodie to Shore Road, 345 kV"
+
+
 @pytest.mark.parametrize("market,zone,said,city", [
     ("nyiso", "LONGIL", "on Long Island", None),
     ("nyiso", "N.Y.C.", "in New York City", None),
@@ -186,6 +200,34 @@ def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
     tops = [e["lines"][0]["name"] for e in words["events"] if e["verdict"] in ("firm", "leans on nearby days")]
     assert {x["name"]: tops.count(x["name"]) for x in words["lines"]} == {x["name"]: count(f"line.{x['name']}.top") for x in words["lines"]}
     assert len(tops) == count("list.named")
+
+
+def test_the_second_count_can_be_followed_event_by_event_and_leaves_the_first_alone(registry):
+    from ppf import causes
+    events, value = words_of("nyiso")["events"], lambda name: registry.value(f"causes.nyiso.{name}")
+    second = [causes.kind_of(value(f"{e['id']}.typical_share")) for e in events]
+    assert [e["typical"] for e in events] == second
+    assert {k: value(f"list.typical.{k}") for k in cr.KINDS} == {k: second.count(k) for k in cr.KINDS} == {"local": 17, "both": 6, "market-wide": 27}
+    assert {k: value(f"list.{k}") for k in cr.KINDS} == {"local": 23, "both": 18, "market-wide": 9}
+    moved = [e["id"] for e in events if e["kind"] != "market-wide" and e["typical"] == "market-wide"]
+    assert value("list.typical.changed") == len(moved) == 18
+    assert not any(e["kind"] == "market-wide" and e["typical"] != "market-wide" for e in events)
+    assert all(value(f"{e['id']}.typical_share") == value(f"{e['id']}.local_share") for e in events if value(f"{e['id']}.locations") == 1)
+    assert (value("list.several"), value("list.several_congested")) == (sum(value(f"{e['id']}.locations") > 1 for e in events), 37) == (42, 37)
+    assert not [k for k in registry.entries if k.startswith("causes.spp.") and ("typical" in k or ".list.several" in k)]
+
+
+def test_the_second_comparison_moves_only_the_reports_about_the_whole_market(registry):
+    value = lambda name: registry.value(f"causes.nyiso.monitor.{name}")        # noqa: E731
+    assert value("whole") + value("rest") == value("with_spike") == 23
+    assert value("whole_agree") + value("rest_agree") == value("agree") == 6
+    assert value("whole_typical") + value("rest_agree") == value("typical_agree") == 11
+    assert value("typical_agree") == value("common")                    # no better than calling every event market-wide
+    assert (value("whole"), value("whole_agree"), value("whole_typical"), value("rest_agree")) == (10, 2, 7, 4)
+    shown = [r for r in words_of("nyiso")["monitor"] if r["use"] == "scored" and r["typical"]]
+    assert len(shown) == 10 and {r["area"] for r in shown} == {"Whole market"}
+    assert sum(r["typical"] == r["theirs"] for r in shown) == 7 and sum(r["ours"] == r["theirs"] for r in shown) == 2
+    assert not any(r["typical"] for r in words_of("spp")["monitor"])
 
 
 @pytest.mark.parametrize("market", ["nyiso", "spp"])
