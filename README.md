@@ -3,7 +3,7 @@
 A study of U.S. wholesale electricity prices in seven markets, built from 36.2 million rows of free public data, with a site that a scheduled job rebuilds every day.
 
 - **Texas prices spike about three times as often as California's.** From January 2021 to November 2026, the average ERCOT location spent 16.2 of every 1,000 hours at spike level and the average CAISO location spent 5.6.
-- **Full power lines had a part in most of New York's biggest spikes.** Of the 50 largest from January 2021 to November 2026, 41 came at least partly from lines at their limit, and the line could be named in 28. The cable from Westchester to Long Island comes up most. In SPP, 28 of the 50 largest were market-wide.
+- **Where New York prices rose the most, full power lines usually had a part.** Measured there, 41 of the 50 largest spikes from January 2021 to November 2026 came at least partly from lines at their limit, and the line could be named in 28. At the typical zone that spiked, 27 of the 50 were market-wide. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road). In SPP, 28 of the 50 largest were market-wide.
 - **The day-ahead price is right on average and misses the worst hours.** Over the same years its average gap to the real-time price cannot be told apart from zero in 3 of 4 markets. In New York from 2021 to 2025, it was below spike level in 74% of the hours when the real-time price spiked.
 - **A forecasting model built from public data made the day-ahead price less accurate.** From January 2022 to November 2026, adding its forecast raised the average error in all 4 markets, by 6.9% to 48.5%. Trading on that forecast lost money, as those scores predicted.
 
@@ -30,10 +30,10 @@ The main window was added after the seven-market results were known. It uses the
 
 ## How it's built
 
-- **36.2 million rows** of prices, line costs, load, forecasts and weather from 7 public sources, stored as Parquet and queried with DuckDB. Each source's terms of use are listed under [Sources](#sources).
-- **1,053 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
-- **A registry of 6,659 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
-- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 41 changes since, and the 23 made after seeing a result are labeled that way.
+- **36.2 million rows** of prices, line costs, load, forecasts and fuel mix from NYISO, ERCOT, SPP and EIA, stored as Parquet and queried with DuckDB. The study also reads CAISO's own price files and Open-Meteo's temperatures, which makes 6 public sources of data. A seventh, New York's market monitor, gives facts from its reports. Each source's terms of use are listed under [Sources](#sources).
+- **1,092 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
+- **A registry of 6,723 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
+- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 43 changes since, and the 25 made after seeing a result are labeled that way.
 - **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind the day's highest hour in New York and SPP, stores the model's forecast before that day's prices exist, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.
 
@@ -71,11 +71,13 @@ Every price has a part that all locations share and a part that belongs to the l
 
 The operators also publish what each full line's limit cost. They do not publish how much each line counts at each location, so that is estimated from the 45 days on either side, with the day itself hidden. A line is named only when the estimate meets four conditions set in advance. Otherwise the site says "Not explained by public data."
 
-### Most of New York's biggest spikes had a local part
+### In New York the answer depends on where you measure
 
-23 of the 50 were local, 18 were both and 9 were market-wide. Of the 41 with a local part, the line could be named in 28. The cable from Westchester to Long Island carried the most in 9 of them.
+At the zone where prices rose the most, 23 of the 50 were local, 18 were both and 9 were market-wide. Of the 41 with a local part, the line could be named in 28. The Dunwoodie cable carried the most in 9 of them.
 
-On June 24, 2025 at 5:45 p.m., power on Long Island cost $7,337.77 per megawatt-hour, the highest 5-minute price in any New York zone since 2021. Congestion was $5,147.04 of it, and that one cable added $3,893. The site replays the evening five minutes at a time.
+That zone is usually the most congested one too, so a second count was added after seeing the first. It works out congestion's share of the rise at every zone that spiked, each over its own spike hours, and goes by the middle one. That gives 17 local, 6 both and 27 market-wide, and 18 of the 41 change to market-wide. SPP is studied at two hubs, too few to have a typical one, so it has no second count.
+
+On June 24, 2025 at 5:45 p.m., power on Long Island cost $7,337.77 per megawatt-hour, the highest 5-minute price in any New York zone since 2021. Congestion was $5,147.04 of it, and the Dunwoodie cable added $3,893. The site replays the evening five minutes at a time.
 
 ### Most of SPP's were market-wide
 
@@ -83,7 +85,11 @@ In 28 of SPP's 50, every location paid more at once. The other 22 had a local pa
 
 ### The official monitors often put it differently
 
-Each market has an independent monitor that explains some of the same events in its reports. Their answers were written down before the method was run on the events they cover, apart from the June 2025 heat wave, which is not scored. In New York the two give the same kind of cause for 6 of 23 events, or 26%, with a 95% interval of 13% to 46%. Calling every event market-wide would have matched 11, so this is a weak result. In SPP they agree on 4 of 7, where calling every one market-wide would have matched 6. On lines the match is better and rests on few cases. New York's monitor names a line or a path for 6 events, and the line with the most dollars here is on it in 5.
+Each market has an independent monitor that explains some of the same events in its reports. Their answers were written down before the method was run on the events they cover, apart from the June 2025 heat wave, which is not scored. In New York the two give the same kind of cause for 6 of 23 events, or 26%, with a 95% interval of 13% to 46%. Calling every event market-wide would have matched 11, so this is a weak result.
+
+A second comparison was added after seeing that. In 10 of the 23 New York's monitor is writing about the whole state, so those are taken at the typical zone. Then 7 of the 10 agree, up from 2, and the total is 11 of 23. That is what calling every event market-wide gets, so the match is still weak.
+
+In SPP they agree on 4 of 7, where calling every one market-wide would have matched 6. On lines the match is better and rests on few cases. New York's monitor names a line or a path for 6 events, and the line with the most dollars here is on it in 5.
 
 ### How much of the congestion the lines explain
 
@@ -269,7 +275,7 @@ These are associations in five years of data. Cold days are also high-load days 
 - **Trading test.** Entry threshold, cost, Kelly fraction, caps, bankroll and stop were fixed in the plan. The shuffle test keeps each location's signals in whole days and deals them to random days, 1,000 times with a fixed seed. Three days of the result were recomputed by hand outside the trading code.
 - **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was smoothed or clipped, and no price was estimated. The logs are on the site's New York and seven-market pages.
 - **Daily update.** Hourly prices for four markets are kept in `live/` as one small file per market and day. The job fetches every day since the last complete one, so a missed run is made up by the next. The one built series is New York's hourly real-time price on days NYISO's hourly archive lacks, computed from its 5-minute prices. The live numbers have their own registry, and the job stops before publishing if the tally ever shows the model cutting the day-ahead error by more than 10% over a month or more.
-- **Changes after the plan.** The plan's amendment log lists all 41 changes and whether each was made before or after seeing results. 23 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs and the checks on the daily update. The site's methods page describes each one.
+- **Changes after the plan.** The plan's amendment log lists all 43 changes and whether each was made before or after seeing results. 25 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
 - **Numbers.** The analysis code writes every number in this README and on the site to a registry, and [RESULTS.md](RESULTS.md) lists each one with the function that produced it. The README and site builds fail if a page shows a number that is not in the registry.
 
 ## Limitations

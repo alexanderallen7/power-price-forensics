@@ -27,9 +27,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.case.log.purchase_mw` | 660 | 660 | `ppf.causes_cases.run` | megawatts of the first one |
 | `causes.nyiso.case.log.purchases` | 12 | 12 | `ppf.causes_cases.run` | emergency purchases logged that afternoon and evening |
 | `causes.nyiso.case.log.record` | 5:45 p.m. | 2025-06-24 21:45:00+00:00 | `ppf.causes_cases.run` | New York's own files: record, Eastern time |
+| `causes.nyiso.case.other_cable.full` | 0 | 0 | `ppf.causes_cases.run` | rows of that day's line cost file with the other cable from Westchester, Sprain Brook to East Garden City, at its limit |
+| `causes.nyiso.case.other_cable.out` | 0 | 0 | `ppf.causes_cases.run` | rows of that day's outage file that list it as out of service |
 | `causes.nyiso.case.realtime` | $3,870.78 | 3870.78 | `ppf.causes_cases.run` | real-time price of that hour |
 | `causes.nyiso.case.record.at` | 5:45 p.m. | 2025-06-24 21:45:00+00:00 | `ppf.causes_cases.run` | when the record price began, Eastern time |
-| `causes.nyiso.case.record.cable_share` | 76% | 0.756428 | `ppf.causes_cases.run` | the cable's dollars over the congestion part |
+| `causes.nyiso.case.record.cable_share` | 76% | 0.756428 | `ppf.causes_cases.run` | the Dunwoodie cable's dollars over the congestion part |
 | `causes.nyiso.case.record.congestion` | $5,147.04 | 5147.04 | `ppf.causes_cases.run` | the congestion part of that price |
 | `causes.nyiso.case.record.energy` | $1,914.92 | 1914.92 | `ppf.causes_cases.run` | the energy part of that price |
 | `causes.nyiso.case.record.line.ADIRNDCK_230_PORTER_230_1.cost` | $4,000 | 4000 | `ppf.causes_cases.run` | Adirondack to Porter, 230 kV: what its limit cost in that interval, without the sign |
@@ -166,6 +168,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e01.reserves.value` | $2,586.22 | 2586.22 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e01.shared_above` | $17,744 | 17743.9 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e01.size` | $34,210 | 34209.8 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e01.typical_share` | 36% | 0.364958 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e01.unexplained` | $2,119 | 2119.15 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e01.usual` | $69.30 | 69.3 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -190,6 +193,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e02.reserves.value` | $1,581.02 | 1581.02 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e02.shared_above` | $22,190 | 22189.7 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e02.size` | $22,593 | 22593.1 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e02.typical_share` | 0% | 0.00332269 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e02.usual` | $54.13 | 54.13 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e03
@@ -230,6 +234,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e03.reserves.value` | $2,146.51 | 2146.51 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e03.shared_above` | $7,349 | 7348.85 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e03.size` | $15,089 | 15088.6 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e03.typical_share` | 19% | 0.188553 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e03.unexplained` | -$666 | -666.336 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e03.usual` | $31.82 | 31.82 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e03.week_predicted` | $11,072 | 11071.8 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
@@ -267,6 +272,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e04.reserves.value` | $565.77 | 565.771 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e04.shared_above` | $485 | 485.155 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e04.size` | $13,361 | 13360.6 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e04.typical_share` | 75% | 0.753225 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e04.unexplained` | $1,727 | 1726.76 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e04.usual` | $63.29 | 63.29 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -306,6 +312,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e05.reserves.value` | $16.27 | 16.265 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e05.shared_above` | $872 | 872.258 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e05.size` | $7,328 | 7328.3 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e05.typical_share` | 64% | 0.639032 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e05.unexplained` | $1,002 | 1002.13 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e05.usual` | $67.92 | 67.92 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -338,6 +345,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e06.reserves.value` | $190.85 | 190.849 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e06.shared_above` | $2,087 | 2087.26 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e06.size` | $6,660 | 6659.5 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e06.typical_share` | 0% | 0.00497417 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e06.unexplained` | $2,112 | 2112.3 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e06.usual` | $37.78 | 37.785 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -374,6 +382,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e07.reserves.value` | $539.54 | 539.542 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e07.shared_above` | $3,586 | 3586.25 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e07.size` | $6,569 | 6568.56 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e07.typical_share` | 19% | 0.18697 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e07.unexplained` | $1,150 | 1150.31 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e07.usual` | $42.59 | 42.595 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -409,6 +418,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e08.reserves.value` | $537.95 | 537.946 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e08.shared_above` | $1,790 | 1790.03 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e08.size` | $6,503 | 6503.44 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e08.typical_share` | 8% | 0.0766677 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e08.unexplained` | $1,663 | 1662.9 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e08.usual` | $42.77 | 42.765 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -446,6 +456,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e09.reserves.value` | $990.60 | 990.599 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e09.shared_above` | $1,922 | 1922.05 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e09.size` | $5,931 | 5930.83 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e09.typical_share` | 7% | 0.0665666 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e09.unexplained` | $762 | 761.643 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e09.usual` | $43.67 | 43.6692 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e09.week_predicted` | $3,265 | 3265.49 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
@@ -490,6 +501,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e10.reserves.value` | $896.15 | 896.146 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e10.shared_above` | $2,566 | 2566.45 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e10.size` | $5,448 | 5448.39 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e10.typical_share` | 4% | 0.0389842 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e10.unexplained` | $1,695 | 1694.68 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e10.usual` | $33.22 | 33.225 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -523,6 +535,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e11.reserves.value` | $5.04 | 5.04167 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e11.shared_above` | $248 | 247.667 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e11.size` | $5,410 | 5410.15 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e11.typical_share` | 95% | 0.954317 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e11.unexplained` | -$34 | -34.1213 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e11.usual` | $46.17 | 46.17 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -555,6 +568,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e12.reserves.value` | $5.38 | 5.375 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e12.shared_above` | $222 | 222.149 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e12.size` | $5,395 | 5395.36 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e12.typical_share` | 96% | 0.958806 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e12.unexplained` | $26 | 25.5128 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e12.usual` | $54.56 | 54.56 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -579,6 +593,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e13.reserves.value` | $47.12 | 47.1225 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e13.shared_above` | $5,394 | 5393.8 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e13.size` | $5,392 | 5391.58 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e13.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e13.usual` | $82.58 | 82.58 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e14
@@ -615,6 +630,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e14.reserves.value` | $604.18 | 604.178 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e14.shared_above` | $1,085 | 1085.35 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e14.size` | $5,010 | 5009.52 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e14.typical_share` | 63% | 0.630974 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e14.unexplained` | $406 | 406.223 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e14.usual` | $55.35 | 55.35 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -648,6 +664,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e15.reserves.value` | $5.42 | 5.41667 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e15.shared_above` | $185 | 185.294 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e15.size` | $4,583 | 4583.32 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e15.typical_share` | 96% | 0.959662 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e15.unexplained` | $446 | 445.589 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e15.usual` | $44.39 | 44.39 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -672,6 +689,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e16.reserves.value` | $1,159.89 | 1159.89 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e16.shared_above` | $4,549 | 4548.64 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e16.size` | $4,522 | 4521.68 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e16.typical_share` | 0% | -0.00371242 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e16.usual` | $36.04 | 36.04 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e17
@@ -706,6 +724,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e17.reserves.value` | $1,112.24 | 1112.24 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e17.shared_above` | $1,968 | 1967.69 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e17.size` | $4,215 | 4214.59 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e17.typical_share` | 28% | 0.28369 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e17.unexplained` | $240 | 239.672 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e17.usual` | $88.88 | 88.88 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -730,6 +749,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e18.reserves.value` | $1,167.30 | 1167.3 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e18.shared_above` | $3,961 | 3961.23 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e18.size` | $4,019 | 4018.77 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e18.typical_share` | 0% | 0.00208546 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e18.usual` | $31.27 | 31.275 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e19
@@ -760,6 +780,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e19.reserves.value` | $516.14 | 516.136 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e19.shared_above` | $504 | 504.304 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e19.size` | $3,841 | 3840.59 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e19.typical_share` | 23% | 0.233802 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e19.unexplained` | $163 | 162.731 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e19.usual` | $51.47 | 51.475 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -793,6 +814,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e20.reserves.value` | $134.24 | 134.243 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e20.shared_above` | -$51 | -50.7007 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e20.size` | $3,613 | 3613.14 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e20.typical_share` | 115% | 1.15092 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e20.unexplained` | -$1,161 | -1161.41 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e20.usual` | $69.07 | 69.07 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -826,6 +848,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e21.reserves.value` | $11.35 | 11.3493 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e21.shared_above` | $333 | 333.442 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e21.size` | $3,489 | 3488.99 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e21.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e21.unexplained` | -$245 | -245.384 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e21.usual` | $53.43 | 53.43 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -862,6 +885,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e22.reserves.value` | $24.95 | 24.9508 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e22.shared_above` | -$5 | -5.16613 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e22.size` | $3,353 | 3352.95 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e22.typical_share` | 100% | 1.00154 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e22.unexplained` | $2,641 | 2640.88 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e22.usual` | $62.95 | 62.95 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -894,6 +918,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e23.reserves.value` | $285.38 | 285.384 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e23.shared_above` | -$437 | -436.681 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e23.size` | $3,320 | 3319.87 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e23.typical_share` | 120% | 1.20278 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e23.unexplained` | -$168 | -167.862 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e23.usual` | $46.59 | 46.59 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -926,6 +951,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e24.reserves.value` | $860.59 | 860.589 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e24.shared_above` | $2,320 | 2319.82 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e24.size` | $3,316 | 3316.12 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e24.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e24.unexplained` | $28 | 27.7452 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e24.usual` | $30.66 | 30.66 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -961,6 +987,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e25.reserves.value` | $540.89 | 540.888 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e25.shared_above` | $398 | 398.244 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e25.size` | $3,278 | 3278.39 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e25.typical_share` | 88% | 0.875388 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e25.unexplained` | $603 | 602.769 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e25.usual` | $100.42 | 100.425 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -993,6 +1020,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e26.reserves.value` | $121.20 | 121.197 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e26.shared_above` | $285 | 285.196 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e26.size` | $3,271 | 3270.55 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e26.typical_share` | 91% | 0.912815 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e26.unexplained` | -$259 | -259.003 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e26.usual` | $41.13 | 41.135 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1017,6 +1045,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e27.reserves.value` | $26.06 | 26.0642 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e27.shared_above` | $2,763 | 2762.71 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e27.size` | $3,243 | 3242.95 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e27.typical_share` | 1% | 0.00701742 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e27.usual` | $71.15 | 71.15 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e28
@@ -1051,6 +1080,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e28.reserves.value` | $306.79 | 306.791 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e28.shared_above` | $2,274 | 2274.07 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e28.size` | $3,243 | 3242.88 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e28.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e28.unexplained` | -$27 | -26.608 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e28.usual` | $91.27 | 91.265 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1088,6 +1118,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e29.reserves.value` | $33.50 | 33.5038 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e29.shared_above` | $137 | 137.323 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e29.size` | $2,963 | 2962.82 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e29.typical_share` | 95% | 0.954176 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e29.unexplained` | $341 | 340.524 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e29.usual` | $66.77 | 66.765 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1114,6 +1145,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e30.reserves.value` | $312.57 | 312.572 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e30.shared_above` | $2,927 | 2927.45 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e30.size` | $2,926 | 2926.43 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e30.typical_share` | 0% | -0.000987787 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e30.usual` | $33.94 | 33.94 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e31
@@ -1145,6 +1177,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e31.reserves.value` | $319.09 | 319.086 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e31.shared_above` | $1,919 | 1919.15 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e31.size` | $2,782 | 2782.23 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e31.typical_share` | 1% | 0.0130213 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e31.unexplained` | $847 | 846.622 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e31.usual` | $50.98 | 50.985 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1179,6 +1212,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e32.reserves.value` | $567.56 | 567.562 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e32.shared_above` | $2,078 | 2078.29 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e32.size` | $2,782 | 2782.08 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e32.typical_share` | 0% | 0.00274374 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e32.unexplained` | -$1,559 | -1559.31 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e32.usual` | $51.30 | 51.3 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1211,6 +1245,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e33.reserves.value` | $5.50 | 5.5 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e33.shared_above` | $537 | 536.957 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e33.size` | $2,600 | 2599.93 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e33.typical_share` | 79% | 0.794509 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e33.unexplained` | -$40 | -39.83 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e33.usual` | $53.43 | 53.43 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1243,6 +1278,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e34.reserves.value` | $879.45 | 879.451 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e34.shared_above` | $1,206 | 1206.17 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e34.size` | $2,542 | 2541.77 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e34.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e34.unexplained` | -$155 | -154.517 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e34.usual` | $23.52 | 23.515 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1267,6 +1303,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e35.reserves.value` | $33.87 | 33.87 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e35.shared_above` | $2,094 | 2093.54 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e35.size` | $2,502 | 2502.2 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e35.typical_share` | 1% | 0.0143807 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e35.usual` | $65.31 | 65.315 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e36
@@ -1298,6 +1335,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e36.reserves.value` | $239.88 | 239.885 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e36.shared_above` | $364 | 364.131 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e36.size` | $2,477 | 2477.14 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e36.typical_share` | 70% | 0.704596 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e36.unexplained` | -$12 | -12.2712 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e36.usual` | $76.38 | 76.38 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1335,6 +1373,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e37.reserves.value` | $5.21 | 5.20833 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e37.shared_above` | -$21 | -20.8169 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e37.size` | $2,452 | 2452.26 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e37.typical_share` | 101% | 1.00846 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e37.unexplained` | $49 | 48.9155 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e37.usual` | $34.10 | 34.1 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e37.week_predicted` | $2,586 | 2586.15 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
@@ -1378,6 +1417,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e38.reserves.value` | $563.48 | 563.481 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e38.shared_above` | $297 | 297.25 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e38.size` | $2,442 | 2441.72 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e38.typical_share` | 85% | 0.853224 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e38.unexplained` | $718 | 718.007 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e38.usual` | $35.28 | 35.28 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1414,6 +1454,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e39.reserves.value` | $54.87 | 54.8731 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e39.shared_above` | $841 | 841.361 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e39.size` | $2,414 | 2414.15 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e39.typical_share` | -5% | -0.0492598 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e39.unexplained` | $1,152 | 1151.89 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e39.usual` | $71.72 | 71.725 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1438,6 +1479,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e40.reserves.value` | $768.61 | 768.608 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e40.shared_above` | $2,409 | 2409.43 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e40.size` | $2,414 | 2413.75 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e40.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e40.usual` | $53.59 | 53.59 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e41
@@ -1472,6 +1514,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e41.reserves.value` | $644.43 | 644.433 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e41.shared_above` | $1,629 | 1628.68 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e41.size` | $2,402 | 2401.85 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e41.typical_share` | 12% | 0.122931 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e41.unexplained` | $37 | 37.4153 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e41.usual` | $75.97 | 75.965 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1506,6 +1549,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e42.reserves.value` | $18.22 | 18.22 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e42.shared_above` | $80 | 79.9989 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e42.size` | $2,399 | 2399.49 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e42.typical_share` | 94% | 0.943659 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e42.unexplained` | $284 | 284.046 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e42.usual` | $29.57 | 29.57 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1541,6 +1585,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e43.reserves.value` | $36.96 | 36.9625 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e43.shared_above` | $34 | 34.2139 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e43.size` | $2,396 | 2396.48 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e43.typical_share` | 107% | 1.06869 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e43.unexplained` | $309 | 308.987 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e43.usual` | $68.88 | 68.88 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e43.week_predicted` | $2,312 | 2311.96 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
@@ -1573,6 +1618,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e44.reserves.value` | $525.78 | 525.778 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e44.shared_above` | $739 | 739.397 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e44.size` | $2,376 | 2376.16 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e44.typical_share` | 32% | 0.322681 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e44.unexplained` | -$33 | -33.2562 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e44.usual` | $66.25 | 66.255 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1608,6 +1654,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e45.reserves.value` | $259.49 | 259.49 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e45.shared_above` | $1,502 | 1501.88 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e45.size` | $2,276 | 2275.89 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e45.typical_share` | 7% | 0.0720569 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e45.unexplained` | $238 | 237.501 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e45.usual` | $36.64 | 36.635 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1641,6 +1688,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e46.reserves.value` | $61.11 | 61.1125 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e46.shared_above` | $514 | 513.785 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e46.size` | $2,255 | 2254.69 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e46.typical_share` | -20% | -0.198742 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e46.unexplained` | $12 | 11.9413 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e46.usual` | $75.91 | 75.91 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1676,6 +1724,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e47.reserves.value` | $40.26 | 40.2567 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e47.shared_above` | -$12 | -11.8077 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e47.size` | $2,139 | 2139.31 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e47.typical_share` | 114% | 1.13686 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e47.unexplained` | $208 | 207.535 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e47.usual` | $38.26 | 38.26 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1711,6 +1760,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e48.reserves.value` | $187.52 | 187.518 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e48.shared_above` | $1,660 | 1659.59 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e48.size` | $2,125 | 2125.01 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e48.typical_share` | 1% | 0.0144459 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e48.unexplained` | -$10 | -10.0989 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e48.usual` | $69.68 | 69.68 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1743,6 +1793,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e49.reserves.value` | $37.54 | 37.5357 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e49.shared_above` | -$351 | -350.945 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e49.size` | $2,108 | 2108.45 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e49.typical_share` | 125% | 1.24672 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e49.unexplained` | $12 | 12.3333 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e49.usual` | $47.31 | 47.31 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -1767,6 +1818,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e50.reserves.value` | $380.07 | 380.069 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e50.shared_above` | $1,643 | 1643.49 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e50.size` | $2,090 | 2089.95 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e50.typical_share` | 3% | 0.0275909 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e50.usual` | $30.77 | 30.775 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.events
@@ -1924,11 +1976,17 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.list.needs` | 41 | 41 | `ppf.causes_report.register` | events on the list with a local part to explain |
 | `causes.nyiso.list.q2.congestion` | 33 | 33 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.nyiso.list.q2.system` | 17 | 17 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
+| `causes.nyiso.list.several` | 42 | 42 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
+| `causes.nyiso.list.several_congested` | 37 | 37 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
 | `causes.nyiso.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
 | `causes.nyiso.list.smallest` | $2,090 | 2089.95 | `ppf.causes_report.register` | size of the smallest event on the list |
 | `causes.nyiso.list.thirds.both` | 9 | 9 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: both |
 | `causes.nyiso.list.thirds.local` | 27 | 27 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: local |
 | `causes.nyiso.list.thirds.market-wide` | 14 | 14 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: market-wide |
+| `causes.nyiso.list.typical.both` | 6 | 6 | `ppf.causes_report.register` | events on the list that were both at the typical location, where the local share is the median of those that spiked |
+| `causes.nyiso.list.typical.changed` | 18 | 18 | `ppf.causes_report.register` | events with a local part where prices rose the most that were market-wide at the typical location |
+| `causes.nyiso.list.typical.local` | 17 | 17 | `ppf.causes_report.register` | events on the list that were local at the typical location, where the local share is the median of those that spiked |
+| `causes.nyiso.list.typical.market-wide` | 27 | 27 | `ppf.causes_report.register` | events on the list that were market-wide at the typical location, where the local share is the median of those that spiked |
 | `causes.nyiso.list.unexplained` | 13 | 13 | `ppf.causes_report.register` | of those, not explained |
 | `causes.nyiso.list.why.close` | 8 | 8 | `ppf.causes_report.register` | events not explained where the lines missed the charge by more than 20% |
 | `causes.nyiso.list.why.fit` | 0 | 0 | `ppf.causes_report.register` | events not explained where the fit was too weak at that location |
@@ -2040,7 +2098,13 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.monitor.partial` | 13 | 13 | `ppf.causes_report.register` | events where one gives both kinds and the other gives only one of them |
 | `causes.nyiso.monitor.paths` | 6 | 6 | `ppf.causes_report.register` | events for which the monitor names a line or path |
 | `causes.nyiso.monitor.reports` | 23 | 23 | `ppf.causes_report.register` | reports read |
+| `causes.nyiso.monitor.rest` | 13 | 13 | `ppf.causes_report.register` | scored events with a spike where the monitor's area is smaller |
+| `causes.nyiso.monitor.rest_agree` | 4 | 4 | `ppf.causes_report.register` | of those, events where both give the same kind |
 | `causes.nyiso.monitor.scored` | 26 | 26 | `ppf.causes_report.register` | of those, events that are scored |
+| `causes.nyiso.monitor.typical_agree` | 11 | 11 | `ppf.causes_report.register` | events where both give the same kind when those about the whole market are read at the typical location |
+| `causes.nyiso.monitor.whole` | 10 | 10 | `ppf.causes_report.register` | scored events with a spike where the monitor's area is the whole market |
+| `causes.nyiso.monitor.whole_agree` | 2 | 2 | `ppf.causes_report.register` | of those, events where both give the same kind |
+| `causes.nyiso.monitor.whole_typical` | 7 | 7 | `ppf.causes_report.register` | the same with this study's kind taken at the typical location |
 | `causes.nyiso.monitor.with_spike` | 23 | 23 | `ppf.causes_report.register` | of those, events with a spike under this study's rule |
 
 ## causes.nyiso.places

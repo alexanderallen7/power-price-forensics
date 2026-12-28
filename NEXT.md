@@ -6,10 +6,13 @@ The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made th
 
 **Why prices spiked.** Section 10 of `docs/plan.md` has the rules, written before any spike was explained apart from the worked examples it lists. For the 50 biggest events in each market from January 2021 to November 2026, the price is split into the part every location shares and congestion, and congestion is put in dollars by power line. The operators publish what each full line's limit cost and not how much it counts at each location, so that part is estimated.
 
-- New York: 41 of the 50 came at least partly from full lines, and the line could be named in 28. The cable from Westchester to Long Island leads the most, 9.
+- New York: 41 of the 50 came at least partly from full lines, measured where prices rose the most, and the line could be named in 28. One of the two cables from Westchester to Long Island (Dunwoodie to Shore Road) leads the most, 9.
+- New York at the typical zone that spiked: 17 local, 6 both and 27 market-wide. This second count was added after seeing the first, 23, 18 and 9, and is printed next to it.
 - SPP: 28 of the 50 were market-wide. Of the other 22, 15 have a named line, and two pieces of equipment lead all of those.
 - From 2022 on, line costs account for 86.9% of New York's congestion dollars and 74.0% of SPP's. With only the 90 days before each day it is 81.3% and 65.4%.
-- Against the official monitors, the kind of cause agrees in 6 of 23 New York events and 4 of 7 in SPP. Calling every event market-wide would have matched 11 and 6. That is a weak result and the page says so.
+- Against the official monitors, the kind of cause agrees in 6 of 23 New York events and 4 of 7 in SPP. With the ten statewide entries taken at the typical zone New York's is 11 of 23, added after seeing the 6. Calling every event market-wide would have matched 11 and 6. That is a weak result and the page says so.
+
+**Two cables.** Two 345 kV cables run from Westchester to Long Island: Dunwoodie to Shore Road (Y50 in NYISO's files) and Sprain Brook to East Garden City (Y49, whose far end is called Uniondale Hub since 2025). A page says which one it means the first time and "the Dunwoodie cable" after that. `line_names.PLAIN` holds the first form and `line_names.AFTER` the second.
 
 **New pages.** `causes.html`, with `longisland.html` and `sppspike.html` replaying one evening each. The methods page has a section on all of it.
 
@@ -17,7 +20,7 @@ The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made th
 
 **Texas files are being saved.** ERCOT's page keeps the prices of each dispatch run for about five days. The daily job stores a cut-down copy of each finished day, from December 23, 2026 on. Until that job is on GitHub, `python -m ppf collect` has to be run by hand at least every four days, and `python -m ppf linestore` turns what it saved into the committed files.
 
-**No earlier number changed.** All 3,361 registered before this round are the same, apart from the counts of the project itself. Now: 36,195,643 rows, 1,053 tests, 6,659 numbers and 41 plan changes, 23 of them after a result.
+**No earlier number changed.** All 3,361 registered before this round are the same, apart from the counts of the project itself. Now: 36,195,643 rows, 1,092 tests, 6,723 numbers and 43 plan changes, 25 of them after a result. The rows come from NYISO, ERCOT, SPP and EIA. The daily price files read since those archives end, CAISO's own among them, and Open-Meteo's temperatures are stored apart and have never been in that count.
 
 ## What changed on 2026-12-22
 

@@ -2,14 +2,14 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "41",
-  "value": 41
+  "text": "43",
+  "value": 43
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "23",
-  "value": 23
+  "text": "25",
+  "value": 25
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "6,659",
-  "value": 6659
+  "text": "6,723",
+  "value": 6723
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -59,17 +59,29 @@
   "text": "10",
   "value": 10
  },
+ "build.sources_data": {
+  "note": "of those, sources of data. The rest give facts from reports",
+  "source": "ppf.facts.register",
+  "text": "6",
+  "value": 6
+ },
  "build.sources_read": {
   "note": "of those, sources this project reads files from",
   "source": "ppf.facts.register",
   "text": "7",
   "value": 7
  },
+ "build.sources_rows": {
+  "note": "sources whose rows are in the row count",
+  "source": "ppf.facts.register",
+  "text": "4",
+  "value": 4
+ },
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,053",
-  "value": 1053
+  "text": "1,092",
+  "value": 1092
  },
  "cases.elliott.days": {
   "note": "days in the window",
@@ -1523,6 +1535,18 @@
   "text": "5:45 p.m.",
   "value": "2025-06-24 21:45:00+00:00"
  },
+ "causes.nyiso.case.other_cable.full": {
+  "note": "rows of that day's line cost file with the other cable from Westchester, Sprain Brook to East Garden City, at its limit",
+  "source": "ppf.causes_cases.run",
+  "text": "0",
+  "value": 0
+ },
+ "causes.nyiso.case.other_cable.out": {
+  "note": "rows of that day's outage file that list it as out of service",
+  "source": "ppf.causes_cases.run",
+  "text": "0",
+  "value": 0
+ },
  "causes.nyiso.case.realtime": {
   "note": "real-time price of that hour",
   "source": "ppf.causes_cases.run",
@@ -1536,7 +1560,7 @@
   "value": "2025-06-24 21:45:00+00:00"
  },
  "causes.nyiso.case.record.cable_share": {
-  "note": "the cable's dollars over the congestion part",
+  "note": "the Dunwoodie cable's dollars over the congestion part",
   "source": "ppf.causes_cases.run",
   "text": "76%",
   "value": 0.7564284538100358
@@ -2285,6 +2309,12 @@
   "text": "$34,210",
   "value": 34209.77
  },
+ "causes.nyiso.e01.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "36%",
+  "value": 0.3649578646208908
+ },
  "causes.nyiso.e01.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -2398,6 +2428,12 @@
   "source": "ppf.causes_report.register",
   "text": "$22,593",
   "value": 22593.08
+ },
+ "causes.nyiso.e02.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.003322692870411302
  },
  "causes.nyiso.e02.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -2621,6 +2657,12 @@
   "text": "$15,089",
   "value": 15088.61
  },
+ "causes.nyiso.e03.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "19%",
+  "value": 0.18855291840229857
+ },
  "causes.nyiso.e03.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -2818,6 +2860,12 @@
   "source": "ppf.causes_report.register",
   "text": "$13,361",
   "value": 13360.575
+ },
+ "causes.nyiso.e04.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "75%",
+  "value": 0.753224782534091
  },
  "causes.nyiso.e04.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -3035,6 +3083,12 @@
   "text": "$7,328",
   "value": 7328.299999999999
  },
+ "causes.nyiso.e05.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "64%",
+  "value": 0.6390317988263923
+ },
  "causes.nyiso.e05.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -3196,6 +3250,12 @@
   "source": "ppf.causes_report.register",
   "text": "$6,660",
   "value": 6659.5
+ },
+ "causes.nyiso.e06.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.004974169406304628
  },
  "causes.nyiso.e06.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -3389,6 +3449,12 @@
   "text": "$6,569",
   "value": 6568.5626694444445
  },
+ "causes.nyiso.e07.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "19%",
+  "value": 0.18697020571646578
+ },
  "causes.nyiso.e07.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -3574,6 +3640,12 @@
   "source": "ppf.causes_report.register",
   "text": "$6,503",
   "value": 6503.437441666667
+ },
+ "causes.nyiso.e08.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "8%",
+  "value": 0.07666773237428107
  },
  "causes.nyiso.e08.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -3775,6 +3847,12 @@
   "source": "ppf.causes_report.register",
   "text": "$5,931",
   "value": 5930.828894444445
+ },
+ "causes.nyiso.e09.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "7%",
+  "value": 0.06656658657143216
  },
  "causes.nyiso.e09.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -4025,6 +4103,12 @@
   "text": "$5,448",
   "value": 5448.39
  },
+ "causes.nyiso.e10.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "4%",
+  "value": 0.038984233894853976
+ },
  "causes.nyiso.e10.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -4196,6 +4280,12 @@
   "text": "$5,410",
   "value": 5410.15
  },
+ "causes.nyiso.e11.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "95%",
+  "value": 0.9543165762887045
+ },
  "causes.nyiso.e11.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -4361,6 +4451,12 @@
   "text": "$5,395",
   "value": 5395.360000000001
  },
+ "causes.nyiso.e12.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "96%",
+  "value": 0.95880617444038
+ },
  "causes.nyiso.e12.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -4474,6 +4570,12 @@
   "source": "ppf.causes_report.register",
   "text": "$5,392",
   "value": 5391.58
+ },
+ "causes.nyiso.e13.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0
  },
  "causes.nyiso.e13.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -4667,6 +4769,12 @@
   "text": "$5,010",
   "value": 5009.52
  },
+ "causes.nyiso.e14.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "63%",
+  "value": 0.6309738961430044
+ },
  "causes.nyiso.e14.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -4838,6 +4946,12 @@
   "text": "$4,583",
   "value": 4583.32
  },
+ "causes.nyiso.e15.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "96%",
+  "value": 0.9596615808752643
+ },
  "causes.nyiso.e15.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -4951,6 +5065,12 @@
   "source": "ppf.causes_report.register",
   "text": "$4,522",
   "value": 4521.6849999999995
+ },
+ "causes.nyiso.e16.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": -0.0037124196372843765
  },
  "causes.nyiso.e16.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -5132,6 +5252,12 @@
   "text": "$4,215",
   "value": 4214.59
  },
+ "causes.nyiso.e17.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "28%",
+  "value": 0.28369049314010225
+ },
  "causes.nyiso.e17.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -5245,6 +5371,12 @@
   "source": "ppf.causes_report.register",
   "text": "$4,019",
   "value": 4018.77
+ },
+ "causes.nyiso.e18.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.002085458095713143
  },
  "causes.nyiso.e18.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -5395,6 +5527,12 @@
   "source": "ppf.causes_report.register",
   "text": "$3,841",
   "value": 3840.595
+ },
+ "causes.nyiso.e19.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "23%",
+  "value": 0.23380196997805452
  },
  "causes.nyiso.e19.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -5567,6 +5705,12 @@
   "text": "$3,613",
   "value": 3613.1400000000003
  },
+ "causes.nyiso.e20.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "115%",
+  "value": 1.1509242595049514
+ },
  "causes.nyiso.e20.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -5737,6 +5881,12 @@
   "source": "ppf.causes_report.register",
   "text": "$3,489",
   "value": 3488.99
+ },
+ "causes.nyiso.e21.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0
  },
  "causes.nyiso.e21.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -5930,6 +6080,12 @@
   "text": "$3,353",
   "value": 3352.95
  },
+ "causes.nyiso.e22.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "100%",
+  "value": 1.0015370652051496
+ },
  "causes.nyiso.e22.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -6095,6 +6251,12 @@
   "text": "$3,320",
   "value": 3319.87
  },
+ "causes.nyiso.e23.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "120%",
+  "value": 1.2027777419405123
+ },
  "causes.nyiso.e23.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -6259,6 +6421,12 @@
   "source": "ppf.causes_report.register",
   "text": "$3,316",
   "value": 3316.12
+ },
+ "causes.nyiso.e24.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0
  },
  "causes.nyiso.e24.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -6446,6 +6614,12 @@
   "text": "$3,278",
   "value": 3278.385
  },
+ "causes.nyiso.e25.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "88%",
+  "value": 0.8753878951818113
+ },
  "causes.nyiso.e25.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -6611,6 +6785,12 @@
   "text": "$3,271",
   "value": 3270.545
  },
+ "causes.nyiso.e26.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "91%",
+  "value": 0.912815306166222
+ },
  "causes.nyiso.e26.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -6724,6 +6904,12 @@
   "source": "ppf.causes_report.register",
   "text": "$3,243",
   "value": 3242.955
+ },
+ "causes.nyiso.e27.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "1%",
+  "value": 0.007017424598439182
  },
  "causes.nyiso.e27.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -6904,6 +7090,12 @@
   "source": "ppf.causes_report.register",
   "text": "$3,243",
   "value": 3242.875
+ },
+ "causes.nyiso.e28.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0
  },
  "causes.nyiso.e28.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -7106,6 +7298,12 @@
   "text": "$2,963",
   "value": 2962.815
  },
+ "causes.nyiso.e29.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "95%",
+  "value": 0.9541756390466
+ },
  "causes.nyiso.e29.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -7231,6 +7429,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,926",
   "value": 2926.425
+ },
+ "causes.nyiso.e30.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": -0.000987786511539998
  },
  "causes.nyiso.e30.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -7387,6 +7591,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,782",
   "value": 2782.23
+ },
+ "causes.nyiso.e31.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "1%",
+  "value": 0.013021312075833158
  },
  "causes.nyiso.e31.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -7565,6 +7775,12 @@
   "text": "$2,782",
   "value": 2782.08
  },
+ "causes.nyiso.e32.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0027437400050623864
+ },
  "causes.nyiso.e32.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -7729,6 +7945,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,600",
   "value": 2599.93
+ },
+ "causes.nyiso.e33.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "79%",
+  "value": 0.7945090861734536
  },
  "causes.nyiso.e33.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -7895,6 +8117,12 @@
   "text": "$2,542",
   "value": 2541.77
  },
+ "causes.nyiso.e34.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0
+ },
  "causes.nyiso.e34.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -8008,6 +8236,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,502",
   "value": 2502.195
+ },
+ "causes.nyiso.e35.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "1%",
+  "value": 0.01438073717912679
  },
  "causes.nyiso.e35.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -8167,6 +8401,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,477",
   "value": 2477.1400000000003
+ },
+ "causes.nyiso.e36.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "70%",
+  "value": 0.7045959265558899
  },
  "causes.nyiso.e36.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -8368,6 +8608,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,452",
   "value": 2452.26
+ },
+ "causes.nyiso.e37.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "101%",
+  "value": 1.0084612486434883
  },
  "causes.nyiso.e37.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -8612,6 +8858,12 @@
   "text": "$2,442",
   "value": 2441.7200000000003
  },
+ "causes.nyiso.e38.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "85%",
+  "value": 0.8532236456200488
+ },
  "causes.nyiso.e38.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -8804,6 +9056,12 @@
   "text": "$2,414",
   "value": 2414.15
  },
+ "causes.nyiso.e39.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "-5%",
+  "value": -0.04925977130494204
+ },
  "causes.nyiso.e39.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -8917,6 +9175,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,414",
   "value": 2413.75
+ },
+ "causes.nyiso.e40.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0
  },
  "causes.nyiso.e40.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -9098,6 +9362,12 @@
   "text": "$2,402",
   "value": 2401.85
  },
+ "causes.nyiso.e41.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "12%",
+  "value": 0.12293120758271982
+ },
  "causes.nyiso.e41.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -9277,6 +9547,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,399",
   "value": 2399.4900000000002
+ },
+ "causes.nyiso.e42.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "94%",
+  "value": 0.9436588748649812
  },
  "causes.nyiso.e42.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -9464,6 +9740,12 @@
   "text": "$2,396",
   "value": 2396.48
  },
+ "causes.nyiso.e43.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "107%",
+  "value": 1.06868796632677
+ },
  "causes.nyiso.e43.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -9625,6 +9907,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,376",
   "value": 2376.165
+ },
+ "causes.nyiso.e44.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "32%",
+  "value": 0.32268138387579154
  },
  "causes.nyiso.e44.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -9812,6 +10100,12 @@
   "text": "$2,276",
   "value": 2275.885
  },
+ "causes.nyiso.e45.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "7%",
+  "value": 0.0720568696166683
+ },
  "causes.nyiso.e45.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -9982,6 +10276,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,255",
   "value": 2254.69
+ },
+ "causes.nyiso.e46.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "-20%",
+  "value": -0.1987419727622475
  },
  "causes.nyiso.e46.unexplained": {
   "note": "congestion charge less what the line costs add up to",
@@ -10169,6 +10469,12 @@
   "text": "$2,139",
   "value": 2139.31
  },
+ "causes.nyiso.e47.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "114%",
+  "value": 1.1368590936555731
+ },
  "causes.nyiso.e47.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -10355,6 +10661,12 @@
   "text": "$2,125",
   "value": 2125.01
  },
+ "causes.nyiso.e48.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "1%",
+  "value": 0.01444589590884068
+ },
  "causes.nyiso.e48.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -10520,6 +10832,12 @@
   "text": "$2,108",
   "value": 2108.45
  },
+ "causes.nyiso.e49.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "125%",
+  "value": 1.2467192828890017
+ },
  "causes.nyiso.e49.unexplained": {
   "note": "congestion charge less what the line costs add up to",
   "source": "ppf.causes_report.register",
@@ -10633,6 +10951,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,090",
   "value": 2089.955
+ },
+ "causes.nyiso.e50.typical_share": {
+  "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
+  "source": "ppf.causes_report.register",
+  "text": "3%",
+  "value": 0.02759087951995875
  },
  "causes.nyiso.e50.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -11456,6 +11780,18 @@
   "text": "17",
   "value": 17
  },
+ "causes.nyiso.list.several": {
+  "note": "events on the list in which more than one location spiked",
+  "source": "ppf.causes_report.register",
+  "text": "42",
+  "value": 42
+ },
+ "causes.nyiso.list.several_congested": {
+  "note": "of those, events where congestion added the most dollars at the main location too",
+  "source": "ppf.causes_report.register",
+  "text": "37",
+  "value": 37
+ },
  "causes.nyiso.list.size": {
   "note": "largest events explained",
   "source": "ppf.causes_report.register",
@@ -11485,6 +11821,30 @@
   "source": "ppf.causes_report.register",
   "text": "14",
   "value": 14
+ },
+ "causes.nyiso.list.typical.both": {
+  "note": "events on the list that were both at the typical location, where the local share is the median of those that spiked",
+  "source": "ppf.causes_report.register",
+  "text": "6",
+  "value": 6
+ },
+ "causes.nyiso.list.typical.changed": {
+  "note": "events with a local part where prices rose the most that were market-wide at the typical location",
+  "source": "ppf.causes_report.register",
+  "text": "18",
+  "value": 18
+ },
+ "causes.nyiso.list.typical.local": {
+  "note": "events on the list that were local at the typical location, where the local share is the median of those that spiked",
+  "source": "ppf.causes_report.register",
+  "text": "17",
+  "value": 17
+ },
+ "causes.nyiso.list.typical.market-wide": {
+  "note": "events on the list that were market-wide at the typical location, where the local share is the median of those that spiked",
+  "source": "ppf.causes_report.register",
+  "text": "27",
+  "value": 27
  },
  "causes.nyiso.list.unexplained": {
   "note": "of those, not explained",
@@ -12125,11 +12485,47 @@
   "text": "23",
   "value": 23
  },
+ "causes.nyiso.monitor.rest": {
+  "note": "scored events with a spike where the monitor's area is smaller",
+  "source": "ppf.causes_report.register",
+  "text": "13",
+  "value": 13
+ },
+ "causes.nyiso.monitor.rest_agree": {
+  "note": "of those, events where both give the same kind",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
+ },
  "causes.nyiso.monitor.scored": {
   "note": "of those, events that are scored",
   "source": "ppf.causes_report.register",
   "text": "26",
   "value": 26
+ },
+ "causes.nyiso.monitor.typical_agree": {
+  "note": "events where both give the same kind when those about the whole market are read at the typical location",
+  "source": "ppf.causes_report.register",
+  "text": "11",
+  "value": 11
+ },
+ "causes.nyiso.monitor.whole": {
+  "note": "scored events with a spike where the monitor's area is the whole market",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
+ },
+ "causes.nyiso.monitor.whole_agree": {
+  "note": "of those, events where both give the same kind",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.nyiso.monitor.whole_typical": {
+  "note": "the same with this study's kind taken at the typical location",
+  "source": "ppf.causes_report.register",
+  "text": "7",
+  "value": 7
  },
  "causes.nyiso.monitor.with_spike": {
   "note": "of those, events with a spike under this study's rule",

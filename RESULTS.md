@@ -13,13 +13,13 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 41 | 41 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 43 | 43 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 23 | 23 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 25 | 25 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
@@ -37,7 +37,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 6,659 | 6659 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 6,723 | 6723 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
@@ -69,17 +69,29 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 |---|---|---|---|---|
 | `build.sources` | 10 | 10 | `ppf.facts.register` | data sources whose terms of use were read |
 
+## build.sources_data
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `build.sources_data` | 6 | 6 | `ppf.facts.register` | of those, sources of data. The rest give facts from reports |
+
 ## build.sources_read
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `build.sources_read` | 7 | 7 | `ppf.facts.register` | of those, sources this project reads files from |
 
+## build.sources_rows
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `build.sources_rows` | 4 | 4 | `ppf.facts.register` | sources whose rows are in the row count |
+
 ## build.tests
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 1,053 | 1053 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,092 | 1092 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 
