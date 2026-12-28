@@ -7,14 +7,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import zipfile
 from concurrent.futures import ProcessPoolExecutor
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
 
 from . import clean, config, pairing, store
-from .ingest import nyiso_causes
+from .ingest import nyiso_causes, spp_causes
 
 FIRST_MONTH = (2020, 10)            # 90 days before the first day explained
 LAST_DATA_DAY = date(2026, 12, 27)  # the last day read, so the study does not move as files grow
@@ -135,8 +136,55 @@ def pair_nyiso(prices: pd.DataFrame, lines: pd.DataFrame) -> tuple[pd.DataFrame,
     return congestion[usable.to_numpy()], costs, paired.reset_index()
 
 
+LONGEST_ROW = 15                    # minutes one row may stand for before its hour is left out, as in section 7
+
+
+def hourly_parts(prices: pd.DataFrame) -> pd.DataFrame:
+    """Hourly price parts from 5-minute rows. Each row counts for the time since the row before it, extra
+    dispatches included, which is how NYISO's own hourly price comes out (the check is in section 7)."""
+    rows = prices.assign(end=prices["ts_utc"] + pd.to_timedelta(prices["interval_min"], unit="min"))
+    wide = {c: rows.pivot(index="end", columns="zone", values=c) for c in ("lbmp", "losses", "congestion")}
+    ends = wide["lbmp"].index
+    span = ends.to_series().diff().dt.total_seconds().to_numpy() / 60
+    start = ends.to_series().shift(1)
+    hour = (ends - pd.Timedelta(nanoseconds=1)).floor("h")
+    # a row that follows a gap stands only for the part of it inside its own hour
+    into = (ends - hour).total_seconds().to_numpy() / 60
+    minutes = np.where(np.isnan(span) | (start.to_numpy() < hour.to_numpy()), into, span)
+    held = pd.Series(minutes, index=hour).groupby(level=0).agg(["sum", "max"])
+    whole = held.index[(held["sum"].round(6) == 60) & (held["max"] <= LONGEST_ROW)]
+    out = {}
+    for name, w in wide.items():
+        total = w.mul(minutes, axis=0).groupby(hour).sum(min_count=1) / 60
+        out[name] = total.loc[total.index.isin(whole)].stack()
+    tidy = pd.DataFrame(out).rename_axis(["ts_utc", "zone"]).reset_index()
+    tidy["energy"] = tidy["lbmp"] - tidy["losses"] - tidy["congestion"]
+    tidy["shared"] = tidy["energy"] + tidy["losses"]
+    return tidy.rename(columns={"lbmp": "price"})[["zone", "ts_utc", "price", "energy", "losses", "shared", "congestion"]]
+
+
+def nyiso_conditions() -> pd.DataFrame:
+    """Hourly inputs of the checks in Q15 for New York."""
+    hourly = lambda df, col: df.groupby(df.iloc[:, 0].dt.floor("h"))[col].mean()
+    out = hourly(store.read("nyiso", "reserve_prices", "run_utc, price"), "price").rename("reserve").to_frame()
+    out = out.join(hourly(store.read("nyiso", "flows", "ts_utc, imports"), "imports"), how="outer")
+    load = store.read("nyiso", "load")
+    state = load.groupby("ts_utc")["load_mw"].agg(["sum", "size"])
+    ahead = store.read("nyiso", "loadfc", where="zone = 'NYISO'")
+    day = clean.local_parts(ahead["ts_utc"], config.NYISO_TZ)["local_date"].to_numpy()
+    ahead = ahead[pd.to_datetime(ahead["file_date"]).to_numpy() == day - np.timedelta64(1, "D")]
+    out = out.join(state.loc[state["size"] == len(config.NYISO_ZONES), "sum"].rename("load"), how="outer")
+    out = out.join(ahead.set_index("ts_utc")["forecast_mw"].rename("load_forecast"), how="outer")
+    out["demand_miss"] = 100 * (out["load"] / out["load_forecast"] - 1)
+    return out.rename_axis("ts_utc").reset_index()
+
+
 def build_nyiso(log=print) -> None:
+    store.write_table("causes_nyiso_conditions", nyiso_conditions())
     prices, lines = nyiso_prices(), store.read("nyiso", "lines")
+    parts = hourly_parts(prices)
+    store.write_table("causes_nyiso_parts", parts)
+    log(f"nyiso: {len(parts):,} zone-hours of price parts")
     congestion, costs, paired = pair_nyiso(prices, lines)
     store.write_table("causes_nyiso_congestion", congestion[config.NYISO_ZONE_ORDER].reset_index())
     store.write_table("causes_nyiso_costs", costs)
@@ -144,6 +192,223 @@ def build_nyiso(log=print) -> None:
     log(f"nyiso: {len(paired):,} intervals, {len(congestion):,} usable, {len(costs):,} line costs, "
         f"{costs['constraint'].nunique():,} constraints")
     log(paired["how"].value_counts().to_string())
+
+
+# ---------------------------------------------------------------------------------------------
+# SPP
+# ---------------------------------------------------------------------------------------------
+
+SPP_LISTED = date(2026, 12, 28)     # the day SPP's list of repriced intervals was read
+
+
+def ingest_spp(cache, workers: int = 4, log=print) -> list[str]:
+    from .ingest import daily
+    missing = spp_causes.ingest(cache, LAST_DATA_DAY, workers, log)
+    spp_causes.reprice_names(cache, SPP_LISTED)
+    for day in spp_open_days():
+        url = daily.spp_day_url("rt", day)
+        rel = f"live/spp/rt/{day:%Y}/{url.rsplit('%2F', 1)[-1]}"
+        if not cache.has(rel) and not (config.RAW / f"live/spp/rt_interval/{day:%Y%m%d}").exists():
+            try:
+                cache.get(url, rel)
+            except RuntimeError as exc:
+                missing.append(f"{rel}: {str(exc)[:60]}")
+    return missing
+
+
+def spp_open_days() -> list[date]:
+    """Days of the last month, for which SPP has not posted its monthly price file."""
+    return [LAST_DATA_DAY.replace(day=n) for n in range(1, LAST_DATA_DAY.day + 1)]
+
+
+def _central_month(ts: pd.Series) -> pd.Series:
+    return ts.dt.tz_convert(spp_causes.TZ).dt.strftime("%Y%m")
+
+
+def _parse_spp_lines(path_text: str) -> str:
+    """One file of line costs to hourly rows, written by Central month. Read in pieces: a year is 500 MB."""
+    path = config.RAW / path_text
+    need = {"GMTIntervalEnd", "Constraint Name", "Shadow Price", "Monitored Facility", "Contingent Facility", "Interconnect"}
+    pieces = []
+    if path.suffix == ".zip":
+        with zipfile.ZipFile(path) as z, z.open(spp_causes.only_file(z)) as handle:
+            for piece in pd.read_csv(handle, usecols=lambda c: c.strip() in need, chunksize=400_000):
+                piece.columns = [c.strip() for c in piece.columns]
+                pieces.append(spp_causes.parse_lines(piece))
+    else:
+        raw = pd.read_csv(path, usecols=lambda c: c.strip() in need)
+        raw.columns = [c.strip() for c in raw.columns]
+        pieces.append(spp_causes.parse_lines(raw))
+    rows = pd.concat(pieces, ignore_index=True)
+    # an interval cut in two by the pieces appears in both
+    rows = (rows.assign(size=rows["cost"].abs()).sort_values(["ts_utc", "name", "size"], kind="stable")
+            .drop_duplicates(["ts_utc", "name"], keep="last").drop(columns="size"))
+    hourly = spp_causes.hourly_lines(rows)
+    if path.suffix == ".zip":
+        for month, part in hourly.groupby(_central_month(hourly["ts_utc"])):
+            store.write_partition("spp", "lines_hourly", int(month[:4]), int(month[4:]), part)
+    else:
+        folder = config.LAKE / "spp" / "lines_hourly_day"
+        folder.mkdir(parents=True, exist_ok=True)
+        hourly.to_parquet(folder / f"{path.stem}.parquet", index=False)
+    return path_text
+
+
+def parse_spp(workers: int = 2, log=print) -> None:
+    """Parse the line-cost files not in the store yet, a few at a time: each year needs about 1.5 GB."""
+    marks = config.LAKE / "causes_manifest.json"
+    held = json.loads(marks.read_text()) if marks.exists() else {}
+    folder = config.RAW / "spp" / "lines"
+    todo, now = [], {}
+    for path in sorted(folder.glob("*.zip")) + sorted(folder.glob("*/*.csv")):
+        rel = path.relative_to(config.RAW).as_posix()
+        now[rel] = hashlib.sha256(path.read_bytes()).hexdigest()
+        if held.get(rel) != now[rel]:
+            todo.append(rel)
+    log(f"spp: {len(todo)} files of line costs to parse")
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for rel in pool.map(_parse_spp_lines, todo):
+            held[rel] = now[rel]
+            marks.write_text(json.dumps(held, indent=1, sort_keys=True))
+            log(f"  {rel}")
+
+
+def _yearly_and_daily(series: str, wanted) -> list[tuple[str, str]]:
+    """(name, text) of every file of a series the study reads, from the yearly zips and the single files."""
+    out = []
+    for path in sorted((config.RAW / "spp" / series).glob("*.zip")):
+        with zipfile.ZipFile(path) as z:
+            for name in sorted(z.namelist()):
+                if wanted(name):
+                    out.append((name.rsplit("/", 1)[-1], z.read(name).decode("utf-8-sig")))
+    for path in sorted((config.RAW / "spp" / series).glob("*/*.csv")):
+        out.append((path.name, path.read_text(encoding="utf-8-sig")))
+    return out
+
+
+def _stamp(name: str) -> date:
+    """The day in a file's name. Some sit in folders whose names are dates too."""
+    digits = "".join(c for c in name.rsplit("/", 1)[-1] if c.isdigit())[:8]
+    return date(int(digits[:4]), int(digits[4:6]), int(digits[6:8]))
+
+
+def spp_conditions() -> pd.DataFrame:
+    """Hourly inputs of the checks in Q15, one column each, as megawatts or dollars."""
+    morning = f"{spp_causes.FORECAST_HOUR:02d}00.csv"
+    first = date(*FIRST_MONTH, 1) - timedelta(days=1)
+    near = lambda name: name.endswith(morning) and first <= _stamp(name) <= LAST_DATA_DAY
+    reserves = []
+    for path in sorted((config.RAW / "spp" / "reserves").glob("*.zip")):
+        with zipfile.ZipFile(path) as z, z.open(spp_causes.only_file(z)) as handle:
+            raw = pd.read_csv(handle, dtype={"Reserve Zone": str})
+        raw.columns = [c.strip() for c in raw.columns]
+        reserves.append(spp_causes.parse_reserves(raw))
+    for path in sorted((config.RAW / "spp" / "reserves").glob("*/*.csv")):
+        reserves.append(spp_causes.parse_reserves(spp_causes._frame(path.read_text(encoding="utf-8-sig"), dtype={"Reserve Zone": str})))
+    reserve = pd.concat(reserves).drop_duplicates("ts_utc", keep="last")
+    out = reserve.groupby(reserve["ts_utc"].dt.floor("h"))["price"].mean().rename("reserve").to_frame()
+
+    # the forecast for a day is the one posted the morning before. The actual is the latest one posted
+    ahead, actual, green = [], [], []
+    tz = spp_causes.TZ
+    for name, text in _yearly_and_daily("load", near):
+        rows, posted = spp_causes.parse_load(text), _stamp(name)
+        local = rows["ts_utc"].dt.tz_convert(tz).dt.date
+        ahead.append(rows.loc[local == posted + timedelta(days=1), ["ts_utc", "forecast"]])
+        actual.append(rows.loc[rows["actual"].notna(), ["ts_utc", "actual"]].assign(posted=pd.Timestamp(posted)))
+    for name, text in _yearly_and_daily("renewables", near):
+        rows, posted = spp_causes.parse_renewables(text), _stamp(name)
+        local = rows["ts_utc"].dt.tz_convert(tz).dt.date
+        green.append(rows.loc[local == posted + timedelta(days=1), ["ts_utc", "forecast"]])
+    load = pd.concat(actual).sort_values(["ts_utc", "posted"], kind="stable").drop_duplicates("ts_utc", keep="last").set_index("ts_utc")["actual"]
+    forecast = pd.concat(ahead).drop_duplicates("ts_utc", keep="last").set_index("ts_utc")["forecast"]
+    out = out.join(load.rename("load"), how="outer").join(forecast.rename("load_forecast"), how="outer")
+    out["demand_miss"] = 100 * (out["load"] / out["load_forecast"] - 1)
+
+    mix = pd.concat([spp_causes.parse_mix(p.read_text(encoding="utf-8-sig")) for p in sorted((config.RAW / "spp" / "mix").glob("*.csv"))])
+    made = mix.groupby("ts_utc")["renewables"].mean()
+    wind = pd.concat(green).drop_duplicates("ts_utc", keep="last").set_index("ts_utc")["forecast"]
+    out = out.join(made.rename("renewables"), how="outer").join(wind.rename("renewables_forecast"), how="outer")
+    out["renewable_miss"] = out["renewables"] - out["renewables_forecast"]
+
+    plants = []
+    for name, text in _yearly_and_daily("outages", lambda n: n.endswith(".csv") and first <= _stamp(n) <= LAST_DATA_DAY):
+        rows, posted = spp_causes.parse_outages(text), _stamp(name)
+        plants.append(rows.assign(posted=pd.Timestamp(posted)))
+    plants = pd.concat(plants).sort_values(["ts_utc", "posted"], kind="stable").drop_duplicates("ts_utc", keep="last")
+    out = out.join(plants.set_index("ts_utc")["out"].rename("plants_out"), how="outer")
+    flows = pd.concat([spp_causes.parse_ties(p.read_text(encoding="utf-8-sig")) for p in sorted((config.RAW / "spp" / "ties").glob("*.csv"))])
+    out = out.join(flows.groupby("ts_utc")["imports"].mean(), how="outer")
+    edge = [pd.Timestamp(d, tz=tz).tz_convert("UTC") for d in (date(*FIRST_MONTH, 1), LAST_DATA_DAY + timedelta(days=1))]
+    return out[(out.index >= edge[0]) & (out.index < edge[1])].rename_axis("ts_utc").reset_index()
+
+
+def spp_parts() -> pd.DataFrame:
+    """Hourly price parts at the two hubs: SPP's monthly files, and its daily files for the open month."""
+    files = sorted((config.RAW / "spp/archive/rt").glob("*.csv")) + sorted((config.RAW / "live/spp/rt_month").glob("*.csv"))
+    first = f"{FIRST_MONTH[0]}{FIRST_MONTH[1]:02d}"
+    months = [spp_causes.parse_parts_month(p.read_text(encoding="utf-8-sig")) for p in files if first <= p.stem[-6:] <= "202611"]
+    days = []
+    for day in spp_open_days():
+        single = config.RAW / f"live/spp/rt/{day:%Y}/RTBM-LMP-DAILY-SL-{day:%Y%m%d}.csv"
+        many = sorted((config.RAW / f"live/spp/rt_interval/{day:%Y%m%d}").glob("*.csv"))
+        for path in [single] if single.exists() else many:
+            days.append(spp_causes.parse_parts_day(path.read_text(encoding="utf-8-sig")))
+    five = pd.concat(days, ignore_index=True).drop_duplicates(["zone", "ts_utc"], keep="last")
+    five["hour"] = five["ts_utc"].dt.floor("h")
+    g = five.groupby(["zone", "hour"])
+    hourly = g[["price", "energy", "losses", "congestion"]].mean()[g.size() == 12].reset_index().rename(columns={"hour": "ts_utc"})
+    out = pd.concat(months + [hourly], ignore_index=True).drop_duplicates(["zone", "ts_utc"], keep="first")
+    out["shared"] = out["energy"] + out["losses"]
+    return out.sort_values(["zone", "ts_utc"]).reset_index(drop=True)
+
+
+def spp_lines() -> tuple[pd.DataFrame, pd.Series]:
+    """Hourly line costs with one label per constraint, and how many of each hour's twelve intervals
+    the line file covers."""
+    rows = [store.read("spp", "lines_hourly")]
+    rows += [store._utc_ns(pd.read_parquet(p)) for p in sorted((config.LAKE / "spp" / "lines_hourly_day").glob("*.parquet"))]
+    rows = pd.concat(rows, ignore_index=True)
+    covered = rows[rows["name"] == ""].groupby("ts_utc")["n"].sum()
+    costs = rows[rows["name"] != ""]
+    # SPP spells a few constraints' lines more than one way. The spelling used most stands for all.
+    texts = costs.groupby(["name", "facility", "contingency"], as_index=False)["n"].sum().sort_values(["name", "n"], kind="stable")
+    texts = texts.drop_duplicates("name", keep="last").set_index("name")
+    line = np.where(texts["facility"] == spp_causes.MANY, texts.index + " (several lines)", texts["facility"])
+    names = pd.Series(line, index=texts.index) + SEP + texts.index + ": " + texts["contingency"]
+    return costs.assign(constraint=costs["name"].map(names))[["ts_utc", "constraint", "cost"]], covered
+
+
+def build_spp(log=print) -> None:
+    names = json.loads((config.RAW / f"spp/reprice_list/{SPP_LISTED:%Y%m%d}.json").read_bytes())
+    store.write_table("causes_spp_conditions", spp_conditions())
+    parts = spp_parts()
+    store.write_table("causes_spp_parts", parts)
+    costs, covered = spp_lines()
+    congestion = parts.pivot(index="ts_utc", columns="zone", values="congestion").sort_index()
+    hours = pd.date_range(congestion.index.min(), congestion.index.max(), freq="h")
+    paired = pd.DataFrame({"ts_utc": hours, "how": "exact"})
+    paired.loc[~hours.isin(covered.index[covered == 12]), "how"] = "no costs listed"
+    paired.loc[hours.isin(spp_causes.repriced([n["name"] for n in names])), "how"] = "repriced"
+    paired.loc[~hours.isin(congestion.dropna().index), "how"] = "no price"
+    usable = pd.DatetimeIndex(paired.loc[paired["how"] == "exact", "ts_utc"])
+    costs = costs[costs["ts_utc"].isin(usable)].reset_index(drop=True)
+    store.write_table("causes_spp_congestion", congestion.loc[usable, ["South Hub", "North Hub"]].rename_axis("ts_utc").reset_index())
+    store.write_table("causes_spp_costs", costs)
+    store.write_table("causes_spp_paired", paired)
+    log(f"spp: {len(paired):,} hours, {len(usable):,} usable, {len(costs):,} line costs, {costs['constraint'].nunique():,} constraints")
+    log(paired["how"].value_counts().to_string())
+
+
+def conditions(market: str):
+    """The market's inputs for the checks in Q15."""
+    from . import checks
+    hourly = store.read_table(f"causes_{market}_conditions")
+    if market != "nyiso":
+        return checks.Conditions(market, hourly)
+    entries = checks.log_entries(store.read("nyiso", "events_log"), store.read("nyiso", "messages"))
+    out = store.read("nyiso", "line_outages").drop_duplicates(["ptid", "equipment", "out_utc"])
+    return checks.Conditions(market, hourly, entries, out)
 
 
 def panel(market: str):

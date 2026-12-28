@@ -60,6 +60,23 @@ def test_voltage_is_read_from_the_equipment_name(name, kv):
     assert nc.voltage(name) == kv
 
 
+@pytest.mark.parametrize("name,kv", [
+    ("GINNA___-STA_204__115_912", 115),                 # Rochester's stations have numbers for names
+    ("NIAGARA_-STA_255__345_NH2", 345),
+    ("STA_255__345_115_1TRANS", 345),                   # a transformer takes its higher side
+    ("HUDSONP__230_345_BK_1", 345),
+    ("BRENTWOD-PILGRIM__69__765", 69),                  # line number 765 at 69 kV
+    ("NRTHPORT_138N_138E_PAR 1", 138),                  # so does a phase shifter
+    ("SCH-NE-NYISO_LIMIT_800", None),                   # a limit on trading, in megawatts
+    ("EDIC_____345KV_CAP_CAP_1", None),                 # capacitors and reactors carry no power through
+    ("COOPERS__345KV_REA_R1", None),
+    ("NYISO_EMS", None),
+])
+def test_only_lines_and_transformers_have_a_voltage(name, kv):
+    assert nc.voltage(name) == kv
+
+
+
 def test_the_event_log_has_the_reserve_pickup_and_the_emergency(fixtures_dir):
     rows = nc.parse_events_log(text(fixtures_dir, "events_log_20250624.csv"))
     said = rows.set_index("ts_utc")["message"].str.lower()

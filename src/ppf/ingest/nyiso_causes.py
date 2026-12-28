@@ -39,7 +39,9 @@ RESERVES = ["10 Min Spinning Reserve ($/MWHr)", "10 Min Non-Synchronous Reserve 
             "30 Min Operating Reserve ($/MWHr)", "NYCA Regulation Capacity ($/MWHr)"]
 # NYISO lists the Quebec tie twice: once as "HQ - NY" and once as "HQ_IMPORT_EXPORT". Only the first counts.
 NOT_A_TIE = {"SCH - HQ_IMPORT_EXPORT"}
-_VOLTAGE = re.compile(r"_(\d{2,3})(?:_|$)")
+# A voltage in use around New York, standing on its own between underscores. "STA_255" is a station near
+# Rochester, "345KV_CAP" a capacitor, and "LIMIT_800" a limit on trading with a neighbor in megawatts.
+_VOLTAGE = re.compile(r"_(69|115|120|138|161|220|230|315|345|500|735|765)[A-Z]?(?=_|$)")
 
 
 def month_url(dataset: str, year: int, month: int) -> str:
@@ -70,22 +72,12 @@ def _frame(text: str) -> pd.DataFrame:
     return out
 
 
-def _when(raw: pd.Series) -> pd.Series:
-    """Stamps to times. A few of NYISO's files leave out the seconds, some only in part of a file."""
-    raw = raw.astype(str).str.strip()
-    full = raw.str.count(":") == 2
-    out = pd.Series(pd.NaT, index=raw.index, dtype="datetime64[ns]")
-    out[full] = pd.to_datetime(raw[full], format="%m/%d/%Y %H:%M:%S")
-    out[~full] = pd.to_datetime(raw[~full], format="%m/%d/%Y %H:%M")
-    return out
-
-
 def _zoned(stamps: pd.Series, zones: pd.Series) -> pd.DatetimeIndex:
     """Stamps that say EDT or EST, to UTC."""
     ahead = zones.str.strip().map({"EDT": 4, "EST": 5})
     if ahead.isna().any():
         raise ValueError(f"unknown time zone {sorted(set(zones[ahead.isna()]))}")
-    return pd.DatetimeIndex(_when(stamps) + pd.to_timedelta(ahead, unit="h")).tz_localize("UTC")
+    return pd.DatetimeIndex(clean.read_stamps(stamps) + pd.to_timedelta(ahead, unit="h")).tz_localize("UTC")
 
 
 def parse_lines(text: str) -> pd.DataFrame:
@@ -105,16 +97,20 @@ def parse_lines(text: str) -> pd.DataFrame:
 
 
 def voltage(name: str) -> int | None:
-    """The kilovolts in an equipment name such as ASTORIAW-ASTORIAG_138_24124M."""
-    found = _VOLTAGE.search(name)
-    return int(found.group(1)) if found else None
+    """The kilovolts of a line or transformer, from a name such as ASTORIAW-ASTORIAG_138_24124M. None for
+    equipment that carries no power through, and for limits on trading."""
+    if name.startswith("SCH-"):
+        return None
+    _, dash, rest = name.partition("-")         # a line's voltage comes after its second station
+    found = [int(v) for v in _VOLTAGE.findall(rest) or _VOLTAGE.findall(name)]
+    return (found[0] if dash else max(found)) if found else None
 
 
 def parse_line_outages(text: str) -> pd.DataFrame:
     """Each outage once: (out_utc, ptid, equipment, kv). The file repeats every open outage in 288
     listings a day, and only the moment each one began is kept."""
     raw = _frame(text)[["PTID", "Equipment Name", "Outage Date/Time"]].dropna().drop_duplicates()
-    began = _when(raw["Outage Date/Time"])
+    began = clean.read_stamps(raw["Outage Date/Time"])
     raw, began = raw[began.notna()], began[began.notna()]
     # A stamp inside the repeated hour of the fall clock change is read as the first pass.
     utc = began.dt.tz_localize(config.NYISO_TZ, ambiguous=True, nonexistent="shift_forward").dt.tz_convert("UTC")
@@ -129,7 +125,7 @@ def parse_events_log(text: str) -> pd.DataFrame:
     """Rows of (ts_utc, message) from the operators' event log."""
     rows = [r for r in csv.reader(io.StringIO(text))][1:]
     rows = [(r[0].strip(), ",".join(r[1:]).strip()) for r in rows if len(r) > 1 and r[0].strip()]
-    return _log_frame([r[0] for r in rows], [r[1] for r in rows], lambda w: _when(w))
+    return _log_frame([r[0] for r in rows], [r[1] for r in rows], clean.read_stamps)
 
 
 def parse_messages(text: str) -> pd.DataFrame:
@@ -162,7 +158,7 @@ def parse_flows(text: str) -> pd.DataFrame:
     """Rows of (ts_utc, imports): megawatts scheduled into New York over every outside tie."""
     raw = _frame(text)
     raw = raw[raw["Interface Name"].str.startswith("SCH - ") & ~raw["Interface Name"].isin(NOT_A_TIE)]
-    naive = _when(raw["Timestamp"])
+    naive = clean.read_stamps(raw["Timestamp"])
     utc = clean.localize(naive, raw["Interface Name"], config.NYISO_TZ)
     out = pd.DataFrame({"ts_utc": pd.to_datetime(utc.to_numpy(), utc=True),
                         "imports": raw["Flow (MWH)"].to_numpy(dtype=np.float64)})

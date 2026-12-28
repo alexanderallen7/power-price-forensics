@@ -41,6 +41,20 @@ def localize(stamps: pd.Series, groups: pd.Series, tz: str, is_dst: pd.Series | 
     return out
 
 
+def read_stamps(raw: pd.Series) -> pd.Series:
+    """The operators' stamps to times. Most are month first with seconds. A few files leave out the
+    seconds, some only in part of the file, and one archive puts the year first."""
+    raw = raw.astype(str).str.strip()
+    out = pd.Series(pd.NaT, index=raw.index, dtype="datetime64[ns]")
+    year_first = raw.str[4:5] == "-"
+    full = raw.str.count(":") == 2
+    for rows, form in ((year_first & full, "%Y-%m-%d %H:%M:%S"), (year_first & ~full, "%Y-%m-%d %H:%M"),
+                       (~year_first & full, "%m/%d/%Y %H:%M:%S"), (~year_first & ~full, "%m/%d/%Y %H:%M")):
+        if rows.any():
+            out[rows] = pd.to_datetime(raw[rows], format=form)
+    return out
+
+
 def hours_in_day(day: date, tz: str) -> int:
     start = pd.Timestamp(day, tz=tz)
     end = pd.Timestamp(day + timedelta(days=1), tz=tz)

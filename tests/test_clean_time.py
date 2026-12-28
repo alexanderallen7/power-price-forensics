@@ -116,3 +116,8 @@ def test_local_parts_give_operating_day_and_hour_in_market_time():
     # 03:30 UTC in July is 23:30 EDT the day before. 04:30 UTC in January is 23:30 EST the day before.
     assert list(parts["local_date"]) == [pd.Timestamp("2022-07-01"), pd.Timestamp("2022-01-01")]
     assert list(parts["local_hour"]) == [23, 23]
+
+
+def test_stamps_are_read_in_every_style_the_operators_use():
+    got = clean.read_stamps(pd.Series(["06/01/2021 00:05:00", "6/1/2021 0:10", " 12/31/2026 23:55:00", "2022-03-04 06:05:00", "2022-03-04 06:10"]))
+    assert got.tolist() == [pd.Timestamp(s) for s in ("2021-06-01 00:05", "2021-06-01 00:10", "2026-12-31 23:55", "2022-03-04 06:05", "2022-03-04 06:10")]
