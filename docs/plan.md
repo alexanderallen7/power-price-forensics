@@ -782,6 +782,287 @@ scores were computed:
   rule above rests on EIA's reporting deadlines. The 48-hour temperature forecast is older than
   the one a trader would have had at the deadline.
 
+## 10. Why prices spiked, added 2026-12-28
+
+Sections 4 to 9 say what prices did, and they say plainly that they do not show why. This section
+asks why, for the biggest spikes in New York, SPP, Texas and California, and then checks the
+answers against what each market's official monitor published. It was written after every result
+in sections 4 to 9 was known, and it changes none of them. Its own rules were fixed before any
+spike was explained, apart from the two worked examples below.
+
+### What had been seen before this was written
+
+All of it on 2026-12-28, in tests of whether the method could work:
+
+- **New York, June 2025.** How well line costs explain each zone's congestion in 5-minute prices,
+  with half the hours hidden, with June 24 hidden, and with June 23 to 25 hidden. Long Island
+  scored an R-squared of 0.89 or better every time. New York City and the zones just north of it
+  scored 0.93 or better until all three days were hidden, and below zero then. North, Mohawk
+  Valley and Genesee scored 0.37 or worse with June 24 hidden.
+- **New York, August 2021.** The same scores with each day hidden in turn, at penalties of 5, 50
+  and 500. Ten of the eleven zones scored 0.93 or better, and the penalty made almost no
+  difference.
+- **Long Island on June 24, 2025, in full:** the split of the record price, the dollars by line,
+  the operator's log, reserve prices, and the circuits that went out that evening.
+- **SPP on December 13, 2026, in full:** hub prices and their parts, line costs, reserve prices.
+- **California, December 1 to 26, 2026.** One fit at SP-15: 0.99 with hours hidden, 0.57 on days
+  after the ones it was fit on.
+- **Texas:** prices by zone for the evening of December 18, 2026.
+- **New York's price events of 2021 to 2025,** ranked by dollars above the usual price and by
+  peak. Prices only, with no cause attached.
+- **Part of the market monitor's report** on New York's second quarter of 2025.
+
+June 23 to 25, 2025 and December 13, 2026 are therefore worked examples and never count in a
+score. No other spike's lines and no other monitor's report had been opened.
+
+### Events
+
+- **Spikes.** Rule H1 from Q1 on hourly real-time prices, at the locations of Q6, over the
+  four-market window of section 9: January 1, 2021 to November 30, 2026. It is the one rule that
+  runs in all four markets.
+- **Event.** Spike hours at one location join into one event when at most one hour lies between
+  them. Events at different locations of a market that share an hour are one market event.
+- **Size.** For each location in the event, its price minus its usual price, added up over its
+  spike hours. That is what one megawatt bought at the real-time price through the event cost
+  above the usual price. The usual price is H1's 30-day median.
+- **Headline location.** The location with the largest size. The event is explained there, and the
+  page says how many locations spiked.
+- **The list.** The 50 largest events by size in each market. The peak is shown next to the size
+  and is not used to rank, because it favors a few minutes at a very high price over a long day
+  at a high one.
+
+### Q13. What kind of spike was it?
+
+An event's price is split into the part every location shares (energy plus losses) and the part
+that belongs to the location (congestion). Each is measured above its own usual level, the median
+of that part over the same 30 days, and summed over the event's spike hours at the headline
+location.
+
+    local share = congestion above usual / (congestion above usual + shared part above usual)
+
+- *Market-wide*: a local share of 25% or less.
+- *Local*: 75% or more.
+- *Both*: anything between.
+
+Reasons:
+
+- Losses move with the energy price, so they are counted with it.
+- A part behind less than a quarter of the rise is not the reason for the spike. This line was
+  drawn knowing that congestion was 70% of Long Island's record price, on a day when the market
+  monitor says reserves were short across the state. That should read as both.
+- A high shared price is not always a shortage. It also rises with expensive fuel. The word
+  "shortage" is used only when reserve prices show one (Q15).
+
+Reported next to it and never substituted for it: the same counts with the lines at one third and
+two thirds, and the classes of Q2 on the same hours. The limit stated in Q2 applies here too: the
+split depends on each operator's choice of reference.
+
+### Q14. Which lines, and how many dollars each?
+
+By market design, a location's congestion charge is a sum over every line at its limit: that
+line's cost times a weight for the location. Operators publish the charge and the costs. No public
+file of the weights for a zone or hub was found, so they are estimated here with ridge regression.
+There is no intercept, because the charge is zero when no line is at its limit.
+
+**One constraint** is a line together with the failure it is being protected against (its
+contingency), as the operator lists them. The same line under a different contingency is a
+different constraint with its own weight. On the pages, a line's dollars are added up over its
+contingencies.
+
+**Grain.** 5-minute dispatch runs in New York and California, dispatch runs in Texas, and hours in
+SPP. SPP's 5-minute prices after June 2025 exist only in files of about 50 MB a day, while its
+monthly files hold hourly prices with the same parts. A line's hourly cost is the mean of its
+twelve 5-minute costs, counting an interval without one as zero. SPP hours that hold a repriced
+interval are left out, because the line costs belong to the first run. Only the eastern grid is
+read.
+
+**Pairing New York's two files.** Line costs are stamped to the minute of the dispatch run and
+prices to the interval, and the two drift apart when NYISO runs extra dispatches.
+
+1. A price row that repeats the row before it, in every zone and every part, belongs to the same
+   run.
+2. A stamp on the five-minute grid with no off-grid stamp less than five minutes away pairs with
+   the same stamp in the other file.
+3. Inside a stretch with off-grid stamps, runs pair in order. If the two files hold different
+   numbers of runs, price runs with no congestion in any zone are set aside, since a run with
+   nothing at its limit has no line costs. If the numbers still differ, the stretch is not used.
+4. A price stamp with no line costs counts as nothing at its limit when no zone has congestion.
+   Otherwise it is a gap in the line file and is not used.
+5. A line file stamp that lists the same constraint twice holds two runs and is not used.
+
+Off-grid rows are used only to pair the files. Fits, scores and dollars use on-grid intervals, as
+in Q1. The number of intervals left out is reported.
+
+The test for this rule is June 24, 2025. The price stamped 17:43:15 belongs to the run stamped
+17:45, those stamped 17:45:00 and 17:49:09 to the run stamped 17:52, and those stamped 17:50 and
+17:55 to the run stamped 17:58.
+
+**Three fits for each day explained:**
+
+- *Main*: the 45 days before the day and the 45 days after it, with the day itself hidden.
+- *Week hidden*: the same window with the three days on either side of the day hidden as well. It
+  shows how much an answer leans on neighboring days.
+- *Forward*: the 90 days before the day and nothing later. The daily page uses this one.
+
+An event that covers several days adds them up, each from its own fit.
+
+**Penalty.** One for each market, used in all three fits. It is picked on 2021 alone from 1, 5, 10,
+50, 100, 500, 1,000 and 5,000: the value with the lowest mean absolute error in the main fit over
+all of the market's locations. If the files for Texas or California do not reach 2021, that market
+uses New York's penalty.
+
+**Rare lines.** A constraint enters a fit when it has a cost in at least six of the window's
+intervals. One that does not is listed as at its limit and too rare to weigh.
+
+**Lines that move together.** When the costs of two constraints have a correlation of 0.95 or more
+over the window, in either direction, a fit cannot separate them. They are reported as one entry.
+
+**Scores,** by location and year and for each of the three fits: R-squared, mean absolute error,
+and the share of congestion dollars accounted for,
+
+    1 - sum of |actual - predicted| / sum of |actual|
+
+The headline for a market is that share from January 1, 2022 on, in the main fit, over all of its
+locations. 2021 is shown apart, because the penalty was picked on it. The forward score is printed
+next to the main one wherever either appears, because explaining a past day and predicting a new
+one are different claims. The main fit is run again with 30 and with 90 days on each side, and
+those scores are reported and never substituted.
+
+**The range on a line's dollars.** The window's days are resampled whole 1,000 times with a fixed
+seed and the weights are refit each time. The range is the middle 95%. A line whose range includes
+zero is not named. A line at its limit on only two or three other days will usually fail that way,
+and that is intended.
+
+**When a line is named.** For local events and events that are both, all of these must hold:
+
+1. At the headline location, the main fit's predictions for the other days of the window, each made
+   with its own day hidden, have an R-squared of at least 0.5.
+2. The predicted congestion over the event's spike hours is within 20% of the actual.
+3. The top line carries at least a third of the actual congestion, and its range does not include
+   zero.
+4. At least half of the event's intervals could be paired.
+
+If any fails, the page says "Not explained by public data" and shows the numbers anyway. An event
+that also passes with the week hidden is marked firm. One that passes only with the day hidden is
+marked as leaning on nearby days. If a market's R-squared from 2022 on is below 0.5 over all of
+its locations, no line is named anywhere in that market. Dollars by line plus an unexplained
+amount always add up to the actual charge.
+
+**The shortcut.** It is tempting to name the line with the highest cost. Over all intervals with
+fitted congestion of at least $200 at a location, the share in which the costliest line is also
+the one that moved the price most is reported. In June 2025 on Long Island it was 47 of 142.
+
+**Audit rule.** If the forward fit scores better than the main fit in more than a third of
+location-years, the code is checked for look-ahead before anything is published.
+
+### Q15. What else was going on?
+
+Each check looks at the event's peak hour, the one with the highest price at the headline
+location. Percentiles are taken over every hour of the same market's previous 30 days.
+
+| Check | Seen when | New York | SPP |
+|---|---|---|---|
+| Reserve prices | the highest price of any reserve or regulation product is above the 95th percentile | `rtasp` (P-6B) | `rtbm-mcp` |
+| Demand against forecast | actual over the forecast posted the morning before is above the 95th percentile | `pal` and `isolf` | `mtlf-vs-actual` |
+| Wind and solar against forecast | actual minus forecast is below the 5th percentile | not published | `midterm-resource-forecast` and `generation-mix-historical` |
+| Plant capacity on outage | megawatts out are above the 95th percentile | not published: the one public file is a schedule of days ahead | `capacity-of-generation-on-outage` |
+| Net imports | scheduled flow in, each outside tie counted once, is below the 5th percentile | `ExternalLimitsFlows` (P-32) | `historical-tie-flow` |
+| Operator's log | a reserve pickup, an alert or emergency state, a thunderstorm alert, a call on demand response or an emergency purchase is logged that day by the end of the peak hour | `RealTimeEvents` (P-35) and `OperMessages` (P-25) | no file found |
+| Lines going out | a circuit of 138 kV or more goes out in the 60 minutes before the highest 5-minute price | `realtimelineoutages` (P-54B) | no file found |
+
+- Each check is reported as seen, not seen or not published.
+- **Base rate.** The same checks are run on the same clock hour of the previous 30 days that had no
+  spike in the market. The share seen on those ordinary days is printed next to the share seen in
+  events. A check that is seen as often on ordinary days explains nothing.
+- **"Likely."** An outage minutes before a jump is called a likely trigger only when a new outage
+  at that voltage shows up in at most 20% of the previous 30 days' hours. Otherwise it is listed
+  without the word.
+- **"Shortage"** is used only when the reserve price check is seen.
+
+### Q16. Do the answers agree with the official monitors?
+
+**The key comes first.** For each market the monitor's reports are read and coded before the
+method above is run on any event in that market, and the key is committed on its own.
+
+- **Reports.** New York: Potomac Economics' quarterly and annual reports for 2021 on. SPP: its
+  Market Monitoring Unit's quarterly and annual reports and its reports on single events. Texas:
+  Potomac Economics' reports. California: the Department of Market Monitoring's quarterly and
+  annual reports. The copy on the operator's own site is preferred. A report that cannot be opened
+  is listed.
+- **An entry** is an event of at most ten days with a date and a stated cause: market, dates, area,
+  kind, any line or path named, any driver named, and the link and page. Reports are linked and
+  never copied into this repository.
+- **Coding the kind.** Market-wide when the reasons given act on the whole market: short reserves,
+  high demand, plant outages, fuel cost, low imports, low wind. Local when they are line limits,
+  line outages or a shortage behind a line. Both when at least one of each is given.
+- **Two codings.** The same reports are coded a second time, independently, without sight of the
+  first coding or of any result. Reported: how many events each found, how many both found, and
+  how often those agree on the kind. Differences are settled from the report's page before the
+  method is run, and both versions are kept.
+- **Paths.** Which lines belong to a path a monitor names is written down with the key.
+
+**Matching.** An entry is matched to the largest market event with a spike hour in the monitor's
+area on its dates, and compared at the location in that area where the event was largest. An entry
+with no spike under H1 is counted and listed, and not scored.
+
+**Scores:**
+
+1. *Kind*: how often the two agree, next to always guessing the key's most common kind.
+2. *Line or path*, where the monitor names one: whether a named line is on it, and how often this
+   method had no answer.
+3. *Drivers*: of the drivers a monitor names that Q15 can check, how many were seen.
+
+June 23 to 25, 2025 and December 13, 2026 are left out. A market with fewer than 20 scored entries
+is listed without a percentage. With 20 or more, the percentage carries a 95% interval. Monitors
+usually explain a season or a week and rarely one hour, so there may be few.
+
+### Words
+
+- Dollars and "accounted for" are used for a line, since that is how the price is built.
+- "Likely" is the strongest word for anything that rests on timing.
+- Never "proved," and never that a company did something wrong. Plants and lines trip for ordinary
+  reasons.
+- The answers are checked against the monitors. The monitors are not graded.
+- Every explanation is a fixed sentence filled with registered numbers.
+
+### Files and terms
+
+Terms were read again on 2026-12-28 for the files this section adds.
+
+| Source | What its terms say | New use |
+|---|---|---|
+| NYISO | Unchanged from section 9. The new files sit on the same site as its price files. | Line costs, outages, reserve prices, flows, operator's log |
+| SPP | Copying and distribution with citation for non-commercial use, across its whole site. | Line costs, reserve prices, forecasts, outages, tie flows, its monitoring unit's reports |
+| ERCOT | Public data and reports may be used, reproduced and redistributed in compilations, charts and analyses. | Line costs, system price, adders, reserves, forecasts, outages |
+| CAISO | Material may be used if CAISO is credited and notices are kept. | Line costs, outages, reserves, its monitoring department's reports |
+| Potomac Economics | No terms page found. Its site carries a copyright line. | Facts only, with a link and page, from the operators' copies where they exist |
+
+### The daily page
+
+- "Yesterday on the grid" gets one line for each finished market about the day's highest hour: the
+  kind, and the lines when the forward fit clears the bar. For the forward fit, the first condition
+  uses its own predictions over the 90 days before. On a day with no spike it says so.
+- Only days that are over are shown. Some of the files above list outages for days to come. Those
+  rows are dropped when the file is read and are never stored.
+- If a market's new files cannot be read, that market shows its price without an explanation and
+  the rest of the page updates.
+- `live/` keeps only constraints with a cost and only the fields the pages use.
+- The two worked examples get case pages like those of Q7.
+
+### Order of work
+
+New York and SPP first, then Texas, then California. For each: the key, then the penalty, then the
+run, then the scores. The file list for Texas and California, and anything their data force, go in
+the log before either is run.
+
+### Limits known in advance
+
+- Dollars by line say how the price was built. They do not say why the line was full. Q15 can only
+  point at that.
+- The weights are estimates. They move when lines go out or the grid is rewired, so a fit goes
+  stale.
+- An operator can correct a price later without correcting the line costs. Such intervals add error.
+
 ## Amendment log
 
 | Date | Section | Change | Reason | Before or after results |
@@ -817,3 +1098,4 @@ scores were computed:
 | 2026-12-22 | Q6, data checks | A count of the hours in which EIA's copy of a market's real-time prices repeats the hour before at every location, reported for MISO. | The daily job's check had found such hours on five days of June 2025 by comparing EIA's copy with MISO's own file, which is no longer read. This count needs only EIA's copy and covers the whole window. | After results. It changes no price and no study number. |
 | 2026-12-22 | Daily update | A rebuild of the live store now makes every stored forecast again. Before this, a rebuild kept any forecast already stored for a day on or after the first live day. | The first build of the four-market store kept the forecasts for December 1 to 21, 2026 that the six-market store had made from its own prices and model fits. The cut-off check caught it: those forecasts did not match ones made again from the new store in ERCOT, SPP and CAISO. With every forecast made again, all of them match. | After the study's results, and before any tally on the four-market store was computed. No study number changed. |
 | 2026-12-28 | Q11, overlap check | CAISO's 20 differing real-time location-hours are set against the hours CAISO's own records say it corrected or filled in. 9 fall in the three hours of June 3, 2025 (hours ending 10 to 12) that the minutes of CAISO's June 12, 2025 market update call say it corrected. The other 11 fall in hours of June 11 to 13 that CAISO's Price Correction Summary on OASIS lists as price fills. Both counts are registered, along with one hour's two prices. The methods page also says that ERCOT's 13 are the last hour before ERCOT moved its real-time market to a new system. | The methods page said the cause was not traced and that CAISO's correction notices had not been checked. The summary was read for all 22 days compared. It lists changes to the 5-minute market on five of them: the four with differences, and June 7, where the two copies agree. It gives a data input error as the reason for June 3 and no reason for the price fills. The records list the hours but no prices, so the match does not prove what caused the gaps. | After all results. No price and no study number changed. |
+| 2026-12-28 | Section 10, new | Questions Q13 to Q16 are added: what kind of spike each of the biggest events was, which lines carried its congestion charge and for how many dollars, what else the operator's public files show, and whether the answers agree with each market's official monitor. | The study showed what prices did and said that it did not show why. The operators publish the cost of every line at its limit, which makes part of the question answerable. | After all results of sections 4 to 9. Written before any spike was explained, apart from the worked examples section 10 lists. No price and no study number changed. |
