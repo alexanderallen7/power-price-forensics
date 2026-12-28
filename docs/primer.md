@@ -50,7 +50,7 @@ Energy is the same everywhere on the system at a given moment. Congestion and lo
 
 </div>
 
-Splitting a spike into these parts tells you what kind of event it was. If energy carries it, the whole system was short. If congestion carries it, one area was cut off.
+Splitting a spike into these parts tells you what kind of event it was. If energy carries it, the whole system was short. If congestion carries it, one area was cut off. The page on why prices spiked does this for the biggest spikes in New York and SPP, and names the full line where the evidence allows.
 
 Operators publish prices for thousands of individual points and for larger areas called zones and hubs. This project uses zones and hubs. New York has eleven zones, lettered A through K, from Buffalo in the west to Long Island in the southeast.
 
@@ -89,6 +89,10 @@ These are wholesale prices, what utilities and large buyers pay. Most households
 <dd>A price far above its recent normal. This project uses one fixed rule for it, given on the methods page.</dd>
 <dt>Energy, congestion, losses</dt>
 <dd>The three parts of a price, described above.</dd>
+<dt>Cost of a full line</dt>
+<dd>What one more megawatt of room on a line at its limit would have saved the market. Operators publish it every five minutes. It is not the amount the line added to any one place's price.</dd>
+<dt>Reserves</dt>
+<dd>Plants paid to stand by in case something breaks. When there are too few, prices rise everywhere.</dd>
 <dt>System-wide spike</dt>
 <dd>A spike carried by the energy part. Every zone feels it.</dd>
 <dt>Local congestion spike</dt>
