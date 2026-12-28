@@ -22,7 +22,8 @@ HOUR = pd.Timedelta(hours=1)
 NY_DAY, NY_ZONE = pd.Timestamp("2025-06-24"), "LONGIL"
 NY_FROM = 12                        # the page's charts start at this hour and run to midnight
 NY_LINES = 3                        # lines drawn on their own in the chart of the evening
-OTHER_CABLE = r"SPRNBRK.*(?:EGRDNCTR|UNIONHBS)"       # Sprain Brook to East Garden City, under both names of its far end
+# Sprain Brook to East Garden City, under both names of its far end, with the short section at that end
+OTHER_CABLE = r"SPRNBRK.*(?:EGRDNCTR|UNIONHBS)|_345_Y49"
 SPP_DAY = pd.Timestamp("2026-12-13")
 SPP_HOURS = (17, 22)                # the evening its page covers
 COSTLY = 1000.0                     # a line this costly is counted on SPP's page

@@ -50,6 +50,9 @@ def test_the_other_cable_is_looked_for_in_the_operators_own_files(tmp_path, monk
     assert cc.other_cable(cc.NY_DAY) == {"full": 0, "out": 0}
     files(first, second, "SPRNBRK_-EGRDNCTR_345_Y49")           # its old name in one file and its new one in the other
     assert cc.other_cable(cc.NY_DAY) == {"full": 1, "out": 1}
+    for name in ("UNIONDHB-UNIONHBS_345_Y49_ST", "EGRDNCTY-EGRDNCTR_345_Y49_ST"):      # its last section, at the far end
+        files(first, first, name)
+        assert cc.other_cable(cc.NY_DAY) == {"full": 0, "out": 1}
 
 
 # --- what is committed ----------------------------------------------------------------------
