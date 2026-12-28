@@ -88,7 +88,7 @@ PLAIN = {
         "ALCOA_PA 115 GRASRIVR 115 1": "a line near Massena, on the St. Lawrence",
         "MOTTHAVN 345 DUNWODIE 345 1": "a cable from Westchester into the Bronx",
         "SHORE_RD 345 SHORE_RD 138 1": "a transformer where the cable from Westchester lands",
-        "LAKSUCSS 138 SHORE_RD 138 1": "a line leading inland from where the cable from Westchester lands",
+        "LAKSUCSS 138 SHORE_RD 138 1": "a line inland from where the Westchester cable lands",
         "STEWRTAV 138 VALLYSTR 138 2": "a line in southern Nassau County",
         "BARRETT 138 VALLYSTR 138 1": "a line in southwestern Nassau County",
         "BARRETT 138 VALLYSTR 138 2": "a parallel line in southwestern Nassau County",
