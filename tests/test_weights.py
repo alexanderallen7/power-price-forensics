@@ -1,0 +1,130 @@
+"""The fit that puts each line in dollars (docs/plan.md, Q14), on made-up grids with known weights."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from ppf import weights
+
+TRUE = pd.DataFrame({"X": [1.0, -0.25, 0.03], "Y": [0.0, 0.5, 0.9]}, index=["cable", "feeder", "stub"])
+
+
+def grid(n_days=120, per_day=24, noise=0.0, seed=1, first="2021-01-01"):
+    """Congestion built from three lines that come and go, with known weights."""
+    rng = np.random.default_rng(seed)
+    stamps = pd.date_range(first, periods=n_days * per_day, freq=f"{24 * 60 // per_day}min", tz="UTC")
+    cost = pd.DataFrame(rng.exponential(80, (len(stamps), 3)) * (rng.random((len(stamps), 3)) < 0.4), index=stamps, columns=TRUE.index)
+    cost["feeder"] *= -1
+    y = cost @ TRUE + noise * rng.normal(size=(len(stamps), 2))
+    long = cost.rename_axis("stamp").reset_index().melt(id_vars="stamp", var_name="constraint", value_name="cost")
+    return y, long[long["cost"] != 0], pd.Series(stamps.tz_localize(None).normalize(), index=stamps)
+
+
+@pytest.fixture(scope="module")
+def panel():
+    return weights.build_panel(*grid(noise=1.0))
+
+
+def test_the_panel_holds_every_interval_and_cost(panel):
+    y, costs, _ = grid(noise=1.0)
+    assert sum(len(d.stamps) for d in panel.days) == len(y)
+    assert np.isclose(sum(d.X.sum() for d in panel.days), costs["cost"].sum())
+    d = panel.days[7]
+    assert np.allclose(d.Y, y.loc[d.stamps].to_numpy())
+
+
+def test_known_weights_are_recovered(panel):
+    f = weights.fit(panel, list(range(len(panel.days))), penalty=1)
+    assert list(panel.names[f.cols]) == ["cable", "feeder", "stub"]
+    assert np.allclose(f.W, TRUE.to_numpy(), atol=0.01)
+
+
+@pytest.mark.parametrize("kind,sees", [
+    ("main", lambda gap: gap != 0 and abs(gap) <= 45),
+    ("week", lambda gap: 3 < abs(gap) <= 45),
+    ("forward", lambda gap: -90 <= gap < 0),
+])
+def test_each_fit_sees_only_the_days_the_plan_allows(panel, kind, sees):
+    day = panel.days[95].day if kind == "forward" else panel.days[60].day
+    gaps = {(panel.days[i].day - day).days for i in weights.days_used(panel, day, kind)}
+    expected = {(d.day - day).days for d in panel.days if sees((d.day - day).days)}
+    assert gaps == expected
+
+
+@pytest.mark.parametrize("kind", ["main", "week", "forward"])
+def test_changing_the_hidden_day_does_not_move_its_own_weights(kind):
+    y, costs, days = grid(noise=1.0)
+    target = pd.Timestamp("2021-04-05")
+    changed = y.copy()
+    changed[(days == target).to_numpy()] = 9999.0
+    fits = [weights.fit(p, weights.days_used(p, target, kind), 50) for p in
+            (weights.build_panel(y, costs, days), weights.build_panel(changed, costs, days))]
+    assert np.array_equal(fits[0].W, fits[1].W)
+
+
+def test_the_forward_fit_does_not_move_when_later_days_change():
+    y, costs, days = grid(noise=1.0)
+    target = pd.Timestamp("2021-04-05")
+    changed = y.copy()
+    changed[(days >= target).to_numpy()] *= -3
+    fits = [weights.fit(p, weights.days_used(p, target, "forward"), 50) for p in
+            (weights.build_panel(y, costs, days), weights.build_panel(changed, costs, days))]
+    assert np.array_equal(fits[0].W, fits[1].W)
+
+
+def test_a_constraint_seen_five_times_is_not_weighed():
+    y, costs, days = grid(n_days=30)
+    rare = pd.DataFrame({"stamp": y.index[:5], "constraint": "rare", "cost": 10.0})
+    p = weights.build_panel(y, pd.concat([costs, rare]), days)
+    f = weights.fit(p, list(range(len(p.days))), 50)
+    assert "rare" not in p.names[f.cols]
+    assert not f.knows(p.days[0])[list(p.names[p.days[0].cols]).index("rare")]
+    more = pd.DataFrame({"stamp": y.index[:6], "constraint": "rare", "cost": 10.0})
+    p = weights.build_panel(y, pd.concat([costs, more]), days)
+    assert "rare" in p.names[weights.fit(p, list(range(len(p.days))), 50).cols]
+
+
+def test_lines_that_always_move_together_are_one_group():
+    y, costs, days = grid(n_days=60)
+    twin = costs[costs["constraint"] == "cable"].assign(constraint="twin", cost=lambda d: -2 * d["cost"])
+    p = weights.build_panel(y, pd.concat([costs, twin]), days)
+    f = weights.fit(p, list(range(len(p.days))), 50)
+    groups = [sorted(p.names[f.cols[g]]) for g in weights.together(p, f)]
+    assert ["cable", "twin"] in groups and ["feeder"] in groups
+
+
+def test_the_resampled_range_is_repeatable_and_holds_the_true_weight(panel):
+    f = weights.fit(panel, list(range(90)), 50)
+    a, b = (weights.resampled(panel, f, 0, 50, n=200) for _ in range(2))
+    assert np.array_equal(a, b)
+    lo, hi = np.quantile(a, [0.025, 0.975], axis=0)
+    assert (lo - 0.01 <= TRUE["X"].to_numpy()).all() and (TRUE["X"].to_numpy() <= hi + 0.01).all()
+
+
+def test_resampling_agrees_with_a_plain_refit_on_the_same_days(panel):
+    used = list(range(20))
+    f = weights.fit(panel, used, 50)
+    draw = np.random.default_rng(weights.SEED).multinomial(20, np.full(20, 1 / 20), size=1)[0]
+    cols, G, C = weights._sums(panel, used, times=draw.astype(float))
+    plain = np.linalg.solve(G + 50 * np.eye(len(cols)), C)[:, 1]
+    assert np.allclose(weights.resampled(panel, f, 1, 50, n=1)[0], plain)
+
+
+def test_scores():
+    s = weights.score(np.array([10.0, -10.0, 0.0]), np.array([8.0, -10.0, 1.0]))
+    assert s["share"] == pytest.approx(1 - 3 / 20) and s["mae"] == pytest.approx(1.0)
+    assert s["r2"] == pytest.approx(1 - 5 / 200)
+    assert np.isnan(weights.score(np.zeros(3), np.zeros(3))["share"])
+
+
+def test_the_penalty_with_the_lowest_error_is_picked(panel):
+    best, table = weights.pick_penalty(panel, panel.days[0].day, panel.days[-1].day, choices=(1, 1e7))
+    assert best == 1 and len(table) == 2
+
+
+def test_a_day_with_no_line_at_its_limit_predicts_zero():
+    y, costs, days = grid(n_days=40)
+    quiet = pd.Timestamp("2021-01-20")
+    costs = costs[pd.DatetimeIndex(costs["stamp"]).tz_localize(None).normalize() != quiet]
+    p = weights.build_panel(y, costs, days)
+    pred = weights.predictions(p, 50)[p.where[quiet]]
+    assert pred.shape == (24, 2) and not pred.any()

@@ -1,0 +1,182 @@
+"""Why prices spiked (docs/plan.md, section 10): events, kinds and the bar for naming a line."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from ppf import causes, clean, weights
+
+
+def hours(start, prices, zone="LONGIL", usual=50.0):
+    ts = pd.date_range(start, periods=len(prices), freq="h", tz="America/New_York").tz_convert("UTC")
+    rt = np.array(prices, dtype=float)
+    return pd.DataFrame({"zone": zone, "ts_utc": ts, "rt": rt, "baseline": usual, "rt_spike": rt >= 200})
+
+
+# --- events ---------------------------------------------------------------------------------
+
+def test_one_quiet_hour_does_not_split_an_event_and_two_do():
+    ev = causes.find("nyiso", hours("2022-07-01 10:00", [300, 40, 300, 40, 40, 300]))
+    assert ev.table["hours"].tolist() == [2, 1]
+    assert ev.table["size"].tolist() == [500.0, 250.0]
+
+
+def test_size_is_dollars_above_usual_over_spike_hours_only():
+    ev = causes.find("nyiso", hours("2022-07-01 10:00", [250, 100, 400]))
+    assert ev.table["size"].iloc[0] == (250 - 50) + (400 - 50)
+    assert ev.table["peak"].iloc[0] == 400
+
+
+def test_events_that_share_an_hour_are_one_and_the_largest_gives_the_headline():
+    """A long day at a high price outranks one hour at a very high one."""
+    long_day, one_hour = hours("2022-07-01 10:00", [400] * 5), hours("2022-07-01 14:00", [1500], zone="WEST")
+    ev = causes.find("nyiso", pd.concat([long_day, one_hour]))
+    assert len(ev.table) == 1
+    row = ev.table.iloc[0]
+    assert (row["zone"], row["locations"], row["size"], row["peak"]) == ("LONGIL", 2, 1750.0, 400.0)
+    assert ev.of(row["event"])["zone"].nunique() == 2
+
+
+def test_events_hours_apart_at_different_places_stay_apart():
+    ev = causes.find("nyiso", pd.concat([hours("2022-07-01 10:00", [400]), hours("2022-07-01 11:00", [500], zone="WEST")]))
+    assert len(ev.table) == 2 and ev.table["zone"].tolist() == ["WEST", "LONGIL"]
+
+
+def test_a_location_can_bridge_two_events_of_another():
+    a = hours("2022-07-01 10:00", [400, 40, 40, 40, 300])
+    b = hours("2022-07-01 10:00", [210] * 5, zone="WEST")
+    ev = causes.find("nyiso", pd.concat([a, b]))
+    assert len(ev.table) == 1
+    assert ev.table[["zone", "hours", "size"]].iloc[0].tolist() == ["WEST", 5, 800.0]
+    head = ev.hours[ev.hours["headline"]]
+    assert set(head["zone"]) == {"WEST"} and len(head) == 5
+
+
+def test_ids_are_unique_and_use_the_market_clock():
+    ev = causes.find("nyiso", pd.concat([hours("2022-07-01 22:00", [400]), hours("2022-07-02 22:00", [500])]))
+    assert sorted(ev.table["event"]) == ["nyiso-20220701-22", "nyiso-20220702-22"]
+
+
+# --- kinds ----------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("share,kind", [(0.0, "market-wide"), (0.25, "market-wide"), (0.26, "both"), (0.74, "both"),
+                                        (0.75, "local"), (1.4, "local"), (-0.3, "market-wide"), (np.nan, "unknown")])
+def test_kind_follows_the_local_share(share, kind):
+    assert causes.kind_of(share) == kind
+
+
+def parts(rows, shared, congestion):
+    return pd.DataFrame({"zone": rows["zone"], "ts_utc": rows["ts_utc"], "energy": shared, "losses": 0.0, "shared": shared,
+                         "congestion": congestion, "usual_shared": 45.0, "usual_congestion": 5.0})
+
+
+def test_each_part_is_measured_above_its_own_usual_level():
+    rows = hours("2022-07-01 10:00", [250, 450])
+    out = causes.kinds(causes.find("nyiso", rows), parts(rows, [145.0, 145.0], [105.0, 305.0])).iloc[0]
+    assert out["shared_above"] == 200 and out["congestion_above"] == 400
+    assert out["local_share"] == pytest.approx(2 / 3) and out["kind"] == "both" and out["kind_thirds"] == "local"
+
+
+def test_an_event_missing_a_part_of_an_hour_is_not_classed():
+    rows = hours("2022-07-01 10:00", [250, 450])
+    p = parts(rows, [145.0, 145.0], [105.0, 305.0]).iloc[:1]
+    assert causes.kinds(causes.find("nyiso", rows), p)["kind"].iloc[0] == "unknown"
+
+
+# --- lines ----------------------------------------------------------------------------------
+
+LINES = {"CABLE | 1 | BASE CASE": 0.9, "FEEDER | 2 | LOSS OF X": -0.25, "STUB | 3 | BASE CASE": 0.03}
+
+
+def fits(noise=0.0, drop=0.0, break_day=None, twin=False, n_days=110, seed=3):
+    """A made-up grid with two intervals an hour. Long Island's congestion comes from three lines."""
+    rng = np.random.default_rng(seed)
+    ts = pd.date_range("2022-05-01", periods=n_days * 48, freq="30min", tz="America/New_York").tz_convert("UTC")
+    on = rng.random((len(ts), 3)) < 0.3
+    cost = pd.DataFrame(rng.exponential(60, (len(ts), 3)) * on, index=ts, columns=list(LINES))
+    cost["FEEDER | 2 | LOSS OF X"] *= -1
+    day = pd.Series(clean.local_parts(ts.to_series(), "America/New_York")["local_date"].to_numpy(), index=ts)
+    event = (day == pd.Timestamp("2022-06-24")) & (ts.tz_convert("America/New_York").hour.isin([17, 18]))
+    cost.loc[event.to_numpy(), list(LINES)] = [1000.0, -200.0, 1000.0]
+    y = pd.DataFrame({"LONGIL": cost @ pd.Series(LINES), "WEST": 0.0}, index=ts) + noise * rng.normal(size=(len(ts), 2))
+    if break_day is not None:
+        y.loc[event.to_numpy(), "LONGIL"] *= break_day
+    long = cost.rename_axis("stamp").reset_index().melt(id_vars="stamp", var_name="constraint", value_name="cost")
+    long = long[long["cost"] != 0]
+    if twin:
+        long = pd.concat([long, long[long["constraint"].str.startswith("CABLE")].assign(constraint="SISTER | 9 | BASE CASE")])
+    keep = np.ones(len(ts), dtype=bool)
+    if drop:
+        keep = ~(event.to_numpy() & (np.arange(len(ts)) % 100 < drop * 100))
+        first = np.flatnonzero(event.to_numpy())
+        keep = np.ones(len(ts), dtype=bool)
+        keep[first[:int(drop * len(first))]] = False
+    panel = weights.build_panel(y[keep], long, day[keep])
+    predicted = {k: weights.predictions(panel, 5, k) for k in ("main", "week", "forward")}
+    spike = pd.DatetimeIndex(sorted(set(ts[event.to_numpy()].floor("h"))))
+    actual = float(y.loc[event.to_numpy(), "LONGIL"].sum() / 2)
+    return causes.Fits("nyiso", panel, 5, predicted, per_hour=2), spike, actual
+
+
+def test_dollars_by_line_and_the_unexplained_part_add_up_to_the_charge():
+    f, spike, actual = fits(noise=2.0)
+    out = causes.explain_lines(f, "LONGIL", spike, actual, resamples=200)
+    assert sum(e["dollars"] for e in out["entries"]) == pytest.approx(out["predicted"])
+    assert out["predicted"] + out["unexplained"] == pytest.approx(actual)
+
+
+def test_the_line_that_moved_the_price_is_named_and_not_the_costliest():
+    """The stub costs as much as the cable and moves the price thirty times less."""
+    f, spike, actual = fits(noise=2.0)
+    out = causes.explain_lines(f, "LONGIL", spike, actual, resamples=200)
+    assert out["passes"] and out["top"]["lines"] == ["CABLE | 1"]
+    assert out["top"]["dollars"] == pytest.approx(2 * 900, rel=0.02)
+    feeder = next(e for e in out["entries"] if e["lines"] == ["FEEDER | 2"])
+    assert feeder["dollars"] > 0        # a negative cost times a negative weight raises the price
+    assert causes.verdict(out, causes.explain_lines(f, "LONGIL", spike, actual, "week", 200)) == "firm"
+
+
+@pytest.mark.parametrize("change,failed", [
+    (dict(noise=400.0), "fit"),                 # weights that do not hold up on other days
+    (dict(noise=2.0, break_day=2.0), "close"),  # a charge the lines cannot reach
+    (dict(noise=2.0, drop=0.75), "paired"),     # most of the event could not be matched
+])
+def test_below_the_bar_nothing_is_explained(change, failed):
+    f, spike, actual = fits(**change)
+    out = causes.explain_lines(f, "LONGIL", spike, actual, resamples=200)
+    assert not out["checks"][failed] and not out["passes"]
+    assert causes.verdict(out, None) == "not explained"
+    assert out["predicted"] + out["unexplained"] == pytest.approx(actual)      # the numbers are shown anyway
+
+
+def test_a_market_whose_fit_is_weak_names_no_line():
+    f, spike, actual = fits(noise=2.0)
+    f.names_lines = False
+    assert not causes.explain_lines(f, "LONGIL", spike, actual, resamples=50)["passes"]
+
+
+def test_lines_the_fit_cannot_tell_apart_are_one_entry():
+    f, spike, actual = fits(noise=2.0, twin=True)
+    out = causes.explain_lines(f, "LONGIL", spike, actual, resamples=100)
+    assert sorted(out["entries"][0]["lines"]) == ["CABLE | 1", "SISTER | 9"]
+    assert out["entries"][0]["dollars"] == pytest.approx(1800, rel=0.02)
+
+
+def test_leaning_on_nearby_days_is_said_when_only_the_stricter_fit_fails():
+    good = {"passes": True, "top": {"lines": ["CABLE | 1"]}}
+    assert causes.verdict(good, {"passes": False, "top": None}) == "leans on nearby days"
+    assert causes.verdict(good, {"passes": True, "top": {"lines": ["FEEDER | 2"]}}) == "leans on nearby days"
+    assert causes.verdict(good, {"passes": True, "top": {"lines": ["CABLE | 1"]}}) == "firm"
+
+
+def test_the_shortcut_is_counted_where_congestion_is_large():
+    f, _, _ = fits(noise=0.0)
+    table = causes.shortcut(f).set_index("zone")
+    assert table.loc["LONGIL", "n"] >= 4 and table.loc["WEST", "n"] == 0
+    assert table.loc["LONGIL", "same"] < table.loc["LONGIL", "n"]
+
+
+def test_scores_come_by_location_and_year_and_leave_out_days_outside_the_window():
+    f, _, _ = fits(noise=1.0)
+    s = causes.location_scores(f, "main").set_index(["span", "zone"])
+    assert s.loc[("2022", "LONGIL"), "share"] > 0.9
+    assert s.loc[("2022 on", "all"), "n"] == sum(len(d.stamps) for d in f.panel.days)

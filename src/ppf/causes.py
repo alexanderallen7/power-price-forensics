@@ -1,0 +1,325 @@
+"""Why prices spiked (docs/plan.md, section 10): the events, what kind each was, and which lines.
+
+An event is a run of spike hours. Its price is split into the part every location shares and the
+part that belongs to the location. For the second part, each line at its limit is given a dollar
+figure from weights estimated on other days (ppf.weights). A line is named only when the fit clears
+a bar set before any event was explained.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+import pandas as pd
+
+from . import clean, config, decompose, markets, spikes, weights
+
+FIRST_DAY, LAST_DAY = pd.Timestamp("2021-01-01"), pd.Timestamp("2026-11-30")
+PENALTY_YEAR = 2021                 # the penalty is picked on this year alone
+LIST_SIZE = 50                      # events explained in each market
+GAP_HOURS = 1                       # hours between spike hours that still make one event
+WORKED = {"nyiso": ("2025-06-23", "2025-06-25"), "spp": ("2026-12-13", "2026-12-13")}  # never scored
+HOUR = pd.Timedelta(hours=1)
+
+# Q13
+SHARED_MAX, LOCAL_MIN = 0.25, 0.75
+OTHER_LINES = (1 / 3, 2 / 3)        # the lines of the robustness count
+
+# Q14, the bar for naming a line
+MIN_R2 = 0.5
+WITHIN = 0.20
+TOP_SHARE = 1 / 3
+MIN_PAIRED = 0.5
+RANGE = (0.025, 0.975)
+SHORTCUT_FROM = 200.0               # fitted congestion at which the shortcut is compared
+
+
+# ---------------------------------------------------------------------------------------------
+# Events
+# ---------------------------------------------------------------------------------------------
+
+def location_events(hourly: pd.DataFrame) -> pd.DataFrame:
+    """Spike hours at each location with the event they belong to. Two spike hours with at most
+    `GAP_HOURS` hours between them are in the same event. Adds `event` and `above`, the price minus
+    the usual price."""
+    hits = hourly[hourly["rt_spike"]].sort_values(["zone", "ts_utc"], kind="stable").copy()
+    gap = hits.groupby("zone", observed=True)["ts_utc"].diff()
+    hits["event"] = (gap.isna() | (gap > (GAP_HOURS + 1) * HOUR)).cumsum()
+    hits["above"] = hits["rt"] - hits["baseline"]
+    return hits.reset_index(drop=True)
+
+
+def _join(groups: pd.Series, links: pd.Series) -> dict:
+    """Union of groups that share a link. Returns group -> the smallest group it is joined to."""
+    parent = {g: g for g in groups.unique()}
+
+    def root(g):
+        while parent[g] != g:
+            parent[g] = parent[parent[g]]
+            g = parent[g]
+        return g
+
+    first: dict = {}
+    for g, link in zip(groups, links):
+        if link in first:
+            a, b = root(first[link]), root(g)
+            if a != b:
+                parent[max(a, b)] = min(a, b)
+        else:
+            first[link] = g
+    return {g: root(g) for g in parent}
+
+
+@dataclass
+class Events:
+    table: pd.DataFrame             # one row per market event, largest first
+    hours: pd.DataFrame             # every spike hour with its market event
+
+    def of(self, event: str, zone: str | None = None) -> pd.DataFrame:
+        rows = self.hours[self.hours["event"] == event]
+        return rows if zone is None else rows[rows["zone"] == zone]
+
+
+def find(market: str, hourly: pd.DataFrame) -> Events:
+    """Every market event, largest first. The size is that of its headline location: dollars above the
+    usual price, added over that location's spike hours."""
+    tz = markets.MARKETS[market].tz
+    hits = location_events(hourly)
+    hits["market_event"] = hits["event"].map(_join(hits["event"], hits["ts_utc"]))
+    sizes = (hits.groupby(["market_event", "event"], as_index=False)
+             .agg(zone=("zone", "first"), size=("above", "sum"), hours=("rt", "size"),
+                  start_utc=("ts_utc", "min"), end_utc=("ts_utc", "max")))
+    # one location can have two events inside one market event, when another location bridges them
+    head = (sizes.sort_values(["size", "zone"], ascending=[False, True], kind="stable")
+            .drop_duplicates("market_event").set_index("market_event"))
+    rows = []
+    for number, h in head.iterrows():
+        mine = hits[hits["event"] == h["event"]]
+        top = mine.loc[mine["rt"].idxmax()]
+        everyone = hits[hits["market_event"] == number]
+        start = h["start_utc"].tz_convert(tz)
+        rows.append({"event": f"{market}-{start:%Y%m%d}-{start:%H}", "market": market, "zone": h["zone"],
+                     "size": float(h["size"]), "hours": int(h["hours"]), "start_utc": h["start_utc"],
+                     "end_utc": h["end_utc"] + HOUR, "peak": float(top["rt"]), "peak_utc": top["ts_utc"],
+                     "usual": float(top["baseline"]), "locations": int(everyone["zone"].nunique()),
+                     "number": number, "headline": int(h["event"])})
+    table = pd.DataFrame(rows).sort_values(["size", "event"], ascending=[False, True], kind="stable")
+    twins = table.groupby("event").cumcount()           # two events that start in the same hour in different places
+    table["event"] = np.where(twins > 0, table["event"] + "-" + (twins + 1).astype(str), table["event"])
+    table = table.reset_index(drop=True)
+    table.insert(0, "rank", np.arange(1, len(table) + 1))
+    names = table.set_index("number")["event"]
+    hits["headline"] = hits["event"].isin(table["headline"])
+    hits["event"] = hits["market_event"].map(names)
+    keep = ["event", "zone", "ts_utc", "rt", "baseline", "above", "headline"]
+    return Events(table.drop(columns=["number", "headline"]), hits[keep].reset_index(drop=True))
+
+
+# ---------------------------------------------------------------------------------------------
+# Q13. What kind of spike was it?
+# ---------------------------------------------------------------------------------------------
+
+def usual_parts(parts: pd.DataFrame, tz: str) -> pd.DataFrame:
+    """Hourly price parts (zone, ts_utc, shared, congestion) with each part's own 30-day median."""
+    out = parts.copy()
+    out["local_date"] = clean.local_parts(out["ts_utc"], tz)["local_date"].to_numpy()
+    for col in ("shared", "congestion"):
+        usual = spikes.trailing_quantile(out, value=col, name=f"usual_{col}")
+        out = out.merge(usual, on=["zone", "local_date"], how="left")
+    return out
+
+
+def kind_of(share: float, shared_max: float = SHARED_MAX, local_min: float = LOCAL_MIN) -> str:
+    if np.isnan(share):
+        return "unknown"
+    return "market-wide" if share <= shared_max else "local" if share >= local_min else "both"
+
+
+def kinds(events: Events, parts: pd.DataFrame, only: pd.DataFrame | None = None) -> pd.DataFrame:
+    """The split of each event at its headline location, over that location's spike hours."""
+    table = events.table if only is None else only
+    hours = events.hours[events.hours["headline"]]
+    rows = hours.merge(parts, on=["zone", "ts_utc"], how="left")
+    rows["shared_above"] = rows["shared"] - rows["usual_shared"]
+    rows["congestion_above"] = rows["congestion"] - rows["usual_congestion"]
+    g = rows.groupby("event").agg(shared=("shared", "sum"), congestion=("congestion", "sum"),
+                                  shared_above=("shared_above", "sum"), congestion_above=("congestion_above", "sum"),
+                                  hours_split=("shared", "count"))
+    # the classes of Q2 on the same hours, and the one most of them fall in
+    rows["q2"] = decompose.classify(rows["energy"], rows["losses"], spikes.threshold(rows["baseline"].to_numpy()))
+    g["q2_class"] = rows.groupby("event")["q2"].agg(lambda c: c.value_counts().index[0])
+    out = table[["event", "hours"]].merge(g, on="event", how="left")
+    whole = out["hours_split"] == out["hours"]          # an event missing a part of any hour is not classed
+    total = out["shared_above"] + out["congestion_above"]
+    out["local_share"] = np.where(whole & (total > 0), out["congestion_above"] / total, np.nan)
+    out["kind"] = [kind_of(s) for s in out["local_share"]]
+    out["kind_thirds"] = [kind_of(s, *OTHER_LINES) for s in out["local_share"]]
+    return out.drop(columns="hours")
+
+
+# ---------------------------------------------------------------------------------------------
+# Q14. Which lines, and how many dollars each?
+# ---------------------------------------------------------------------------------------------
+
+@dataclass
+class Fits:
+    """Everything needed to explain events in one market: its panel, its penalty and each day's
+    out-of-sample prediction from each kind of fit."""
+    market: str
+    panel: weights.Panel
+    penalty: float
+    predicted: dict[str, list]              # kind of fit -> one array per day
+    per_hour: float                         # intervals in an hour, to turn sums into dollars per megawatt-hour
+    names_lines: bool = True                # false when the market's fit is too weak to name any line
+
+    def around(self, day: pd.Timestamp, kind: str, zone: int) -> tuple[np.ndarray, np.ndarray]:
+        """Actual and predicted congestion on the other days of a day's window."""
+        used = weights.days_used(self.panel, day, kind)
+        held = [(self.panel.days[i].Y[:, zone], self.predicted[kind][i][:, zone]) for i in used
+                if self.predicted[kind][i] is not None]
+        if not held:
+            return np.empty(0), np.empty(0)
+        return np.concatenate([a for a, _ in held]), np.concatenate([p for _, p in held])
+
+
+def split_name(constraint: str) -> tuple[str, str]:
+    """(line with its number, contingency) from a constraint's label."""
+    line, _, contingency = constraint.rpartition(" | ")
+    return line, contingency
+
+
+def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: float,
+                  kind: str = "main", resamples: int = weights.RESAMPLES) -> dict:
+    """The congestion of one location over an event's spike hours, by line, from one kind of fit.
+
+    `hours` are the event's spike hours at the location. `actual_total` is its congestion summed over
+    those hours, whether or not every interval could be paired. Dollars are sums over the hours of
+    the average within each hour, so they add up the way the event's size does.
+    """
+    panel, z = fits.panel, fits.panel.zones.index(zone)
+    tz = markets.MARKETS[fits.market].tz
+    wanted = pd.DatetimeIndex(hours)
+    local = wanted.tz_convert(tz).tz_localize(None).normalize()
+    dollars: dict[int, float] = {}
+    draws: dict[int, np.ndarray] = {}
+    rare: dict[int, float] = {}
+    links: list[tuple[int, int]] = []
+    paired = predicted = 0.0
+    n_paired = 0
+    quality_a, quality_p = [], []
+    for day in local.unique():
+        a, p = fits.around(day, kind, z)
+        quality_a.append(a)
+        quality_p.append(p)
+        if day not in panel.where:
+            continue
+        d = panel.days[panel.where[day]]
+        inside = np.isin(d.stamps.floor("h"), wanted[local == day])
+        if not inside.any():
+            continue
+        n_paired += int(inside.sum())
+        paired += float(d.Y[inside, z].sum())
+        fitted = weights.fit(panel, weights.days_used(panel, day, kind), fits.penalty)
+        cost = d.X[inside].sum(axis=0)              # a line's dollars are its weight times its summed cost
+        known = fitted.knows(d)
+        w = fitted.on(d)[:, z]
+        predicted += float(cost @ w)
+        active = np.abs(d.X[inside]).sum(axis=0) > 0
+        at = np.searchsorted(fitted.cols, d.cols[known & active])
+        sample = weights.resampled(panel, fitted, z, fits.penalty, n=resamples, only=at) if len(at) else np.zeros((resamples, 0))
+        for j, col in enumerate(d.cols[known & active]):
+            k = np.flatnonzero(d.cols == col)[0]
+            dollars[col] = dollars.get(col, 0.0) + float(cost[k] * w[k])
+            draws[col] = draws.get(col, 0.0) + cost[k] * sample[:, j]
+        for col in d.cols[~known & active]:
+            k = np.flatnonzero(d.cols == col)[0]
+            rare[col] = rare.get(col, 0.0) + float(np.abs(d.X[inside][:, k]).max())
+        present = set(d.cols[known & active])
+        for group in weights.together(panel, fitted):
+            members = [c for c in fitted.cols[group] if c in present]
+            links += list(zip(members, members[1:]))
+    entries = _entries(panel, dollars, draws, links, fits.per_hour)
+    a, p = (np.concatenate(q) if q else np.empty(0) for q in (quality_a, quality_p))
+    r2 = weights.score(a[:, None], p[:, None])["r2"] if len(a) else float("nan")
+    paired, predicted = paired / fits.per_hour, predicted / fits.per_hour
+    named = [e for e in entries if e["clear"]]
+    top = named[0] if named else None
+    checks = {
+        "fit": bool(r2 >= MIN_R2),
+        "close": bool(paired != 0 and abs(predicted - paired) <= WITHIN * abs(paired)),
+        "top": bool(entries and entries[0]["clear"] and entries[0]["dollars"] >= TOP_SHARE * paired),
+        "paired": bool(n_paired >= MIN_PAIRED * len(wanted) * fits.per_hour),
+        "market": fits.names_lines,
+    }
+    return {"kind": kind, "entries": entries, "top": top, "r2": r2, "actual": float(actual_total),
+            "actual_paired": paired, "predicted": predicted, "unexplained": float(actual_total) - predicted,
+            "share_paired": n_paired / (len(wanted) * fits.per_hour), "checks": checks, "passes": all(checks.values()),
+            "rare": sorted((split_name(panel.names[c]) + (v,) for c, v in rare.items()), key=lambda r: -r[2])}
+
+
+def _entries(panel: weights.Panel, dollars: dict, draws: dict, links: list, per_hour: float) -> list[dict]:
+    """Constraints added up into what the page shows: a line over all its contingencies, joined with
+    any line a fit cannot tell it from. Largest first by how far each moved the price."""
+    if not dollars:
+        return []
+    cols = sorted(dollars)
+    line_of = {c: split_name(panel.names[c])[0] for c in cols}
+    groups, keys = [], []
+    for c in cols:
+        groups.append(c)
+        keys.append(line_of[c])
+    for n, (a, b) in enumerate(links):
+        groups += [a, b]
+        keys += [f"\0{n}"] * 2
+    home = _join(pd.Series(groups), pd.Series(keys, dtype=object))
+    out = []
+    for g in sorted(set(home.values())):
+        members = [c for c in cols if home[c] == g]
+        total = sum(dollars[c] for c in members) / per_hour
+        lo, hi = np.quantile(sum(draws[c] for c in members) / per_hour, RANGE)
+        out.append({"lines": sorted({line_of[c] for c in members}, key=lambda n: -abs(sum(dollars[c] for c in members if line_of[c] == n))),
+                    "contingencies": [split_name(panel.names[c])[1] for c in members],
+                    "dollars": float(total), "low": float(lo), "high": float(hi), "clear": bool(lo > 0 or hi < 0)})
+    return sorted(out, key=lambda e: -e["dollars"] if e["dollars"] > 0 else 1e9 + e["dollars"])
+
+
+def verdict(main: dict, week: dict | None) -> str:
+    """How sure the page is: firm, leaning on nearby days, or not explained."""
+    if not main["passes"]:
+        return "not explained"
+    same_top = week is not None and week["top"] is not None and week["top"]["lines"][0] in main["top"]["lines"]
+    return "firm" if week is not None and week["passes"] and same_top else "leans on nearby days"
+
+
+def location_scores(fits: Fits, kind: str, predicted: list | None = None) -> pd.DataFrame:
+    """R-squared, error and share accounted for by location and year, for one kind of fit."""
+    predicted = fits.predicted[kind] if predicted is None else predicted
+    rows = [(d, p) for d, p in zip(fits.panel.days, predicted) if p is not None and FIRST_DAY <= d.day <= LAST_DAY]
+    actual, guess = np.vstack([d.Y for d, _ in rows]), np.vstack([p for _, p in rows])
+    year = np.concatenate([np.full(len(d.stamps), d.day.year) for d, _ in rows])
+    out = []
+    spans = [(str(y), year == y) for y in np.unique(year)] + [("2022 on", year > PENALTY_YEAR)]
+    for span, at in spans:
+        for z, zone in enumerate(fits.panel.zones):
+            out.append({"fit": kind, "span": span, "zone": zone, **weights.score(actual[at][:, [z]], guess[at][:, [z]])})
+        out.append({"fit": kind, "span": span, "zone": "all", **weights.score(actual[at], guess[at])})
+    return pd.DataFrame(out)
+
+
+def shortcut(fits: Fits, kind: str = "main") -> pd.DataFrame:
+    """How often the line with the highest cost is also the one that moved the price most, over every
+    interval whose fitted congestion is at least `SHORTCUT_FROM` dollars."""
+    out = np.zeros((len(fits.panel.zones), 2), dtype=int)
+    for d in fits.panel.days:
+        if not (FIRST_DAY <= d.day <= LAST_DAY) or not len(d.cols):
+            continue
+        fitted = weights.fit(fits.panel, weights.days_used(fits.panel, d.day, kind), fits.penalty)
+        on, total = fitted.on(d), d.X @ fitted.on(d)
+        costliest = np.abs(d.X).argmax(axis=1)
+        for z in range(len(fits.panel.zones)):
+            big = total[:, z] >= SHORTCUT_FROM
+            if big.any():
+                driver = np.abs(d.X[big] * on[:, z]).argmax(axis=1)
+                out[z] += [int((driver == costliest[big]).sum()), int(big.sum())]
+    table = pd.DataFrame({"zone": fits.panel.zones, "same": out[:, 0], "n": out[:, 1]})
+    return pd.concat([table, pd.DataFrame([{"zone": "all", "same": out[:, 0].sum(), "n": out[:, 1].sum()}])], ignore_index=True)
