@@ -4,8 +4,9 @@
 <section class="opening shell">
   <h1>Day-ahead power prices are right on average and miss most spikes</h1>
   {% call in_short() %}
-  <p>This is a study of U.S. wholesale electricity prices, built from {{ r('build.rows_millions') }} million rows of public data and refreshed every morning.</p>
+  <p>This is a study of U.S. wholesale electricity prices, built from {{ r('build.rows_millions') }} million rows of public data and refreshed every day.</p>
   <p>In New York the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level.</p>
+  <p>Most of New York's biggest spikes came at least partly from power lines at their limit. In SPP, the market for the central states, most were market-wide. <a href="causes.html">Why prices spiked</a> takes the {{ r('rules.causes.list') }} biggest in each apart.</p>
   <p>A forecasting model built to improve on the day-ahead price made its error larger in every market it was tested in, and trading on that forecast lost money.</p>
   {% endcall %}
   <p class="window">The New York figures cover 2021 through 2025. Each finding below names the markets and dates it comes from.</p>
@@ -30,6 +31,11 @@
       <p>Under one rule, the average ERCOT location spent {{ r('main.q6.ercot.spike_rate') }} of every 1,000 hours at spike level, against {{ r('main.q6.caiso.spike_rate') }} in CAISO. <a href="markets.html">Compare the markets</a>, including all seven through {{ r('markets.q6.window_end') }}.</p>
     </li>
     <li>
+      <h3>Full power lines had a part in most of New York's biggest spikes</h3>
+      <p class="when">New York and SPP, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
+      <p>Of New York's {{ r('causes.nyiso.list.size') }} biggest, {{ r('causes.nyiso.list.needs') }} came at least partly from lines at their limit, and the line could be named in {{ r('causes.nyiso.list.named') }}. The cable from Westchester to Long Island comes up most. In SPP, {{ r('causes.spp.list.market-wide') }} of {{ r('causes.spp.list.size') }} were market-wide. The official monitors often put it differently. This study gives the same kind of cause they do for {{ r('causes.nyiso.monitor.agree') }} of {{ r('causes.nyiso.monitor.with_spike') }} events in New York and {{ r('causes.spp.monitor.agree') }} of {{ r('causes.spp.monitor.with_spike') }} in SPP. <a href="causes.html">See why prices spiked</a>.</p>
+    </li>
+    <li>
       <h3>In most markets the two prices average out the same</h3>
       <p class="when">Four markets, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
       <p>In {{ r('main.q6.markets_without_gap') }} of {{ r('main.q6.markets') }} markets the average day-ahead price cannot be told apart from the average real-time price. California's day-ahead price ran {{ r('main.q6.caiso.test_all.mean') }} higher.</p>
@@ -50,9 +56,9 @@
       <p>A paper trading rule fixed in advance lost money, and so did a plain version that traded one megawatt-hour on every signal: {{ r('trading.flat.profit_per_mwh') }} per megawatt-hour over {{ r('trading.flat.trades') }} trades. The <a href="trading.html">trading page</a> has both runs and a second sizing rule added afterward.</p>
     </li>
     <li>
-      <h3>The numbers keep being checked every morning</h3>
+      <h3>The numbers keep being checked every day</h3>
       <p class="when">Four markets, every day from December 1, 2026</p>
-      <p>A scheduled job fetches each day's prices from NYISO, ERCOT, SPP and CAISO and stores the model's forecast before the day it covers. <a href="yesterday.html">Yesterday on the grid</a> shows the latest day and keeps a running score of the model on days the study never saw.</p>
+      <p>A scheduled job fetches each day's prices from NYISO, ERCOT, SPP and CAISO and stores the model's forecast before the day it covers. <a href="yesterday.html">Yesterday on the grid</a> shows the latest day, says why its highest hour spiked in New York and SPP, and keeps a running score of the model on days the study never saw.</p>
     </li>
   </ul>
 </section>
@@ -63,13 +69,13 @@
     <p>The subject is electricity, and the work is what a data team does anywhere: pull messy public files on a schedule, reconcile sources that disagree, test a model against a hard baseline without letting it see the future, and report the answer when the answer is no.</p>
   </div>
   <ul class="built">
-    <li><b>{{ r('build.rows_millions') }} million</b> rows of prices, load, forecasts and weather processed</li>
-    <li><b>{{ r('build.sources_read') }}</b> public data sources, each with its terms of use read and recorded</li>
+    <li><b>{{ r('build.rows_millions') }} million</b> rows of prices, line costs, load, forecasts and weather processed</li>
+    <li><b>{{ r('build.sources_read') }}</b> public sources, each with its terms of use read and recorded</li>
     <li><b>{{ r('build.tests') }}</b> automated tests, run on every change</li>
     <li><b>{{ r('build.numbers') }}</b> numbers in a registry that every page is checked against</li>
   </ul>
   <div class="prose">
-    <p>A scheduled GitHub Actions job fetches each morning's prices, stores the model's forecast before the day it covers, and rebuilds this site. The build stops if a number on any page is missing from the registry, so no figure can be typed in by hand.</p>
+    <p>A scheduled GitHub Actions job fetches each day's prices, works out what was behind the highest hour in New York and SPP, stores the model's forecast before the day it covers, and rebuilds this site. The build stops if a number on any page is missing from the registry, so no figure can be typed in by hand.</p>
     <p>The analysis plan was written before the data was examined. Its log records all {{ r('build.amendments') }} changes since, and the {{ r('build.amendments_after') }} made after seeing a result are labeled that way.</p>
   </div>
   <p class="stack"><b>Stack:</b> Python, DuckDB, Parquet, LightGBM, statsmodels and D3. GitHub Actions runs the tests and the daily refresh, and GitHub Pages hosts the site.</p>
@@ -110,13 +116,14 @@
     <p>Slide through the years and the picture changes more by year than by place. In 2021 the dark dots are in Texas and the Plains. In 2022 they spread to the Northeast and California. By 2024 most of the map is pale.</p>
   </div>
   <p class="onward">
+    <a href="causes.html">See why prices spiked</a>
     <a href="methods.html">See the methods and limits</a>
     <a href="primer.html">New to power markets? Read the primer</a>
     <a href="nyiso.html">Read the New York study</a>
     <a href="explorer.html">Open the spike explorer</a>
   </p>
   {% if has('live.updated') %}
-  <p class="status">Four of the seven markets update every morning. <a href="yesterday.html">Yesterday on the grid</a> has each one's latest day and how the model's forecast compared with what happened. Last updated {{ r('live.updated') }}.</p>
+  <p class="status">Four of the seven markets update every day. <a href="yesterday.html">Yesterday on the grid</a> has each one's latest day and how the model's forecast compared with what happened. Last updated {{ r('live.updated') }}.</p>
   {% endif %}
 </section>
 

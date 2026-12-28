@@ -229,6 +229,7 @@ def environment(res: Results, src: Path) -> Environment:
     env.globals.update(r=lambda key: number_span(res, key), note=lambda key: note_span(res, key),
                        of=lambda key, total: count_span(res, key, total),
                        has=lambda key: key in res.entries, site=SITE, sources=facts.SOURCES, terms_read=facts.TERMS_READ,
+                       terms_read_again=facts.TERMS_READ_AGAIN,
                        keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
                        ordered=lambda prefix, first: ordered_keys(res, prefix, first),
                        r_value=res.value, t=term_span)

@@ -2,74 +2,74 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "31",
-  "value": 31
+  "text": "41",
+  "value": 41
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "19",
-  "value": 19
+  "text": "23",
+  "value": 23
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
   "source": "ppf.facts.register",
-  "text": "12",
-  "value": 12
+  "text": "18",
+  "value": 18
  },
  "build.datasets": {
   "note": "datasets in the store",
   "source": "ppf.facts.register",
-  "text": "34",
-  "value": 34
+  "text": "42",
+  "value": 42
  },
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "3,361",
-  "value": 3361
+  "text": "6,659",
+  "value": 6659
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
   "source": "ppf.facts.register",
-  "text": "734",
-  "value": 734
+  "text": "1,307",
+  "value": 1307
  },
  "build.raw_files": {
   "note": "source files downloaded and kept with a checksum",
   "source": "ppf.facts.register",
-  "text": "9,122",
-  "value": 9122
+  "text": "15,296",
+  "value": 15296
  },
  "build.rows": {
   "note": "rows of source data parsed into the Parquet store, every dataset",
   "source": "ppf.facts.register",
-  "text": "31,872,050",
-  "value": 31872050
+  "text": "36,195,643",
+  "value": 36195643
  },
  "build.rows_millions": {
   "note": "the same in millions",
   "source": "ppf.facts.register",
-  "text": "31.9",
-  "value": 31.87205
+  "text": "36.2",
+  "value": 36.195643
  },
  "build.sources": {
   "note": "data sources whose terms of use were read",
   "source": "ppf.facts.register",
-  "text": "9",
-  "value": 9
+  "text": "10",
+  "value": 10
  },
  "build.sources_read": {
   "note": "of those, sources this project reads files from",
   "source": "ppf.facts.register",
-  "text": "6",
-  "value": 6
+  "text": "7",
+  "value": 7
  },
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "758",
-  "value": 758
+  "text": "1,053",
+  "value": 1053
  },
  "cases.elliott.days": {
   "note": "days in the window",
@@ -38294,6 +38294,12 @@
   "text": "11",
   "value": 11
  },
+ "rules.causes.before": {
+  "note": "minutes before the highest 5-minute price in which a line has to go out",
+  "source": "docs/plan.md, section 10",
+  "text": "60",
+  "value": 60.0
+ },
  "rules.causes.days": {
   "note": "days on each side of an event's day in the main fit",
   "source": "docs/plan.md, section 10",
@@ -38305,6 +38311,12 @@
   "source": "docs/plan.md, section 10",
   "text": "90",
   "value": 90
+ },
+ "rules.causes.kv": {
+  "note": "lowest voltage, in kilovolts, at which a line going out is counted",
+  "source": "docs/plan.md, section 10",
+  "text": "138",
+  "value": 138
  },
  "rules.causes.list": {
   "note": "events explained in each market, the largest first",

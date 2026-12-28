@@ -6,14 +6,14 @@
 {% block description %}SPP's price spike of December 13, 2026, replayed five minutes at a time: both trading hubs jumped together while costly power lines elsewhere in the market made almost no difference.{% endblock %}
 {% block main %}
 <section class="opening shell">
-  <h1>SPP's price hit {{ r(c ~ "south.price") }} for five minutes on December 13, 2026, and no power line was behind it</h1>
+  <h1>SPP's price hit {{ r(c ~ "south.price") }} for five minutes on <span class="nowrap">December 13, 2026,</span> and no power line was behind it</h1>
   {% call in_short() %}
   <p>At {{ r(c ~ "at") }} SPP's North Hub went from {{ r(c ~ "north.before") }} to {{ r(c ~ "north.price") }} per megawatt-hour and its South Hub from {{ r(c ~ "south.before") }} to {{ r(c ~ "south.price") }}. Five minutes later they were at {{ r(c ~ "north.after") }} and {{ r(c ~ "south.after") }}.</p>
   <p>The part of the price that every location shares was {{ r(c ~ "north.energy") }}. Congestion, the part that comes from full lines, was {{ r(c ~ "north.congestion") }} at one hub and {{ r(c ~ "south.congestion") }} at the other.</p>
   <p>The public files show the market was short of fast reserves for a few minutes. They don't show why.</p>
   {% endcall %}
   <p class="window">From SPP's own price, line, reserve and output files. Times are Central. This day is after the study's window, so it isn't among the {{ r("rules.causes.list") }} biggest events.</p>
-  <p class="lede">SPP runs the grid for the central states from North Dakota to Oklahoma. That evening some of its lines were costly for hours and the hubs barely noticed. Then the hubs jumped together with hardly any congestion in the price. A spike like that has no line to blame.</p>
+  <p class="lede">SPP runs the grid for the central states from North Dakota to Oklahoma. That evening some of its lines were costly for hours while prices at the hubs hardly moved. Then both hubs jumped in the same five minutes, with almost no congestion in either price.</p>
   <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
     <a href="#replay">Replay</a>
     <a href="#lines">The costly lines</a>
@@ -72,7 +72,7 @@
   <h2>The costly lines weren't it</h2>
   <div class="prose">
     <p>From 5 p.m. to 10 p.m. there were {{ r(c ~ "lines.intervals") }} five-minute intervals, and in {{ r(c ~ "lines.costly") }} of them some line's limit in SPP cost {{ r(c ~ "lines.level") }} or more. In those intervals congestion at either hub never passed {{ r(c ~ "lines.congestion") }}.</p>
-    <p>The costliest of the evening was {{ t(causes.spp1213.named.top.plain) }}, at {{ r(c ~ "lines.top") }} from {{ r(c ~ "lines.top_at") }}. The hubs were at {{ r(c ~ "lines.top_north") }} and {{ r(c ~ "lines.top_south") }} at the time. As the hubs peaked, the costliest line was {{ t(causes.spp1213.named.at_peak.plain) }} at {{ r(c ~ "lines.at_peak") }}.</p>
+    <p>The costliest of the evening was {{ t(causes.spp1213.named.top.plain) }}, at {{ r(c ~ "lines.top") }} from {{ r(c ~ "lines.top_at") }}. The hubs were at {{ r(c ~ "lines.top_north") }} and {{ r(c ~ "lines.top_south") }} at the time. As the hubs peaked, the highest cost was on {{ t(causes.spp1213.named.at_peak.plain) }}, at {{ r(c ~ "lines.at_peak") }}.</p>
     <p>Naming the costliest line at the peak would have blamed that one. Its limit was costly where it stands. It had almost nothing to do with what the hubs paid.</p>
   </div>
 </section>
@@ -80,7 +80,7 @@
 <section class="shell" id="short">
   <h2>A few minutes short</h2>
   <div class="prose">
-    <p>The price of fast reserves jumped in the same five minutes, from {{ r(c ~ "regulation.before") }} to {{ r(c ~ "regulation.during") }}. At {{ r(c ~ "second.at") }} the hubs jumped again, to {{ r(c ~ "second.north") }} and {{ r(c ~ "second.south") }}. By {{ r(c ~ "regulation.calm_at") }} fast reserves cost {{ r(c ~ "regulation.calm") }}. Energy and fast reserves going up together and coming back within minutes is what a market looks like when it is short for a moment.</p>
+    <p>The price of fast reserves jumped in the same five minutes, from {{ r(c ~ "regulation.before") }} to {{ r(c ~ "regulation.during") }}. At {{ r(c ~ "second.at") }} the hubs jumped again, to {{ r(c ~ "second.north") }} and {{ r(c ~ "second.south") }}. By {{ r(c ~ "regulation.calm_at") }} fast reserves cost {{ r(c ~ "regulation.calm") }}. The two went up together and came back within minutes, which is what a short-lived shortage looks like.</p>
     <p>Wind had been falling and gas and coal plants had been rising to cover it. None of that was unusual for the month, as the checks below show.</p>
   </div>
   <div class="table-wrap"><table class="fit">

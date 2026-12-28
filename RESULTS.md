@@ -13,73 +13,73 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 31 | 31 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 41 | 41 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 19 | 19 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 23 | 23 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_before` | 12 | 12 | `ppf.facts.register` | of those, changes made before the result they affect |
+| `build.amendments_before` | 18 | 18 | `ppf.facts.register` | of those, changes made before the result they affect |
 
 ## build.datasets
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.datasets` | 34 | 34 | `ppf.facts.register` | datasets in the store |
+| `build.datasets` | 42 | 42 | `ppf.facts.register` | datasets in the store |
 
 ## build.numbers
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 3,361 | 3361 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 6,659 | 6659 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.partitions` | 734 | 734 | `ppf.facts.register` | monthly Parquet files in the store |
+| `build.partitions` | 1,307 | 1307 | `ppf.facts.register` | monthly Parquet files in the store |
 
 ## build.raw_files
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.raw_files` | 9,122 | 9122 | `ppf.facts.register` | source files downloaded and kept with a checksum |
+| `build.raw_files` | 15,296 | 15296 | `ppf.facts.register` | source files downloaded and kept with a checksum |
 
 ## build.rows
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.rows` | 31,872,050 | 31872050 | `ppf.facts.register` | rows of source data parsed into the Parquet store, every dataset |
+| `build.rows` | 36,195,643 | 36195643 | `ppf.facts.register` | rows of source data parsed into the Parquet store, every dataset |
 
 ## build.rows_millions
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.rows_millions` | 31.9 | 31.8721 | `ppf.facts.register` | the same in millions |
+| `build.rows_millions` | 36.2 | 36.1956 | `ppf.facts.register` | the same in millions |
 
 ## build.sources
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.sources` | 9 | 9 | `ppf.facts.register` | data sources whose terms of use were read |
+| `build.sources` | 10 | 10 | `ppf.facts.register` | data sources whose terms of use were read |
 
 ## build.sources_read
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.sources_read` | 6 | 6 | `ppf.facts.register` | of those, sources this project reads files from |
+| `build.sources_read` | 7 | 7 | `ppf.facts.register` | of those, sources this project reads files from |
 
 ## build.tests
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 758 | 758 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,053 | 1053 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 
@@ -3556,8 +3556,10 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
+| `rules.causes.before` | 60 | 60 | `docs/plan.md, section 10` | minutes before the highest 5-minute price in which a line has to go out |
 | `rules.causes.days` | 45 | 45 | `docs/plan.md, section 10` | days on each side of an event's day in the main fit |
 | `rules.causes.forward_days` | 90 | 90 | `docs/plan.md, section 10` | days before in the forward fit |
+| `rules.causes.kv` | 138 | 138 | `docs/plan.md, section 10` | lowest voltage, in kilovolts, at which a line going out is counted |
 | `rules.causes.list` | 50 | 50 | `docs/plan.md, section 10` | events explained in each market, the largest first |
 | `rules.causes.local_high` | 75% | 0.75 | `docs/plan.md, section 10` | local share at or above which an event is local |
 | `rules.causes.local_low` | 25% | 0.25 | `docs/plan.md, section 10` | local share at or below which an event is market-wide |

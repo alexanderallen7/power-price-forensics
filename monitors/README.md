@@ -2,8 +2,8 @@
 
 Each market has an independent monitor that publishes why its big price events happened. This folder
 holds what those reports say about dated events, coded by the rules below before the method in
-section 10 of [the plan](../docs/plan.md) was run on any of those events. The reports are linked in
-`reports.csv` and none is copied here.
+section 10 of [the plan](../docs/plan.md) was run on any of those events. The June 2025 heat wave is
+the exception, and it is never scored. The reports are linked in `reports.csv` and none is copied here.
 
 ## What was read
 

@@ -44,7 +44,7 @@
 {% endblock %}
 {% block reading %}
     <h3>What this page does and does not show</h3>
-    <p>Everything above is read from ERCOT's published prices and load and from reanalysis temperatures. It shows what prices did and when. It does not show why plants failed or how the outages were managed. For that, read the <a href="https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations">final report by FERC, NERC and the regional entities</a>, published in November 2021.</p>
+    <p>Everything above is read from ERCOT's published prices and load and from reanalysis temperatures. It shows what prices did and when. <a href="causes.html#spp-{{ causes.spp.events[0].id }}">Why prices spiked</a> takes apart SPP's side of the same storm, the biggest event on its list there. Texas is not covered on that page yet. For why plants failed and how the outages were managed, read the <a href="https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations">final report by FERC, NERC and the regional entities</a>, published in November 2021.</p>
     <p>Load is system-wide and is what was served. Demand that was cut off is not in it. Temperatures are one reanalysis grid point per city and can differ from a station reading by a few degrees.</p>
 {% endblock %}
 {% block onward %}

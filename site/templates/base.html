@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ title }} | {{ site.name }}</title>
-<meta name="description" content="{% block description %}A study of U.S. wholesale electricity prices from public data: where and why prices spike, how well the day-ahead market predicts real-time prices, and whether a forecasting model can do better.{% endblock %}">
+<meta name="description" content="{% block description %}A study of U.S. wholesale electricity prices from public data: where prices spike and which power lines are behind it, how well the day-ahead market predicts real-time prices, and whether a forecasting model can do better.{% endblock %}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{{ site.name }}">
 <meta property="og:title" content="{{ title }} | {{ site.name }}">
@@ -54,7 +54,7 @@
 </main>
 <footer>
   <div class="shell">
-    <p>Prices and load are public files from NYISO, ERCOT, SPP and CAISO, and from the U.S. Energy Information Administration's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. PJM, MISO and ISO-NE data ends June 22, 2025. Temperatures are from Open-Meteo. Every number on this site is listed in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> with the code that produced it.</p>
+    <p>Prices, load and line costs are public files from NYISO, ERCOT, SPP and CAISO, and from the U.S. Energy Information Administration's Wholesale Electricity Market Portal for PJM, MISO, SPP, CAISO and ISO-NE. PJM, MISO and ISO-NE data ends June 22, 2025. Temperatures are from Open-Meteo. Every number on this site is listed in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a> or a file it links to, with the code that produced it.</p>
     <p>Built by {{ site.author }}. The code, the plan and the tests are in the <a href="{{ site.repo }}">GitHub repository</a>. Nothing here is trading or investment advice.</p>
   </div>
 </footer>

@@ -44,7 +44,7 @@
 {% endblock %}
 {% block reading %}
     <h3>What this page does and does not show</h3>
-    <p>Everything above is read from published prices and load and from reanalysis temperatures. It shows what prices did and when. For what failed and why, read the <a href="https://www.ferc.gov/news-events/news/ferc-nerc-release-final-report-lessons-winter-storm-elliott">final report by FERC and NERC</a>, published in November 2023.</p>
+    <p>Everything above is read from published prices and load and from reanalysis temperatures. It shows what prices did and when. <a href="causes.html#nyiso-{{ causes.nyiso.events[0].id }}">Why prices spiked</a> takes apart New York's side of the storm, which is the biggest event on its list. PJM is not covered there. For what failed and why, read the <a href="https://www.ferc.gov/news-events/news/ferc-nerc-release-final-report-lessons-winter-storm-elliott">final report by FERC and NERC</a>, published in November 2023.</p>
     <p>PJM's prices here are the ones PJM published first, as EIA republished them. Any later corrections by PJM are not included. Temperatures are one reanalysis grid point per city and can differ from a station reading by a few degrees.</p>
 {% endblock %}
 {% block onward %}

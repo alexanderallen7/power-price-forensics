@@ -366,6 +366,8 @@ def rules(res: Results) -> None:
             ("shown", SHOWN, whole, "least share of the charge a listed line carried"),
             ("unusual", checks.HIGH, whole, "share of the month's hours a level has to pass to count as unusual"),
             ("rare", checks.RARE, whole, "most of the ordinary hours that may hold a new outage for one to be called likely"),
+            ("kv", checks.MIN_KV, fmt_int, "lowest voltage, in kilovolts, at which a line going out is counted"),
+            ("before", checks.BEFORE / pd.Timedelta(minutes=1), fmt_int, "minutes before the highest 5-minute price in which a line has to go out"),
             ("quick_floor", causes.SHORTCUT_FROM, usd, "congestion at a location before the costliest line is compared with the one that moved the price most")):
         res.add(f"rules.causes.{name}", value, text(value), "docs/plan.md, section 10", note)
 
