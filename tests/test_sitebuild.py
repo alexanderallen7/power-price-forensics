@@ -427,11 +427,11 @@ def test_every_page_can_list_the_sources_and_their_terms(tmp_path, res):
 # --------------------------------------------------------------------------------------------- why prices spiked
 
 def test_a_name_with_digits_must_be_one_the_study_wrote(res):
-    words = sitebuild.words_in({"lines": [{"label": "Dunwoodie to Shore Road, 345 kV"}], "notes": {"a": "the cable from Westchester"}})
-    assert words == {"dunwoodie to shore road, 345 kv", "the cable from westchester"}
+    words = sitebuild.words_in({"lines": [{"label": "Dunwoodie to Shore Road, 345 kV"}], "notes": {"a": "the Dunwoodie cable"}})
+    assert words == {"dunwoodie to shore road, 345 kv", "the dunwoodie cable"}
     good = sitebuild.term_span("Dunwoodie to Shore Road, 345 kV")
     assert sitebuild.check_html(page(f"<p>{good}</p>"), res, words) == []
-    start = sitebuild.term_span(sitebuild.capital("the cable from Westchester"))
+    start = sitebuild.term_span(sitebuild.capital("the Dunwoodie cable"))
     assert sitebuild.check_html(page(f"<p>{start}</p>"), res, words) == []                      # a sentence may start with one
     assert "is not in site/data/causes" in sitebuild.check_html(page(f"<p>{sitebuild.term_span('Leeds, 345 kV')}</p>"), res, words)[0]
     assert "345" in sitebuild.check_html(page("<p>Dunwoodie to Shore Road, 345 kV</p>"), res, words)[0]     # and never outside its span
@@ -443,14 +443,77 @@ def test_a_page_of_a_report_can_be_cited_but_a_count_of_pages_is_a_number(res):
 
 
 @pytest.fixture(scope="module")
-def causes_pages(tmp_path_factory):
-    """The three pages about causes, built the way the daily job builds them: from committed files alone."""
+def whole_site(tmp_path_factory):
+    """Every page, built the way the daily job builds them: from committed files alone."""
     from ppf import config, results
-    names = ("causes.html", "longisland.html", "sppspike.html")
-    out = tmp_path_factory.mktemp("causes") / "out"
-    sitebuild.build(results.load_all(), src=config.SITE_SRC, out=out, pages=[p for p in sitebuild.PAGES if p[0] in names],
-                    context=sitebuild.default_context(), log=lambda _: None)
-    return {name: (out / name).read_text(encoding="utf-8") for name in names}
+    out = tmp_path_factory.mktemp("site") / "out"
+    sitebuild.build(results.load_all(), src=config.SITE_SRC, out=out, context=sitebuild.default_context(), log=lambda _: None)
+    return {name: (out / name).read_text(encoding="utf-8") for name, _ in sitebuild.PAGES}
+
+
+@pytest.fixture(scope="module")
+def causes_pages(whole_site):
+    return {name: whole_site[name] for name in ("causes.html", "longisland.html", "sppspike.html")}
+
+
+def plain_text(html: str) -> str:
+    """What a reader sees of a page, on one line."""
+    import re
+    html = re.sub(r"<(script|style)\b.*?</\1>", " ", html, flags=re.S)
+    return " ".join(re.sub(r"<[^>]+>", "", html).split())
+
+
+def test_every_link_to_a_place_on_a_page_finds_it(whole_site):
+    import re
+    lost = [(name, f"{target}#{place}") for name, html in whole_site.items()
+            for target, place in re.findall(r'href="([\w.-]*)#([\w-]+)"', html)
+            if f'id="{place}"' not in whole_site.get(target or name, "")]
+    assert lost == []
+
+
+def test_the_trading_page_links_to_the_box_with_the_hour_of_day_chart(whole_site):
+    import re
+    assert 'href="model.html#one"' in whole_site["trading.html"]
+    box = re.search(r'<details class="more" id="one">.*?</details>', whole_site["model.html"], re.S).group()
+    assert "Average gap by hour of day" in box
+
+
+def test_a_page_says_there_are_two_cables_before_it_uses_the_short_name(whole_site):
+    from ppf import config
+    full, used = "one of the two cables from westchester to long island (dunwoodie to shore road", set()
+    for name, text in {**{n: plain_text(h) for n, h in whole_site.items()}, "README.md": (config.ROOT / "README.md").read_text(encoding="utf-8")}.items():
+        text = text.lower()
+        assert "the cable from westchester" not in text and "the westchester cable" not in text and "the city's system" not in text, name
+        if "the dunwoodie cable" in text:
+            used.add(name)
+            assert -1 < text.find(full) < text.find("the dunwoodie cable"), name
+    assert {"causes.html", "longisland.html", "README.md"} <= used
+
+
+@pytest.mark.parametrize("first,second", [("causes.nyiso.list.needs", "causes.nyiso.list.typical.market-wide"),
+                                          ("causes.nyiso.monitor.agree", "causes.nyiso.monitor.typical_agree")])
+def test_each_second_count_stands_next_to_the_first_and_never_alone(whole_site, first, second):
+    from ppf import config
+    texts = {**whole_site, "README.md": (config.ROOT / "docs" / "README.template.md").read_text(encoding="utf-8")}
+    has = lambda key: {name for name, text in texts.items() if f'"{key}"' in text or f"'{key}'" in text}        # noqa: E731
+    assert has(first) == has(second) >= {"index.html", "causes.html", "README.md"}
+
+
+def test_an_events_card_gives_its_typical_zone_when_more_than_one_spiked(causes_pages):
+    import re
+    from ppf import results
+    res, words = results.load_all(), sitebuild.causes_context()["causes"]
+    told = 0
+    for market in ("nyiso", "spp"):
+        for e in words[market]["events"]:
+            card = plain_text(re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group())
+            several = market == "nyiso" and res.value(f"causes.nyiso.{e['id']}.locations") > 1
+            assert ("At the typical zone of the" in card) == several, e["id"]
+            if several:
+                told += 1
+                says = "gives the same answer" if e["typical"] == e["kind"] else f"counts as {e['typical']}"
+                assert says in card, e["id"]
+    assert told == res.value("causes.nyiso.list.several")
 
 
 def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages):
@@ -506,7 +569,13 @@ def test_the_plain_name_comes_first_and_the_operators_second(tmp_path):
     text = why_text(tmp_path, "nyiso", CABLE)
     assert "This was a local spike." in text
     assert "Congestion on Long Island was $508 above its usual level, and the part of the price every location shares was $4 below its usual level." in text
-    assert "The cable from Westchester to Long Island (Dunwoodie to Shore Road, 345 kV) accounted for $389 of the $509 congestion charge, with a range of $342 to $431." in text
+    assert "One of the two cables from Westchester to Long Island (Dunwoodie to Shore Road, 345 kV) accounted for $389 of the $509 congestion charge, with a range of $342 to $431." in text
+
+
+def test_the_second_line_of_a_sentence_uses_the_cables_short_name_once_it_was_introduced(tmp_path):
+    landing = {"line": "LAKSUCSS 138 SHORE_RD 138 1 | 25145", "together": [], "dollars": 65.0, "low": 20.0, "high": 90.0}
+    text = why_text(tmp_path, "nyiso", {**CABLE, "lines": [*CABLE["lines"][:1], landing]})
+    assert "A line inland from where the Dunwoodie cable lands (Lake Success to Shore Road, 138 kV) accounted for $65." in text
 
 
 def test_a_line_estimated_above_the_whole_charge_is_said_to_account_for_all_of_it(tmp_path):

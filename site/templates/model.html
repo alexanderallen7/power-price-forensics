@@ -165,7 +165,7 @@
     <p>The one positive result is mostly the price level. When the day-ahead price is high there is more room for real-time to come in {{ r('model.settings.event_level') }} under it. A base rate that sorts hours into {{ r('model.settings.level_buckets') }} groups by yesterday's day-ahead price, and knows nothing else, gets at least half of the model's skill on large drops in {{ of('model.summary.down10.level_most', 'model.summary.markets') }} markets.</p>
   </div>
   {% endcall %}
-  {% call details("quarter by quarter, and one market at a time") %}
+  {% call details("quarter by quarter, and one market at a time", id="one") %}
   <figure>
     <h3>The model added error in {{ r('model.summary.quarters_worse') }} of {{ r('model.summary.quarters') }} market-quarters</h3>
     <p class="figure-sub">Change in average error from adding the model's forecast to the day-ahead price, by market and calendar quarter. Five markets end in June 2025.</p>
