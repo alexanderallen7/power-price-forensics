@@ -22,7 +22,11 @@ class Source:
     used_for: str       # what this project takes from it, and for which dates
     terms: str          # what its terms of use say about reuse, in a line
     link: str           # the page those terms are on
-    read: bool = True   # whether this project reads the source's own files
+    gives: str = "rows"     # "rows" that the row count holds, other "data", "reports", or "nothing" when its own files are not read
+
+    @property
+    def read(self) -> bool:
+        return self.gives != "nothing"
 
 
 SOURCES = [
@@ -39,34 +43,44 @@ SOURCES = [
            "https://www.spp.org/terms-conditions/"),
     Source("CAISO", "Its own price files after June 22, 2025, and hours EIA's copy lacks before then.",
            "Material may be used if CAISO is credited and its notices are kept.",
-           "https://www.caiso.com/privacy-terms-of-use"),
+           "https://www.caiso.com/privacy-terms-of-use", gives="data"),
     Source("EIA", "PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand and demand forecasts.",
            "Public domain. It asks for a source line with a date.",
            "https://www.eia.gov/about/copyrights_reuse.php"),
     Source("Open-Meteo", "Temperature: ERA5 history and archived GFS forecasts.",
            "Data is under CC BY 4.0. The free service is for non-commercial use.",
-           "https://open-meteo.com/en/licence"),
+           "https://open-meteo.com/en/licence", gives="data"),
     Source("Potomac Economics", "Facts from its reports as New York's market monitor, each with a link and a page. None is copied.",
            "No terms page was found. Its site carries a copyright line.",
-           "https://www.potomaceconomics.com/"),
+           "https://www.potomaceconomics.com/", gives="reports"),
     Source("PJM", "Not read. PJM's prices come from EIA's copy and end June 22, 2025.",
            "Data Miner data may not be redistributed by non-members.",
-           "https://www.pjm.com/-/media/DotCom/etools/edatafeed/data-license-agreement-edata-feed-data-miner-2.pdf", read=False),
+           "https://www.pjm.com/-/media/DotCom/etools/edatafeed/data-license-agreement-edata-feed-data-miner-2.pdf", gives="nothing"),
     Source("MISO", "Not read. MISO's prices come from EIA's copy and end June 22, 2025.",
            "Bars reproducing, distributing or making derivative works of site content, and bars scripted access.",
-           "https://www.misoenergy.org/meet-miso/legal-and-privacy/", read=False),
+           "https://www.misoenergy.org/meet-miso/legal-and-privacy/", gives="nothing"),
     Source("ISO-NE", "Not read. ISO-NE's prices come from EIA's copy and end June 22, 2025.",
            "Says duplication or non-personal use of its content may violate copyright. It grants no permission.",
-           "https://www.iso-ne.com/legal-privacy", read=False),
+           "https://www.iso-ne.com/legal-privacy", gives="nothing"),
 ]
 
 
+def source_of(dataset: str) -> str:
+    """The source a dataset of the store came from. EIA's copies of the operators' prices and its hourly demand
+    carry its name, and every other dataset is an operator's own."""
+    market, name = dataset.split("/")[:2]
+    return "EIA" if name.startswith("eia") else {"nyiso": "NYISO", "ercot": "ERCOT", "spp": "SPP", "caiso": "CAISO"}[market]
+
+
 def store_counts(manifest: Path | None = None) -> dict:
-    """Rows, monthly files and datasets in the Parquet store, from its manifest."""
+    """Rows, monthly files, datasets and sources in the Parquet store, from its manifest. The temperatures and the
+    daily price files read since the archives end, CAISO's own among them, are kept outside that manifest and
+    have never been in this count."""
     listed = json.loads(Path(manifest or config.LAKE / "manifest.json").read_text(encoding="utf-8"))
     entries = {name: e for name, e in listed.items() if "rows" in e}       # the rest are notes on source files
     datasets = {"/".join(name.split("/")[:2]) for name in entries}
-    return {"rows": int(sum(e["rows"] for e in entries.values())), "partitions": len(entries), "datasets": len(datasets)}
+    return {"rows": int(sum(e["rows"] for e in entries.values())), "partitions": len(entries), "datasets": len(datasets),
+            "sources": {source_of(d) for d in datasets}}
 
 
 def causes_counts(lake: Path | None = None) -> dict:
@@ -83,7 +97,7 @@ def causes_counts(lake: Path | None = None) -> dict:
             for f in sorted((lake / market / name).rglob("*.parquet")):
                 rows, files = rows + pq.ParquetFile(f).metadata.num_rows, files + 1
                 found.add((market, name.removesuffix("_day")))      # SPP's latest days are the same table, a file a day
-    return {"rows": int(rows), "partitions": files, "datasets": len(found)}
+    return {"rows": int(rows), "partitions": files, "datasets": len(found), "sources": {source_of("/".join(d)) for d in found}}
 
 
 def amendments(text: str) -> dict:
@@ -111,7 +125,10 @@ def register(res: Results, counts: dict | None = None, raw_files: int | None = N
              plan: dict | None = None) -> None:
     src = "ppf.facts.register"
     if counts is None:
-        counts = {k: n + causes_counts()[k] for k, n in store_counts().items()}
+        first, more = store_counts(), causes_counts()
+        counts = {k: first[k] | more[k] if k == "sources" else first[k] + more[k] for k in first}
+    if counts["sources"] != {s.name for s in SOURCES if s.gives == "rows"}:
+        raise ValueError(f"the counted rows come from {sorted(counts['sources'])}, which is not what SOURCES says")
     raw_files = sum(1 for f in config.RAW.rglob("*") if f.is_file()) if raw_files is None else raw_files
     tests = count_tests() if tests is None else tests
     plan = plan or amendments((config.ROOT / "docs" / "plan.md").read_text(encoding="utf-8"))
@@ -125,6 +142,9 @@ def register(res: Results, counts: dict | None = None, raw_files: int | None = N
     res.add("build.sources", len(SOURCES), fmt_int(len(SOURCES)), src, "data sources whose terms of use were read")
     read = sum(s.read for s in SOURCES)
     res.add("build.sources_read", read, fmt_int(read), src, "of those, sources this project reads files from")
+    data = sum(s.gives in ("rows", "data") for s in SOURCES)
+    res.add("build.sources_data", data, fmt_int(data), src, "of those, sources of data. The rest give facts from reports")
+    res.add("build.sources_rows", len(counts["sources"]), fmt_int(len(counts["sources"])), src, "sources whose rows are in the row count")
     res.add("build.tests", tests, fmt_int(tests), src, "automated tests in the suite")
     res.add("build.numbers", numbers, fmt_int(numbers), src, "study numbers in this registry, not counting the daily ones or these counts")
     res.add("build.amendments", plan["total"], fmt_int(plan["total"]), src, "entries in the plan's amendment log")

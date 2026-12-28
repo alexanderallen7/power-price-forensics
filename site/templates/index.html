@@ -6,10 +6,10 @@
   {% call in_short() %}
   <p>This is a study of U.S. wholesale electricity prices, built from {{ r('build.rows_millions') }} million rows of public data and refreshed every day.</p>
   <p>In New York the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level.</p>
-  <p>Most of New York's biggest spikes came at least partly from power lines at their limit. In SPP, the market for the central states, most were market-wide. <a href="causes.html">Why prices spiked</a> takes the {{ r('rules.causes.list') }} biggest in each apart.</p>
+  <p>Measured where prices rose the most, {{ r('causes.nyiso.list.needs') }} of New York's {{ r('causes.nyiso.list.size') }} biggest spikes came at least partly from power lines at their limit. At the typical zone that spiked, {{ r('causes.nyiso.list.typical.market-wide') }} of the {{ r('causes.nyiso.list.size') }} were market-wide, with every location paying more at once. In SPP, the market for the central states, most were market-wide. <a href="causes.html">Why prices spiked</a> takes both lists apart.</p>
   <p>A forecasting model built to improve on the day-ahead price made its error larger in every market it was tested in, and trading on that forecast lost money.</p>
   {% endcall %}
-  <p class="window">The New York figures cover 2021 through 2025. Each finding below names the markets and dates it comes from.</p>
+  <p class="window">New York's average prices and its share of missed spike hours cover 2021 through 2025. The lists of biggest spikes run from {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}. Each finding below names the markets and dates it comes from.</p>
 </section>
 
 <section class="trace" aria-labelledby="trace-title">
@@ -31,9 +31,9 @@
       <p>Under one rule, the average ERCOT location spent {{ r('main.q6.ercot.spike_rate') }} of every 1,000 hours at spike level, against {{ r('main.q6.caiso.spike_rate') }} in CAISO. <a href="markets.html">Compare the markets</a>, including all seven through {{ r('markets.q6.window_end') }}.</p>
     </li>
     <li>
-      <h3>Full power lines had a part in most of New York's biggest spikes</h3>
+      <h3>Where New York prices rose the most, full power lines usually had a part</h3>
       <p class="when">New York and SPP, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
-      <p>Of New York's {{ r('causes.nyiso.list.size') }} biggest, {{ r('causes.nyiso.list.needs') }} came at least partly from lines at their limit, and the line could be named in {{ r('causes.nyiso.list.named') }}. The cable from Westchester to Long Island comes up most. In SPP, {{ r('causes.spp.list.market-wide') }} of {{ r('causes.spp.list.size') }} were market-wide. The official monitors often put it differently. This study gives the same kind of cause they do for {{ r('causes.nyiso.monitor.agree') }} of {{ r('causes.nyiso.monitor.with_spike') }} events in New York and {{ r('causes.spp.monitor.agree') }} of {{ r('causes.spp.monitor.with_spike') }} in SPP. <a href="causes.html">See why prices spiked</a>.</p>
+      <p>Of New York's {{ r('causes.nyiso.list.size') }} biggest, {{ r('causes.nyiso.list.needs') }} came at least partly from lines at their limit, measured where prices rose the most, and the line could be named in {{ r('causes.nyiso.list.named') }}. At the typical zone that spiked, {{ r('causes.nyiso.list.typical.market-wide') }} of the {{ r('causes.nyiso.list.size') }} were market-wide. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road). In SPP, {{ r('causes.spp.list.market-wide') }} of {{ r('causes.spp.list.size') }} were market-wide. The match with the official monitors is weak. This study gives the same kind of cause they do for {{ r('causes.nyiso.monitor.agree') }} of {{ r('causes.nyiso.monitor.with_spike') }} events in New York, or {{ r('causes.nyiso.monitor.typical_agree') }} in a second comparison added after seeing the {{ r('causes.nyiso.monitor.agree') }}, and {{ r('causes.spp.monitor.agree') }} of {{ r('causes.spp.monitor.with_spike') }} in SPP. <a href="causes.html">See why prices spiked</a>.</p>
     </li>
     <li>
       <h3>In most markets the two prices average out the same</h3>
@@ -69,8 +69,8 @@
     <p>The subject is electricity, and the work is what a data team does anywhere: pull messy public files on a schedule, reconcile sources that disagree, test a model against a hard baseline without letting it see the future, and report the answer when the answer is no.</p>
   </div>
   <ul class="built">
-    <li><b>{{ r('build.rows_millions') }} million</b> rows of prices, line costs, load, forecasts and weather processed</li>
-    <li><b>{{ r('build.sources_read') }}</b> public sources, each with its terms of use read and recorded</li>
+    <li><b>{{ r('build.rows_millions') }} million</b> rows of prices, line costs, load, forecasts and fuel mix processed</li>
+    <li><b>{{ r('build.sources_read') }}</b> public sources, {{ r('build.sources_data') }} of data and one of reports, each with its terms of use looked up and recorded</li>
     <li><b>{{ r('build.tests') }}</b> automated tests, run on every change</li>
     <li><b>{{ r('build.numbers') }}</b> numbers in a registry that every page is checked against</li>
   </ul>
