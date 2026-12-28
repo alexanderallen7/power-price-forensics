@@ -333,6 +333,27 @@ def test_the_run_names_the_highest_price_across_the_markets(tmp_path):
     assert out["summary"] == {"top_market": "caiso", "top_is_spike": True, "spike_markets": 1}
 
 
+def test_each_market_carries_what_is_known_about_its_highest_hour(tmp_path):
+    for market in ("spp", "caiso"):
+        frame = synth.hourly(market, "2022-01-01", 60, zones=tuple(daily.LOCATIONS[market]))[["zone", "ts_utc", "da", "rt"]]
+        frame = frame.sort_values(["zone", "ts_utc"], kind="stable").reset_index(drop=True)
+        frame.loc[np.flatnonzero((yesterday.table(market, frame)["local_date"] == LAST).to_numpy())[5], "rt"] = 900.0
+        live.write_history("prices", market, frame, tmp_path)
+    split = {"kind": "market-wide", "shared_above": 860.0, "congestion_above": 2.0, "congestion": 2.5, "reserves": True, "named": False,
+             "lines": [], "fails": [], "top_fail": None}
+    res, out = run(tmp_path, why={"spp": {"day": "2022-03-01", "status": "explained", **split}})
+    found = {m["key"]: m["why"] for m in out["markets"]}
+    assert found["spp"]["status"] == "explained" and res.text("live.spp.why.shared") == "$860"
+    assert found["caiso"] == {"status": "not covered"}
+    _, out = run(tmp_path, why={"spp": {"day": "2022-02-28", "status": "explained", **split}})     # an answer about another day
+    assert {m["key"]: m["why"] for m in out["markets"]}["spp"] == {"status": "no files"}
+
+
+def test_a_day_without_a_spike_is_quiet_in_every_market(store):
+    _, out = run(store)
+    assert out["markets"][0]["why"] == {"status": "quiet"}
+
+
 def test_the_studys_result_is_carried_next_to_the_tally(store):
     study = Results(store / "study.json")
     study.add("model.spp.mae_change", 0.132, "13.2%", source="ppf.benchmark.run")           # the seven-market window

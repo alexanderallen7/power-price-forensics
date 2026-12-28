@@ -325,8 +325,8 @@ def spp_day_url(kind: str, day: date) -> str:
     return f"{spp.API}/download/{SPP_FOLDER[kind]}?path=%2F{day:%Y}%2F{day:%m}%2FBy_Day%2F{name}"
 
 
-def spp_interval_list_url(day: date) -> str:
-    return f"{spp.API}/?fsName={SPP_FOLDER['rt']}&type=folder&path=%2F{day:%Y}%2F{day:%m}%2FBy_Interval%2F{day:%d}"
+def spp_interval_list_url(day: date, folder: str = SPP_FOLDER["rt"]) -> str:
+    return f"{spp.API}/?fsName={folder}&type=folder&path=%2F{day:%Y}%2F{day:%m}%2FBy_Interval%2F{day:%d}"
 
 
 def spp_file_url(kind: str, path: str) -> str:

@@ -1,12 +1,53 @@
 {% extends "base.html" %}
 {% from "_parts.html" import in_short, details %}
-{% block description %}The latest full day in four U.S. power markets: the average price, the largest spike, and what a forecasting model said beforehand against what happened. Rebuilt every morning from the grid operators' own files.{% endblock %}
+{% block description %}The latest full day in four U.S. power markets: the average price, the largest spike and why it happened, and what a forecasting model said beforehand. Rebuilt every day from the grid operators' own files.{% endblock %}
 {% set src_live = "Sources: daily price files published by NYISO, ERCOT, SPP and CAISO, fetched by this project's daily job. Hourly prices at hubs and zones." %}
+{% macro level(what, key, side) %}{{ what }} was {% if side == "level" %}at its usual level{% else %}{{ r(key) }} {{ side }} its usual level{% endif %}{% endmacro %}
+{% macro line_name(x, start=False) %}{% if x.plain %}{{ t(x.plain | cap) if start else t(x.plain) }} ({{ t(x.label) }}){% else %}{{ t(x.label | cap) if start else t(x.label) }}{% endif %}{% endmacro %}
+{# One market's highest hour. Every sentence is fixed, and every number and name in it is registered by ppf.causes_live. #}
+{% macro why(m, w) %}
+{% set k = 'live.' ~ m.key ~ '.why.' %}
+{% if w.status == "quiet" %}
+There was no price spike on {{ r('live.' ~ m.key ~ '.day') }}.
+{% elif w.status == "not covered" %}
+There was a price spike on {{ r('live.' ~ m.key ~ '.day') }}. This page does not explain {{ m.name }}'s prices yet.
+{% elif w.status == "no files" %}
+There was a price spike on {{ r('live.' ~ m.key ~ '.day') }}. The files that would explain it could not be read on the last run.
+{% else %}
+{% if w.kind == "both" %}This was both a local and a market-wide spike.{% else %}This was a {{ w.kind }} spike.{% endif %}{{ " " }}
+{% if w.kind == "market-wide" %}
+{{ level("The part of the price every location shares", k ~ "shared", w.shared) }}, and {{ level("congestion " ~ w.where, k ~ "congestion", w.congestion) }}.
+{% else %}
+{{ level("Congestion " ~ w.where, k ~ "congestion", w.congestion) }}, and {{ level("the part of the price every location shares", k ~ "shared", w.shared) }}.
+{% endif %}
+{% if w.kind != "local" %}
+{% if w.reserves %}Reserve prices were unusually high in the same hour, a sign the grid was short of spare power.
+{% elif w.reserves is none %}There were no reserve prices to check for that hour.
+{% else %}Reserve prices were not unusually high.
+{% endif %}
+{% endif %}
+{% if w.named %}
+{{ line_name(w.lines[0], True) }} accounted for {% if r_value(k ~ "l1.dollars") > r_value(k ~ "charge") %}all of the {{ r(k ~ "charge") }} congestion charge. The estimate is {{ r(k ~ "l1.dollars") }}, with{% else %}{{ r(k ~ "l1.dollars") }} of the {{ r(k ~ "charge") }} congestion charge, with{% endif %} a range of {{ r(k ~ "l1.range") }}.
+{% if w.lines | length > 1 %}
+{{ line_name(w.lines[1], True) }} accounted for {{ r(k ~ "l2.dollars") }}.
+{% endif %}
+{% elif w.kind != "market-wide" %}
+Which line was behind it is not explained by public data:
+{% if w.reason == "paired" %}usable line costs cover only {{ r(k ~ "matched") }} of that hour.
+{% elif w.reason == "close" %}the lines at their limit add up to {{ r(k ~ "predicted") }} against a congestion charge of {{ r(k ~ "matched_charge") }}{% if w.partly %} in the part of the hour they cover{% endif %}.
+{% elif w.reason == "fit" %}over the {{ r("rules.causes.forward_days") }} days before, line costs explained too little of the congestion at this location (R-squared {{ r(k ~ "r2") }}, and the rule needs {{ r("rules.causes.r2") }}).
+{% elif w.top_fail == "share" %}no single line carried a third of the charge.
+{% else %}the range on the leading line reaches zero.
+{% endif %}
+{% endif %}
+{% endif %}
+{% endmacro %}
 {% block main %}
 <section class="opening shell">
   <h1>Yesterday on the grid</h1>
   {% call in_short() %}
-  <p>This page is rebuilt every morning from the price files of NYISO, ERCOT, SPP and CAISO. For each market it shows the latest full day and what the <a href="model.html">forecasting model</a> said beforehand against what happened.</p>
+  <p>This page is rebuilt every day from the files of NYISO, ERCOT, SPP and CAISO. For each market it shows the latest full day and what the <a href="model.html">forecasting model</a> said beforehand against what happened.</p>
+  <p>In New York and SPP it also says why the day's highest hour spiked, as far as public data can show. Texas and California are not explained yet.</p>
   <p>The study found that the model does not improve on the day-ahead price. The tally further down keeps scoring it on days the study never saw.</p>
   {% endcall %}
   <p class="window">Four markets, scored daily from December 1, 2026. PJM, MISO and ISO-NE data ends {{ r('main.window.eia_end') }}, so they are not on this page.</p>
@@ -19,6 +60,7 @@
   <p class="note" style="margin-top:0.6rem">Last updated {{ r('live.updated') }}.</p>
   <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
     <a href="#day">The latest day</a>
+    <a href="#why">Why prices spiked</a>
     <a href="#forecast">Forecast against outcome</a>
     <a href="#tally">The running tally</a>
     <a href="#how">How this page is made</a>
@@ -55,10 +97,28 @@
     </tbody>
   </table></div>
   <p class="source">Prices in dollars per megawatt-hour. Averages are at {% for m in live.markets %}{{ m.reference }} ({{ m.name }}){% if not loop.last %}, {% endif %}{% endfor %}. Spike hours count every location, so one hour can count more than once. Clock times are {% for m in live.markets %}{{ m.clock }} for {{ m.name }}{% if not loop.last %}, {% endif %}{% endfor %}. {{ src_live }}</p>
+  {% if live.markets | selectattr("why", "defined") | list %}
+  <h3 id="why">Why prices spiked, where they did</h3>
+  <div class="prose">
+    <p>In New York and SPP the daily job also reads what each line at its limit cost that day, and explains the highest hour by the rules of <a href="causes.html">Why prices spiked</a>. Dollars are per megawatt-hour in that hour.</p>
+    <ul>
+      {% for m in live.markets if m.get("why") %}
+      <li id="why-{{ m.key }}"><b>{{ m.name }}.</b> {{ why(m, m.why) }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
   {% call details("which day is shown, and what counts as a spike") %}
   <div class="prose">
     <p>The day shown is the latest one with both a day-ahead and a real-time price for at least 23 hours.</p>
     <p>A spike hour is an hourly real-time price at or above the larger of {{ r('plan.spike_floor') }} and {{ r('plan.spike_mult') }} times that location's median price over the prior {{ r('plan.baseline_days') }} days. It is the same rule as the <a href="markets.html">market comparison</a>. On a day with no spike, the highest hour is the day's high and nothing more.</p>
+  </div>
+  {% endcall %}
+  {% call details("how the highest hour is explained, and how often a line can be named") %}
+  <div class="prose">
+    <p>Part of a price is the same everywhere in the market. The rest is congestion, which is what lines at their limit add at one location. A spike is local when at least {{ r("rules.causes.local_high") }} of its rise is congestion, market-wide when {{ r("rules.causes.local_low") }} or less is, and both in between. The usual level of each part is its middle value at that location over the {{ r("plan.baseline_days") }} days before.</p>
+    <p>How many dollars a line added is worked out from how its cost and that location's congestion have moved together. Here the fit sees only the {{ r("rules.causes.forward_days") }} days before the day, since the days after it have not happened yet. A line is named only when that fit has done well over those {{ r("rules.causes.forward_days") }} days, its lines add up to within {{ r("rules.causes.miss") }} of the charge, and one of them clearly carried at least a third of it.</p>
+    <p>That bar is often missed. Run on every spike day of 2026 through {{ r("causes.nyiso.daily.through") }}, the same code calls {{ r("causes.nyiso.daily.wide") }} of New York's {{ r("causes.nyiso.daily.days") }} days market-wide and names a line on {{ r("causes.nyiso.daily.named") }} of the other {{ r("causes.nyiso.daily.needs") }}. In SPP, through {{ r("causes.spp.daily.through") }}, it calls {{ r("causes.spp.daily.wide") }} of {{ r("causes.spp.daily.days") }} market-wide and names a line on {{ r("causes.spp.daily.named") }} of the other {{ r("causes.spp.daily.needs") }}.</p>
   </div>
   {% endcall %}
   {% set stale = live.markets | selectattr('error') | map(attribute='name') | list %}

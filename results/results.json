@@ -2051,6 +2051,48 @@
   "text": "8%",
   "value": 0.08464566929133858
  },
+ "causes.nyiso.daily.compared": {
+  "note": "of the days that need a line, those with a stored forward prediction for the hour",
+  "source": "ppf.causes_report.register",
+  "text": "42",
+  "value": 42
+ },
+ "causes.nyiso.daily.days": {
+  "note": "days with a spike from January 1, 2026 through that day",
+  "source": "ppf.causes_report.register",
+  "text": "85",
+  "value": 85
+ },
+ "causes.nyiso.daily.named": {
+  "note": "of those, days on which the rule could name one",
+  "source": "ppf.causes_report.register",
+  "text": "24",
+  "value": 24
+ },
+ "causes.nyiso.daily.needs": {
+  "note": "the other days, which need a line",
+  "source": "ppf.causes_report.register",
+  "text": "42",
+  "value": 42
+ },
+ "causes.nyiso.daily.same": {
+  "note": "of those, days on which the daily code predicts the same charge to the cent",
+  "source": "ppf.causes_report.register",
+  "text": "42",
+  "value": 42
+ },
+ "causes.nyiso.daily.through": {
+  "note": "last day the daily page's rule was replayed on",
+  "source": "ppf.causes_report.register",
+  "text": "December 27, 2026",
+  "value": "2026-12-27"
+ },
+ "causes.nyiso.daily.wide": {
+  "note": "of those, days whose highest hour was market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "43",
+  "value": 43
+ },
  "causes.nyiso.data.intervals": {
   "note": "intervals of the window",
   "source": "ppf.causes_report.register",
@@ -12616,6 +12658,48 @@
   "source": "ppf.causes_report.register",
   "text": "6%",
   "value": 0.0570409982174688
+ },
+ "causes.spp.daily.compared": {
+  "note": "of the days that need a line, those with a stored forward prediction for the hour",
+  "source": "ppf.causes_report.register",
+  "text": "34",
+  "value": 34
+ },
+ "causes.spp.daily.days": {
+  "note": "days with a spike from January 1, 2026 through that day",
+  "source": "ppf.causes_report.register",
+  "text": "75",
+  "value": 75
+ },
+ "causes.spp.daily.named": {
+  "note": "of those, days on which the rule could name one",
+  "source": "ppf.causes_report.register",
+  "text": "24",
+  "value": 24
+ },
+ "causes.spp.daily.needs": {
+  "note": "the other days, which need a line",
+  "source": "ppf.causes_report.register",
+  "text": "36",
+  "value": 36
+ },
+ "causes.spp.daily.same": {
+  "note": "of those, days on which the daily code predicts the same charge to the cent",
+  "source": "ppf.causes_report.register",
+  "text": "34",
+  "value": 34
+ },
+ "causes.spp.daily.through": {
+  "note": "last day the daily page's rule was replayed on",
+  "source": "ppf.causes_report.register",
+  "text": "December 22, 2026",
+  "value": "2026-12-22"
+ },
+ "causes.spp.daily.wide": {
+  "note": "of those, days whose highest hour was market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "39",
+  "value": 39
  },
  "causes.spp.data.intervals": {
   "note": "intervals of the window",

@@ -32,8 +32,26 @@ def test_the_scheduled_refresh_uses_only_what_is_in_the_repository():
     assert not set(steps) & needs_study_tables
 
 
+def test_the_daily_run_explains_after_the_prices_are_in_and_saves_texas_last(monkeypatch, tmp_path):
+    from ppf import causes_live, config, live, yesterday
+    ran = []
+    monkeypatch.setattr(config, "LIVE_JSON", tmp_path / "live.json")
+    monkeypatch.setattr(live, "update", lambda **kw: ran.append("prices"))
+    monkeypatch.setattr(causes_live, "run", lambda files, **kw: ran.append("why") or {"spp": "answer"})
+    monkeypatch.setattr(live, "forecast", lambda market: ran.append("forecast") if market == "nyiso" else None)
+    monkeypatch.setattr(yesterday, "run", lambda res, study, why: ran.append(("page", why)))
+    monkeypatch.setattr(causes_live, "collect_ercot", lambda source: ran.append(type(source).__name__))
+    cli.cmd_daily(None)
+    assert ran == ["prices", "why", "forecast", ("page", {"spp": "answer"}), "PublicPage"]
+
+
+def test_the_daily_job_needs_no_key():
+    text = (ROOT / ".github" / "workflows" / "daily-refresh.yml").read_text(encoding="utf-8")
+    assert "secrets." not in text and "ERCOT_" not in text
+
+
 def test_rebuilding_the_study_does_not_touch_the_live_store():
-    assert not set(cli.expand("all")) & {"livebuild", "livecheck", "daily"}
+    assert not set(cli.expand("all")) & {"livebuild", "livecheck", "linestore", "collect", "daily"}
 
 
 def test_model_command_takes_markets_and_a_force_flag(monkeypatch):

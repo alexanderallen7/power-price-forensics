@@ -130,19 +130,32 @@ def cmd_livecheck(args) -> None:
     res.save()
 
 
+def cmd_linestore(args) -> None:
+    from . import livebuild
+    livebuild.build_causes()
+
+
+def cmd_collect(args) -> None:
+    from .ingest import ercot_reports
+    ercot_reports.collect()
+
+
 def cmd_daily(args) -> None:
-    from . import live, yesterday
-    from .ingest import daily, http
+    from . import causes_live, live, yesterday
+    from .ingest import daily, ercot_reports, http
     from .results import Results
-    live.update(files=daily.Files(http.Cache(config.RAW)))
+    files, study = daily.Files(http.Cache(config.RAW)), Results.load()
+    live.update(files=files)
+    why = causes_live.run(files, study=study)
     for market in live.MARKETS:
         made = live.forecast(market)
         if made:
             print(f"  {market}: forecast stored for {', '.join(f'{d:%Y-%m-%d}' for d in made[-3:])}"
                   + (f" and {len(made) - 3} earlier days" if len(made) > 3 else ""))
     res = Results(config.LIVE_JSON)
-    yesterday.run(res, study=Results.load())
+    yesterday.run(res, study=study, why=why)
     res.save()
+    causes_live.collect_ercot(ercot_reports.PublicPage())       # last, since no page depends on it yet
 
 
 def cmd_lines(args) -> None:
@@ -246,7 +259,9 @@ COMMANDS = {
     "causes": (cmd_causes, "register the numbers on causes and write the words that go with them"),
     "livebuild": (cmd_livebuild, "build the live store: the study's prices, then every operator day and forecast since"),
     "livecheck": (cmd_livecheck, "check the operators' daily files against the study's copy and register the numbers"),
-    "daily": (cmd_daily, "fetch the newest days, store today's forecast and recompute the live numbers"),
+    "linestore": (cmd_linestore, "build what the daily explanations read: SPP's line costs since June 2026 and the Texas days saved here"),
+    "collect": (cmd_collect, "save ERCOT's reports on each dispatch run before its public page drops them"),
+    "daily": (cmd_daily, "fetch the newest days, explain the highest hour, store today's forecast and recompute the live numbers"),
     "facts": (cmd_facts, "count the rows, files, tests and plan amendments the home page reports, and register them"),
     "results": (cmd_results, "write RESULTS.md from the registry"),
     "sitedata": (cmd_sitedata, "write the pre-aggregated JSON the site draws from"),

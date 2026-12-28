@@ -253,6 +253,16 @@ def overall(add, market: str) -> dict:
     ahead, total = causes_study.audit(scores)
     add("fit.audit.ahead", ahead, "location-years in which the forward fit beat the main one")
     add("fit.audit.total", total, "location-years compared")
+    replayed, (_, through) = table("daily"), causes_study.REPLAYED[market]
+    wide = int((replayed["kind"] == "market-wide").sum())
+    add("daily.through", f"{through:%Y-%m-%d}", "last day the daily page's rule was replayed on", lambda _: f"{through:%B} {through.day}, {through.year}")
+    add("daily.days", len(replayed), "days with a spike from January 1, 2026 through that day")
+    add("daily.wide", wide, "of those, days whose highest hour was market-wide")
+    add("daily.needs", len(replayed) - wide, "the other days, which need a line")
+    add("daily.named", int(replayed["named"].sum()), "of those, days on which the rule could name one")
+    both = replayed.dropna(subset=["predicted", "study"])
+    add("daily.compared", len(both), "of the days that need a line, those with a stored forward prediction for the hour")
+    add("daily.same", int((both["predicted"] - both["study"]).abs().lt(0.01).sum()), "of those, days on which the daily code predicts the same charge to the cent")
     quick = table("shortcut").set_index("zone")
     for zone in quick.index:
         if zone == "all" or (market == "nyiso" and zone == "LONGIL"):

@@ -34,6 +34,7 @@ CUTOFF_DAYS = 5         # days per market made again from a cut-off store
 NYISO_FILL_MONTHS = [(2026, 6), (2026, 7), (2026, 8)]
 NYISO_FILL_SPAN = (date(2026, 1, 1), extend.LAST_DAY)       # the span the built days are weighed within
 KEEP_AS_DAY_FILES = live.LOOK_BACK + 1      # the newest days stay as day files, where a final price can still replace one
+SPP_CAUSES = (date(2026, 6, 1), date(2026, 12, 22))         # what the study's tables hold of the days the daily explanation reads
 
 
 def agreement(mine: pd.DataFrame, theirs: pd.DataFrame, tolerance: float = TOLERANCE) -> dict:
@@ -108,6 +109,14 @@ def seed(market: str, study: pd.DataFrame, root=None) -> int:
         later = old[(live.local_days(market, old["ts_utc"]) >= first).to_numpy()]
     live.write_history("prices", market, pd.concat([study[KEYS + ["da", "rt"]], later], ignore_index=True), root)
     return int(len(study))
+
+
+def seed_spp_causes(first: date, last: date, root=None) -> int:
+    """Start SPP's store of price parts, line costs and reserve prices from the study's tables. Returns the hours seeded."""
+    from . import causes_live
+    t = causes_live.study_tables("spp").between(daily.day_start("spp", first), daily.day_start("spp", last + timedelta(days=1)))
+    causes_live.write_spp_history(causes_live.Tables(t.parts.round(4), t.lines.round(4), t.hours.round(4)), root)
+    return len(t.hours)
 
 
 def overlap(market: str, study: pd.DataFrame, files, fetch=daily.fetch_days) -> dict:
@@ -269,6 +278,18 @@ def build(root=None, now: pd.Timestamp | None = None, log=print, markets_: list[
         made = live.forecast(market, root, now=now, log=log)
         live.compact("forecasts", market, fold, root)
         log(f"  {market}: {len(made)} days forecast")
+
+
+def build_causes(root=None, now: pd.Timestamp | None = None, log=print) -> None:
+    """Build what the daily explanations read: SPP's history from the study's tables and every day since from its files,
+    and each Texas day still held in the copies saved here."""
+    from . import causes_live
+    from .ingest import ercot_reports
+    now = now or pd.Timestamp.now(tz="UTC")
+    log(f"  spp: {seed_spp_causes(*SPP_CAUSES, root):,} hours of price parts and line costs from the study")
+    for day in causes_live.collect_spp(daily.Files(http.Cache(config.RAW)), root, now, log):
+        log(f"  spp: line costs and price parts stored for {day}")
+    causes_live.collect_ercot(ercot_reports.SavedFiles(), root, now, log)
 
 
 def check(res: Results, log=print) -> None:

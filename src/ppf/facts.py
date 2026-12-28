@@ -29,7 +29,8 @@ SOURCES = [
     Source("NYISO", "Its own price, load, load forecast and fuel mix files, for every date, and its line cost, outage, reserve price, flow and log files.",
            "Says nothing on reusing its data files. It grants no license and names no restriction on data.",
            "https://www.nyiso.com/legal-notice"),
-    Source("ERCOT", "Its own settlement point price and load files, for every date.",
+    Source("ERCOT", "Its own settlement point price and load files, for every date. Its reports on each dispatch run are saved from "
+           "December 23, 2026 on, and no number here uses them yet.",
            "Public data may be used, reproduced and redistributed in compilations, charts and analyses.",
            "https://www.ercot.com/help/terms"),
     Source("SPP", "Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. Its line cost, reserve price, "

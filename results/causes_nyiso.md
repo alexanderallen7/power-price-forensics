@@ -114,6 +114,18 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.checks.reserves.ordinary_n` | 1,016 | 1016 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.nyiso.checks.reserves.ordinary_share` | 8% | 0.0846457 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
 
+## causes.nyiso.daily
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.nyiso.daily.compared` | 42 | 42 | `ppf.causes_report.register` | of the days that need a line, those with a stored forward prediction for the hour |
+| `causes.nyiso.daily.days` | 85 | 85 | `ppf.causes_report.register` | days with a spike from January 1, 2026 through that day |
+| `causes.nyiso.daily.named` | 24 | 24 | `ppf.causes_report.register` | of those, days on which the rule could name one |
+| `causes.nyiso.daily.needs` | 42 | 42 | `ppf.causes_report.register` | the other days, which need a line |
+| `causes.nyiso.daily.same` | 42 | 42 | `ppf.causes_report.register` | of those, days on which the daily code predicts the same charge to the cent |
+| `causes.nyiso.daily.through` | December 27, 2026 | 2026-12-27 | `ppf.causes_report.register` | last day the daily page's rule was replayed on |
+| `causes.nyiso.daily.wide` | 43 | 43 | `ppf.causes_report.register` | of those, days whose highest hour was market-wide |
+
 ## causes.nyiso.data
 
 | Key | Shown as | Exact value | Produced by | Note |

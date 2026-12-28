@@ -175,9 +175,10 @@ def stored_markets(root=None) -> set[str]:
 def remove_market(market: str, root=None) -> None:
     """Take everything stored for a market out of the store."""
     base = _root(root)
-    for table in TABLES:
-        shutil.rmtree(base / table / market, ignore_errors=True)
-        history_path(table, market, root).unlink(missing_ok=True)
+    for folder in base.glob(f"*/{market}"):
+        shutil.rmtree(folder, ignore_errors=True)
+    for path in (base / "history").glob(f"{market}_*.parquet"):
+        path.unlink()
     status = read_status(root)
     if status.pop(market, None) is not None:
         write_status(status, root)

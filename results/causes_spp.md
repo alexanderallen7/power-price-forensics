@@ -97,6 +97,18 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.checks.reserves.ordinary_n` | 1,122 | 1122 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.spp.checks.reserves.ordinary_share` | 6% | 0.057041 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
 
+## causes.spp.daily
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.spp.daily.compared` | 34 | 34 | `ppf.causes_report.register` | of the days that need a line, those with a stored forward prediction for the hour |
+| `causes.spp.daily.days` | 75 | 75 | `ppf.causes_report.register` | days with a spike from January 1, 2026 through that day |
+| `causes.spp.daily.named` | 24 | 24 | `ppf.causes_report.register` | of those, days on which the rule could name one |
+| `causes.spp.daily.needs` | 36 | 36 | `ppf.causes_report.register` | the other days, which need a line |
+| `causes.spp.daily.same` | 34 | 34 | `ppf.causes_report.register` | of those, days on which the daily code predicts the same charge to the cent |
+| `causes.spp.daily.through` | December 22, 2026 | 2026-12-22 | `ppf.causes_report.register` | last day the daily page's rule was replayed on |
+| `causes.spp.daily.wide` | 39 | 39 | `ppf.causes_report.register` | of those, days whose highest hour was market-wide |
+
 ## causes.spp.data
 
 | Key | Shown as | Exact value | Produced by | Note |

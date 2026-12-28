@@ -7,6 +7,7 @@ what else the operator's files show, and what the market's monitor said about it
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import date
 
 import numpy as np
 import pandas as pd
@@ -17,6 +18,8 @@ MARKETS = ("nyiso", "spp")
 PER_HOUR = {"nyiso": 12, "spp": 1}          # intervals in an hour of each market's line costs
 FITS = {"main": ("main", 45), "week": ("week", 45), "forward": ("forward", 45),
         "main30": ("main", 30), "main90": ("main", 90)}
+# The days the daily page's rule is replayed on: this year, as far as each market's files went when they were read.
+REPLAYED = {"nyiso": (date(2026, 1, 1), date(2026, 12, 27)), "spp": (date(2026, 1, 1), date(2026, 12, 22))}
 DRIVERS = {"reserves_short": "reserves", "ramp_short": "reserves", "local_shortage": "reserves",
            "demand_over_forecast": "demand", "low_imports": "imports", "plant_outages": "plants",
            "low_wind": "renewables", "line_outages": "lines_out", "operator_action": "log",
@@ -329,3 +332,23 @@ def explain(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
     for name, t in (("events", events), ("lines", lines), ("checks", seen), ("all", everything), ("rates", rates),
                     ("monitor", against_monitor(study, fits, resamples))):
         store.write_table(f"causes_{market}_{name}", t)
+    daily(market, resamples, log)
+
+
+def stored_prediction(days: pd.DataFrame, forward: pd.DataFrame, per_hour: int) -> pd.Series:
+    """The study's own forward prediction of each day's highest hour, in dollars over the hour. Empty where no
+    interval of the hour could be paired."""
+    long = forward.melt("ts_utc", var_name="zone", value_name="dollars")
+    long["ts_utc"] = long["ts_utc"].dt.floor("h")
+    hours = long.groupby(["zone", "ts_utc"])["dollars"].sum() / per_hour
+    return pd.Series(hours.reindex(pd.MultiIndex.from_frame(days[["zone", "ts_utc"]])).to_numpy(), index=days.index)
+
+
+def daily(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
+    """The daily page's rule on every spike day of this year. It scores nothing and sets nothing: it shows a
+    reader how often the page finds an answer, and that the daily code and the study's agree."""
+    from . import causes_live
+    table = causes_live.replay(market, *REPLAYED[market], penalty_of(market), resamples=resamples)
+    table["study"] = stored_prediction(table, store.read_table(f"causes_{market}_fit_forward"), PER_HOUR[market])
+    log(f"{market}: {len(table)} spike days this year, {int((table['kind'] == 'market-wide').sum())} market-wide, {int(table['named'].sum())} with a line named")
+    store.write_table(f"causes_{market}_daily", table)

@@ -59,6 +59,15 @@ def test_predictions_made_from_other_data_are_refused():
         cs.unstack(p, table.assign(ts_utc=table["ts_utc"] + pd.Timedelta(minutes=5)))
 
 
+def test_a_replayed_day_is_set_against_the_studys_stored_prediction_for_its_hour():
+    ts = pd.date_range("2026-07-01 18:00", periods=24, freq="5min", tz="UTC")
+    stored = pd.DataFrame({"LONGIL": [12.0] * 12 + [24.0] * 12, "ts_utc": ts}).iloc[3:]        # three intervals were not paired
+    days = pd.DataFrame({"ts_utc": [ts[0], ts[12], ts[12] + pd.Timedelta(hours=1)], "zone": "LONGIL"})
+    got = cs.stored_prediction(days, stored, 12)
+    assert got.tolist()[:2] == [9.0, 24.0]
+    assert np.isnan(got.iloc[2])
+
+
 def test_the_audit_counts_location_years_where_the_forward_fit_wins():
     rows = [("main", "2021", "A", .9), ("forward", "2021", "A", .95), ("main", "2022", "A", .9), ("forward", "2022", "A", .5),
             ("main", "2022 on", "A", .1), ("forward", "2022 on", "A", .9), ("main", "2022", "all", .1), ("forward", "2022", "all", .9)]

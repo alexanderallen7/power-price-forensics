@@ -73,7 +73,7 @@ def day_summary(market: str, hourly: pd.DataFrame, day: pd.Timestamp) -> dict:
     return {"day": day, "avg_rt": float(ref["rt"].mean()), "avg_da": float(ref["da"].mean()),
             "n_hours": int(len(ref)), "n_locations": int(today["zone"].nunique()), "n_spikes": int(len(spikes)),
             "top_is_spike": bool(len(spikes)), "top_price": float(top["rt"]), "top_zone": str(top["zone"]),
-            "top_hour": int(top["local_hour"])}
+            "top_hour": int(top["local_hour"]), "top_utc": top["ts_utc"], "top_usual": float(top["baseline"])}
 
 
 def scored(market: str, hourly: pd.DataFrame, forecasts: pd.DataFrame) -> pd.DataFrame:
@@ -216,8 +216,10 @@ def study_change(study: Results | None, market: str) -> float | None:
 
 
 def run(res: Results, root=None, out=None, now: pd.Timestamp | None = None, markets_: list[str] | None = None,
-        log=print, study: Results | None = None, **kwargs) -> dict:
-    """Register every live number and write the page's data. Returns what was written."""
+        log=print, study: Results | None = None, why: dict[str, dict] | None = None, **kwargs) -> dict:
+    """Register every live number and write the page's data. Returns what was written. `why` holds each market's
+    explanation from ppf.causes_live, and is used only for the day it is about."""
+    from . import causes_live
     wanted = kwargs.pop("markets", None) or markets_ or live.MARKETS
     now = now or pd.Timestamp.now(tz="UTC")
     status = live.read_status(root)
@@ -239,6 +241,10 @@ def run(res: Results, root=None, out=None, now: pd.Timestamp | None = None, mark
         if tallied is not None:
             check_tripwire(market, tallied)
         _register(res, market, summary, today, tallied)
+        answer = (why or {}).get(market)
+        if answer is not None and answer["day"] != f"{day:%Y-%m-%d}":
+            answer = None
+        explained = causes_live.register(res, market, answer, summary["top_zone"], summary["top_is_spike"])
         tops.append((summary["top_price"], market, summary))
         notes = status.get(market, {})
         made = forecasts.loc[live.local_days(market, forecasts["ts_utc"]) == day, "made_utc"]
@@ -252,7 +258,7 @@ def run(res: Results, root=None, out=None, now: pd.Timestamp | None = None, mark
             "has_skill": tallied is not None and not np.isnan(tallied["bss"]),
             "made_utc": f"{made.min():%Y-%m-%dT%H:%M:%SZ}" if len(made) else None,
             "change": None if tallied is None else tallied["change"],
-            "study_change": study_change(study, market),
+            "study_change": study_change(study, market), "why": explained,
             "chart": chart(market, hourly, forecasts, day),
             "months": by_month(rows) if len(rows) else [],
         })

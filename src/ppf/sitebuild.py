@@ -286,7 +286,7 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
     pages = pages or PAGES
     env = environment(res, src)
     version = tree_version(src / "assets", src / "data")
-    words = words_in((context or {}).get("causes", {}))
+    words = words_in((context or {}).get("causes", {})) | words_in([m.get("why") for m in ((context or {}).get("live") or {}).get("markets", [])])
     rendered, problems = {}, []
     for name, title in pages:
         html = tidy(env.get_template(name).render(title=title, page=name, pages=pages, nav=NAV, v=version, **(context or {})))

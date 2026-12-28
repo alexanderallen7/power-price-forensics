@@ -364,6 +364,15 @@ def spp_parts() -> pd.DataFrame:
     return out.sort_values(["zone", "ts_utc"]).reset_index(drop=True)
 
 
+def spp_labels(costs: pd.DataFrame) -> pd.Series:
+    """One label per SPP constraint: the line, SPP's name for the constraint and what it is protected against."""
+    # SPP spells a few constraints' lines more than one way. The spelling used most stands for all.
+    texts = costs.groupby(["name", "facility", "contingency"], as_index=False)["n"].sum().sort_values(["name", "n"], kind="stable")
+    texts = texts.drop_duplicates("name", keep="last").set_index("name")
+    line = np.where(texts["facility"] == spp_causes.MANY, texts.index + " (several lines)", texts["facility"])
+    return pd.Series(line, index=texts.index, dtype=object) + SEP + texts.index + ": " + texts["contingency"]
+
+
 def spp_lines() -> tuple[pd.DataFrame, pd.Series]:
     """Hourly line costs with one label per constraint, and how many of each hour's twelve intervals
     the line file covers."""
@@ -372,12 +381,7 @@ def spp_lines() -> tuple[pd.DataFrame, pd.Series]:
     rows = pd.concat(rows, ignore_index=True)
     covered = rows[rows["name"] == ""].groupby("ts_utc")["n"].sum()
     costs = rows[rows["name"] != ""]
-    # SPP spells a few constraints' lines more than one way. The spelling used most stands for all.
-    texts = costs.groupby(["name", "facility", "contingency"], as_index=False)["n"].sum().sort_values(["name", "n"], kind="stable")
-    texts = texts.drop_duplicates("name", keep="last").set_index("name")
-    line = np.where(texts["facility"] == spp_causes.MANY, texts.index + " (several lines)", texts["facility"])
-    names = pd.Series(line, index=texts.index) + SEP + texts.index + ": " + texts["contingency"]
-    return costs.assign(constraint=costs["name"].map(names))[["ts_utc", "constraint", "cost"]], covered
+    return costs.assign(constraint=costs["name"].map(spp_labels(costs)))[["ts_utc", "constraint", "cost"]], covered
 
 
 def build_spp(log=print) -> None:

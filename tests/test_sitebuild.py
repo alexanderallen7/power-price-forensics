@@ -477,3 +477,74 @@ def test_no_page_about_causes_claims_proof_or_blame(causes_pages):
     for name, html in causes_pages.items():
         assert "proved" not in html and "proof" not in html, name
         assert "nothing here says" in html and "did anything wrong" in html, name
+
+
+# The line under the table that says why the day's highest hour was what it was.
+
+WIDE = {"kind": "market-wide", "shared_above": 912.0, "congestion_above": 18.0, "congestion": 18.4, "reserves": True, "named": False, "lines": [],
+        "fails": [], "top_fail": None}
+CABLE = {"kind": "local", "shared_above": -4.2, "congestion_above": 508.4, "congestion": 509.1, "reserves": False, "named": True, "r2": 0.81, "predicted": 512.0,
+         "matched": 1.0, "matched_charge": 509.1, "fails": [], "top_fail": None,
+         "lines": [{"line": "DUNWODIE 345 SHORE_RD 345 1 | 25091", "together": [], "dollars": 389.4, "low": 341.8, "high": 431.2}]}
+
+
+def why_text(tmp_path, market: str, answer: dict | None, zone: str = "LONGIL", spike: bool = True) -> str:
+    """The sentence the page prints for one market, through the whole path: registered, built and checked."""
+    import re
+    from ppf import causes_live, config
+    markets = {market: FULL}
+    res, context = _live_registry(markets), _live_context(markets, top_is_spike=spike)
+    given = None if answer is None else {"day": "2026-12-20", "status": "explained", **answer}
+    context["markets"][0]["why"] = causes_live.register(res, market, given, zone, spike)
+    sitebuild.build(res, src=config.SITE_SRC, out=tmp_path / "out", pages=[("yesterday.html", "Yesterday")], context={"live": context}, log=lambda _: None)
+    html = (tmp_path / "out" / "yesterday.html").read_text(encoding="utf-8")
+    line = re.search(rf'<li id="why-{market}">(.*?)</li>', html, re.S).group(1)
+    return " ".join(re.sub(r"<[^>]+>", "", line).split())
+
+
+def test_the_plain_name_comes_first_and_the_operators_second(tmp_path):
+    text = why_text(tmp_path, "nyiso", CABLE)
+    assert "This was a local spike." in text
+    assert "Congestion on Long Island was $508 above its usual level, and the part of the price every location shares was $4 below its usual level." in text
+    assert "The cable from Westchester to Long Island (Dunwoodie to Shore Road, 345 kV) accounted for $389 of the $509 congestion charge, with a range of $342 to $431." in text
+
+
+def test_a_line_estimated_above_the_whole_charge_is_said_to_account_for_all_of_it(tmp_path):
+    text = why_text(tmp_path, "nyiso", {**CABLE, "congestion": 350.0, "matched_charge": 350.0})
+    assert "accounted for all of the $350 congestion charge. The estimate is $389, with a range of $342 to $431." in text
+
+
+def test_a_market_wide_spike_talks_of_a_shortage_only_when_reserve_prices_were_high(tmp_path):
+    short = why_text(tmp_path, "spp", WIDE, "North Hub")
+    assert "This was a market-wide spike. The part of the price every location shares was $912 above its usual level" in short and "short of spare power" in short
+    calm = why_text(tmp_path, "spp", {**WIDE, "reserves": False}, "North Hub")
+    assert "short of spare power" not in calm and "Reserve prices were not unusually high" in calm
+    unknown = why_text(tmp_path, "spp", {**WIDE, "reserves": None}, "North Hub")
+    assert "short of spare power" not in unknown and "reserve price" in unknown.lower()
+
+
+@pytest.mark.parametrize("fails, top_fail, said", [
+    (["close"], None, "the lines at their limit add up to $81 against a congestion charge of $509"),
+    (["paired"], None, "usable line costs cover only 50% of that hour"),
+    (["fit"], None, "R-squared 0.45"),
+    (["top"], "share", "no single line carried a third of the charge"),
+    (["top"], "range", "the range on the leading line reaches zero")])
+def test_a_day_that_misses_the_bar_is_called_not_explained_and_says_why(tmp_path, fails, top_fail, said):
+    text = why_text(tmp_path, "nyiso", {**CABLE, "named": False, "lines": [], "fails": fails, "top_fail": top_fail, "predicted": 81.0, "r2": 0.45,
+                                        "matched": 0.5 if fails == ["paired"] else 1.0})
+    assert "not explained by public data" in text and said in text
+    assert "accounted for" not in text
+
+
+def test_quiet_days_missing_files_and_markets_not_covered_each_get_their_own_line(tmp_path):
+    assert "There was no price spike on December 20, 2026." in why_text(tmp_path, "nyiso", None, spike=False)
+    assert "could not be read" in why_text(tmp_path, "nyiso", None)
+    assert "does not explain ERCOT's prices yet" in why_text(tmp_path, "ercot", None, "HB_NORTH")
+    assert "There was no price spike" in why_text(tmp_path, "ercot", None, "HB_NORTH", spike=False)
+
+
+def test_a_store_written_before_explanations_existed_still_builds(tmp_path):
+    from ppf import config
+    sitebuild.build(_live_registry({"spp": FULL}), src=config.SITE_SRC, out=tmp_path / "out", pages=[("yesterday.html", "Yesterday")],
+                    context={"live": _live_context({"spp": FULL})}, log=lambda _: None)
+    assert 'id="why-spp"' not in (tmp_path / "out" / "yesterday.html").read_text(encoding="utf-8")

@@ -303,7 +303,9 @@ python -m ppf all
 | `python -m ppf causes` | Register the numbers on causes and write the words that go with them |
 | `python -m ppf livebuild` | Build the live store: the study's prices, then every day since from the operators' files, with forecasts |
 | `python -m ppf livecheck` | Compare the operators' files with the study's copy, replay the study's last forecasts through the daily code, and register the numbers |
-| `python -m ppf daily` | Fetch the newest days, store the day's forecast and compute the Yesterday page's numbers |
+| `python -m ppf linestore` | Build what the daily explanations read: SPP's line costs since June 2026 and the Texas days saved with `collect` |
+| `python -m ppf collect` | Save ERCOT's reports on each dispatch run before its public page drops them |
+| `python -m ppf daily` | Fetch the newest days, explain each day's highest hour, store the day's forecast and compute the Yesterday page's numbers |
 | `python -m ppf facts` | Count rows, sources, tests and plan changes for the "How it's built" numbers |
 | `python -m ppf results` | Write RESULTS.md from the registry |
 | `python -m ppf sitedata` | Write the small JSON files the site draws from |
@@ -336,7 +338,7 @@ Each source's terms of use were read before its files were used. This table is t
 | Source | What comes from it | What its terms say |
 |---|---|---|
 | NYISO | Its own price, load, load forecast and fuel mix files, for every date, and its line cost, outage, reserve price, flow and log files. | Says nothing on reusing its data files. It grants no license and names no restriction on data. |
-| ERCOT | Its own settlement point price and load files, for every date. | Public data may be used, reproduced and redistributed in compilations, charts and analyses. |
+| ERCOT | Its own settlement point price and load files, for every date. Its reports on each dispatch run are saved from December 23, 2026 on, and no number here uses them yet. | Public data may be used, reproduced and redistributed in compilations, charts and analyses. |
 | SPP | Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. Its line cost, reserve price, forecast, outage and flow files, and its market monitor's reports. | Copying and distribution are allowed with a citation, for non-commercial use. |
 | CAISO | Its own price files after June 22, 2025, and hours EIA's copy lacks before then. | Material may be used if CAISO is credited and its notices are kept. |
 | EIA | PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand and demand forecasts. | Public domain. It asks for a source line with a date. |
