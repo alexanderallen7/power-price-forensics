@@ -1,0 +1,156 @@
+"""The runner of section 10: stored fits, events against the monitors' key, and drivers."""
+from types import SimpleNamespace
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from ppf import causes, causes_study as cs, checks, weights
+
+
+def utc(text, tz="America/New_York"):
+    return pd.Timestamp(text, tz=tz).tz_convert("UTC")
+
+
+def spikes(rows):
+    """(local hour, zone, price) rows as hourly prices that all count as spikes. The usual price is $50."""
+    return pd.DataFrame([{"zone": z, "ts_utc": utc(t), "rt": float(p), "baseline": 50.0, "rt_spike": True} for t, z, p in rows])
+
+
+def study(rows, log=(), hourly=None):
+    hours = spikes(rows)
+    ev = causes.find("nyiso", hours)
+    parts = pd.DataFrame({"zone": hours["zone"], "ts_utc": hours["ts_utc"], "energy": hours["rt"], "losses": 0.0,
+                          "shared": hours["rt"], "congestion": 0.0, "usual_shared": 50.0, "usual_congestion": 0.0})
+    stamps = pd.date_range("2024-05-01", "2024-08-01", freq="h", tz="UTC")
+    table = pd.DataFrame({"ts_utc": stamps, "reserve": 5.0, "demand_miss": 0.0, "imports": 2000.0}) if hourly is None else hourly
+    entries = pd.DataFrame([{"ts_utc": utc(t), "kind": k, "message": k} for t, k in log], columns=["ts_utc", "kind", "message"])
+    outages = pd.DataFrame({"out_utc": pd.Series(dtype="datetime64[ns, UTC]"), "equipment": [], "kv": []})
+    return cs.Study("nyiso", ev, parts, causes.split(ev.hours, parts, "run").set_index("run"), set(),
+                    checks.Conditions("nyiso", table, entries, outages), None)
+
+
+def entry(first, last, zones, reasons=(), at_limit=()):
+    return SimpleNamespace(first_day=pd.Timestamp(first), last_day=pd.Timestamp(last), zones=zones, reasons=reasons, at_limit=at_limit)
+
+
+# --- stored fits ----------------------------------------------------------------------------
+
+def panel(n_days=3):
+    ts = pd.date_range("2022-01-01", periods=n_days * 24, freq="h", tz="UTC")
+    y = pd.DataFrame({"A": np.arange(len(ts), dtype=float), "B": 1.0}, index=ts)
+    costs = pd.DataFrame({"stamp": ts[::2], "constraint": "x", "cost": 5.0})
+    return weights.build_panel(y, costs, pd.Series(ts.tz_localize(None).normalize(), index=ts))
+
+
+def test_stored_predictions_come_back_day_by_day():
+    p = panel()
+    made = [np.full_like(d.Y, i) for i, d in enumerate(p.days)]
+    back = cs.unstack(p, cs.stack(p, made))
+    assert len(back) == 3 and all(np.array_equal(a, b) for a, b in zip(made, back))
+
+
+def test_predictions_made_from_other_data_are_refused():
+    p = panel()
+    table = cs.stack(p, [np.zeros_like(d.Y) for d in p.days])
+    with pytest.raises(ValueError):
+        cs.unstack(panel(4), table)
+    with pytest.raises(ValueError):
+        cs.unstack(p, table.assign(ts_utc=table["ts_utc"] + pd.Timedelta(minutes=5)))
+
+
+def test_the_audit_counts_location_years_where_the_forward_fit_wins():
+    rows = [("main", "2021", "A", .9), ("forward", "2021", "A", .95), ("main", "2022", "A", .9), ("forward", "2022", "A", .5),
+            ("main", "2022 on", "A", .1), ("forward", "2022 on", "A", .9), ("main", "2022", "all", .1), ("forward", "2022", "all", .9)]
+    assert cs.audit(pd.DataFrame(rows, columns=["fit", "span", "zone", "r2"])) == (1, 2)
+
+
+# --- the key --------------------------------------------------------------------------------
+
+def test_an_entry_is_matched_to_the_largest_event_in_its_area_and_dates():
+    s = study([("2024-07-15 17:00", "N.Y.C.", 300), ("2024-07-16 17:00", "N.Y.C.", 900), ("2024-07-16 18:00", "WEST", 5000),
+               ("2024-07-18 17:00", "N.Y.C.", 4000)])
+    got = cs.match(s, entry("2024-07-15", "2024-07-16", ("J",)))
+    assert (got["event"], got["zone"]) == ("nyiso-20240716-17", "N.Y.C.")
+
+
+def test_the_place_compared_is_the_one_in_the_area_and_not_the_headline():
+    """Long Island is the event's headline. The monitor wrote about the city, so the city is compared."""
+    s = study([("2024-07-15 17:00", "LONGIL", 2000), ("2024-07-15 17:00", "N.Y.C.", 400), ("2024-07-15 17:00", "WEST", 900)])
+    assert cs.match(s, entry("2024-07-15", "2024-07-15", ("J",)))["zone"] == "N.Y.C."
+    assert cs.match(s, entry("2024-07-15", "2024-07-15", ("A", "J")))["zone"] == "WEST"
+
+
+def test_an_entry_with_no_spike_has_no_match():
+    s = study([("2024-07-15 17:00", "N.Y.C.", 300)])
+    assert cs.match(s, entry("2024-07-16", "2024-07-17", ("J",))) is None
+    assert cs.match(s, entry("2024-07-15", "2024-07-15", ("K",))) is None
+
+
+def test_dates_are_the_markets_own_days():
+    s = study([("2024-07-15 23:00", "N.Y.C.", 300)])          # July 16 in UTC
+    assert cs.match(s, entry("2024-07-15", "2024-07-15", ("J",))) is not None
+    assert cs.match(s, entry("2024-07-16", "2024-07-16", ("J",))) is None
+
+
+def test_lines_are_compared_by_the_names_the_path_list_uses():
+    answer = {"passes": True, "entries": [
+        {"lines": ["LEEDS 345 N.SCTLND 345 1 | 25098"], "contingencies": ["BASE CASE"], "clear": True},
+        {"lines": ["STUB 69 END 69 1 | 7"], "contingencies": ["BASE CASE"], "clear": False}]}
+    assert cs.named_lines("nyiso", answer) == [["LEEDS 345 N.SCTLND 345 1"]]
+    spp = {"passes": True, "entries": [{"lines": ["A - B 161"], "contingencies": ["RUSERUANOFTS: LOSS OF X"], "clear": True}]}
+    assert cs.named_lines("spp", spp) == [["RUSERUANOFTS"]]
+    assert cs.named_lines("nyiso", {**answer, "passes": False}) == [] and cs.named_lines("nyiso", None) == []
+
+
+def test_the_largest_line_is_read_even_when_the_bar_forbids_naming_it():
+    answer = {"passes": False, "entries": [{"lines": ["BUCHAN_S 345 LOVETT 345 1 | 25185"], "contingencies": ["TSA"], "clear": False}]}
+    assert cs.named_lines("nyiso", answer) == [] and cs.largest_line("nyiso", answer) == ["BUCHAN_S 345 LOVETT 345 1"]
+    assert cs.largest_line("nyiso", None) == [] and cs.largest_line("nyiso", {"passes": False, "entries": []}) == []
+
+
+def test_the_scores_count_only_scored_entries_with_a_spike():
+    row = lambda use, event, theirs, ours, path=(), on=None, largest=None, drivers=(), seen=(): {
+        "use": use, "event": event, "their_kind": theirs, "our_kind": ours, "path": list(path), "on_path": on, "top_on_path": on,
+        "largest_on_path": largest, "drivers": list(drivers), "seen": list(seen)}
+    t = cs.tally(pd.DataFrame([
+        row("scored", "a", "local", "local", ["P"], True, True, ["low_imports"], ["low_imports"]),
+        row("scored", "b", "market-wide", "local", ["P"], None, True, ["low_imports", "reserves_short"], ["reserves_short"]),
+        row("scored", "c", "market-wide", "both"), row("scored", None, "market-wide", None),
+        row("worked example", "d", "both", "both"), row("day-ahead only", "e", "local", "local")]))
+    assert (t["entries"], t["scored"], t["with_spike"], t["agree"], t["opposite"]) == (6, 4, 3, 1, 1)
+    assert (t["common"], t["common_kind"]) == (2, "market-wide")
+    assert (t["paths"], t["answered"], t["on_path"], t["largest_on_path"]) == (2, 1, 1, 2)
+    assert (t["drivers"], t["drivers_seen"], t["by_driver"]) == (3, 2, {"low_imports": (1, 2), "reserves_short": (1, 1)})
+
+
+@pytest.mark.parametrize("reason,seen", [("thunderstorm_alert", False), ("operator_action", True), ("reserves_short", False),
+                                         ("high_demand", None), ("plant_outages", None)])
+def test_a_driver_in_the_log_needs_an_entry_of_its_own_kind(reason, seen):
+    """New York publishes nothing on plant outages, and no check can see high demand."""
+    s = study([("2024-07-15 17:00", "N.Y.C.", 300)], log=[("2024-07-15 14:00", "demand response")])
+    a = {"peak_utc": utc("2024-07-15 17:00"), "peak5_utc": None}
+    assert cs.driver_seen(s, reason, a) is seen
+
+
+def test_every_reason_in_the_key_has_a_check_or_is_known_to_have_none():
+    from ppf import monitors
+    assert set(cs.DRIVERS) | {"high_demand", "fuel_cost", "line_limits"} == monitors.ON_THE_MARKET | monitors.ON_AN_AREA
+    assert set().union(*cs.LOGGED.values()) <= set(checks.LOG)
+
+
+# --- days before the window -----------------------------------------------------------------
+
+def test_spikes_before_the_window_are_found_with_the_studys_rule():
+    ts = pd.date_range("2020-10-01", "2021-01-02 23:00", freq="h", tz="America/New_York").tz_convert("UTC")
+    local = ts.tz_convert("America/New_York").tz_localize(None)
+    parts = pd.DataFrame({"zone": "WEST", "ts_utc": ts, "local_date": local.normalize(), "price": 30.0})
+    parts.loc[local == "2020-12-15 18:00", "price"] = 250.0
+    parts.loc[local == "2020-12-16 18:00", "price"] = 199.0
+    parts.loc[local == "2021-01-01 18:00", "price"] = 900.0
+    assert cs.early_spike_days(parts, pd.Timestamp("2021-01-01")) == {pd.Timestamp("2020-12-15")}
+
+
+def test_the_worked_examples_are_marked():
+    assert cs.worked("nyiso", utc("2025-06-24 17:00")) and not cs.worked("nyiso", utc("2025-06-26 00:30"))
+    assert cs.worked("spp", utc("2026-12-13 20:00", "America/Chicago"))

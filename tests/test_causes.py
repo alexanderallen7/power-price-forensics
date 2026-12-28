@@ -76,6 +76,19 @@ def test_each_part_is_measured_above_its_own_usual_level():
     assert out["local_share"] == pytest.approx(2 / 3) and out["kind"] == "both" and out["kind_thirds"] == "local"
 
 
+def test_every_run_of_spike_hours_can_be_split_and_not_only_the_headline():
+    """The monitors often write about a place that was not the event's most expensive one."""
+    rows = pd.concat([hours("2022-07-01 10:00", [250, 450]), hours("2022-07-01 11:00", [300], zone="WEST")])
+    ev = causes.find("nyiso", rows)
+    p = pd.concat([parts(rows[rows["zone"] == "LONGIL"], [145.0, 145.0], [105.0, 305.0]),
+                   parts(rows[rows["zone"] == "WEST"], [295.0], [5.0])])
+    west = ev.hours[ev.hours["zone"] == "WEST"]
+    assert len(ev.table) == 1 and west["run"].nunique() == 1
+    out = causes.split(ev.hours, p, "run").set_index("run")
+    assert out.loc[west["run"].iloc[0], "kind"] == "market-wide"
+    assert sorted(out["kind"]) == ["both", "market-wide"]
+
+
 def test_an_event_missing_a_part_of_an_hour_is_not_classed():
     rows = hours("2022-07-01 10:00", [250, 450])
     p = parts(rows, [145.0, 145.0], [105.0, 305.0]).iloc[:1]

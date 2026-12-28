@@ -110,8 +110,9 @@ def find(market: str, hourly: pd.DataFrame) -> Events:
     table.insert(0, "rank", np.arange(1, len(table) + 1))
     names = table.set_index("number")["event"]
     hits["headline"] = hits["event"].isin(table["headline"])
-    hits["event"] = hits["market_event"].map(names)
-    keep = ["event", "zone", "ts_utc", "rt", "baseline", "above", "headline"]
+    hits = hits.rename(columns={"event": "run", "market_event": "number"})
+    hits["event"] = hits["number"].map(names)
+    keep = ["event", "run", "zone", "ts_utc", "rt", "baseline", "above", "headline"]
     return Events(table.drop(columns=["number", "headline"]), hits[keep].reset_index(drop=True))
 
 
@@ -135,26 +136,28 @@ def kind_of(share: float, shared_max: float = SHARED_MAX, local_min: float = LOC
     return "market-wide" if share <= shared_max else "local" if share >= local_min else "both"
 
 
-def kinds(events: Events, parts: pd.DataFrame, only: pd.DataFrame | None = None) -> pd.DataFrame:
-    """The split of each event at its headline location, over that location's spike hours."""
-    table = events.table if only is None else only
-    hours = events.hours[events.hours["headline"]]
+def split(hours: pd.DataFrame, parts: pd.DataFrame, by: str = "event") -> pd.DataFrame:
+    """The split of each group of spike hours: what each part added above its usual level, and the kind."""
     rows = hours.merge(parts, on=["zone", "ts_utc"], how="left")
     rows["shared_above"] = rows["shared"] - rows["usual_shared"]
     rows["congestion_above"] = rows["congestion"] - rows["usual_congestion"]
-    g = rows.groupby("event").agg(shared=("shared", "sum"), congestion=("congestion", "sum"),
-                                  shared_above=("shared_above", "sum"), congestion_above=("congestion_above", "sum"),
-                                  hours_split=("shared", "count"))
     # the classes of Q2 on the same hours, and the one most of them fall in
     rows["q2"] = decompose.classify(rows["energy"], rows["losses"], spikes.threshold(rows["baseline"].to_numpy()))
-    g["q2_class"] = rows.groupby("event")["q2"].agg(lambda c: c.value_counts().index[0])
-    out = table[["event", "hours"]].merge(g, on="event", how="left")
-    whole = out["hours_split"] == out["hours"]          # an event missing a part of any hour is not classed
-    total = out["shared_above"] + out["congestion_above"]
-    out["local_share"] = np.where(whole & (total > 0), out["congestion_above"] / total, np.nan)
-    out["kind"] = [kind_of(s) for s in out["local_share"]]
-    out["kind_thirds"] = [kind_of(s, *OTHER_LINES) for s in out["local_share"]]
-    return out.drop(columns="hours")
+    g = rows.groupby(by).agg(shared=("shared", "sum"), congestion=("congestion", "sum"),
+                             shared_above=("shared_above", "sum"), congestion_above=("congestion_above", "sum"),
+                             n=("rt", "size"), hours_split=("shared_above", "count"),
+                             q2_class=("q2", lambda c: c.value_counts().index[0])).reset_index()
+    total = g["shared_above"] + g["congestion_above"]
+    whole = g["hours_split"] == g["n"]              # a group missing a part of any hour is not classed
+    g["local_share"] = np.where(whole & (total > 0), g["congestion_above"] / total, np.nan)
+    g["kind"] = [kind_of(s) for s in g["local_share"]]
+    g["kind_thirds"] = [kind_of(s, *OTHER_LINES) for s in g["local_share"]]
+    return g.drop(columns=["n", "hours_split"])
+
+
+def kinds(events: Events, parts: pd.DataFrame) -> pd.DataFrame:
+    """The split of each event at its headline location, in the order of the list."""
+    return events.table[["event"]].merge(split(events.hours[events.hours["headline"]], parts), on="event", how="left")
 
 
 # ---------------------------------------------------------------------------------------------
