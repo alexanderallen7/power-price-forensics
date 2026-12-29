@@ -100,7 +100,7 @@ SPP's explanation had been held back on about one day in four, because SPP never
 
 **Counts.** 51,208,946 rows, 1,597 tests, 11,038 numbers and 95 plan changes, 66 of them after a result. Before Texas's lines it was 40,200,664 rows, 1,484 tests, 10,315 numbers and 80 changes, 54 after. No number from before the study of causes changed. New York's part of that study did, for the reasons above.
 
-**ERCOT's account.** Its three values are in `.env`, which git ignores. `python -m ppf archive` signs in and prints how far back each report goes. Everything the study needs is downloaded: 375 monthly files in `data/raw/ercot_archive`. Keep them, because ERCOT allows three downloads of a report in twelve months and wants them stored. Use the account only from the laptop. Nothing that runs every day reads it, and a test checks that. A run that needs it and can't find it stops at the start and says so.
+**ERCOT's account.** Its three values are in `.env`, which git ignores. `python -m ppf archive` signs in and prints how far back each report goes. Everything the study needs is downloaded: 375 monthly files in `data/raw/ercot_archive`. Keep them, because ERCOT allows three downloads of a report in twelve months and wants them stored. They are cut down to what the study reads. `try/` in the same folder has six of ERCOT's files as they came, five of them for February 2021. Use the account only from the laptop. Nothing that runs every day reads it, and a test checks that. A run that needs it and can't find it stops at the start and says so.
 
 ## What changed on 2026-12-28
 
