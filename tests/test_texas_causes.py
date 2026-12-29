@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ppf import causes, causes_report as cr, causes_study as cs, checks
+from ppf import causes, causes_report as cr, causes_study as cs, checks, clean, compare
 
 utc = lambda s: pd.Timestamp(s, tz="UTC")
 
@@ -174,3 +174,35 @@ def test_only_markets_with_a_fit_get_a_table_of_scores(monkeypatch, tmp_path):
     monkeypatch.setattr(cr, "score_table", lambda market: asked.append(market) or {})
     cr.write({"nyiso": {}, "ercot": {}}, {}, tmp_path)
     assert asked == ["nyiso"] and (tmp_path / "causes" / "ercot.json").exists()
+
+
+# --- hours the study holds at the wrong time ----------------------------------------------------
+
+def test_putting_hours_right_is_the_same_as_having_read_them_right():
+    """Rule H1's median looks back 30 days, so a price that moves can change what counts as a spike for a month."""
+    ts = pd.date_range("2026-04-01", "2026-07-31 23:00", freq="h", tz="America/Chicago").tz_convert("UTC").as_unit("ns")
+    rng = np.random.default_rng(1)
+    rows = pd.concat([pd.DataFrame({"zone": z, "ts_utc": ts, "da": 40.0, "rt": 60 + 25 * rng.normal(size=len(ts))}) for z in ("HB_WEST", "LZ_WEST")], ignore_index=True)
+    rows = pd.concat([rows, clean.local_parts(rows["ts_utc"], "America/Chicago")], axis=1)
+    day = (rows["zone"] == "HB_WEST") & (rows["local_date"] == pd.Timestamp("2026-06-04"))
+    right = rows.copy()
+    right.loc[day, "rt"] = np.linspace(100, 900, day.sum())
+    held, wanted = (compare.flag(t).assign(market="ercot") for t in (rows, right))
+    moved = right.loc[day, ["zone", "ts_utc", "rt"]].rename(columns={"rt": "price"})
+    got = cs.put_right(held, moved)
+    order = ["zone", "ts_utc"]
+    pd.testing.assert_frame_equal(got.sort_values(order).reset_index(drop=True), wanted[got.columns].sort_values(order).reset_index(drop=True))
+    assert got["rt_spike"].sum() > held["rt_spike"].sum() and list(got.columns) == list(held.columns)
+
+
+def test_what_the_misdated_hours_do_to_the_published_numbers_is_registered():
+    ts = pd.date_range("2025-11-20", "2026-03-31 23:00", freq="h", tz="America/Chicago").tz_convert("UTC").as_unit("ns")
+    rows = pd.DataFrame({"zone": "HB_WEST", "ts_utc": ts, "da": 40.0, "rt": 30.0})
+    held = compare.flag(pd.concat([rows, clean.local_parts(rows["ts_utc"], "America/Chicago")], axis=1)).assign(market="ercot")
+    at = [pd.Timestamp(f"2026-02-0{d} 18:00", tz="America/Chicago").tz_convert("UTC") for d in (3, 4)]
+    moved = pd.DataFrame({"zone": "HB_WEST", "ts_utc": at, "stored": [30.0, 30.0], "price": [230.5, 29.0]})
+    got = {}
+    cr.misdated_numbers(lambda name, value, note, text=None: got.setdefault(name, value), moved, held)
+    assert (got["misdated.hours"], got["misdated.days"], got["misdated.most"], got["misdated.spike_hours"]) == (2, 2, 200.5, 1)
+    assert got["misdated.rate_2026"] == pytest.approx(1000 / (90 * 24 - 1))          # one spike in the hours of January to March, less one for the clocks
+    assert got["misdated.rate"] < got["misdated.rate_2026"] and got["misdated.gap"] == pytest.approx(10 - 199.5 / len(held))

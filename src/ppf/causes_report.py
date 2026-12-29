@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import (cases, causes, causes_study, checks, clean, config, line_names, markets, monitors, pairing, root_causes, sitedata,
+from . import (cases, causes, causes_study, checks, clean, compare, config, line_names, markets, monitors, pairing, root_causes, sitedata,
                store, weights)
 from .ingest import caiso_causes
 from .ingest.caiso_causes import set_for_outage
@@ -333,6 +333,22 @@ def charge_numbers(add, events: pd.DataFrame, charges: pd.DataFrame) -> None:
         add(f"charge.{name}.most", float((group["reserve"] / group["shared_above"]).max()), "the largest such share in any one of them", lambda v: fmt_pct(v, 0))
 
 
+def misdated_numbers(add, moved: pd.DataFrame, hours: pd.DataFrame) -> None:
+    """The hours of 2026 that the four-market study holds at the wrong time, and what ERCOT's main numbers would be
+    with them put right. The study's own numbers stay as they were published."""
+    tz, right = markets.MARKETS["ercot"].tz, causes_study.put_right(hours, moved)
+    days = clean.local_parts(moved["ts_utc"], tz)["local_date"]
+    measure = lambda t: compare.market_measures(compare.location_measures(t, []), markets.MARKETS["ercot"], []).iloc[0]        # noqa: E731
+    whole, year = measure(right), measure(right[right["local_date"] >= pd.Timestamp(days.max().year, 1, 1)])
+    add("misdated.hours", len(moved), "location-hours of 2026 that the study's ERCOT prices hold one or two quarter hours early")
+    add("misdated.days", days.nunique(), "days they fall on")
+    add("misdated.most", float((moved["stored"] - moved["price"]).abs().max()), "the most the stored price of one of them is off by, dollars per megawatt-hour", fmt_usd)
+    add("misdated.spike_hours", int(right["rt_spike"].sum()), "ERCOT's H1 spike location-hours in the window with them put right")
+    add("misdated.rate", whole["spike_rate"], "ERCOT's H1 spike hours per 1,000 hours with them put right, mean across locations", fmt_num)
+    add("misdated.rate_2026", year["spike_rate"], "the same for 2026", fmt_num)
+    add("misdated.gap", whole["spread_mean"], "ERCOT's mean day-ahead minus real-time price with them put right, mean across locations", fmt_usd)
+
+
 def lines_named(add, market: str, needs: pd.DataFrame) -> list[str]:
     """What came of looking for lines in the events with a local part. Returns the lines that carried the most."""
     lines, verdicts = store.read_table(f"causes_{market}_lines"), needs["verdict"].value_counts()
@@ -542,6 +558,7 @@ def report(res: Results, market: str) -> dict:
         add("cited.new_reserve", 12e9, "what the monitor says ERCOT's new reserve product added to the cost of real-time power from June 10 through November 2023 (its 2023 report, page 57)",
             lambda v: f"${v / 1e9:.0f} billion")
         extra = {x.event: (x.reserve, x.reliability) for x in charges.itertuples()}
+        misdated_numbers(add, store.read_table("causes_ercot_misdated"), hourly)
     if "reserves" in set(seen["check"]):
         high = seen[(seen["check"] == "reserves") & (seen["seen"] == True)].merge(events[["event", "peak"]], on="event")        # noqa: E712
         add("checks.reserves.small", int((high["value"] < SMALL * high["peak"]).sum()), "of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak")

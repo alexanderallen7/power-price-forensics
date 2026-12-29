@@ -127,6 +127,18 @@ def hourly(market: str) -> pd.DataFrame:
     return rows[rows["market"] == market].assign(zone=lambda d: d["zone"].astype(str)).reset_index(drop=True)
 
 
+def put_right(hours: pd.DataFrame, moved: pd.DataFrame) -> pd.DataFrame:
+    """The study's hourly table with the prices of `moved`, and rule H1 applied again from the first day one of them
+    changes. This shows what a mistake in the stored prices does to the published numbers, and saves nothing."""
+    from . import compare
+    price = hours.merge(moved[["zone", "ts_utc", "price"]], on=["zone", "ts_utc"], how="left")["price"].to_numpy()
+    rows = hours.assign(rt=np.where(np.isnan(price), hours["rt"], price))
+    first = rows.loc[~np.isnan(price), "local_date"].min()
+    late = rows.loc[rows["local_date"] >= first - pd.Timedelta(days=config.BASELINE_DAYS)]
+    again = compare.flag(late.drop(columns=["baseline", "da_p90", "threshold", "rt_spike", "da_spike", "da_elevated"]))
+    return pd.concat([rows[rows["local_date"] < first], again[again["local_date"] >= first]])[hours.columns.tolist()].reset_index(drop=True)
+
+
 def in_window(ts: pd.Series, tz: str) -> np.ndarray:
     """Which moments fall on a day of the study's window."""
     days = clean.local_parts(ts, tz)["local_date"]

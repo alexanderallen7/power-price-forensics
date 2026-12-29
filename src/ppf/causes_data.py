@@ -612,7 +612,7 @@ def parse_ercot(workers: int = 8, log=print) -> None:
     held = json.loads(marks.read_text()) if marks.exists() else {}
     now = {f"ercot/{d}": hashlib.sha256(b"".join((config.RAW / rel).read_bytes() for rel in files)).hexdigest() for d, files in ercot_jobs()}
     todo = [(d, files) for d, files in ercot_jobs()
-            if held.get(f"ercot/{d}") != now[f"ercot/{d}"] or not list((config.LAKE / "ercot" / d).glob("*.parquet"))]
+            if held.get(f"ercot/{d}") != now[f"ercot/{d}"] or not list((config.LAKE / "ercot" / d).rglob("*.parquet"))]
     log(f"ercot: {sum(len(f) for _, f in todo)} yearly files to parse")
     with ProcessPoolExecutor(max_workers=workers) as pool:
         read = {d: [pool.submit(_read_ercot, (d, rel)) for rel in files] for d, files in todo}
@@ -643,6 +643,15 @@ def ercot_prices(workers: int = 8) -> pd.DataFrame:
         later = list(pool.map(_ercot_page, pages, chunksize=16))
     rows = pd.concat([t.assign(zone=t["zone"].astype(str)) for t in stored + later], ignore_index=True)
     return rows.drop_duplicates(["zone", "ts_utc"], keep="first").sort_values(["zone", "ts_utc"]).reset_index(drop=True)
+
+
+def misdated(prices: pd.DataFrame, hours: pd.DataFrame) -> pd.DataFrame:
+    """Location-hours where the study's own hourly price (`stored`) is more than a cent from the one these quarter hours
+    make. ERCOT's daily page skips a quarter hour now and then. The study counted its rows from midnight, so on such a
+    day the prices after the gap sit one or two quarter hours early."""
+    from .ingest import daily
+    both = hours[["zone", "ts_utc", "rt"]].rename(columns={"rt": "stored"}).merge(daily.hourly(prices), on=["zone", "ts_utc"])
+    return both[(both["stored"] - both["price"]).abs() > 0.01].reset_index(drop=True)
 
 
 def ercot_shared(system: pd.DataFrame, adders: pd.DataFrame) -> pd.DataFrame:
@@ -730,6 +739,8 @@ def build_ercot(log=print) -> None:
     parts = ercot_hours(prices, shared)
     store.write_table("causes_ercot_parts", parts)
     store.write_table("causes_ercot_level", level_quarters(prices, shared))
+    hours = store.read_table("main_hourly")
+    store.write_table("causes_ercot_misdated", misdated(prices, hours[hours["market"] == "ercot"].astype({"zone": str})))
     log(f"ercot: {len(parts):,} location-hours of price parts")
 
 

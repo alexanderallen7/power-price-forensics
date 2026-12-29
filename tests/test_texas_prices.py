@@ -1,4 +1,7 @@
 """Texas's prices split into what every location pays and the rest, and the hourly inputs of its checks."""
+import hashlib
+import json
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -134,3 +137,26 @@ def test_saved_runs_make_the_same_parts_as_the_yearly_files():
     assert len(parts) == 4 and west["price"] == 27.5 and west["shared"] == 21.5 and west["congestion"] == 6.0      # two hours at two places
     assert parts.loc[parts["zone"] == "HB_WEST", "congestion"].eq(0).all()
     assert reserve.to_dict() == {utc("2026-12-23 06:00"): 4.0, utc("2026-12-23 07:00"): 4.0}
+
+
+# --- the study's own hours --------------------------------------------------------------------
+
+def test_yearly_files_already_parsed_are_left_alone(tmp_path, monkeypatch):
+    monkeypatch.setattr(causes_data.config, "RAW", tmp_path / "raw")
+    monkeypatch.setattr(causes_data.config, "LAKE", tmp_path / "lake")
+    monkeypatch.setattr(causes_data, "ercot_jobs", lambda: [("system", ("ercot/system/a.zip",))])
+    (tmp_path / "raw/ercot/system").mkdir(parents=True)
+    (tmp_path / "raw/ercot/system/a.zip").write_bytes(b"as it was")
+    causes_data.store.write_partition("ercot", "system", 2021, 1, pd.DataFrame({"energy": [1.0]}), tmp_path / "lake")
+    (tmp_path / "lake/causes_manifest.json").write_text(json.dumps({"ercot/system": hashlib.sha256(b"as it was").hexdigest()}))
+    said = []
+    causes_data.parse_ercot(workers=1, log=said.append)
+    assert said == ["ercot: 0 yearly files to parse"]
+
+
+def test_hours_the_study_holds_at_the_wrong_time_are_listed():
+    """Its real-time prices for a day of 2026 were counted from midnight, so a skipped row moved every later one."""
+    right = prices("HB_WEST", "2026-06-04 20:00", [10.0, 20.0, 30.0, 40.0, 50.0, 60.0, 70.0, 80.0])
+    held = pd.DataFrame({"zone": "HB_WEST", "ts_utc": [utc("2026-06-04 20:00"), utc("2026-06-04 21:00")], "rt": [25.004, 70.0]})
+    got = causes_data.misdated(right, held)
+    assert got.to_dict("records") == [{"zone": "HB_WEST", "ts_utc": utc("2026-06-04 21:00"), "stored": 70.0, "price": 65.0}]
