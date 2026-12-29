@@ -34,7 +34,7 @@ The main window was added after the seven-market results were known. It uses the
 - **{{ r('build.tests') }} automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
 - **A registry of {{ r('build.numbers') }} numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
 - **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all {{ r('build.amendments') }} changes since, and the {{ r('build.amendments_after') }} made after seeing a result are labeled that way.
-- **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for {{ r('main.window.markets') }} markets, works out what was behind the day's highest hour in New York and SPP, stores the model's forecast before that day's prices exist, and rebuilds the site on GitHub Pages.
+- **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for {{ r('main.window.markets') }} markets, works out what was behind the day's highest hour in New York and SPP, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.
 
 ## Findings: four markets, January 2021 to November 2026
@@ -170,7 +170,7 @@ Two more runs were added after that result, and both are logged as added after.
 
 *Four markets, every day from December 1, 2026. PJM, MISO and ISO-NE data ends {{ r('main.window.eia_end') }}, so they are not updated.*
 
-A scheduled job runs once a day at 15:30 UTC. For NYISO, ERCOT, SPP and CAISO it downloads the newest day-ahead and real-time prices from the operator's own files, works out what was behind the highest hour in New York and SPP, makes the model's forecast for the day in progress, and rebuilds the [Yesterday on the grid]({{ site.url }}yesterday.html) page. For each market that page shows the latest complete day: the average price, the highest hour, and the model's forecast next to what happened. In New York and SPP it also says why the highest hour spiked, as far as public data can show.
+A scheduled job runs once a day on GitHub. It is set for 15:30 UTC and usually starts some hours later. For NYISO, ERCOT, SPP and CAISO it downloads the newest day-ahead and real-time prices from the operator's own files, works out what was behind the highest hour in New York and SPP, makes the model's forecast for the day in progress, and rebuilds the [Yesterday on the grid]({{ site.url }}yesterday.html) page. For each market that page shows the latest complete day: the average price, the highest hour, and the model's forecast next to what happened. In New York and SPP it also says why the highest hour spiked, as far as public data can show.
 
 The page also keeps a running tally of the model against the day-ahead price, starting the day after the main window ends. Those are days the study never saw. The tally changes every day, so its numbers are on the site and in [RESULTS.md](RESULTS.md) under names starting with `live`, and none of them are quoted here.
 
@@ -182,7 +182,7 @@ Five checks were run on the daily files and the daily code:
 - **Same answers on causes.** Run on the spike days of 2026, the daily code predicted the same congestion charge as the study's own fit, to the cent, on {{ of('causes.nyiso.daily.same', 'causes.nyiso.daily.compared') }} New York days and {{ of('causes.spp.daily.same', 'causes.spp.daily.compared') }} SPP days that could be compared. A line can't always be named. On the New York days that needed one the page would have named it on {{ r('causes.nyiso.daily.named') }} of {{ r('causes.nyiso.daily.needs') }}, and in SPP on {{ r('causes.spp.daily.named') }} of {{ r('causes.spp.daily.needs') }}.
 - **Days NYISO's hourly file lacks.** NYISO's archive of hourly real-time prices is missing {{ r('livecheck.nyiso_fill.days') }} days of July 2026, among them days with hourly prices up to {{ r('livecheck.nyiso_fill.top_price') }}. They are built from NYISO's 5-minute archive, each row weighted by the time since the row before it. On the {{ r('livecheck.nyiso_fill.days_both') }} days of June to August 2026 that both archives hold, that rule was within a cent of NYISO's own hourly price in {{ r('livecheck.nyiso_fill.share') }} of {{ r('livecheck.nyiso_fill.n') }} zone-hours. A plain mean of the regular intervals matched in {{ r('livecheck.nyiso_fill.plain_share') }}.
 
-A forecast is stored with the time it was made and is never overwritten. Forecasts for days before the store was built were made in one pass, and the page counts them apart from forecasts committed on their own morning.
+A forecast is stored with the time it was made and is never overwritten. Forecasts for days before the store was built were made in one pass, and the page counts them apart from forecasts committed before their own day was over.
 
 ## Findings: two winter storms
 

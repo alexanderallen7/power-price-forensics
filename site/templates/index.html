@@ -58,7 +58,7 @@
     <li>
       <h3>The numbers keep being checked every day</h3>
       <p class="when">Four markets, every day from December 1, 2026</p>
-      <p>A scheduled job fetches each day's prices from NYISO, ERCOT, SPP and CAISO and stores the model's forecast before the day it covers. <a href="yesterday.html">Yesterday on the grid</a> shows the latest day, says why its highest hour spiked in New York and SPP, and keeps a running score of the model on days the study never saw.</p>
+      <p>A scheduled job fetches each day's prices from NYISO, ERCOT, SPP and CAISO and stores a forecast that uses only data public before the day-ahead bidding deadline. <a href="yesterday.html">Yesterday on the grid</a> shows the latest day, says why its highest hour spiked in New York and SPP, and keeps a running score of the model on days the study never saw.</p>
     </li>
   </ul>
 </section>
@@ -75,7 +75,7 @@
     <li><b>{{ r('build.numbers') }}</b> numbers in a registry that every page is checked against</li>
   </ul>
   <div class="prose">
-    <p>A scheduled GitHub Actions job fetches each day's prices, works out what was behind the highest hour in New York and SPP, stores the model's forecast before the day it covers, and rebuilds this site. The build stops if a number on any page is missing from the registry, so no figure can be typed in by hand.</p>
+    <p>A scheduled GitHub Actions job fetches each day's prices, works out what was behind the highest hour in New York and SPP, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds this site. The build stops if a number on any page is missing from the registry, so no figure can be typed in by hand.</p>
     <p>The analysis plan was written before the data was examined. Its log records all {{ r('build.amendments') }} changes since, and the {{ r('build.amendments_after') }} made after seeing a result are labeled that way.</p>
   </div>
   <p class="stack"><b>Stack:</b> Python, DuckDB, Parquet, LightGBM, statsmodels and D3. GitHub Actions runs the tests and the daily refresh, and GitHub Pages hosts the site.</p>

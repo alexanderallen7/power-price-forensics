@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_parts.html" import in_short, details %}
-{% block description %}The latest full day in four U.S. power markets: the average price, the largest spike and why it happened, and what a forecasting model said beforehand. Rebuilt every day from the grid operators' own files.{% endblock %}
+{% block description %}The latest full day in four U.S. power markets: the average price, the largest spike and why it happened, and what a forecasting model predicted. Rebuilt every day from the grid operators' own files.{% endblock %}
 {% set src_live = "Sources: daily price files published by NYISO, ERCOT, SPP and CAISO, fetched by this project's daily job. Hourly prices at hubs and zones." %}
 {% set src_why = "Sources: NYISO's and SPP's prices, line costs and reserve prices. The dollars by line are this project's estimate." %}
 {% macro level(what, key, side) %}{{ what }} was {% if side == "level" %}at its usual level{% else %}{{ r(key) }} {{ side }} its usual level{% endif %}{% endmacro %}
@@ -47,7 +47,7 @@ Which line was behind it is not explained by public data:
 <section class="opening shell">
   <h1>Yesterday on the grid</h1>
   {% call in_short() %}
-  <p>This page is rebuilt every day from the files of NYISO, ERCOT, SPP and CAISO. For each market it shows the latest full day and what the <a href="model.html">forecasting model</a> said beforehand against what happened.</p>
+  <p>This page is rebuilt every day from the files of NYISO, ERCOT, SPP and CAISO. For each market it shows the latest full day and what the <a href="model.html">forecasting model</a> predicted against what happened.</p>
   <p>In New York and SPP it also says why the day's highest hour spiked, as far as public data can show. Texas and California are not explained yet.</p>
   <p>The study found that the model does not improve on the day-ahead price. The tally further down keeps scoring it on days the study never saw.</p>
   {% endcall %}
@@ -200,7 +200,7 @@ Which line was behind it is not explained by public data:
   </table></div>
   <p class="source">Days scored are out of the calendar days since the first one. A day is left out when the operator published no prices for it or for the day before, since a forecast needs the day before. Error is mean absolute error in dollars per megawatt-hour over every location-hour with a stored forecast and an outcome. Direction skill is the Brier skill of the model's probability that real-time lands above day-ahead, against the share of hours it did so at that location over the trailing year. Above zero is better than that base rate. {{ src_live }}</p>
   <div class="prose">
-    <p>The last column separates two kinds of forecast. One made on the day was computed and committed to the repository on the morning of the day it forecasts, so the commit history shows it could not have been revised. The others were made in one pass when this page was first built, or by a later run catching up on a missed day. They use the same inputs and the same code, and the code's look-ahead check applies to both, but nobody can verify their timing from outside.</p>
+    <p>The last column separates two kinds of forecast. One made on the day was committed to the repository before that day was over, and the commit history shows it has not changed since. Part of the day had already happened by then, so the history alone can't show that the model ignored it. The code makes sure of that: it refuses to build a forecast from anything that became public at or after the bidding deadline the day before. The other forecasts were made in one pass when this page was first built, or by a later run catching up on a missed day. They use the same inputs, code and check, but nobody can verify their timing from outside.</p>
   </div>
   <figure>
     <h3>Month by month</h3>
@@ -216,14 +216,14 @@ Which line was behind it is not explained by public data:
 <section class="shell" id="how">
   <h2>How this page is made</h2>
   <div class="prose">
-    <p>A scheduled job runs once a day at 15:30 UTC and reads each operator's own daily files. The forecast for a day is stored before that day's prices exist and is never overwritten. No price is estimated: an hour the operator did not publish stays missing.</p>
+    <p>A scheduled job reads each operator's own daily files once a day. Each forecast is normally made partway through the day it covers. It uses only data that was public before the day-ahead bidding deadline the day before, and it is never overwritten. No price is estimated: an hour the operator did not publish stays missing.</p>
   </div>
   {% call details("schedule, sources and the checks on the daily job") %}
   <div class="prose">
     <ul>
-      <li><b>Schedule.</b> A scheduled job runs once a day at 15:30 UTC. It fetches every day since the last complete one in its store, so a missed run is made up by the next. It also fetches the day-ahead prices for the day in progress.</li>
+      <li><b>Schedule.</b> The job runs once a day on GitHub. It is set for 15:30 UTC and usually starts some hours later. Each run fetches every day since the last complete one in its store, so a missed run is made up by the next. It also fetches the day-ahead prices for the day in progress.</li>
       <li><b>Sources.</b> The study's files from the Energy Information Administration stopped updating in June 2025, so the job reads each operator's own daily files. Before the switch the two were compared where both exist: {{ r('livecheck.all.n') }} location-hours across the four markets and both prices. In the comparison that agreed least, {{ r('livecheck.all.worst_share') }} of hours matched within a cent. The <a href="methods.html#live">methods page</a> has each market's figure.</li>
-      <li><b>When a forecast is made.</b> The forecast for a day is made on the first run that has the previous day's real-time prices, which is normally the morning of the day itself. It is stored with the time it was made and never overwritten.</li>
+      <li><b>When a forecast is made.</b> The forecast for a day is made on the first run that has the previous day's real-time prices, which is normally partway through the day itself. It is stored with the time it was made and never overwritten.</li>
       <li><b>Same code as the study.</b> The daily job builds its inputs and fits its models with the functions the study used. Replayed on the study's own prices, it reproduced {{ r('livecheck.replay.identical') }} of {{ r('livecheck.replay.n') }} stored forecasts exactly.</li>
       <li><b>Nothing from the day itself.</b> As a check, the stored forecasts for {{ r('livecheck.cutoff.days') }} market-days were made again from a store with every real-time price from the forecast day on removed. {{ r('livecheck.cutoff.identical') }} of {{ r('livecheck.cutoff.n') }} came out identical.</li>
       <li><b>Why the highest hour spiked.</b> New York's line costs come from NYISO's monthly archives, read again on every run, and SPP's from its daily files. No outage or line limit for a day that is not over is stored or shown. If a market's files can't be read, its price is shown without an explanation. The job also saves ERCOT's reports on each dispatch run, which ERCOT's page drops after a few days, so that Texas can be explained later.</li>
