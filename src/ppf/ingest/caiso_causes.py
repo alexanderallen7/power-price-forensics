@@ -8,14 +8,17 @@ OASIS, its public data service, answers for up to a month at a time:
   reserves          AS_OP_RSRV         operating reserves held, in percent of demand
   demand            SLD_FCST           hourly demand, and the forecast made the day before
   renewables        SLD_REN_FCST       the same for wind and solar
-  flows             ENE_SLRS           power scheduled in and out over every tie
 
 Plants on outage come from the ISO's main site, as one workbook a day that begins on June 18, 2021. The
-service keeps line costs, demand, reserves and flows for the whole study, and prices and wind and solar
-for a little over three years.
+service keeps line costs, demand and reserves for the whole study, and prices and wind and solar for a
+little over three years.
 
 `caiso_notices.csv` lists the ISO's emergency notices, read from its own history of them: what was called,
 where, from when to when on Pacific clocks, and the page. Notices that only put off maintenance are left out.
+
+`caiso_root_causes.csv` holds what the ISO's market performance reports say about the days of the biggest events. Every
+week or two they list the hours with an extreme real-time price and the cause. Hours are the ones that end at that
+number on Pacific clocks. A row without hours means the report lists no cause for that day.
 """
 from __future__ import annotations
 
@@ -43,7 +46,6 @@ SERIES = {
     "demand_ahead": ("SLD_FCST", 1, "&market_run_id=DAM"),
     "renewables": ("SLD_REN_FCST", 1, "&market_run_id=ACTUAL"),
     "renewables_ahead": ("SLD_REN_FCST", 1, "&market_run_id=DAM"),
-    "flows": ("ENE_SLRS", 1, "&market_run_id=RTM&tac_zone_name=Caiso_Totals&schedule=ALL"),
 }
 LINES = ("nomograms", "flowgates")
 KEPT_FROM = {"prices": (2023, 9), "renewables": (2023, 9), "renewables_ahead": (2023, 9)}     # the first month OASIS answered for in December 2026
@@ -251,16 +253,6 @@ def parse_renewables(content: bytes) -> pd.DataFrame:
     return rows.groupby("ts_utc", as_index=False).agg(mw=("mw", "sum"), parts=("needed", "sum"))
 
 
-def parse_flows(content: bytes) -> pd.DataFrame:
-    """Rows of (ts_utc, imports): megawatts scheduled in less megawatts scheduled out, over every tie, every five
-    minutes. Power traded in the wider western real-time market is not in it."""
-    raw = frame(content)
-    rows = pd.DataFrame({"ts_utc": _starts(raw), "way": raw["XML_DATA_ITEM"], "mw": raw["MW"].to_numpy(dtype=np.float64)})
-    wide = rows.drop_duplicates(["ts_utc", "way"], keep="last").pivot(index="ts_utc", columns="way", values="mw")
-    out = (wide["ISO_TOT_IMP_MW"] - wide["ISO_TOT_EXP_MW"]).dropna()
-    return out.rename("imports").reset_index()
-
-
 def parse_plants(content: bytes, day: date) -> pd.DataFrame:
     """Hourly rows of (ts_utc, out): megawatts of plant capacity out in the ISO's own area, for one day.
 
@@ -286,6 +278,22 @@ def parse_plants(content: bytes, day: date) -> pd.DataFrame:
         each = pd.DataFrame({"plant": plant[on], "mw": megawatts[on], "size": size[on]}).groupby("plant").agg(mw=("mw", "sum"), size=("size", "max"))
         out.append(float(np.fmin(each["mw"], each["size"]).sum()))
     return pd.DataFrame({"ts_utc": hours.as_unit("ns"), "out": out})
+
+
+REPORTS = "https://www.caiso.com/documents/"
+# the reasons the ISO's table gives, and the words for them here
+REASONS = {"fuel_cost": "high natural gas prices", "load_changes": "changes in demand", "renewable_deviation": "changes in wind and solar output",
+           "plant_outages": "power plant outages", "low_imports": "less power coming in from other grids",
+           "redispatch": "changes in which plants were told to run", "line_limits": "congestion"}
+
+
+def root_causes() -> pd.DataFrame:
+    """The ISO's own table of causes on the days of the biggest events: (report, day, hours, reasons, limits), with the
+    start of each hour a row is about."""
+    rows = pd.read_csv(Path(__file__).with_name("caiso_root_causes.csv"), dtype=str, keep_default_na=False)
+    many = {c: [[x for x in v.split(";") if x] for v in rows[c]] for c in ("hours", "reasons", "limits")}
+    begins = [[(pd.Timestamp(f"{day} {int(h) - 1:02d}:00", tz=TZ)).tz_convert("UTC") for h in hours] for day, hours in zip(rows["day"], many["hours"])]
+    return pd.DataFrame({"report": rows["report"], "day": pd.to_datetime(rows["day"]), "hours": begins, "reasons": many["reasons"], "limits": many["limits"]})
 
 
 def notices() -> pd.DataFrame:

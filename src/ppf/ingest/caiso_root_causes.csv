@@ -1,0 +1,81 @@
+report,day,hours,reasons,limits
+marketperformancereport-feb3-16-2021,2021-02-14,6;7;17;18;19;20,load_changes,
+marketperformancereport-feb3-16-2021,2021-02-15,8;9;10;11,load_changes,
+marketperformancereport-feb3-16-2021,2021-02-15,16,load_changes;renewable_deviation,
+marketperformancereport-feb3-16-2021,2021-02-15,17,load_changes;renewable_deviation;line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+marketperformancereport-feb3-16-2021,2021-02-15,18,load_changes;renewable_deviation;line_limits,6410_CP1_NG
+marketperformancereport-feb3-16-2021,2021-02-15,19,load_changes,
+marketperformancereport-feb3-16-2021,2021-02-15,20;21;22,load_changes;line_limits,6410_CP1_NG
+marketperformancereport-feb3-16-2021,2021-02-16,7,load_changes;line_limits,6410_CP1_NG
+marketperformancereport-feb3-16-2021,2021-02-16,17;20;21;22,load_changes;line_limits,6410_CP1_NG;7820_TL 230S_OVERLOAD_NG
+marketperformancereport-feb3-16-2021,2021-02-16,18,load_changes;line_limits,6410_CP1_NG;30105_COTTNWD _230_30245_ROUND MT_230_BR_2 _1
+marketperformancereport-feb3-16-2021,2021-02-16,19,load_changes;line_limits,6410_CP1_NG;7820_TL 230S_OVERLOAD_NG;RM_TM21_NG
+marketperformancereport-feb3-16-2021,2021-02-16,24,load_changes;line_limits,7820_TL 230S_OVERLOAD_NG
+market-performance-report-feb-17-mar-2-2021,2021-02-17,1;2,line_limits,7820_TL 230S_OVERLOAD_NG
+market-performance-report-feb-17-mar-2-2021,2021-02-17,6;17;18;19;20;21,line_limits,7820_TL 230S_OVERLOAD_NG;6410_CP1_NG
+market-performance-report-feb-17-mar-2-2021,2021-02-17,7;23;24,line_limits,6410_CP1_NG
+market-performance-report-feb-17-mar-2-2021,2021-02-18,1;6;7;17,line_limits,6410_CP1_NG
+market-performance-report-feb-17-mar-2-2021,2021-02-18,18,line_limits,6410_CP1_NG;30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+market-performance-report-feb-17-mar-2-2021,2021-02-18,19;20;21,line_limits,6410_CP1_NG;7820_TL 230S_OVERLOAD_NG
+marketperformancereport20210609,2021-06-15,17;18;19,load_changes;renewable_deviation;line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+weeklymarketperformancereport20210707,2021-07-08,13;14;15;20,line_limits,30060_MIDWAY _500_29402_WIRLWIND_500_BR_1 _1
+weeklymarketperformancereport20210707,2021-07-09,17;18;19;20;21,load_changes;low_imports,
+weeklymarketperformancereport20210901,2021-09-07,18;19,load_changes;renewable_deviation;plant_outages,
+weeklymarketperformancereport_20211110,2021-11-16,7;18,renewable_deviation,
+weeklymarketperformancereport20220316,2022-03-19,8;9;10;18;19;20;21;22;23;24,line_limits,6110_COI_N-S
+weeklymarketperformancereport20220316,2022-03-20,1;19,line_limits,6110_COI_N-S
+weeklymarketperformancereport20220316,2022-03-20,8,line_limits,6410_CP7_NG
+weeklymarketperformancereport20220316,2022-03-28,9,load_changes;renewable_deviation,
+weeklymarketperformancereport_2022-05-11,2022-05-17,,,
+weeklymarketperformancereport20220525,2022-05-25,16,line_limits,30005_ROUND MT_500_30015_TABLE MT_500_BR_1 _2;30440_TULUCAY _230_30460_VACA-DIX_230_BR_1 _1;30763_Q0577SS _230_30765_LOSBANOS_230_BR_1 _1
+weeklymarketperformancereport20220525,2022-05-25,17,line_limits,30005_ROUND MT_500_30015_TABLE MT_500_BR_1 _2;30763_Q0577SS _230_30765_LOSBANOS_230_BR_1 _1;30970_MIDWAY _230_30945_KERN PP _230_BR_1 _1
+weeklymarketperformancereport20220525,2022-05-25,20,renewable_deviation;plant_outages;low_imports;line_limits,30005_ROUND MT_500_30015_TABLE MT_500_BR_1 _2;30970_MIDWAY _230_30945_KERN PP _230_BR_1 _1
+weeklymarketperformancereport20220525,2022-06-05,19;20;21,line_limits,6110_COI_N-S
+weeklymarketperformancereport_2022-06-22,2022-06-22,14;15;16;17;18,line_limits,37585_TRCY PMP_230_30625_TESLA D _230_BR_1 _1
+weeklymarketperformancereport20220720,2022-07-30,8,line_limits,30055_GATES1 _500_30900_GATES _230_XF_12_P
+weeklymarketperformancereport20220720,2022-07-30,17,load_changes;renewable_deviation,
+weeklymarketperformancereport20220720,2022-07-30,18,load_changes;renewable_deviation;line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+weeklymarketperformancereport20220803,2022-08-16,15;16;17;18,line_limits,30624_TESLA E _230_30670_WSTLYSMD_230_BR_1 _1;30750_MOSSLD _230_30797_LASAGUIL_230_BR_1 _1;33020_MORAGA _115_30550_MORAGA _230_XF_1 _P
+weeklymarketperformancereport20220803,2022-08-16,19;21,line_limits,30763_Q0577SS _230_30765_LOSBANOS_230_BR_1 _1;33020_MORAGA _115_30550_MORAGA _230_XF_1 _P
+weeklymarketperformancereport20220803,2022-08-16,20,load_changes;renewable_deviation,
+weeklymarketperformancereport_2022-08-17,2022-08-28,18;19,load_changes;renewable_deviation;line_limits,6110_COI_N-S
+weeklymarketperformancereport_2022-08-17,2022-08-30,19;20;21,load_changes;renewable_deviation;plant_outages,
+weeklymarketperformancereport_2022-08-31,2022-08-31,15;16;17;18;21;22,load_changes;line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+weeklymarketperformancereport_2022-08-31,2022-08-31,19;20,load_changes,
+weeklymarketperformancereport_2022-08-31,2022-09-01,9;10;14,line_limits,22886_SUNCREST_230_22885_SUNCREST_500_XF_2 _P
+weeklymarketperformancereport_2022-08-31,2022-09-01,15;16;17;18,load_changes;line_limits,22886_SUNCREST_230_22885_SUNCREST_500_XF_2 _P;30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+weeklymarketperformancereport_2022-08-31,2022-09-01,19;20;21,load_changes,
+weeklymarketperformancereport_2022-08-31,2022-09-01,22;23,line_limits,30055_GATES1 _500_30900_GATES _230_XF_12_P
+weeklymarketperformancereport_2022-08-31,2022-09-05,18;19;20;21,load_changes;plant_outages,
+weeklymarketperformancereport_2022-08-31,2022-09-06,14;15;16;17;18;19;20;21;22;23,load_changes;plant_outages,
+weeklymarketperformancereport_2022-08-31,2022-09-07,8,line_limits,6110_COI_N-S
+weeklymarketperformancereport_2022-08-31,2022-09-07,18;19;20;21;22;23,load_changes;plant_outages,
+weeklymarketperformancereport_2022-10-26,2022-11-03,8;9,load_changes;renewable_deviation,
+weeklymarketperformancereport_2022-12-07,2022-12-09,1;2;3;4;5;6;7;8;9;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2022-12-07,2022-12-09,12;14;15,line_limits,30790_PANOCHE _230_30900_GATES _230_BR_2 _1
+weeklymarketperformancereport_2022-12-07,2022-12-10,1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2022-12-07,2022-12-10,13;14;15,line_limits,30055_GATES1 _500_30060_MIDWAY _500_BR_1 _1
+weeklymarketperformancereport_2022-12-07,2022-12-11,1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2022-12-07,2022-12-12,1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2022-12-07,2022-12-13,1;2;3;4;5;6;7;8;9;10;11;12;13;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2022-12-07,2022-12-14,1;2;3;4;5;6;7;8;9;10;11;12;13;15;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2022-12-07,2022-12-20,1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2022-12-07,2022-12-20,8;9,renewable_deviation,
+weeklymarketperformancereport_2022-12-21,2022-12-22,1;2;3;4;5;6;7;8;9;10;11;12;13;14;15;16;17;18;19;20;21;22;23;24,fuel_cost,
+weeklymarketperformancereport_2023-01-18,2023-01-30,7;8;9,load_changes;renewable_deviation,
+weeklymarketperformancereportmay10-232023,2023-05-13,20,load_changes;renewable_deviation;line_limits,6110_COI_N-S
+weeklymarketperformancereport_2023-07-19,2023-07-20,20;21,load_changes,
+weeklymarketperformancereport_2024-01-03,2024-01-13,4;5;7;8,load_changes,
+weeklymarketperformancereport_2024-01-03,2024-01-13,10;11;12;17;18;19;20;22,line_limits,30040_TESLA _500_30050_LOSBANOS_500_BR_1 _1;30055_GATES1 _500_30060_MIDWAY _500_BR_1 _1
+weeklymarketperformancereport_2024-01-03,2024-01-15,8;9;10;11;12,line_limits,30055_GATES1 _500_30060_MIDWAY _500_BR_1 _1
+weeklymarketperformancereport_2024-01-03,2024-01-15,17,load_changes,
+weeklymarketperformancereport_2024-01-03,2024-01-16,4;7;8,load_changes,
+weeklymarketperformancereport_2024-01-03,2024-01-16,9;10;11,line_limits,30055_GATES1 _500_30060_MIDWAY _500_BR_1 _1
+bi-weekly-market-performance-report-july-17-30-2024,2024-07-23,19;20,load_changes;renewable_deviation,
+bi-weekly-market-performance-report-sep-25-oct-08-2024,2024-10-07,17;18;19;20,renewable_deviation;low_imports;line_limits,30900_GATES _230_30970_MIDWAY _230_BR_1 _1;30056_GATES2 _500_30060_MIDWAY _500_BR_2 _1
+bi-weekly-market-performance-report-mar-12-mar-25-2025,2025-03-14,9;10,load_changes;renewable_deviation;redispatch,
+bi-weekly-market-performance-report-apr-23-may-06-2025,2025-04-25,10;11,load_changes;renewable_deviation;line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+bi-weekly-market-performance-report-mar-25-apr-07-2026,2026-03-31,8;9,renewable_deviation;redispatch,
+bi-weekly-market-performance-report-jul-15-jul-28-2026,2026-07-24,18;19;20;24,line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3
+bi-weekly-market-performance-report-aug-12-aug-25-2026,2026-08-20,22;23;24,renewable_deviation;redispatch;line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_1 _1
+bi-weekly-market-performance-report-aug-26-sep-08-2026,2026-08-26,21;22;23;24,renewable_deviation;line_limits,30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3

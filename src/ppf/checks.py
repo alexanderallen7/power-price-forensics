@@ -45,6 +45,9 @@ PUBLISHED = {"nyiso": ("reserves", "demand", "imports", "log", "lines_out"),
              "caiso": ("held", "demand", "renewables", "plants", "imports", "log"),
              "ercot": ("reserves", "demand", "imports", "log")}
 
+# Forecasts that miss the same way at the same hours of every day. These are set against the same clock hour only.
+SAME_HOUR = {"caiso": ("demand", "renewables")}
+
 # New York's log. What each kind of entry looks like in the two files.
 LOG = {
     "reserve pickup": r"initiated reserve pick-?up|reserve pick-?up executed",
@@ -69,14 +72,16 @@ def log_entries(*logs: pd.DataFrame) -> pd.DataFrame:
 class Conditions:
     """One market's hourly table, log and outages, with the days they fall on worked out once. A log whose
     entries have an end and hold for part of the market carries `end_utc` and `zones`. `changed` gives the day a
-    column began to mean something else, and no hour is set against days on the other side of it."""
+    column began to mean something else, and no hour is set against days on the other side of it. `by_hour` names
+    columns that run high or low at the same time every day. Those are set against the same clock hour only."""
 
-    def __init__(self, market: str, hourly: pd.DataFrame, log: pd.DataFrame | None = None,
-                 outages: pd.DataFrame | None = None, changed: dict[str, pd.Timestamp] | None = None):
-        self.changed = changed or {}
+    def __init__(self, market: str, hourly: pd.DataFrame, log: pd.DataFrame | None = None, outages: pd.DataFrame | None = None,
+                 changed: dict[str, pd.Timestamp] | None = None, by_hour: frozenset[str] | set[str] = frozenset()):
+        self.changed, self.by_hour = changed or {}, by_hour
         self.market, self.tz = market, markets.MARKETS[market].tz
         self.hourly = hourly.set_index("ts_utc").sort_index()
         self.dates = pd.DatetimeIndex(clean.local_parts(self.hourly.index.to_series(), self.tz)["local_date"])
+        self.clock = self.hourly.index.tz_convert(self.tz).hour
         self.log = log
         self.outages = None
         if outages is not None:
@@ -95,8 +100,11 @@ class Conditions:
         since = self.changed.get(check.column)
         if since is not None and day >= since:
             inside &= self.dates >= since
+        alone = check.column in self.by_hour
+        if alone:
+            inside &= self.clock == ts.tz_convert(self.tz).hour
         past = self.hourly.loc[inside, check.column].dropna()
-        if len(past) < MIN_DAYS * 24:
+        if len(past) < MIN_DAYS * (1 if alone else 24):
             return float(value), np.nan
         return float(value), float(past.quantile(HIGH if check.side == "high" else LOW))
 

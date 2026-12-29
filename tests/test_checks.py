@@ -140,6 +140,35 @@ def test_a_notice_counts_while_it_is_in_effect_and_only_where_it_applies():
     assert m.seen("log", west("2022-08-12 17:00"), zone="SP-15") is True and m.seen("log", west("2022-08-12 17:00"), zone="NP-15") is False
 
 
+def solar_state(evening: float) -> pd.DataFrame:
+    """Two months in which demand runs 40% over its forecast, and wind and solar 900 MW under theirs, from 10 a.m. to 2 p.m. every
+    day. The hour from 5 p.m. on August 20 misses by `evening`, and every other hour by 1."""
+    ts = pd.date_range("2022-07-01", "2022-08-31 23:00", freq="h", tz="America/Los_Angeles")
+    midday = np.isin(ts.hour, range(10, 15))
+    df = pd.DataFrame({"ts_utc": ts.tz_convert("UTC"), "demand_miss": np.where(midday, 40.0, 1.0), "renewable_miss": np.where(midday, -900.0, -1.0)})
+    df.loc[df["ts_utc"] == EVENING, ["demand_miss", "renewable_miss"]] = [evening, -evening]
+    return df
+
+
+def test_a_forecast_that_misses_every_midday_is_set_against_the_same_clock_hour():
+    """Against all hours of the month, nothing in the evening could ever pass, however far off it was."""
+    noon, own = west("2022-08-20 12:00"), {"demand_miss", "renewable_miss"}
+    plain, by_hour = checks.Conditions("caiso", solar_state(10)), checks.Conditions("caiso", solar_state(10), by_hour=own)
+    assert [plain.seen(k, EVENING) for k in ("demand", "renewables")] == [False, False]
+    assert [by_hour.seen(k, EVENING) for k in ("demand", "renewables")] == [True, True]
+    assert [by_hour.seen(k, noon) for k in ("demand", "renewables")] == [False, False]
+    assert checks.Conditions("caiso", solar_state(1), by_hour=own).seen("demand", EVENING) is False
+
+
+def test_the_same_clock_hour_needs_fifteen_days_of_its_own():
+    df = solar_state(10)
+    local = df["ts_utc"].dt.tz_convert("America/Los_Angeles")
+    df.loc[(local.dt.hour == 17) & (local < "2022-08-06"), "demand_miss"] = np.nan             # 14 days are left before August 20
+    assert checks.Conditions("caiso", df, by_hour={"demand_miss"}).seen("demand", EVENING) is None
+    df.loc[df["ts_utc"] == west("2022-08-05 17:00"), "demand_miss"] = 1.0
+    assert checks.Conditions("caiso", df, by_hour={"demand_miss"}).seen("demand", EVENING) is True
+
+
 def test_ordinary_days_are_checked_at_the_events_own_location():
     m = california()
     events = pd.DataFrame({"peak_utc": [EVENING, EVENING], "peak5_utc": [pd.NaT, pd.NaT], "zone": ["SP-15", "NP-15"]})

@@ -10,7 +10,7 @@ import pytest
 
 from ppf import causes_data
 from ppf.ingest import caiso_causes as cc
-from ppf.ingest import daily
+from ppf.ingest import daily, eia930
 
 FIX = Path(__file__).parent / "fixtures" / "caiso"
 utc = lambda s: pd.Timestamp(s, tz="UTC")
@@ -128,12 +128,6 @@ def test_a_neighbors_wind_and_solar_are_left_out():
     assert (got["mw"], got["parts"]) == (4900, cc.PAIRS)
 
 
-def test_imports_are_what_comes_in_less_what_goes_out():
-    rows = cc.parse_flows(answer("flows_2021"))
-    assert rows["ts_utc"].tolist() == [utc("2021-01-01 08:00"), utc("2021-01-01 08:05")]
-    assert rows["imports"].tolist() == pytest.approx([11044.18 - 2359.47, 10907.76 - 2395.38])
-
-
 def test_a_plants_outages_are_added_up_on_the_isos_clock():
     """At 9:30 a.m. the geysers plant has 10 and 3.99 MW out and the solar plant 1. By 2:30 p.m. one of them is over."""
     rows = cc.parse_plants(workbook("plants_2021"), date(2021, 7, 1)).set_index("ts_utc")["out"]
@@ -200,6 +194,26 @@ def test_every_notice_ends_after_it_starts_and_none_only_puts_off_maintenance():
     assert set(n["zones"]) == {("NP-15", "ZP-26", "SP-15"), ("NP-15", "ZP-26"), ("SP-15",)}
 
 
+# --- the ISO's own table of causes ----------------------------------------------------------
+
+def test_an_hour_ending_is_the_hour_that_began_one_earlier():
+    """The report says hours ending 14 to 23 on September 6, 2022, which are the hours that began at 1 p.m. to 10 p.m."""
+    row = cc.root_causes().set_index("day").loc[pd.Timestamp("2022-09-06")]
+    assert row["hours"][0] == utc("2022-09-06 20:00") and row["hours"][-1] == utc("2022-09-07 05:00") and len(row["hours"]) == 10
+    assert row["reasons"] == ["load_changes", "plant_outages"] and row["limits"] == []
+
+
+def test_a_day_the_report_gives_no_cause_for_is_there_without_hours():
+    row = cc.root_causes().set_index("day").loc[pd.Timestamp("2022-05-17")]
+    assert row["hours"] == [] and row["reasons"] == [] and row["report"].startswith("weeklymarketperformancereport")
+
+
+def test_the_table_uses_only_known_reasons_and_names_a_limit_where_it_gives_one_as_a_reason():
+    rows = cc.root_causes()
+    assert set(rows["reasons"].explode().dropna()) == set(cc.REASONS)
+    assert (rows["reasons"].map(lambda r: "line_limits" in r) == (rows["limits"].map(len) > 0)).all()
+
+
 # --- fetching -------------------------------------------------------------------------------
 
 def test_a_month_is_asked_for_from_pacific_midnight_to_pacific_midnight():
@@ -209,8 +223,8 @@ def test_a_month_is_asked_for_from_pacific_midnight_to_pacific_midnight():
 
 def test_a_month_that_is_not_over_is_kept_under_its_last_day():
     assert cc.month_days(2026, 12, date(2026, 12, 27)) == (date(2026, 12, 1), date(2026, 12, 27), date(2026, 12, 27))
-    assert cc.month_path("flows", 2026, 12, date(2026, 12, 27)) == "caiso/flows/202612_through27.zip"
-    assert cc.month_days(2026, 11, date(2026, 12, 27))[2] is None and cc.month_path("flows", 2026, 11) == "caiso/flows/202611.zip"
+    assert cc.month_path("demand", 2026, 12, date(2026, 12, 27)) == "caiso/demand/202612_through27.zip"
+    assert cc.month_days(2026, 11, date(2026, 12, 27))[2] is None and cc.month_path("demand", 2026, 11) == "caiso/demand/202611.zip"
 
 
 NOW = date(2026, 12, 27)
@@ -246,9 +260,9 @@ class Cache:
 
 
 def test_only_months_the_service_keeps_and_the_cache_lacks_are_asked_for():
-    cache = Cache("caiso/flows/202308.zip")
-    missing = cc.ingest(cache, [(2023, 8), (2023, 9)], date(2026, 12, 27), ("flows", "renewables"), log=lambda *_: None)
-    assert cache.asked == ["caiso/flows/202309.zip", "caiso/renewables/202309.zip"] and missing == []
+    cache = Cache("caiso/demand/202308.zip")
+    missing = cc.ingest(cache, [(2023, 8), (2023, 9)], date(2026, 12, 27), ("demand", "renewables"), log=lambda *_: None)
+    assert cache.asked == ["caiso/demand/202309.zip", "caiso/renewables/202309.zip"] and missing == []
 
 
 def test_both_parts_of_a_split_month_are_asked_for():
@@ -280,7 +294,7 @@ def test_a_plant_list_posted_under_one_of_the_isos_other_names_is_found():
 
 
 def test_every_try_waits_first_and_a_dropped_connection_is_tried_again():
-    waits, tries, zipped = [], [], answer("flows_2021")         # made once: a zip holds the time it was made
+    waits, tries, zipped = [], [], answer("demand_2020")        # made once: a zip holds the time it was made
 
     def get(url, retries):
         tries.append(url)
@@ -296,7 +310,7 @@ def test_a_note_in_place_of_data_is_not_an_answer_and_is_not_asked_for_again():
 
     def get(url, retries):
         tries.append(url)
-        return answer("flows_2021", inside="INVALID_REQUEST.xml")
+        return answer("demand_2020", inside="INVALID_REQUEST.xml")
     with pytest.raises(daily.NotPosted):
         cc.pull("https://example.test", get=get, sleep=lambda _: None)
     assert len(tries) == 1
@@ -362,7 +376,6 @@ def month_of_files(raw: Path) -> None:
     head = "INTERVALSTARTTIME_GMT,"
     files = {
         "reserves": head + "MW\n" + "".join(f"{t},{6 if n < 12 else 9}\n" for n, t in enumerate(fives)),
-        "flows": head + "XML_DATA_ITEM,MW\n" + "".join(f"{t},ISO_TOT_IMP_MW,5000\n{t},ISO_TOT_EXP_MW,{1000 + n}\n" for n, t in enumerate(fives)),
         "demand": head + "TAC_AREA_NAME,MW\n" + "".join(f"{t},CA ISO-TAC,42000\n{t},AZPS,5000\n" for t in hours),
         "demand_ahead": head + "TAC_AREA_NAME,MW\n" + "".join(f"{t},CA ISO-TAC,40000\n" for t in hours),
         "renewables": head + "TRADING_HUB,RENEWABLE_TYPE,MW\n" + "".join(f"{t},{h},{f},1000\n" for t in hours for h, f in pairs),
@@ -375,6 +388,10 @@ def month_of_files(raw: Path) -> None:
     path = raw / cc.plants_path(date(2021, 7, 1))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(workbook("plants_2021"))
+    path = raw / "eia930" / eia930.file_name(2023, 2)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("Balancing Authority,UTC Time at End of Hour,Total Interchange (MW)\n"
+                    'CISO,9/5/2023 8:00:00 PM,"-4,000"\nERCO,9/5/2023 8:00:00 PM,300\nCISO,9/5/2023 9:00:00 PM,\n', encoding="utf-8")
 
 
 def test_the_hourly_inputs_of_the_checks(tmp_path, monkeypatch):
@@ -383,7 +400,8 @@ def test_the_hourly_inputs_of_the_checks(tmp_path, monkeypatch):
     month_of_files(tmp_path)
     out = causes_data.caiso_conditions(workers=1).set_index("ts_utc")
     first, second = out.loc[utc("2023-09-05 19:00")], out.loc[utc("2023-09-05 20:00")]
-    assert (first["held"], second["held"]) == (6, 9) and first["imports"] == 4000 - 5.5
+    assert (first["held"], second["held"]) == (6, 9)
+    assert first["imports"] == 4000 and pd.isna(second["imports"])      # the federal figure, which counts power out as positive
     assert first["demand_miss"] == pytest.approx(5) and first["renewable_miss"] == -1000
     assert pd.isna(second["renewables_forecast"]) and pd.isna(second["renewable_miss"]) and second["renewables"] == 5000
     assert pd.isna(first["plants_out"]) and out.loc[utc("2021-07-02 01:00"), "plants_out"] > 0       # each file has its own days

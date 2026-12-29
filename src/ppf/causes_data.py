@@ -514,6 +514,23 @@ def pair_caiso(prices: pd.DataFrame, lines: pd.DataFrame) -> tuple[pd.DataFrame,
     return whole.loc[usable], inside(costs), inside(lines[tie]), paired
 
 
+def _imports_of(job: tuple) -> pd.Series:
+    path, authority = job
+    return eia930.parse_imports(path.read_text(encoding="utf-8-sig"), authority)
+
+
+def federal_imports(market: str, workers: int = 6) -> pd.Series:
+    """Power into a market less power out of it by hour, from Form EIA-930. It counts everything that crossed the ties."""
+    jobs = [(p, eia930.AUTHORITY[market]) for p in sorted((config.RAW / "eia930").glob("EIA930_BALANCE_*.csv")) if int(p.stem.split("_")[2]) >= FIRST_MONTH[0]]
+    if workers == 1:
+        read = [_imports_of(j) for j in jobs]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            read = list(pool.map(_imports_of, jobs))
+    rows = pd.concat(read)
+    return rows[~rows.index.duplicated(keep="last")].rename("imports")
+
+
 def _caiso_plants_of(path) -> pd.DataFrame:
     return caiso_causes.parse_plants(path.read_bytes(), date(int(path.stem[:4]), int(path.stem[4:6]), int(path.stem[6:8])))
 
@@ -529,7 +546,7 @@ def caiso_conditions(workers: int = 8) -> pd.DataFrame:
     mean = lambda rows, col: rows[col].groupby(rows.index.floor("h")).mean()                                # noqa: E731
     whole = lambda rows: rows.loc[rows["parts"] == caiso_causes.PAIRS, "mw"]                                # noqa: E731
     out = mean(every("reserves", caiso_causes.parse_reserves), "held").to_frame()
-    out = out.join(mean(every("flows", caiso_causes.parse_flows), "imports"), how="outer")
+    out = out.join(federal_imports("caiso", workers), how="outer")
     for name, series, take in (("load", "demand", lambda r: r["mw"]), ("load_forecast", "demand_ahead", lambda r: r["mw"]),
                                ("renewables", "renewables", whole), ("renewables_forecast", "renewables_ahead", whole)):
         parse = caiso_causes.parse_renewables if series.startswith("renewables") else caiso_causes.parse_demand
@@ -683,21 +700,13 @@ def ercot_reserve(adders: pd.DataFrame, bought: pd.DataFrame) -> pd.Series:
     return rows["reserve"].groupby(rows["ts_utc"].dt.floor("h")).mean()
 
 
-def _ercot_imports(path) -> pd.Series:
-    return eia930.parse_imports(path.read_text(encoding="utf-8-sig"), eia930.AUTHORITY["ercot"])
-
-
 def ercot_conditions(workers: int = 6) -> pd.DataFrame:
     """Hourly inputs of the checks in Q15 for Texas."""
     out = ercot_reserve(store.read("ercot", "adders"), store.read("ercot", "reserve_prices")).rename("reserve").to_frame()
     load = store.read("us", "eia930", "ts_utc, demand_mw, forecast_mw", where="ba = 'ERCO'").set_index("ts_utc")
     out = out.join(load.rename(columns={"demand_mw": "load", "forecast_mw": "load_forecast"}), how="outer")
     out["demand_miss"] = 100 * (out["load"] / out["load_forecast"] - 1)
-    halves = [p for p in sorted((config.RAW / "eia930").glob("EIA930_BALANCE_*.csv")) if int(p.stem.split("_")[2]) >= FIRST_MONTH[0]]
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        flows = pd.concat(list(pool.map(_ercot_imports, halves)))
-    out = out.join(flows[~flows.index.duplicated(keep="last")], how="outer")
-    return out.rename_axis("ts_utc").reset_index()
+    return out.join(federal_imports("ercot", workers), how="outer").rename_axis("ts_utc").reset_index()
 
 
 def build_ercot(log=print) -> None:
@@ -725,7 +734,7 @@ def conditions(market: str):
     from . import checks
     hourly = store.read_table(f"causes_{market}_conditions")
     if market == "caiso":
-        return checks.Conditions(market, hourly, caiso_causes.notices())
+        return checks.Conditions(market, hourly, caiso_causes.notices(), by_hour={checks.CHECKS[k].column for k in checks.SAME_HOUR["caiso"]})
     if market == "ercot":
         return checks.Conditions(market, hourly, ercot_steps(store.read("ercot", "system")), changed={"reserve": ercot_years.TOGETHER})
     if market != "nyiso":
