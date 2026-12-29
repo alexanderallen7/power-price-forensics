@@ -1,6 +1,25 @@
 # Where this stands
 
-The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made the study current, read every source's terms of use, added a second trading run and an exploratory model, and reworked the site for a first-time reader. The repository went public on 2026-12-22 and the site is live. "On GitHub" below says what has run there and what has not. A sixth round began on 2026-12-28 and asks why prices spiked. New York and SPP are done. Texas and California are next.
+The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made the study current, read every source's terms of use, added a second trading run and an exploratory model, and reworked the site for a first-time reader. The repository went public on 2026-12-22 and the site is live. "On GitHub" below says what has run there and what has not. A sixth round began on 2026-12-28 and asks why prices spiked. New York and SPP went public that day. California was added on 2026-12-29. Texas is next.
+
+## What changed on 2026-12-29
+
+**California.** Its part of section 10 of `docs/plan.md` was written, and its monitor's 28 reports were read and coded twice, before any of its events was explained.
+
+- 25 of the 50 biggest events were market-wide where prices rose the most, 23 were both and 2 were local. At the typical hub, a count set in advance, it is 30, 18 and 2. Nine of the 25 began in December 2022, when natural gas was very expensive in the West.
+- 12 of the 25 with a local part have a named line. The limit on the lines that bring power in from Oregon leads 6 of them. The other 13 are not explained.
+- From 2022 on, line costs account for 76% of California's congestion dollars, and for 68% with only the 90 days before each day.
+- The monitor gives a cause for 15 events. Seven are about the day-ahead market only, and 5 of the other 8 had a spike here. The kind agrees in 2 of the 5, or 3 at the typical hub. Calling every event market-wide would also get 3.
+- May 12, 2022 alone holds 72% of the squared error in California's fit since 2022. The R-squared is 0.58 with it and 0.88 without. No rule was changed for it, so the 4 events near that day that fail on the fit stay unexplained.
+- A limit on trade over a tie has no dollars here. California ISO puts its cost into the price at the tie, so none of it is in a hub's price.
+
+**The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. It has not run on GitHub.
+
+**A weekly fact sheet.** `python -m ppf brief --week 2026-12-28` writes one page on the week's three biggest events to `notes/facts`. For SPP and California it needs the 90 days of line costs before the event. Those are stored from June 2026 on, so it can't explain weeks before September 2026.
+
+**Notes.** A Markdown file in `notes/` becomes a note on the site. The page and its place in the menu stay hidden until there is one. `notes/README.md` has the steps.
+
+**Counts.** 39,190,506 rows, 1,254 tests, 8,307 numbers and 49 plan changes, 26 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No earlier number changed.
 
 ## What changed on 2026-12-28
 
@@ -16,11 +35,11 @@ The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made th
 
 **New pages.** `causes.html`, with `longisland.html` and `sppspike.html` replaying one evening each. The methods page has a section on all of it.
 
-**The daily job** explains each day's highest hour in New York and SPP. On 42 New York days and 34 SPP days of 2026 it predicts the same congestion charge as the study's own fit, to the cent. In two clean copies of the repository on one laptop the job took 2 min 15 s with the new part and 1 min 37 s without. The new part has not run on GitHub yet.
+**The daily job** explains each day's highest hour in New York and SPP. On 42 New York days and 34 SPP days of 2026 it predicts the same congestion charge as the study's own fit, to the cent. In two clean copies of the repository on one laptop the job took 2 min 15 s with the new part and 1 min 37 s without.
 
-**Texas files are being saved.** ERCOT's page keeps the prices of each dispatch run for about five days. The daily job stores a cut-down copy of each finished day, from December 23, 2026 on. Until that job is on GitHub, `python -m ppf collect` has to be run by hand at least every four days, and `python -m ppf linestore` turns what it saved into the committed files.
+**Texas files are being saved.** ERCOT's page keeps the prices of each dispatch run for about five days. The daily job stores a cut-down copy of each finished day, from December 23, 2026 on. If the job misses several days in a row, run `python -m ppf collect` by hand before ERCOT's page drops them. `python -m ppf linestore --market ercot` turns what it saved into the committed files.
 
-**No earlier number changed.** All 3,361 registered before this round are the same, apart from the counts of the project itself. Now: 36,195,643 rows, 1,092 tests, 6,723 numbers and 43 plan changes, 25 of them after a result. The rows come from NYISO, ERCOT, SPP and EIA. The daily price files read since those archives end, CAISO's own among them, and Open-Meteo's temperatures are stored apart and have never been in that count.
+**No earlier number changed.** All 3,361 registered before this round are the same, apart from the counts of the project itself. After this round: 36,195,643 rows, 1,092 tests, 6,723 numbers and 43 plan changes, 25 of them after a result. The rows come from NYISO, ERCOT, SPP and EIA. The daily price files read since those archives end, CAISO's own among them, and Open-Meteo's temperatures are stored apart and have never been in that count.
 
 ## What changed on 2026-12-22
 
@@ -63,7 +82,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 
 **What has not.**
 
-- The explanations of each day's highest hour, and the fetching of the files they need. SPP's line costs, reserve prices and outages and ERCOT's report pages have only been fetched from one laptop. If GitHub's machines can't reach one of them, that market shows its price without an explanation and the rest of the page still updates.
+- The fetching of the files behind the explanations, apart from New York's, which the run of 2026-12-29 at 00:17 UTC read there. SPP's line costs, reserve prices and outages, California's line costs and reserves and ERCOT's report pages have only been fetched from one laptop. If GitHub's machines can't reach one of them, that market shows its price without an explanation and the rest of the page still updates.
 - A refit at the start of a new three-month block. The next block starts on 2027-01-01, so the run that makes that day's forecast has to fit all four markets again.
 - A link preview checker and a real phone. Both are still worth a look.
 
@@ -81,30 +100,30 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 2. **NYISO's terms say nothing about reusing its price data.** The plan's rule is to use an operator's files where its terms allow republication or do not restrict it. NYISO falls under the second half. That is a judgment, and it is written that way on the methods page.
 3. **MISO's repeated hours stay.** EIA's copy of MISO repeats the hour before at every hub in 27 hours on 25 days (216 location-hours, 0.07% of MISO's real-time data). Correcting them would take MISO's own archive, which its terms do not allow.
 4. **Gaps in EIA's copy stay for PJM, MISO and ISO-NE**, for the same reason.
-5. **CAISO is still short in 2021 to 2023.** Its archive only answers for about the last three years. 48 day-ahead days and 126 real-time days are missing at least one hour.
+5. **CAISO is still short in 2021 to 2023.** Its archive only answers for about the last three years of prices, though its line costs reach back to 2020. 48 day-ahead days and 126 real-time days are missing at least one hour.
 6. **The added months are not untouched data.** The daily tally had already scored the same model on most of the days from June 23, 2025 on before the main window was run.
 7. **The second trading run's profit is not evidence of an edge.** It is one of three sizing rules tried on the same signals, chosen after the first failed, and the other two lost.
 8. **MISO is where the exploratory model helped** (18.8% lower error than the preregistered model, p = 0.007). That is one of seven comparisons, made after results, on a market whose data ends in June 2025. It would need new data to count.
-9. **Most of the tally's forecasts were made in one pass on 2026-12-22.** Only a forecast committed on its own morning can be verified from the repository's history. The Yesterday page counts the two kinds apart, and that column grows by one a day once the job runs.
+9. **Most of the tally's forecasts were made in one pass on 2026-12-22.** Only a forecast committed during its own day can be verified from the repository's history. The Yesterday page counts the two kinds apart, and that column grows by one a day once the job runs.
 10. **ERCOT's real-time prices have no second source in the daily job.** A settled day-ahead day whose daily page has no table is read from ERCOT's yearly file. Real-time has no such fallback.
 11. **Two sets of real-time differences in the overlap check were not traced.** ERCOT: 13 location-hours on December 4, 2025, by as much as $1.87, all in the last hour before ERCOT moved to a new real-time system at midnight. SPP: 2 on June 10, 2025. CAISO's 20, by as much as $43.70, match hours its own records say it corrected (9 on June 3, 2025) or filled in (11 on June 11 to 13, with no reason given). Those records list the hours but no prices, so the cause is not proven.
 12. **A correction an operator posts after the job has fetched a day is not picked up.**
 13. **A file layout change stops one market.** The parsers refuse a file whose columns they do not know. The market keeps its last day and the run's log names the file. The fix is a new fixture in `tests/fixtures/daily/` and a parser change.
 14. **Page length.** With the toggles closed, the main pages run 600 to 850 words of text and captions. That is closer to three minutes than two at an ordinary reading pace.
 15. **CAISO's evening hours** are the one place the first model's forecast tracked the gap. That was seen after the results and is written up as unconfirmed.
-16. **Texas and California have no explanations yet.** Texas has price reports only from December 23, 2026 on, unless older ones are fetched with a free ERCOT account.
-17. **The fit's one setting sits at the top of its list.** In both markets the largest penalty tried, 5,000, had the lowest error on 2021. In New York the error was 1.048 against 1.058 at 1,000, so a larger one might gain a little. The list was fixed first and was not extended.
+16. **Texas has no explanations yet.** Its price reports are stored only from December 23, 2026 on, unless older ones are fetched with a free ERCOT account.
+17. **The fit's one setting sits at an end of its list.** In New York and SPP the largest penalty tried, 5,000, had the lowest error on 2021. In New York the error was 1.048 against 1.058 at 1,000, so a larger one might gain a little. In California the smallest, 1, had the lowest. The list was fixed first and was not extended.
 18. **The outage at Astoria before Long Island's record price is not called likely.** Two circuits went out four minutes before it. The plan allows "likely" only when a new outage turns up in at most 20% of ordinary hours, and here it was 21.7%. The page gives both numbers.
-19. **SPP's tables end on December 22, 2026,** the last daily price file on hand when they were read. Running `python -m ppf lines` again would add later days and change the comparison counts of the daily page.
+19. **SPP's tables end on December 22, 2026,** the last daily price file on hand when they were read. Running `python -m ppf lines --market spp` again would add later days and change the comparison counts of the daily page.
 
 ## What each phase delivered
 
 - **Phase 1.** `docs/plan.md`, the NYISO ingest, the New York study (Q1 to Q5), the site's first pages, the README and the number check that guards both. `python -m ppf phase1`.
 - **Phase 2.** Six more markets from ERCOT's files and EIA's copy, the seven-market comparison (Q6), and the Uri and Elliott case studies (Q7) with replay pages. `python -m ppf phase2`.
 - **Phase 3.** Model inputs that carry the time they became public, walk-forward LightGBM models, the scoring (Q9) and the paper trading test (Q10). `python -m ppf phase3`. The first run fits every model and takes more than an hour on a 20-thread desktop.
-- **Phase 4.** The daily job, the committed live store in `live/`, the Yesterday page and `.github/workflows/daily-refresh.yml`, which runs `python -m ppf refresh` at 15:30 UTC. `python -m ppf phase4`.
+- **Phase 4.** The daily job, the committed live store in `live/`, the Yesterday page and `.github/workflows/daily-refresh.yml`, which is set to run `python -m ppf refresh` at 15:30 UTC and usually starts some hours later. `python -m ppf phase4`.
 - **Phase 5.** Everything under "What changed on 2026-12-22". `python -m ppf phase5`.
-- **Phase 6.** Why prices spiked (Q13 to Q16), for New York and SPP so far. `python -m ppf phase6`.
+- **Phase 6.** Why prices spiked (Q13 to Q16), for New York, SPP and California so far. `python -m ppf phase6`, or `python -m ppf phase6 --market caiso` for one market.
 
 `python -m ppf all` runs the study end to end and downloads anything missing first.
 
@@ -113,7 +132,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - LightGBM is pinned to 4.6.0. Version 4.7.0 crashes with an access violation on this Windows machine.
 - `PPF_THREADS` sets how many threads a model fit uses.
 - `python -m ppf score` takes about a minute and a half, `python -m ppf backtest` a few minutes, most of it the shuffled runs. `python -m ppf livebuild` took about three minutes with the downloads cached, and `python -m ppf livecheck` about five.
-- `live/` is 18 MB and `site/data/` is 28 MB. Both are committed. Every daily run adds or rewrites a few small files per market and makes one commit. The files behind the explanations add about 2.6 MB a year for SPP and 7 MB for Texas. New York's are read again from its monthly archives on every run and nothing is stored.
+- `live/` is 24 MB and `site/data/` is 29 MB. Both are committed. Every daily run adds or rewrites a few small files per market and makes one commit. The files behind the explanations add about 2.6 MB a year for SPP, 5.2 MB for California and 7 MB for Texas. New York's are read again from its monthly archives on every run and nothing is stored.
 - `screenshots/` is not committed. It holds the last set of page pictures at desktop and phone width.
 - Chrome will not open a headless window narrower than about 500 px, so a phone-width picture has to be taken through a 390 px frame.
 - NYISO's load forecast file dated day D is posted on the morning of D-1, after the 5 a.m. day-ahead deadline. The model has to use the file dated D-1 to stay clear of look-ahead.
@@ -135,5 +154,5 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - SPP's file server has no reserve prices for July 25 and December 10, 2026, and no load or wind for September 6, 2026.
 - ERCOT has published notices of stale line-limit data (August 30, 2026) and of corrected prices (March 18, 2026). Neither day is in the store.
 - A script that starts worker processes needs an `if __name__ == "__main__":` guard on Windows.
-- A test keeps every printed list of numbers under 512 KB so GitHub will show it. RESULTS.md is close to that, which is why the numbers on causes are in `results/causes_nyiso.md` and `results/causes_spp.md`.
+- A test keeps every printed list of numbers under 512 KB so GitHub will show it. RESULTS.md is close to that, which is why the numbers on causes are in `results/causes_nyiso.md`, `results/causes_spp.md` and `results/causes_caiso.md`.
 - Figures use a font that ships with matplotlib so they come out the same on every machine. The GIF uses one fixed palette for every frame.

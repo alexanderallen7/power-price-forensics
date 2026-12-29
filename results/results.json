@@ -80,8 +80,8 @@
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,251",
-  "value": 1251
+  "text": "1,254",
+  "value": 1254
  },
  "cases.elliott.days": {
   "note": "days in the window",

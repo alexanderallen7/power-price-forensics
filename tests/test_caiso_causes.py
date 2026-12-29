@@ -280,14 +280,14 @@ def test_a_plant_list_posted_under_one_of_the_isos_other_names_is_found():
 
 
 def test_every_try_waits_first_and_a_dropped_connection_is_tried_again():
-    waits, tries = [], []
+    waits, tries, zipped = [], [], answer("flows_2021")         # made once: a zip holds the time it was made
 
     def get(url, retries):
         tries.append(url)
         if len(tries) < 3:
             raise ConnectionError("reset")
-        return answer("flows_2021")
-    assert cc.pull("https://example.test", get=get, sleep=waits.append) == answer("flows_2021")
+        return zipped
+    assert cc.pull("https://example.test", get=get, sleep=waits.append) == zipped
     assert len(tries) == 3 and waits == [daily.OASIS_PAUSE] * 3
 
 
