@@ -10,13 +10,14 @@ call Y50, and Sprain Brook to East Garden City, called Y49. No name here may rea
 
 The places come from the monitors' reports where they name the line, from the owner and voltage in SPP's
 own files, from California ISO's list of the lines it runs, and from the towns the stations are named for. Every
-California station name here is in that list, apart from Las Aguilas, which the monitor's reports name.
+California station name here is in that list, apart from Las Aguilas and Tracy Pump, which the monitor's
+reports name, and so are the neighbors on the other side of its ties.
 """
 from __future__ import annotations
 
 import re
 
-from .ingest.caiso_causes import set_for_outage
+from .ingest.caiso_causes import is_tie_limit, set_for_outage
 
 STATIONS = {
     "nyiso": {
@@ -68,27 +69,30 @@ STATIONS = {
     "caiso": {
         "ADRA TAP": "Adera Tap", "ANTELOPE": "Antelope", "ARVIN": "Arvin", "ATLANTC": "Atlantic", "BARRE": "Barre", "BAY BLVD": "Bay Boulevard",
         "BELLOTA": "Bellota", "BIG CRK1": "Big Creek 1", "BIG CRK3": "Big Creek 3", "BIG CRK4": "Big Creek 4", "BORDEN": "Borden",
-        "BRDSLDNG": "Birds Landing", "BRIGHTON": "Brighton", "CARBOU M": "Caribou", "CARIBOU": "Caribou", "CHINO": "Chino", "CLER LKE": "Clear Lake",
-        "CLVRDLJT": "Cloverdale Junction", "COBURN": "Coburn", "COLRIVER": "Colorado River", "CONTRL": "Control", "CONTROL": "Control",
-        "CORTINA": "Cortina", "COTTNWD": "Cottonwood", "DAIRYLND": "Dairyland", "DELEVAN": "Delevan", "DEVERS": "Devers", "DIABLO": "Diablo",
-        "DOUBLTTP": "Doublet Tap", "DRUM": "Drum", "DS AMIGO": "Dos Amigos", "EGLE RCK": "Eagle Rock", "EL CAJON": "El Cajon", "ELDORDO": "Eldorado",
-        "ENCINA": "Encina", "ETIWANDA": "Etiwanda", "EXCHEQUR": "Exchequer", "FRIARS": "Friars", "GATES": "Gates", "GATES1": "Gates",
-        "GATES2": "Gates", "GREGG": "Gregg", "HENRETTA": "Henrietta", "HENRIETA": "Henrietta", "HENRITTA": "Henrietta", "HERNDON": "Herndon",
-        "HPLND JT": "Hopland Junction", "IMPRLVLY": "Imperial Valley", "INYO": "Inyo", "INYO SCE": "Inyo", "IVANPAH": "Ivanpah",
-        "J.HINDS": "Julian Hinds", "J.HINDS2": "Julian Hinds", "KINGSBRG": "Kingsburg", "KONOCTI6": "Konocti", "KRAMER": "Kramer",
-        "LAGUBELL": "Laguna Bell", "LASAGUIL": "Las Aguilas", "LE GRAND": "Le Grand", "LOS BANS": "Los Banos", "LOSBANOS": "Los Banos",
-        "LOSBNS": "Los Banos", "LOSCOCHS": "Los Coches", "LS ESTRS": "Los Esteros", "LS PSTAS": "Las Positas", "LUGO": "Lugo", "MAGUNDEN": "Magunden",
-        "MALIN": "Malin", "MANTECA": "Manteca", "MELONES": "Melones", "METCALF": "Metcalf", "MIDWAY": "Midway", "MIGUEL": "Miguel",
-        "MIRAGE": "Mirage", "MIRALOM": "Mira Loma", "MIRALOMA": "Mira Loma", "MONTAVIS": "Monta Vista", "MORAGA": "Moraga", "MORROBAY": "Morro Bay",
-        "MOSSLAND": "Moss Landing", "MOSSLD": "Moss Landing", "MUSTANGS": "Mustang", "N.GILA": "North Gila", "NEENACH": "Neenach", "NEWARK": "Newark",
-        "OLD TOWN": "Old Town", "OTAYMESA": "Otay Mesa", "PANOCHE": "Panoche", "PARDEE": "Pardee", "PASTORIA": "Pastoria", "PEABODY": "Peabody",
-        "PENSQTOS": "Penasquitos", "PITSBRG": "Pittsburg", "PITSBURG": "Pittsburg", "POE": "Poe", "RECTOR": "Rector", "REDBLUFF": "Red Bluff",
+        "BRDSLDNG": "Birds Landing", "BRIGHTON": "Brighton", "CARBOU M": "Caribou", "CARIBOU": "Caribou", "CAYETANO": "Cayetano", "CHINO": "Chino",
+        "CLAYTN": "Clayton", "CLER LKE": "Clear Lake", "CLVRDLJT": "Cloverdale Junction", "COBURN": "Coburn", "COLRIVER": "Colorado River",
+        "COLSTJT": "Columbia Steel Junction", "CONTRL": "Control", "CONTROL": "Control", "CORTINA": "Cortina", "COTTNWD": "Cottonwood",
+        "DAIRYLND": "Dairyland", "DELEVAN": "Delevan", "DEVERS": "Devers", "DIABLO": "Diablo", "DOUBLTTP": "Doublet Tap", "DRUM": "Drum",
+        "DS AMIGO": "Dos Amigos", "EGLE RCK": "Eagle Rock", "EL CAJON": "El Cajon", "ELDORDO": "Eldorado", "ENCINA": "Encina",
+        "ESCNDIDO": "Escondido", "ETIWANDA": "Etiwanda", "EXCHEQUR": "Exchequer", "FRIARS": "Friars", "GATES": "Gates", "GATES1": "Gates",
+        "GATES2": "Gates", "GREGG": "Gregg", "HENRETTA": "Henrietta", "HENRIETA": "Henrietta", "HENRITTA": "Henrietta", "HENTAP1": "Henrietta Tap",
+        "HERNDON": "Herndon", "HPLND JT": "Hopland Junction", "IMPRLVLY": "Imperial Valley", "INYO": "Inyo", "INYO SCE": "Inyo", "IVANPAH": "Ivanpah",
+        "J.HINDS": "Julian Hinds", "J.HINDS2": "Julian Hinds", "KASSONJ2": "Kasson Junction", "KINGSBRG": "Kingsburg", "KONOCTI6": "Konocti",
+        "KRAMER": "Kramer", "LAGUBELL": "Laguna Bell", "LAKEVILE": "Lakeville", "LASAGUIL": "Las Aguilas", "LE GRAND": "Le Grand",
+        "LKWD_JCT": "Lakewood Junction", "LOS BANS": "Los Banos", "LOSBANOS": "Los Banos", "LOSBNS": "Los Banos", "LOSCOCHS": "Los Coches",
+        "LS ESTRS": "Los Esteros", "LS PSTAS": "Las Positas", "LUGO": "Lugo", "MAGUNDEN": "Magunden", "MALIN": "Malin", "MANTECA": "Manteca",
+        "MELONES": "Melones", "METCALF": "Metcalf", "MIDWAY": "Midway", "MIGUEL": "Miguel", "MIRAGE": "Mirage", "MIRALOM": "Mira Loma",
+        "MIRALOMA": "Mira Loma", "MONTAVIS": "Monta Vista", "MORAGA": "Moraga", "MORROBAY": "Morro Bay", "MOSSLAND": "Moss Landing",
+        "MOSSLD": "Moss Landing", "MUSTANGS": "Mustang", "N.GILA": "North Gila", "NEENACH": "Neenach", "NEWARK": "Newark", "OLD TOWN": "Old Town",
+        "OTAYMESA": "Otay Mesa", "PANOCHE": "Panoche", "PARDEE": "Pardee", "PASTORIA": "Pastoria", "PEABODY": "Peabody", "PENSQTOS": "Penasquitos",
+        "PITSBRG": "Pittsburg", "PITSBURG": "Pittsburg", "POE": "Poe", "Q0577SS": "Quinto", "RECTOR": "Rector", "REDBLUFF": "Red Bluff",
         "RIO OSO": "Rio Oso", "ROUND MT": "Round Mountain", "S.CLARA": "Santa Clara", "S.ONOFRE": "San Onofre", "SANGER": "Sanger",
         "SANLUSRY": "San Luis Rey", "SERRANO": "Serrano", "SILVERGT": "Silvergate", "SPRINGVL": "Springville", "SUNCREST": "Suncrest",
         "SYCAMORE": "Sycamore Canyon", "SYLMAR S": "Sylmar", "TABLE MT": "Table Mountain", "TABLMTN": "Table Mountain", "TAFT": "Taft",
-        "TESLA": "Tesla", "TESLA C": "Tesla", "TESLA D": "Tesla", "TESLA E": "Tesla", "TULUCAY": "Tulucay", "VACA-DIX": "Vaca-Dixon",
-        "VALLEYSC": "Valley", "VASONA": "Vasona", "VESTAL": "Vestal", "VICTOR": "Victor", "VICTORVL": "Victorville", "VILLA PK": "Villa Park",
-        "VINCENT": "Vincent", "WARNERVL": "Warnerville", "WILSON": "Wilson", "WINDHUB": "Windhub", "WIRLWIND": "Whirlwind",
+        "TAFT 1": "Taft", "TALEGA": "Talega", "TESLA": "Tesla", "TESLA C": "Tesla", "TESLA D": "Tesla", "TESLA E": "Tesla", "TRACY": "Tracy",
+        "TRCY PMP": "Tracy Pump", "TULUCAY": "Tulucay", "VACA-DIX": "Vaca-Dixon", "VALLEYSC": "Valley", "VASONA": "Vasona", "VESTAL": "Vestal",
+        "VICTOR": "Victor", "VICTORVL": "Victorville", "VILLA PK": "Villa Park", "VINCENT": "Vincent", "WARNERVL": "Warnerville", "WILSON": "Wilson",
+        "WINDHUB": "Windhub", "WIRLWIND": "Whirlwind", "WSTLYSMD": "Westley",
     },
 }
 # SPP's line list carries no voltage. These are the ones its files give when the line is a contingency.
@@ -104,7 +108,25 @@ SPP_KV = {
 INTERFACES = {"CENTRAL EAST - VC": "Central East interface", "CONED - LIPA": "ConEd to LIPA interface",
               "SPR/DUN-SOUTH": "Sprain Brook and Dunwoodie South interface",
               "NDEX (several lines)": "NDEX, a limit on several lines", "SPSNMTIES (several lines)": "SPSNMTIES, a limit on several lines",
-              "6110_COI_N-S": "California-Oregon Intertie, north to south"}
+              "6110_COI_N-S": "California-Oregon Intertie, north to south", "6110_COI_S-N": "California-Oregon Intertie, south to north",
+              "7820_TL 230S_OVERLOAD_NG": "Imperial Valley to El Centro, 230 kV, a limit on several lines"}
+PATH_26 = re.compile(r"6410_CP(\d+)_NG")
+
+# What is on the other side of a tie into California ISO's market, by the start of the limit's name. The first ones are
+# places where power is scheduled in or out, and the rest are the utilities that trade in the wider western market.
+ACROSS = {
+    "CISO_NET": "all of California ISO's trade in the wider western market",
+    "NOB": "Nevada-Oregon border", "MALIN500": "Malin, at the Oregon border", "COTPISO": "California-Oregon Transmission Project",
+    "PALOVRDE": "Palo Verde, in Arizona", "NORTHGILA500": "North Gila, in Arizona", "ELDORADO": "Eldorado, in Nevada", "MEAD": "Mead, in Nevada",
+    "MERCHANT": "Merchant, in Nevada", "PARKER": "Parker, on the Colorado River", "BLYTHE": "Blythe, on the Colorado River",
+    "SUMMIT": "Summit, at the Nevada border", "IPPDCADLN": "Adelanto, on the line from Utah", "IPPUTAH": "the Utah end of the line to Adelanto",
+    "AVA": "Avista", "AZPS": "Arizona Public Service", "BANC": "Balancing Authority of Northern California", "BPA": "Bonneville Power Administration",
+    "BPANET": "Bonneville Power Administration", "BPAT": "Bonneville Power Administration", "EPE": "El Paso Electric", "IPCO": "Idaho Power",
+    "LADWP": "Los Angeles Department of Water and Power", "NEVP": "NV Energy", "NWMT": "NorthWestern Energy", "PACE": "PacifiCorp East",
+    "PACW": "PacifiCorp West", "PGE": "Portland General Electric", "PNM": "Public Service Company of New Mexico", "PSEI": "Puget Sound Energy",
+    "SRP": "Salt River Project", "TEPC": "Tucson Electric Power", "TID": "Turlock Irrigation District", "TPU": "Tacoma Power",
+    "WALC": "Western Area Power Administration, Desert Southwest",
+}
 
 PLAIN = {
     "nyiso": {
@@ -163,7 +185,24 @@ PLAIN = {
         "LN HOYT - JEFF": "a line in northeast Kansas",
         "LN MULGRE2 - SPERVI1": "a line in western Kansas",
     },
-    "caiso": {},
+    "caiso": {                                      # a line's name without the section of it that was at its limit
+        "6110_COI_N-S": "the lines that bring power in from Oregon",
+        "6410_CP1_NG": "a limit on the three main lines from northern to southern California",
+        "30060_MIDWAY _500_24156_VINCENT _500_BR_1": "one of the three main lines from northern to southern California",
+        "30060_MIDWAY _500_24156_VINCENT _500_BR_2": "one of the three main lines from northern to southern California",
+        "30060_MIDWAY _500_29402_WIRLWIND_500_BR_1": "one of the three main lines from northern to southern California",
+        "30055_GATES1 _500_30060_MIDWAY _500_BR_1": "a line down the San Joaquin Valley",
+        "30056_GATES2 _500_30060_MIDWAY _500_BR_2": "a line down the San Joaquin Valley",
+        "30900_GATES _230_30970_MIDWAY _230_BR_1": "a smaller line down the San Joaquin Valley",
+        "30055_GATES1 _500_30900_GATES _230_XF_12": "a transformer in the San Joaquin Valley",
+        "30763_Q0577SS _230_30765_LOSBANOS_230_BR_1": "a line on the west side of the San Joaquin Valley",
+        "30879_HENTAP1 _230_30885_MUSTANGS_230_BR_1": "a line southwest of Fresno",
+        "30005_ROUND MT_500_30015_TABLE MT_500_BR_1": "a line down the northern Sacramento Valley",
+        "37585_TRCY PMP_230_30625_TESLA D _230_BR_1": "a line near Tracy, east of the Bay Area",
+        "30750_MOSSLD _230_30797_LASAGUIL_230_BR_1": "a line inland from Monterey Bay",
+        "33932_MELONES _115_33500_MELNS JA_115_BR_1": "a smaller line in the Sierra foothills",
+        "7820_TL 230S_OVERLOAD_NG": "a limit near the Mexican border that raises prices in San Diego",
+    },
 }
 FOR_AN_OUTAGE = "a limit set for an outage"         # what is said of one of these when nothing else is known of it
 
@@ -190,6 +229,21 @@ CAISO_SHORT = re.compile(r"(?:\d+- ?\d+ )?(\S+?)-(\S+?)_([\d.]+)_BR_(\w+?)_(\w+)
 def bare(name: str) -> str:
     """A line's name without the operator's number for it: "A 138 B 138 1 | 25018" to "A 138 B 138 1"."""
     return name.rsplit(" | ", 1)[0]
+
+
+def _whole(market: str, name: str) -> str:
+    """The name the tables hold: a California line without the section of it that was at its limit."""
+    name = bare(name)
+    found = CAISO_LONG.fullmatch(name) if market == "caiso" else None
+    return name[:name.rindex("_")].rstrip() if found and found[7] else name
+
+
+def _across(name: str) -> str:
+    """What is on the other side of the tie a limit is set for, or nothing when the limit is not at a tie or not in the table."""
+    if not is_tie_limit(name):
+        return ""
+    head = re.split(r"_(?:ITC|ISL)\b", name)[0]
+    return ACROSS.get(head) or ACROSS.get(re.split(r"[_.]", head)[0], "")
 
 
 def _station(market: str, code: str) -> str:
@@ -232,7 +286,10 @@ def _caiso_label(name: str) -> str:
         a, b, kv_a, number, _ = short.groups()
         kv_b, what = kv_a, "BR"
     else:
-        return name                                     # a limit on several lines, which the tables name when it matters
+        path, across = PATH_26.fullmatch(name), _across(name)
+        if path:
+            return f"Path 26, Control Point {path[1]}"
+        return f"{name} ({across})" if across else name     # a limit on several lines, which the tables name when it matters
     if what == "BR":
         return f"{_station('caiso', a)} to {_station('caiso', b)}, {float(kv_a):g} kV{'' if number == '1' else f', circuit {number}'}"
     # a transformer with three windings is modeled with a middle point, which the files write as a 1 kV station
@@ -244,8 +301,9 @@ def _caiso_label(name: str) -> str:
 def plain(market: str, name: str, after: bool = False) -> str:
     """What the line is, in words that need no knowledge of the grid. Empty when it is not in the table.
     `after` is for a page or a sentence that has already said which cable from Westchester it means."""
-    words = PLAIN[market].get(bare(name), FOR_AN_OUTAGE if market == "caiso" and set_for_outage(bare(name)) else "")
-    return AFTER[market].get(bare(name), words) if after else words
+    name = _whole(market, name)
+    words = PLAIN[market].get(name, FOR_AN_OUTAGE if market == "caiso" and set_for_outage(name) else "")
+    return AFTER[market].get(name, words) if after else words
 
 
 def full(market: str, name: str) -> str:

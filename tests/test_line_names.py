@@ -21,9 +21,26 @@ from ppf import line_names
     ("caiso", "22468_MIGUEL _500_22472_MIGUELMP_ 1.0_XF_80", "Miguel transformer, 500 kV, bank 80"),
     ("caiso", "6110_COI_N-S | Base Case", "California-Oregon Intertie, north to south"),
     ("caiso", "OMS 9076082 ELD-MHV_NG", "OMS 9076082 ELD-MHV_NG"),
+    ("caiso", "6410_CP1_NG | Base Case", "Path 26, Control Point 1"),
+    ("caiso", "7820_TL 230S_OVERLOAD_NG", "Imperial Valley to El Centro, 230 kV, a limit on several lines"),
+    ("caiso", "30763_Q0577SS _230_30765_LOSBANOS_230_BR_1 _1", "Quinto to Los Banos, 230 kV"),
+    ("caiso", "37585_TRCY PMP_230_30625_TESLA D _230_BR_1 _1", "Tracy Pump to Tesla, 230 kV"),
 ])
 def test_an_operators_name_is_put_in_words(market, name, said):
     assert line_names.label(market, name) == said
+
+
+@pytest.mark.parametrize("name,said", [
+    ("NOB_ITC import", "NOB_ITC import (Nevada-Oregon border)"),
+    ("MALIN500_ISL import", "MALIN500_ISL import (Malin, at the Oregon border)"),
+    ("SRP_SYSTEM_ITC export | SRP_SYSTEM_ITC", "SRP_SYSTEM_ITC export (Salt River Project)"),
+    ("PACE_PATHC_ITC import", "PACE_PATHC_ITC import (PacifiCorp East)"),
+    ("IPCO_ID-NW_ITC import", "IPCO_ID-NW_ITC import (Idaho Power)"),
+    ("SOMEWHERE_ITC import", "SOMEWHERE_ITC import"),
+    ("CISO_NET_ITC import", "CISO_NET_ITC import (all of California ISO's trade in the wider western market)"),
+])
+def test_a_limit_at_a_tie_keeps_its_name_and_says_what_is_on_the_other_side(name, said):
+    assert line_names.label("caiso", name) == said
 
 
 def test_a_name_the_table_lacks_is_printed_as_the_operator_writes_it():
@@ -74,6 +91,14 @@ def test_a_limit_set_for_an_outage_is_called_that_and_the_outage_is_not_blamed()
     assert line_names.plain("caiso", "OMS_19695948_DEV_RDB_ALIS | Base Case") == "a limit set for an outage"
     assert line_names.full("caiso", "OMS_19695948_DEV_RDB_ALIS") == "a limit set for an outage (OMS_19695948_DEV_RDB_ALIS)"
     assert line_names.plain("caiso", "30790_PANOCHE _230_30900_GATES _230_BR_2 _1") != "a limit set for an outage"
+
+
+def test_californias_plain_names():
+    assert line_names.full("caiso", "6110_COI_N-S") == "the lines that bring power in from Oregon (California-Oregon Intertie, north to south)"
+    three = ["30060_MIDWAY _500_24156_VINCENT _500_BR_1 _3", "30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3", "30060_MIDWAY _500_29402_WIRLWIND_500_BR_1 _1"]
+    assert {line_names.plain("caiso", n) for n in three} == {"one of the three main lines from northern to southern California"}
+    # another section of the same line reads the same
+    assert line_names.plain("caiso", "30060_MIDWAY _500_24156_VINCENT _500_BR_2 _2") == line_names.plain("caiso", three[1])
 
 
 def test_every_market_that_is_explained_has_its_tables():
