@@ -7,7 +7,7 @@ a bar set before any event was explained.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 import pandas as pd
@@ -29,9 +29,11 @@ OTHER_LINES = (1 / 3, 2 / 3)        # the lines of the robustness count
 MIN_R2 = 0.5
 WITHIN = 0.20
 TOP_SHARE = 1 / 3
+NAMED = ("firm", "leans on nearby days")       # the verdicts under which a line is named
 MIN_PAIRED = 0.5
 RANGE = (0.025, 0.975)
 SHORTCUT_FROM = 200.0               # fitted congestion at which the shortcut is compared
+SAME_COST = 0.005                   # dollars within which two costs are the same figure
 APART, FAR_APART = 5.0, 50.0        # how far apart a market's prices are in the hours that fit, and that test, the average its energy part behaves like
 
 
@@ -376,6 +378,28 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
             "rare": sorted((split_name(panel.names[c]) + (v,) for c, v in rare.items()), key=lambda r: -r[2])}
 
 
+def without(fits: Fits, zone: str, hours: pd.DatetimeIndex, lines: list[str], kind: str = "main") -> float:
+    """What the other lines add up to over an event's spike hours at one location when these are left out, both of the days
+    the fit reads and of the event. In dollars, over the same intervals as `predicted` of `explain_lines`."""
+    panel, z = fits.panel, fits.panel.zones.index(zone)
+    gone = np.flatnonzero([split_name(name)[0] in lines for name in panel.names])
+
+    def rest(day: weights.Day) -> weights.Day:
+        keep = ~np.isin(day.cols, gone)
+        return day if keep.all() else replace(day, cols=day.cols[keep], X=day.X[:, keep])
+
+    wanted, total = pd.DatetimeIndex(hours), 0.0
+    local = wanted.tz_convert(markets.MARKETS[fits.market].tz).tz_localize(None).normalize()
+    for day in local.unique():
+        if day not in panel.where:
+            continue
+        event = panel.days[panel.where[day]]
+        nearby = weights.Panel(panel.zones, panel.names, [rest(panel.days[i]) for i in weights.days_used(panel, day, kind)])
+        fitted = weights.fit(nearby, list(range(len(nearby.days))), fits.penalty)
+        total += float(fitted.predict(rest(event))[:, z] @ weights.counted(event, wanted[local == day], fits.per_hour))
+    return total / fits.per_hour
+
+
 def _entries(panel: weights.Panel, dollars: dict, draws: dict, links: list, per_hour: float, seen_on: dict, highest: dict | None) -> list[dict]:
     """Constraints added up into what the page shows: a line over all its contingencies, joined with
     any line a fit cannot tell it from. Largest first by how far each moved the price. `lead` is how often an entry
@@ -448,18 +472,22 @@ def worst_day(fits: Fits, kind: str = "main") -> dict:
 
 def shortcut(fits: Fits, kind: str = "main") -> pd.DataFrame:
     """How often the line with the highest cost is also the one that moved the price most, over every
-    interval whose fitted congestion is at least `SHORTCUT_FROM` dollars."""
+    interval whose fitted congestion is at least `SHORTCUT_FROM` dollars. A line is one line whatever failure it is
+    guarded against. Where several tie for the highest cost, as they do at a cap, any of them counts."""
     out = np.zeros((len(fits.panel.zones), 2), dtype=int)
+    line_of = np.array([split_name(name)[0] for name in fits.panel.names])
     for d in fits.panel.days:
         if not (FIRST_DAY <= d.day <= LAST_DAY) or not len(d.cols):
             continue
         fitted = weights.fit(fits.panel, weights.days_used(fits.panel, d.day, kind), fits.penalty)
         on, total = fitted.on(d), d.X @ fitted.on(d)
-        costliest = np.abs(d.X).argmax(axis=1)
+        names, line = np.unique(line_of[d.cols], return_inverse=True)
+        member, size = np.eye(len(names))[line], np.abs(d.X)                # constraints x lines, intervals x constraints
+        costliest = (size >= size.max(axis=1, keepdims=True) - SAME_COST) @ member > 0
         for z in range(len(fits.panel.zones)):
-            big = total[:, z] >= SHORTCUT_FROM
-            if big.any():
-                driver = np.abs(d.X[big] * on[:, z]).argmax(axis=1)
-                out[z] += [int((driver == costliest[big]).sum()), int(big.sum())]
+            big = np.flatnonzero(total[:, z] >= SHORTCUT_FROM)
+            if len(big):
+                driver = np.abs((d.X[big] * on[:, z]) @ member).argmax(axis=1)
+                out[z] += [int(costliest[big, driver].sum()), len(big)]
     table = pd.DataFrame({"zone": fits.panel.zones, "same": out[:, 0], "n": out[:, 1]})
     return pd.concat([table, pd.DataFrame([{"zone": "all", "same": out[:, 0].sum(), "n": out[:, 1].sum()}])], ignore_index=True)

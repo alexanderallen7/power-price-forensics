@@ -49,7 +49,7 @@ def event(**change):
                 peak=900.0, peak_utc=at, usual=40.0, locations=11, local_share=0.5, shared_above=1000.0, congestion_above=1100.0,
                 peak5=1200.0, peak5_utc=at, kind="both", verdict="firm", worked=False, fails="", congestion=1000.0, predicted=1070.0,
                 unexplained=-70.0, r2=0.9, share_paired=1.0, actual_paired=1000.0, week_predicted=1100.0, week_r2=0.81, week_fails="",
-                peak_share=0.5, peak_kind="both", peak_congestion=505.0, peak_paired=505.0, window_days=90)
+                peak_share=0.5, peak_kind="both", peak_congestion=505.0, peak_paired=505.0, window_days=90, others_alone=300.0)
     return SimpleNamespace(**{**base, **change})
 
 
@@ -212,6 +212,42 @@ def test_the_printed_ranges_are_held_against_the_weights_that_can_be_read_direct
     # a: 640 is ten dollars under 650, a hundredth of the charge, and the small line isn't listed. b: only the first was read
     assert cr.ranges_held(needs, listed, again) == (4, 3, pytest.approx(0.01))
     assert cr.ranges_held(needs, listed, again.head(0)) == (0, 0, 0.0)
+
+
+def test_the_first_line_of_an_event_is_held_against_its_range_too():
+    """Where the second reading settles on the line the first one puts on top, its dollars can be compared with that line's range,
+    whether or not the weight could be read on other days. A pair is compared as one figure."""
+    needs = pd.DataFrame({"event": list("abcde"), "actual_paired": [1000.0] * 5})
+    listed = pd.concat([lines().assign(event=e) for e in "abcde"], ignore_index=True)
+    listed.at[int(listed.index[(listed["event"] == "b") & listed["rare"]][0]), "lines"] = [CABLE]              # also full for a failure too rare to weigh
+    pair = int(listed.index[(listed["event"] == "c") & (listed["order"] == 1) & ~listed["rare"]][0])
+    listed.at[pair, "lines"] = [CABLE, SECOND]
+    again = pd.DataFrame({"event": list("abcde"), "lines": [[CABLE, SMALL], [CABLE], [SECOND, CABLE], [SECOND, CABLE], [CABLE]], "settled": [True, True, True, True, False],
+                          "dollars": [[655.0, 9.0], [850.0], [400.0, 380.0], [800.0, 10.0], [9000.0]], "read": [[False, False], [False], [True, True], [True, True], [True]]})
+    # a is inside 650 to 760. b is 90 past it and c, as a pair, 20 past. d puts another line first and e settles on none
+    got = cr.first_held(needs, listed, again)
+    assert got == (3, 1, pytest.approx(0.09), 1) and json.loads(json.dumps(got))            # plain numbers, as the registry saves them
+    assert cr.first_held(needs, listed, again.head(0)) == (0, 0, 0.0, 0)
+
+
+def test_a_card_says_when_the_other_lines_could_stand_in_for_the_named_one():
+    """The charge is $1,000. Without the named line the rest come to $300, which leaves no other answer, or to $870, which does."""
+    assert "stand_in" not in made(event())[2]
+    value, text, words = made(event(others_alone=870.0))
+    assert words["stand_in"] is True and text["others_alone"] == "$870" and words["verdict"] == "firm"
+    assert made(event(others_alone=1210.0))[2].get("stand_in") is None and made(event(others_alone=1190.0))[2]["stand_in"]
+    assert "stand_in" not in made(event(verdict="not explained", fails="close", others_alone=np.nan))[2]
+
+
+def test_a_row_says_when_a_second_line_carries_a_third_of_the_charge_too():
+    """The row names the line with the most dollars. When another one meets the same condition, the reader should know there are two."""
+    t = lines()
+    assert "shared" not in made(event(), listed=t)[2]
+    t.loc[1, ["dollars", "low", "high"]] = [340.0, 300.0, 380.0]
+    assert made(event(), listed=t)[2]["shared"] is True
+    assert "shared" not in made(event(verdict="not explained", fails="close"), listed=t)[2]                # no line is named there
+    t.loc[1, ["low", "clear"]] = [-5.0, False]
+    assert "shared" not in made(event(), listed=t)[2]
 
 
 def test_the_typical_locations_share_is_registered_next_to_the_headlines():

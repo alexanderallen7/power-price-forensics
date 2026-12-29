@@ -13,13 +13,13 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 89 | 89 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 95 | 95 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 60 | 60 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 66 | 66 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
@@ -37,7 +37,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 10,999 | 10999 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 11,038 | 11038 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
@@ -91,7 +91,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 1,587 | 1587 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,597 | 1597 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 
@@ -3587,6 +3587,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 | `rules.causes.resamples` | 1,000 | 1000 | `docs/plan.md, section 10` | times the days are resampled for a line's range |
 | `rules.causes.shown` | 3% | 0.03 | `docs/plan.md, section 10` | least share of the charge a listed line carried |
 | `rules.causes.small` | 5% | 0.05 | `docs/plan.md, section 10` | share of the price of power below which a price of reserves is counted as small |
+| `rules.causes.together` | 0.95 | 0.95 | `docs/plan.md, section 10` | correlation of two limits' costs, in either direction, from which they are listed as one |
 | `rules.causes.unsure` | 10% | 0.1 | `docs/plan.md, section 10` | the same for a line whose range reaches zero |
 | `rules.causes.unusual` | 95% | 0.95 | `docs/plan.md, section 10` | share of the month's hours a level has to pass to count as unusual |
 

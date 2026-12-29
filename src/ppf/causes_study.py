@@ -238,6 +238,7 @@ def listed(study: Study, fits: causes.Fits, resamples: int = weights.RESAMPLES,
                "congestion_above": s["congestion_above"], "congestion": s["congestion"], "verdict": a["verdict"],
                "peak_share": peaks.loc[e.event, "local_share"], "peak_kind": peaks.loc[e.event, "kind"], "peak_congestion": peaks.loc[e.event, "congestion"],
                "peak_paired": np.nan if main is None else main["peak_actual"], "window_days": np.nan if main is None else main["days"],
+               "others_alone": causes.without(fits, a["zone"], a["hours"], main["entries"][0]["lines"]) if a["verdict"] in causes.NAMED else np.nan,
                "worked": worked(study.market, e.peak_utc)}
         if study.ties is not None:
             row["ties"] = at_the_ties(study.ties, a["hours"])

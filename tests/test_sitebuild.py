@@ -558,7 +558,8 @@ def test_a_texas_card_with_a_local_part_gives_the_limits_ercots_report_on_the_mo
         if "month" not in e:
             continue
         assert "; ".join(x["label"] for x in e["month"]["limits"]) + ". " in card and f"Its report, page {e['month']['page']}" in card, e["id"]
-        assert ("The line with the most dollars here is a different one." in card) == (not e["month"]["same"]), e["id"]
+        assert ("The line with the most dollars here is a different one." in card) == (not e["month"]["same"] and bool(e["lines"])), e["id"]
+        assert ("No line here carried enough to compare." in card) == (not e["lines"]), e["id"]
         told[e["month"]["same"]] += 1
     assert told == {True: 12, False: 10}
     for market in ("nyiso", "spp", "caiso"):
@@ -572,19 +573,50 @@ def test_limits_with_too_few_days_are_not_called_more_lines(causes_pages):
         for e, card in cards(causes_pages["causes.html"], market):
             assert ("too few days to weigh" in card) == bool(e["rare"]) and "more lines were at their limit" not in card, (market, e["id"])
             assert ("counts as a separate limit for each failure it's guarded against" in card) == bool(e.get("rare_again")), (market, e["id"])
+            assert ("its row leaves out what it added here" in card) == bool(e.get("rare_again")), (market, e["id"])
             told[bool(e.get("rare_again"))] += bool(e["rare"])
     assert all(told.values())
 
 
-def test_two_limits_that_cant_be_told_apart_are_said_to_share_a_figure(causes_pages):
+def test_two_limits_that_cant_be_told_apart_are_said_to_share_a_figure(causes_pages, whole_site):
     told = 0
     for market in causes_study.MARKETS:
         for e, card in cards(causes_pages["causes.html"], market):
             pairs = [x for x in e["lines"] if x.get("pair")]
-            assert ("Two limits in one row had their costs together so often" in card) == bool(pairs), (market, e["id"])
+            assert ("the two limits in one row had their highest costs at the same times" in card) == bool(pairs), (market, e["id"])
             assert all(" and " in x["label"] for x in pairs)
             told += bool(pairs)
     assert told
+    assert "Costs that correlate at 0.95 or more, in either direction, count as one" in plain_text(whole_site["methods.html"])
+
+
+def test_a_card_says_when_the_other_lines_could_stand_in_for_the_named_one(causes_pages):
+    from ppf import results
+    res = results.load_all()
+    for market in causes_study.MARKETS:
+        told = 0
+        for e, card in cards(causes_pages["causes.html"], market):
+            assert ("left out, the fit still comes to" in card) == bool(e.get("stand_in")), (market, e["id"])
+            told += bool(e.get("stand_in"))
+        assert told == res.value(f"causes.{market}.list.stand_in") and told + res.value(f"causes.{market}.list.needed") == res.value(f"causes.{market}.list.named"), market
+
+
+def test_the_farthest_miss_of_a_first_line_is_the_same_in_each_market():
+    """Two pages give one figure for all three."""
+    from ppf import results
+    res = results.load_all()
+    assert len({res.text(f"causes.{market}.list.second.first_past") for market in causes_study.SECOND}) == 1
+
+
+def test_a_row_says_when_a_second_line_carried_a_third_of_the_charge_too(causes_pages):
+    from ppf import results
+    res = results.load_all()
+    for market in causes_study.MARKETS:
+        told = 0
+        for e, card in cards(causes_pages["causes.html"], market):
+            assert (", and a second line" in card) == bool(e.get("shared")), (market, e["id"])
+            told += bool(e.get("shared"))
+        assert told == res.value(f"causes.{market}.list.shared"), market
 
 
 def test_a_texas_card_gives_what_ercot_added_in_dollars(causes_pages):

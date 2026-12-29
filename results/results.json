@@ -2,14 +2,14 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "89",
-  "value": 89
+  "text": "95",
+  "value": 95
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "60",
-  "value": 60
+  "text": "66",
+  "value": 66
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "10,999",
-  "value": 10999
+  "text": "11,038",
+  "value": 11038
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -80,8 +80,8 @@
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,587",
-  "value": 1587
+  "text": "1,597",
+  "value": 1597
  },
  "cases.elliott.days": {
   "note": "days in the window",
@@ -6311,6 +6311,12 @@
   "text": "15",
   "value": 15
  },
+ "causes.caiso.e24.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$606",
+  "value": 605.6671016233822
+ },
  "causes.caiso.e24.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -10349,6 +10355,12 @@
   "text": "17",
   "value": 17
  },
+ "causes.caiso.e44.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$349",
+  "value": 348.5325579152957
+ },
  "causes.caiso.e44.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -12068,6 +12080,12 @@
   "text": "12",
   "value": 12
  },
+ "causes.caiso.list.needed": {
+  "note": "named events in which they don't",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
+ },
  "causes.caiso.list.needs": {
   "note": "events on the list with a local part to explain",
   "source": "ppf.causes_report.register",
@@ -12128,6 +12146,30 @@
   "text": "5",
   "value": 5
  },
+ "causes.caiso.list.second.first": {
+  "note": "events in which the second reading settles on the line the first one puts on top",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
+ },
+ "causes.caiso.list.second.first_inside": {
+  "note": "of those, events in which its dollars for that line are inside the printed range",
+  "source": "ppf.causes_report.register",
+  "text": "9",
+  "value": 9
+ },
+ "causes.caiso.list.second.first_partly": {
+  "note": "of the others, events in which that line also had a cost under a failure too rare to weigh, which its range leaves out",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.caiso.list.second.first_past": {
+  "note": "how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge",
+  "source": "ppf.causes_report.register",
+  "text": "16%",
+  "value": 0.16208149714549058
+ },
  "causes.caiso.list.second.inside": {
   "note": "of those, lines with the dollars from the direct reading inside the printed range",
   "source": "ppf.causes_report.register",
@@ -12170,6 +12212,12 @@
   "text": "26",
   "value": 26
  },
+ "causes.caiso.list.shared": {
+  "note": "named events in which a second line also carried at least a third of the charge, with a range clear of zero",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
  "causes.caiso.list.size": {
   "note": "largest events explained",
   "source": "ppf.causes_report.register",
@@ -12181,6 +12229,12 @@
   "source": "ppf.causes_report.register",
   "text": "$668",
   "value": 668.4078133333333
+ },
+ "causes.caiso.list.stand_in": {
+  "note": "named events in which the other lines still come within 20% of the charge when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.list.thirds.both": {
   "note": "the same with the lines at one third and two thirds: both",
@@ -12683,14 +12737,14 @@
  "causes.caiso.shortcut.all.same": {
   "note": "intervals in which the costliest line also moved the price most",
   "source": "ppf.causes_report.register",
-  "text": "826",
-  "value": 826
+  "text": "834",
+  "value": 834
  },
  "causes.caiso.shortcut.all.wrong": {
   "note": "share of those in which another line moved the price more",
   "source": "ppf.causes_report.register",
-  "text": "42%",
-  "value": 0.4199438202247191
+  "text": "41%",
+  "value": 0.4143258426966292
  },
  "causes.ercot.capped.dollars": {
   "note": "share of its line-cost dollars those hold",
@@ -12759,10 +12813,10 @@
   "value": 0.97
  },
  "causes.ercot.charge.cap.n": {
-  "note": "quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its highest cap",
+  "note": "quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its cap on offers, or over it",
   "source": "ppf.causes_report.register",
-  "text": "45",
-  "value": 45
+  "text": "49",
+  "value": 49
  },
  "causes.ercot.charge.early_2023.most": {
   "note": "the largest such share in any one of them",
@@ -15929,6 +15983,12 @@
   "text": "16",
   "value": 16
  },
+ "causes.ercot.e18.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$1,813",
+  "value": 1813.1825646653715
+ },
  "causes.ercot.e18.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -18578,6 +18638,12 @@
   "text": "10",
   "value": 10
  },
+ "causes.ercot.e31.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$2,544",
+  "value": 2543.8287926755406
+ },
  "causes.ercot.e31.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -20261,6 +20327,12 @@
   "text": "15",
   "value": 15
  },
+ "causes.ercot.e40.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$2,478",
+  "value": 2477.7224024323727
+ },
  "causes.ercot.e40.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -21103,6 +21175,12 @@
   "source": "ppf.causes_report.register",
   "text": "15",
   "value": 15
+ },
+ "causes.ercot.e44.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$3,704",
+  "value": 3704.0565264178226
  },
  "causes.ercot.e44.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
@@ -22377,169 +22455,169 @@
   "note": "R-squared, Houston Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.91",
-  "value": 0.9085290141373019
+  "value": 0.9085290145721148
  },
  "causes.ercot.fit.forward.2022_on.HB_HOUSTON.share": {
   "note": "share of congestion dollars accounted for, Houston Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "72%",
-  "value": 0.7231594147700959
+  "value": 0.7231591870661489
  },
  "causes.ercot.fit.forward.2022_on.HB_NORTH.r2": {
   "note": "R-squared, North Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.85",
-  "value": 0.8534289015211804
+  "value": 0.8534289016207466
  },
  "causes.ercot.fit.forward.2022_on.HB_NORTH.share": {
   "note": "share of congestion dollars accounted for, North Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "74%",
-  "value": 0.7444334771963403
+  "value": 0.7444338130073384
  },
  "causes.ercot.fit.forward.2022_on.HB_PAN.r2": {
   "note": "R-squared, Panhandle Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.95",
-  "value": 0.9451503283929078
+  "value": 0.9451503287036306
  },
  "causes.ercot.fit.forward.2022_on.HB_PAN.share": {
   "note": "share of congestion dollars accounted for, Panhandle Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "84%",
-  "value": 0.8443552839343198
+  "value": 0.8443555290190892
  },
  "causes.ercot.fit.forward.2022_on.HB_SOUTH.r2": {
   "note": "R-squared, South Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.82",
-  "value": 0.8219041462269723
+  "value": 0.8219041459237371
  },
  "causes.ercot.fit.forward.2022_on.HB_SOUTH.share": {
   "note": "share of congestion dollars accounted for, South Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "71%",
-  "value": 0.7092382669992088
+  "value": 0.7092380871432501
  },
  "causes.ercot.fit.forward.2022_on.HB_WEST.r2": {
   "note": "R-squared, West Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.88",
-  "value": 0.8822130007966829
+  "value": 0.8822130037760295
  },
  "causes.ercot.fit.forward.2022_on.HB_WEST.share": {
   "note": "share of congestion dollars accounted for, West Hub, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "79%",
-  "value": 0.7930921735588137
+  "value": 0.7930921394996597
  },
  "causes.ercot.fit.forward.2022_on.LZ_AEN.r2": {
   "note": "R-squared, Austin Energy, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.69",
-  "value": 0.6878441760301106
+  "value": 0.68784417612749
  },
  "causes.ercot.fit.forward.2022_on.LZ_AEN.share": {
   "note": "share of congestion dollars accounted for, Austin Energy, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "67%",
-  "value": 0.6651866906300672
+  "value": 0.6651865163117388
  },
  "causes.ercot.fit.forward.2022_on.LZ_CPS.r2": {
   "note": "R-squared, CPS Energy (San Antonio), 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.79",
-  "value": 0.7941233350067367
+  "value": 0.7941233345767471
  },
  "causes.ercot.fit.forward.2022_on.LZ_CPS.share": {
   "note": "share of congestion dollars accounted for, CPS Energy (San Antonio), 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "69%",
-  "value": 0.68640794789321
+  "value": 0.6864077924619856
  },
  "causes.ercot.fit.forward.2022_on.LZ_HOUSTON.r2": {
   "note": "R-squared, Houston zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.92",
-  "value": 0.919141722825786
+  "value": 0.9191417234871035
  },
  "causes.ercot.fit.forward.2022_on.LZ_HOUSTON.share": {
   "note": "share of congestion dollars accounted for, Houston zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "73%",
-  "value": 0.7298490752472061
+  "value": 0.7298488793244917
  },
  "causes.ercot.fit.forward.2022_on.LZ_LCRA.r2": {
   "note": "R-squared, LCRA, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.45",
-  "value": 0.45022071849927736
+  "value": 0.45022071824758825
  },
  "causes.ercot.fit.forward.2022_on.LZ_LCRA.share": {
   "note": "share of congestion dollars accounted for, LCRA, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "62%",
-  "value": 0.6150080621358938
+  "value": 0.615008054123961
  },
  "causes.ercot.fit.forward.2022_on.LZ_NORTH.r2": {
   "note": "R-squared, North zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.85",
-  "value": 0.847736855383973
+  "value": 0.8477368549039556
  },
  "causes.ercot.fit.forward.2022_on.LZ_NORTH.share": {
   "note": "share of congestion dollars accounted for, North zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "74%",
-  "value": 0.7367506635334435
+  "value": 0.736750972312118
  },
  "causes.ercot.fit.forward.2022_on.LZ_RAYBN.r2": {
   "note": "R-squared, Rayburn, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.80",
-  "value": 0.8038898611238585
+  "value": 0.8038898612552282
  },
  "causes.ercot.fit.forward.2022_on.LZ_RAYBN.share": {
   "note": "share of congestion dollars accounted for, Rayburn, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "72%",
-  "value": 0.7179726453146034
+  "value": 0.7179729457993473
  },
  "causes.ercot.fit.forward.2022_on.LZ_SOUTH.r2": {
   "note": "R-squared, South zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.85",
-  "value": 0.8476705464138896
+  "value": 0.8476705462733838
  },
  "causes.ercot.fit.forward.2022_on.LZ_SOUTH.share": {
   "note": "share of congestion dollars accounted for, South zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "71%",
-  "value": 0.711897385948839
+  "value": 0.7118972504478955
  },
  "causes.ercot.fit.forward.2022_on.LZ_WEST.r2": {
   "note": "R-squared, West zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.84",
-  "value": 0.8387688141632919
+  "value": 0.8387688142251041
  },
  "causes.ercot.fit.forward.2022_on.LZ_WEST.share": {
   "note": "share of congestion dollars accounted for, West zone, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "81%",
-  "value": 0.8080045757527203
+  "value": 0.8080041707832183
  },
  "causes.ercot.fit.forward.2022_on.all.r2": {
   "note": "R-squared, all locations, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.82",
-  "value": 0.8160908709629036
+  "value": 0.8160908711494075
  },
  "causes.ercot.fit.forward.2022_on.all.share": {
   "note": "share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "74%",
-  "value": 0.7444002799012163
+  "value": 0.744400236822977
  },
  "causes.ercot.fit.forward.2023.all.r2": {
   "note": "R-squared, all locations, 2023, each day predicted from the 90 days before it only",
@@ -22581,13 +22659,13 @@
   "note": "R-squared, all locations, 2026, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "0.68",
-  "value": 0.6844721549924025
+  "value": 0.6844721582812303
  },
  "causes.ercot.fit.forward.2026.all.share": {
   "note": "share of congestion dollars accounted for, all locations, 2026, each day predicted from the 90 days before it only",
   "source": "ppf.causes_report.register",
   "text": "72%",
-  "value": 0.7217180563455723
+  "value": 0.721717799951377
  },
  "causes.ercot.fit.main.2021.all.r2": {
   "note": "R-squared, all locations, 2021, each day predicted from the 45 days before and after it",
@@ -22617,169 +22695,169 @@
   "note": "R-squared, Houston Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.92",
-  "value": 0.9153920344025799
+  "value": 0.9153920346733517
  },
  "causes.ercot.fit.main.2022_on.HB_HOUSTON.share": {
   "note": "share of congestion dollars accounted for, Houston Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "80%",
-  "value": 0.8008341531413237
+  "value": 0.8008341611527866
  },
  "causes.ercot.fit.main.2022_on.HB_NORTH.r2": {
   "note": "R-squared, North Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.89",
-  "value": 0.8856455249879441
+  "value": 0.88564552561986
  },
  "causes.ercot.fit.main.2022_on.HB_NORTH.share": {
   "note": "share of congestion dollars accounted for, North Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "82%",
-  "value": 0.8236278821697383
+  "value": 0.8236277940954977
  },
  "causes.ercot.fit.main.2022_on.HB_PAN.r2": {
   "note": "R-squared, Panhandle Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.97",
-  "value": 0.9723368097797136
+  "value": 0.9723368101522594
  },
  "causes.ercot.fit.main.2022_on.HB_PAN.share": {
   "note": "share of congestion dollars accounted for, Panhandle Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "90%",
-  "value": 0.8998421854756391
+  "value": 0.8998421562343524
  },
  "causes.ercot.fit.main.2022_on.HB_SOUTH.r2": {
   "note": "R-squared, South Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.87",
-  "value": 0.8728960322167979
+  "value": 0.8728960314397693
  },
  "causes.ercot.fit.main.2022_on.HB_SOUTH.share": {
   "note": "share of congestion dollars accounted for, South Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "79%",
-  "value": 0.7938373232261184
+  "value": 0.7938372925888157
  },
  "causes.ercot.fit.main.2022_on.HB_WEST.r2": {
   "note": "R-squared, West Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.93",
-  "value": 0.9297625260775321
+  "value": 0.9297625271028981
  },
  "causes.ercot.fit.main.2022_on.HB_WEST.share": {
   "note": "share of congestion dollars accounted for, West Hub, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "86%",
-  "value": 0.8617878587500392
+  "value": 0.8617879606256699
  },
  "causes.ercot.fit.main.2022_on.LZ_AEN.r2": {
   "note": "R-squared, Austin Energy, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.85",
-  "value": 0.8528990255433446
+  "value": 0.8528990253316155
  },
  "causes.ercot.fit.main.2022_on.LZ_AEN.share": {
   "note": "share of congestion dollars accounted for, Austin Energy, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "77%",
-  "value": 0.7724449470164236
+  "value": 0.7724449082344178
  },
  "causes.ercot.fit.main.2022_on.LZ_CPS.r2": {
   "note": "R-squared, CPS Energy (San Antonio), 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.87",
-  "value": 0.873359913795558
+  "value": 0.8733599135747484
  },
  "causes.ercot.fit.main.2022_on.LZ_CPS.share": {
   "note": "share of congestion dollars accounted for, CPS Energy (San Antonio), 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "78%",
-  "value": 0.7827814216850912
+  "value": 0.7827813874197213
  },
  "causes.ercot.fit.main.2022_on.LZ_HOUSTON.r2": {
   "note": "R-squared, Houston zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.92",
-  "value": 0.9198607640933881
+  "value": 0.9198607649869701
  },
  "causes.ercot.fit.main.2022_on.LZ_HOUSTON.share": {
   "note": "share of congestion dollars accounted for, Houston zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "80%",
-  "value": 0.80407345295006
+  "value": 0.8040734701690058
  },
  "causes.ercot.fit.main.2022_on.LZ_LCRA.r2": {
   "note": "R-squared, LCRA, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.62",
-  "value": 0.6248208004933471
+  "value": 0.6248208005987885
  },
  "causes.ercot.fit.main.2022_on.LZ_LCRA.share": {
   "note": "share of congestion dollars accounted for, LCRA, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "73%",
-  "value": 0.7321135945100401
+  "value": 0.7321135604182959
  },
  "causes.ercot.fit.main.2022_on.LZ_NORTH.r2": {
   "note": "R-squared, North zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.89",
-  "value": 0.8944738335859314
+  "value": 0.8944738339958364
  },
  "causes.ercot.fit.main.2022_on.LZ_NORTH.share": {
   "note": "share of congestion dollars accounted for, North zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "82%",
-  "value": 0.823308296482006
+  "value": 0.8233081883304613
  },
  "causes.ercot.fit.main.2022_on.LZ_RAYBN.r2": {
   "note": "R-squared, Rayburn, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.88",
-  "value": 0.8764393895635604
+  "value": 0.8764393900051813
  },
  "causes.ercot.fit.main.2022_on.LZ_RAYBN.share": {
   "note": "share of congestion dollars accounted for, Rayburn, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "81%",
-  "value": 0.8115736207323675
+  "value": 0.8115735488843844
  },
  "causes.ercot.fit.main.2022_on.LZ_SOUTH.r2": {
   "note": "R-squared, South zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.91",
-  "value": 0.9066586082990394
+  "value": 0.9066586081216449
  },
  "causes.ercot.fit.main.2022_on.LZ_SOUTH.share": {
   "note": "share of congestion dollars accounted for, South zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "79%",
-  "value": 0.7916067332925163
+  "value": 0.7916066677614483
  },
  "causes.ercot.fit.main.2022_on.LZ_WEST.r2": {
   "note": "R-squared, West zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.90",
-  "value": 0.9047581442545621
+  "value": 0.9047581449662283
  },
  "causes.ercot.fit.main.2022_on.LZ_WEST.share": {
   "note": "share of congestion dollars accounted for, West zone, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "88%",
-  "value": 0.8759660246374463
+  "value": 0.8759662404551911
  },
  "causes.ercot.fit.main.2022_on.all.r2": {
   "note": "R-squared, all locations, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.88",
-  "value": 0.8829689937460078
+  "value": 0.8829689939775929
  },
  "causes.ercot.fit.main.2022_on.all.share": {
   "note": "share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "82%",
-  "value": 0.8247105450749758
+  "value": 0.8247105521201394
  },
  "causes.ercot.fit.main.2023.all.r2": {
   "note": "R-squared, all locations, 2023, each day predicted from the 45 days before and after it",
@@ -22821,13 +22899,13 @@
   "note": "R-squared, all locations, 2026, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.91",
-  "value": 0.9142143674772937
+  "value": 0.9142143715610843
  },
  "causes.ercot.fit.main.2026.all.share": {
   "note": "share of congestion dollars accounted for, all locations, 2026, each day predicted from the 45 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "83%",
-  "value": 0.8278521324147365
+  "value": 0.8278521743463267
  },
  "causes.ercot.fit.main30.2021.all.r2": {
   "note": "R-squared, all locations, 2021, each day predicted from the 30 days before and after it",
@@ -22845,13 +22923,13 @@
   "note": "R-squared, all locations, 2022 on, each day predicted from the 30 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.84",
-  "value": 0.8403068564055093
+  "value": 0.8403068564168584
  },
  "causes.ercot.fit.main30.2022_on.all.share": {
   "note": "share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 30 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "82%",
-  "value": 0.8187571033147776
+  "value": 0.8187571047496782
  },
  "causes.ercot.fit.main90.2021.all.r2": {
   "note": "R-squared, all locations, 2021, each day predicted from the 90 days before and after it",
@@ -22869,13 +22947,13 @@
   "note": "R-squared, all locations, 2022 on, each day predicted from the 90 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "0.90",
-  "value": 0.8974527040268352
+  "value": 0.8974527036259188
  },
  "causes.ercot.fit.main90.2022_on.all.share": {
   "note": "share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before and after it",
   "source": "ppf.causes_report.register",
   "text": "82%",
-  "value": 0.823942178396388
+  "value": 0.8239422397929232
  },
  "causes.ercot.fit.next_error": {
   "note": "the same at the next best one tried",
@@ -22911,13 +22989,13 @@
   "note": "R-squared, all locations, 2022 on, the same with the days next to it hidden as well",
   "source": "ppf.causes_report.register",
   "text": "0.84",
-  "value": 0.8358583792601546
+  "value": 0.8358583772989588
  },
  "causes.ercot.fit.week.2022_on.all.share": {
   "note": "share of congestion dollars accounted for, all locations, 2022 on, the same with the days next to it hidden as well",
   "source": "ppf.causes_report.register",
   "text": "74%",
-  "value": 0.7436779125909169
+  "value": 0.7436779155592153
  },
  "causes.ercot.fit.worst_day.date": {
   "note": "the day from 2022 on that holds the most of the main fit's squared error",
@@ -22929,13 +23007,13 @@
   "note": "R-squared of the main fit from 2022 on, all locations, without that day",
   "source": "ppf.causes_report.register",
   "text": "0.90",
-  "value": 0.8991117211295002
+  "value": 0.8991117213667184
  },
  "causes.ercot.fit.worst_day.share": {
   "note": "share of the main fit's squared error from 2022 on that is on that day",
   "source": "ppf.causes_report.register",
   "text": "16%",
-  "value": 0.15840663925105875
+  "value": 0.1584066395645193
  },
  "causes.ercot.line.260_A_1_JEWET_345_SNG_345.burst": {
   "note": "Jewett to Singleton, 345 kV: the most of the events it led that began within 90 days of one another",
@@ -23345,6 +23423,12 @@
   "text": "13",
   "value": 13
  },
+ "causes.ercot.list.needed": {
+  "note": "named events in which they don't",
+  "source": "ppf.causes_report.register",
+  "text": "9",
+  "value": 9
+ },
  "causes.ercot.list.needs": {
   "note": "events on the list with a local part to explain",
   "source": "ppf.causes_report.register",
@@ -23405,6 +23489,30 @@
   "text": "10",
   "value": 10
  },
+ "causes.ercot.list.second.first": {
+  "note": "events in which the second reading settles on the line the first one puts on top",
+  "source": "ppf.causes_report.register",
+  "text": "14",
+  "value": 14
+ },
+ "causes.ercot.list.second.first_inside": {
+  "note": "of those, events in which its dollars for that line are inside the printed range",
+  "source": "ppf.causes_report.register",
+  "text": "6",
+  "value": 6
+ },
+ "causes.ercot.list.second.first_partly": {
+  "note": "of the others, events in which that line also had a cost under a failure too rare to weigh, which its range leaves out",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
+ },
+ "causes.ercot.list.second.first_past": {
+  "note": "how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge",
+  "source": "ppf.causes_report.register",
+  "text": "16%",
+  "value": 0.15526454034896703
+ },
  "causes.ercot.list.second.inside": {
   "note": "of those, lines with the dollars from the direct reading inside the printed range",
   "source": "ppf.causes_report.register",
@@ -23447,6 +23555,12 @@
   "text": "46",
   "value": 46
  },
+ "causes.ercot.list.shared": {
+  "note": "named events in which a second line also carried at least a third of the charge, with a range clear of zero",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
  "causes.ercot.list.size": {
   "note": "largest events explained",
   "source": "ppf.causes_report.register",
@@ -23458,6 +23572,12 @@
   "source": "ppf.causes_report.register",
   "text": "$3,762",
   "value": 3761.5099999999998
+ },
+ "causes.ercot.list.stand_in": {
+  "note": "named events in which the other lines still come within 20% of the charge when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
  },
  "causes.ercot.list.thirds.both": {
   "note": "the same with the lines at one third and two thirds: both",
@@ -24092,14 +24212,14 @@
  "causes.ercot.shortcut.all.same": {
   "note": "intervals in which the costliest line also moved the price most",
   "source": "ppf.causes_report.register",
-  "text": "7,197",
-  "value": 7197
+  "text": "9,347",
+  "value": 9347
  },
  "causes.ercot.shortcut.all.wrong": {
   "note": "share of those in which another line moved the price more",
   "source": "ppf.causes_report.register",
-  "text": "40%",
-  "value": 0.3981938289154612
+  "text": "22%",
+  "value": 0.21841291077849323
  },
  "causes.ercot.split.hours": {
   "note": "hours at one location split into the shared part of the price and the rest",
@@ -27413,6 +27533,12 @@
   "text": "24",
   "value": 24
  },
+ "causes.nyiso.e11.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$4,937",
+  "value": 4937.442563963575
+ },
  "causes.nyiso.e11.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -27643,6 +27769,12 @@
   "source": "ppf.causes_report.register",
   "text": "27",
   "value": 27
+ },
+ "causes.nyiso.e12.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$5,460",
+  "value": 5459.738114703882
  },
  "causes.nyiso.e12.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
@@ -28198,6 +28330,12 @@
   "source": "ppf.causes_report.register",
   "text": "28",
   "value": 28
+ },
+ "causes.nyiso.e15.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$3,313",
+  "value": 3313.261016267392
  },
  "causes.nyiso.e15.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
@@ -31822,6 +31960,12 @@
   "source": "ppf.causes_report.register",
   "text": "25",
   "value": 25
+ },
+ "causes.nyiso.e33.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$1,944",
+  "value": 1944.3398731721936
  },
  "causes.nyiso.e33.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
@@ -36431,6 +36575,12 @@
   "text": "29",
   "value": 29
  },
+ "causes.nyiso.list.needed": {
+  "note": "named events in which they don't",
+  "source": "ppf.causes_report.register",
+  "text": "25",
+  "value": 25
+ },
  "causes.nyiso.list.needs": {
   "note": "events on the list with a local part to explain",
   "source": "ppf.causes_report.register",
@@ -36491,6 +36641,30 @@
   "text": "25",
   "value": 25
  },
+ "causes.nyiso.list.second.first": {
+  "note": "events in which the second reading settles on the line the first one puts on top",
+  "source": "ppf.causes_report.register",
+  "text": "27",
+  "value": 27
+ },
+ "causes.nyiso.list.second.first_inside": {
+  "note": "of those, events in which its dollars for that line are inside the printed range",
+  "source": "ppf.causes_report.register",
+  "text": "17",
+  "value": 17
+ },
+ "causes.nyiso.list.second.first_partly": {
+  "note": "of the others, events in which that line also had a cost under a failure too rare to weigh, which its range leaves out",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.nyiso.list.second.first_past": {
+  "note": "how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge",
+  "source": "ppf.causes_report.register",
+  "text": "16%",
+  "value": 0.1569964016382071
+ },
  "causes.nyiso.list.second.inside": {
   "note": "of those, lines with the dollars from the direct reading inside the printed range",
   "source": "ppf.causes_report.register",
@@ -36533,6 +36707,12 @@
   "text": "37",
   "value": 37
  },
+ "causes.nyiso.list.shared": {
+  "note": "named events in which a second line also carried at least a third of the charge, with a range clear of zero",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
  "causes.nyiso.list.size": {
   "note": "largest events explained",
   "source": "ppf.causes_report.register",
@@ -36544,6 +36724,12 @@
   "source": "ppf.causes_report.register",
   "text": "$2,090",
   "value": 2089.955
+ },
+ "causes.nyiso.list.stand_in": {
+  "note": "named events in which the other lines still come within 20% of the charge when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
  },
  "causes.nyiso.list.thirds.both": {
   "note": "the same with the lines at one third and two thirds: both",
@@ -37367,14 +37553,14 @@
  "causes.nyiso.shortcut.LONGIL.same": {
   "note": "intervals in which the costliest line also moved the price most",
   "source": "ppf.causes_report.register",
-  "text": "4,521",
-  "value": 4521
+  "text": "4,611",
+  "value": 4611
  },
  "causes.nyiso.shortcut.LONGIL.wrong": {
   "note": "share of those in which another line moved the price more",
   "source": "ppf.causes_report.register",
-  "text": "28%",
-  "value": 0.284991301597343
+  "text": "27%",
+  "value": 0.270757551795034
  },
  "causes.nyiso.shortcut.all.n": {
   "note": "intervals with fitted congestion of at least $200",
@@ -37385,14 +37571,14 @@
  "causes.nyiso.shortcut.all.same": {
   "note": "intervals in which the costliest line also moved the price most",
   "source": "ppf.causes_report.register",
-  "text": "16,320",
-  "value": 16320
+  "text": "16,763",
+  "value": 16763
  },
  "causes.nyiso.shortcut.all.wrong": {
   "note": "share of those in which another line moved the price more",
   "source": "ppf.causes_report.register",
-  "text": "21%",
-  "value": 0.20811296035712556
+  "text": "19%",
+  "value": 0.1866174972099568
  },
  "causes.spp.breached.cap": {
   "note": "the highest cost of a limit SPP doesn't share with MISO, dollars",
@@ -39803,6 +39989,12 @@
   "text": "14",
   "value": 14
  },
+ "causes.spp.e10.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$1,302",
+  "value": 1301.6081421079975
+ },
  "causes.spp.e10.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -40091,6 +40283,12 @@
   "text": "15",
   "value": 15
  },
+ "causes.spp.e11.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$1,421",
+  "value": 1420.526618496178
+ },
  "causes.spp.e11.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -40357,6 +40555,12 @@
   "source": "ppf.causes_report.register",
   "text": "28",
   "value": 28
+ },
+ "causes.spp.e12.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$1,538",
+  "value": 1537.71890444421
  },
  "causes.spp.e12.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
@@ -43471,6 +43675,12 @@
   "source": "ppf.causes_report.register",
   "text": "14",
   "value": 14
+ },
+ "causes.spp.e30.others_alone": {
+  "note": "what the other lines add up to when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "$1,014",
+  "value": 1014.1491889447946
  },
  "causes.spp.e30.peak": {
   "note": "highest hourly price, dollars per megawatt-hour",
@@ -47651,6 +47861,12 @@
   "text": "15",
   "value": 15
  },
+ "causes.spp.list.needed": {
+  "note": "named events in which they don't",
+  "source": "ppf.causes_report.register",
+  "text": "11",
+  "value": 11
+ },
  "causes.spp.list.needs": {
   "note": "events on the list with a local part to explain",
   "source": "ppf.causes_report.register",
@@ -47705,6 +47921,12 @@
   "text": "25",
   "value": 25
  },
+ "causes.spp.list.shared": {
+  "note": "named events in which a second line also carried at least a third of the charge, with a range clear of zero",
+  "source": "ppf.causes_report.register",
+  "text": "1",
+  "value": 1
+ },
  "causes.spp.list.size": {
   "note": "largest events explained",
   "source": "ppf.causes_report.register",
@@ -47716,6 +47938,12 @@
   "source": "ppf.causes_report.register",
   "text": "$999",
   "value": 998.5399166666666
+ },
+ "causes.spp.list.stand_in": {
+  "note": "named events in which the other lines still come within 20% of the charge when the named one is left out of the fit",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
  },
  "causes.spp.list.thirds.both": {
   "note": "the same with the lines at one third and two thirds: both",
@@ -48092,14 +48320,14 @@
  "causes.spp.shortcut.all.same": {
   "note": "intervals in which the costliest line also moved the price most",
   "source": "ppf.causes_report.register",
-  "text": "23",
-  "value": 23
+  "text": "24",
+  "value": 24
  },
  "causes.spp.shortcut.all.wrong": {
   "note": "share of those in which another line moved the price more",
   "source": "ppf.causes_report.register",
-  "text": "57%",
-  "value": 0.5660377358490566
+  "text": "55%",
+  "value": 0.5471698113207547
  },
  "explore.caiso.adds": {
   "note": "CAISO, exploratory model: both parts of the decision rule met",
@@ -64903,6 +65131,12 @@
   "source": "docs/plan.md, section 10",
   "text": "5%",
   "value": 0.05
+ },
+ "rules.causes.together": {
+  "note": "correlation of two limits' costs, in either direction, from which they are listed as one",
+  "source": "docs/plan.md, section 10",
+  "text": "0.95",
+  "value": 0.95
  },
  "rules.causes.unsure": {
   "note": "the same for a line whose range reaches zero",

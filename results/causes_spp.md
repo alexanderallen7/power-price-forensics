@@ -478,6 +478,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e10.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e10.other_dollars` | $70 | 70.0937 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.spp.e10.others` | 14 | 14 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e10.others_alone` | $1,302 | 1301.61 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.spp.e10.peak` | $436.94 | 436.935 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e10.peak_at` | September 19 at 4:00 p.m. | 2024-09-19 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e10.plants.line` | 16,636 MW | 16635.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -528,6 +529,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e11.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e11.other_dollars` | -$1 | -0.7282 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.spp.e11.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e11.others_alone` | $1,421 | 1420.53 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.spp.e11.peak` | $452.30 | 452.3 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e11.peak_at` | September 20 at 4:00 p.m. | 2024-09-20 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e11.peak_share` | 76% | 0.757053 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
@@ -575,6 +577,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e12.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e12.other_dollars` | -$40 | -40.2789 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.spp.e12.others` | 28 | 28 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e12.others_alone` | $1,538 | 1537.72 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.spp.e12.peak` | $378.88 | 378.881 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e12.peak_at` | September 21 at 3:00 p.m. | 2024-09-21 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e12.plants.line` | 17,144 MW | 17143.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1171,6 +1174,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e30.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e30.other_dollars` | -$29 | -29.3125 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.spp.e30.others` | 14 | 14 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e30.others_alone` | $1,014 | 1014.15 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.spp.e30.peak` | $353.26 | 353.256 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e30.peak_at` | September 18 at 4:00 p.m. | 2024-09-18 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e30.plants.line` | 15,199 MW | 15199 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1971,6 +1975,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.list.local` | 2 | 2 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.spp.list.market-wide` | 28 | 28 | `ppf.causes_report.register` | events on the list that were market-wide |
 | `causes.spp.list.named` | 15 | 15 | `ppf.causes_report.register` | of those, events with a line named |
+| `causes.spp.list.needed` | 11 | 11 | `ppf.causes_report.register` | named events in which they don't |
 | `causes.spp.list.needs` | 22 | 22 | `ppf.causes_report.register` | events on the list with a local part to explain |
 | `causes.spp.list.one.both` | 12.0 | 12 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
 | `causes.spp.list.one.local` | 19.0 | 19 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
@@ -1980,8 +1985,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.list.peak.wide` | 1 | 1 | `ppf.causes_report.register` | named events in which that hour alone was market-wide |
 | `causes.spp.list.q2.congestion` | 25 | 25 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.spp.list.q2.system` | 25 | 25 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
+| `causes.spp.list.shared` | 1 | 1 | `ppf.causes_report.register` | named events in which a second line also carried at least a third of the charge, with a range clear of zero |
 | `causes.spp.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
 | `causes.spp.list.smallest` | $999 | 998.54 | `ppf.causes_report.register` | size of the smallest event on the list |
+| `causes.spp.list.stand_in` | 4 | 4 | `ppf.causes_report.register` | named events in which the other lines still come within 20% of the charge when the named one is left out of the fit |
 | `causes.spp.list.thirds.both` | 11 | 11 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: both |
 | `causes.spp.list.thirds.local` | 8 | 8 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: local |
 | `causes.spp.list.thirds.market-wide` | 31 | 31 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: market-wide |
@@ -2064,5 +2071,5 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.spp.shortcut.all.n` | 53 | 53 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
-| `causes.spp.shortcut.all.same` | 23 | 23 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
-| `causes.spp.shortcut.all.wrong` | 57% | 0.566038 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+| `causes.spp.shortcut.all.same` | 24 | 24 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.spp.shortcut.all.wrong` | 55% | 0.54717 | `ppf.causes_report.register` | share of those in which another line moved the price more |

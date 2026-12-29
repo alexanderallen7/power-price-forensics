@@ -26,7 +26,7 @@
 {# California ISO names a limit for some events that neither reading settles. Those say whose answer it is. #}
 {% macro iso_only(e) %}{% if e.verdict == "not explained" and not by_second(e) | trim and e.get("iso") and e.iso.limits %}yes{% endif %}{% endmacro %}
 {% macro answer(e) %}
-{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The shared part of the price{% endif %}{% elif by_second(e) | trim %}{{ t((e.second.plain or e.second.label) | cap) }}, by a second reading{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
+{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The shared part of the price{% endif %}{% elif by_second(e) | trim %}{{ t((e.second.plain or e.second.label) | cap) }}, by a second reading{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{{ ", and a second line" if e.shared is defined }}{% endif %}
 {% endmacro %}
 
 {% macro sureness(e) %}
@@ -52,14 +52,14 @@
   <p>No line it could weigh added as much as {{ r("rules.causes.unsure") }} of the charge.</p>
   {% endif %}
   {% if e.lines | selectattr("pair", "defined") | list %}
-  <p>Two limits in one row had their costs together so often that their dollars can't be told apart, so they're given as one figure.</p>
+  <p>On the days the fit reads, the two limits in one row had their highest costs at the same times. So it can't split their dollars, and it gives them as one figure.</p>
   {% endif %}
   {% set unsure, minus = e.lines | selectattr("unsure", "defined") | list, e.lines | selectattr("minus", "defined") | list %}
   {% if unsure or minus %}
   <p>{% if unsure %}A range that reaches zero means the line may have added nothing.{{ " " }}{% endif %}{% if minus %}A minus sign means the limit on that line held the price here down.{% endif %}</p>
   {% endif %}
   {% if e.rare %}
-  <p>{% if r_value(k ~ "rare") == 1 %}One more limit had a cost on too few days to weigh: {{ t(e.rare[0]) }}.{% else %}{{ r(k ~ "rare") }} more limits had a cost on too few days to weigh. The costliest: {% for x in e.rare %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}.{% endif %}{% if e.get("rare_again") %} The same line counts as a separate limit for each failure it's guarded against, so one can be here and in the table too.{% endif %}</p>
+  <p>{% if r_value(k ~ "rare") == 1 %}One more limit had a cost on too few days to weigh: {{ t(e.rare[0]) }}.{% else %}{{ r(k ~ "rare") }} more limits had a cost on too few days to weigh. The costliest: {% for x in e.rare %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}.{% endif %}{% if e.get("rare_again") %} The same line counts as a separate limit for each failure it's guarded against, so one can be here and in the table too. Then its row leaves out what it added here.{% endif %}</p>
   {% endif %}
 {% endmacro %}
 
@@ -82,6 +82,7 @@
     The table shows the numbers anyway{% if iso_only(e) | trim %}, and California ISO's own answer is below{% endif %}.{{ " " }}
   {% endif %}
   {% if e.verdict != "not explained" %}The days of the fit were drawn again {{ r("rules.causes.resamples") }} times, and the named {{ "pair" if e.lines[0].get("pair") else "line" }} had the most dollars in {{ r(k ~ "lead") }} of them. {% endif %}
+  {% if e.stand_in is defined %}With {{ "that pair" if e.lines[0].get("pair") else "that line" }} left out, the fit still comes to {{ r(k ~ "others_alone") }}, within {{ r("rules.causes.miss") }} of the charge, so other lines could stand in for it. {% endif %}
   {% if e.peak_line %}In the highest hour itself another line led. Of that hour's {{ r(k ~ "peak_charge") }} of congestion, the fit puts {{ r(k ~ "peak_first") }} on {{ t(e.peak_line.plain or e.peak_line.label) }} and {{ r(k ~ "peak_named") }} on the line named here. {% if e.peak_line.unsure %}The first of those has a range that reaches zero there. {% endif %}{% endif %}
   {% if "fit" not in e.fails %}On the other days around it, the fit's R-squared here is {{ r(k ~ "r2") }}. {% endif %}
   {% if r_value(k ~ "matched") < 0.995 and "paired" not in e.fails %}Line costs could be matched to {{ r(k ~ "matched") }} of its intervals, and the rest count as not accounted for.{% endif %}</p>
@@ -166,7 +167,7 @@
 {# The limits ERCOT's own report on the month names. Only Texas's events with a local part have one. #}
 {% macro month_said(e) %}
   {% set one = e.month.limits | length == 1 %}
-  <p>As what drove congestion that month, it names {% for x in e.month.limits %}{{ t(x.label) }}{{ "; " if not loop.last }}{% endfor %}. {% if e.month.same %}The line with the most dollars here is {{ "that one" if one else "one of them" }}.{% else %}The line with the most dollars here is a different one.{% endif %} <a href="{{ e.month.link }}">Its report, page {{ e.month.page }}</a></p>
+  <p>As what drove congestion that month, it names {% for x in e.month.limits %}{{ t(x.label) }}{{ "; " if not loop.last }}{% endfor %}. {% if e.month.same %}The line with the most dollars here is {{ "that one" if one else "one of them" }}.{% elif e.lines %}The line with the most dollars here is a different one.{% else %}No line here carried enough to compare.{% endif %} <a href="{{ e.month.link }}">Its report, page {{ e.month.page }}</a></p>
 {% endmacro %}
 
 {% macro event(m, e, total, case_page=None) %}

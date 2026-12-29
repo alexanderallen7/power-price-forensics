@@ -296,13 +296,15 @@ def test_a_passage_that_names_the_line_with_the_most_dollars_is_marked():
 
 
 def test_the_reserve_charge_is_read_where_the_price_of_power_is_at_its_cap():
-    """$9,000 through 2021 and $5,000 since. The charge itself ended on December 5, 2025."""
-    quarters = pd.DataFrame([("2021-02-16 12:00", 8999.5, 0.4), ("2021-06-01 20:00", 5000.0, 300.0), ("2022-07-13 20:00", 4999.2, 0.97),
+    """$9,000 through the storm of February 2021, $2,000 from March 3 to the end of that year, and $5,000 since. The charge itself
+    ended on December 5, 2025."""
+    quarters = pd.DataFrame([("2021-02-16 12:00", 8999.5, 0.4), ("2021-02-15 08:00", 5000.0, 300.0), ("2021-04-13 22:30", 2001.0, 0.0),
+                             ("2021-04-13 22:15", 1990.98, 3.96), ("2022-07-13 20:00", 4999.2, 0.97),
                              ("2022-07-13 20:15", 4990.0, 12.0), ("2026-01-05 12:00", 5000.0, 0.0)], columns=["ts_utc", "energy", "reserve"])
     quarters["ts_utc"] = [utc(t) for t in quarters["ts_utc"]]
     got = {}
     cr.cap_numbers(lambda name, value, note, text=None: got.setdefault(name, value), quarters)
-    assert got == {"charge.cap.n": 2, "charge.cap.most": 0.97}
+    assert got == {"charge.cap.n": 3, "charge.cap.most": 0.97}
 
 
 def test_the_storm_is_split_where_the_last_cuts_to_customers_were_called_off():

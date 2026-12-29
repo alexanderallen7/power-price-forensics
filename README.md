@@ -31,9 +31,9 @@ The main window was added after the seven-market results were known. It uses the
 ## How it's built
 
 - **51.2 million rows** of prices, line costs, load, forecasts and fuel mix from NYISO, ERCOT, SPP, CAISO and EIA, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes 6 public sources of data. A seventh, Potomac Economics, gives facts from its reports as the market monitor of New York and of Texas. Each source's terms of use are listed under [Sources](#sources).
-- **1,587 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
-- **A registry of 10,999 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
-- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 89 changes since, and the 60 made after seeing a result are labeled that way.
+- **1,597 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
+- **A registry of 11,038 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
+- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 95 changes since, and the 66 made after seeing a result are labeled that way.
 - **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind each one's highest hour of the day, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.
 
@@ -107,9 +107,11 @@ On lines the match is better and rests on few cases. New York's monitor names a 
 
 From 2022 on, line costs account for 87% of the congestion dollars in New York, 74% in SPP, 76% in California and 82% in Texas. With only the 90 days before each day to learn from, the way the daily page has to work, it is 82%, 65%, 68% and 74%.
 
-The line whose limit cost the most is not a safe one to blame. In New York, when congestion at a zone was at least $200, a different line moved the price more 21% of the time. In California it was 42% of 1,424 intervals, in Texas 40% of 11,959, and in SPP 57% of 53 hours. Some of the highest costs come from a rule. New York's tariff sets what a line over its limit costs, up to $4,000. Lines that SPP marks as over their limit hold 53% of its line-cost dollars, and costs at ERCOT's cap hold 31% of Texas's. In California, costs of exactly $1,000 or $2,000, the ISO's two caps on offers, hold 12%.
+The line whose limit cost the most is not a safe one to blame. In New York, when congestion at a zone was at least $200, a different line moved the price more 19% of the time. When lines tie for the highest cost, any of them counts as the costliest. In California it was 41% of 1,424 intervals, in Texas 22% of 11,959, and in SPP 55% of 53 hours. Some of the highest costs come from a rule. New York's tariff sets what a line over its limit costs, up to $4,000. Lines that SPP marks as over their limit hold 53% of its line-cost dollars, and costs at ERCOT's cap hold 31% of Texas's. In California, costs of exactly $1,000 or $2,000, the ISO's two caps on offers, hold 12%.
 
 The four conditions leave 12 of New York's events, 13 of California's and 9 of Texas's without a line. A more direct reading of the same files settles on one for 5, 5 and 4 of them. It was added after the results for New York and California and set in advance for Texas. The site marks those events, and the counts above leave them out.
+
+Each named line was also left out of the fit, after the results, to see if the other lines could stand in for it. They couldn't in 25 of the 29 named events in New York, 11 of the 15 in SPP, 10 of the 12 in California and 9 of the 13 in Texas. In the rest they come within 20% of the charge without it, and the site says which events those are.
 
 ## Findings: all seven markets, January 2021 to June 22, 2025
 
@@ -289,7 +291,7 @@ These are associations in five years of data. Cold days are also high-load days 
 - **Trading test.** Entry threshold, cost, Kelly fraction, caps, bankroll and stop were fixed in the plan. The shuffle test keeps each location's signals in whole days and deals them to random days, 1,000 times with a fixed seed. Three days of the result were recomputed by hand outside the trading code.
 - **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was smoothed or clipped, and no price was estimated. The logs are on the site's New York and seven-market pages.
 - **Daily update.** Hourly prices for four markets are kept in `live/` as one small file per market and day. The job fetches every day since the last complete one, so a missed run is made up by the next. The one built series is New York's hourly real-time price on days NYISO's hourly archive lacks, computed from its 5-minute prices. The live numbers have their own registry, and the job stops before publishing if the tally ever shows the model cutting the day-ahead error by more than 10% over a month or more.
-- **Changes after the plan.** The plan's amendment log lists all 89 changes and whether each was made before or after seeing results. 60 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
+- **Changes after the plan.** The plan's amendment log lists all 95 changes and whether each was made before or after seeing results. 66 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
 - **Numbers.** The analysis code writes every number in this README and on the site to a registry, and [RESULTS.md](RESULTS.md) lists each one with the function that produced it. The README and site builds fail if a page shows a number that is not in the registry.
 
 ## Limitations

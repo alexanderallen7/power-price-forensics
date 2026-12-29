@@ -250,17 +250,18 @@ def test_events_that_hit_one_part_of_the_market_and_nowhere_else_are_counted_by_
 LINES = {"CABLE | 1 | BASE CASE": 0.9, "FEEDER | 2 | LOSS OF X": -0.25, "STUB | 3 | BASE CASE": 0.03}
 
 
-def fits(noise=0.0, drop=0.0, break_day=None, twin=False, n_days=110, seed=3):
-    """A made-up grid with two intervals an hour. Long Island's congestion comes from three lines."""
+def fits(noise=0.0, drop=0.0, break_day=None, twin=False, n_days=110, seed=3, lines=LINES, costs=(1000.0, -200.0, 1000.0)):
+    """A made-up grid with two intervals an hour. Long Island's congestion comes from three lines, or from `lines`."""
     rng = np.random.default_rng(seed)
     ts = pd.date_range("2022-05-01", periods=n_days * 48, freq="30min", tz="America/New_York").tz_convert("UTC")
-    on = rng.random((len(ts), 3)) < 0.3
-    cost = pd.DataFrame(rng.exponential(60, (len(ts), 3)) * on, index=ts, columns=list(LINES))
-    cost["FEEDER | 2 | LOSS OF X"] *= -1
+    on = rng.random((len(ts), len(lines))) < 0.3
+    cost = pd.DataFrame(rng.exponential(60 if lines is LINES else 20, (len(ts), len(lines))) * on, index=ts, columns=list(lines))
+    if lines is LINES:
+        cost["FEEDER | 2 | LOSS OF X"] *= -1
     day = pd.Series(clean.local_parts(ts.to_series(), "America/New_York")["local_date"].to_numpy(), index=ts)
     event = (day == pd.Timestamp("2022-06-24")) & (ts.tz_convert("America/New_York").hour.isin([17, 18]))
-    cost.loc[event.to_numpy(), list(LINES)] = [1000.0, -200.0, 1000.0]
-    y = pd.DataFrame({"LONGIL": cost @ pd.Series(LINES), "WEST": 0.0}, index=ts) + noise * rng.normal(size=(len(ts), 2))
+    cost.loc[event.to_numpy(), list(lines)] = list(costs)
+    y = pd.DataFrame({"LONGIL": cost @ pd.Series(lines), "WEST": 0.0}, index=ts) + noise * rng.normal(size=(len(ts), 2))
     if break_day is not None:
         y.loc[event.to_numpy(), "LONGIL"] *= break_day
     long = cost.rename_axis("stamp").reset_index().melt(id_vars="stamp", var_name="constraint", value_name="cost")
@@ -392,6 +393,39 @@ def test_the_shortcut_is_counted_where_congestion_is_large():
     table = causes.shortcut(f).set_index("zone")
     assert table.loc["LONGIL", "n"] >= 4 and table.loc["WEST", "n"] == 0
     assert table.loc["LONGIL", "same"] < table.loc["LONGIL", "n"]
+
+
+def test_the_other_lines_are_added_up_again_with_the_named_one_left_out():
+    """The cable carries the event, and the other two can't make up for it. A twin that is always full with it can."""
+    f, spike, actual = fits(noise=2.0)
+    assert causes.without(f, "LONGIL", spike, ["STUB | 3"]) == pytest.approx(actual, rel=0.05)
+    assert causes.without(f, "LONGIL", spike, ["CABLE | 1"]) < 0.5 * actual              # not zero, because chance overlaps lend them some of it
+    f, spike, actual = fits(noise=2.0, twin=True)
+    assert causes.without(f, "LONGIL", spike, ["CABLE | 1"]) == pytest.approx(actual, rel=0.05)
+    assert causes.without(f, "LONGIL", spike, ["CABLE | 1", "SISTER | 9"]) < 0.5 * actual              # a pair goes together
+
+
+def counted(event, effect):
+    """The costliest line against the one that moved the price most, in four half hours of a made-up grid with these costs."""
+    f, spike, _ = fits(costs=event, lines=effect)
+    table = causes.shortcut(f).set_index("zone").loc["LONGIL"]
+    at = f.panel.days[f.panel.where[pd.Timestamp("2022-06-24")]]
+    return int(table["same"]), int(table["n"]), int((at.Y[:, 0] >= causes.SHORTCUT_FROM).sum())
+
+
+def test_a_tie_for_the_highest_cost_counts_when_one_of_the_tied_lines_moved_the_price():
+    """Costs at a cap tie often, and the file's order says nothing about which of the lines mattered."""
+    tied = {"A STUB | 3 | BASE CASE": 0.03, "CABLE | 1 | BASE CASE": 0.9}
+    assert counted([1000.0, 1000.0], tied) == (4, 4, 4)
+    assert counted([1000.01, 1000.0], tied) == (0, 4, 4)             # a cent apart is no tie
+    assert counted([1000.0, 1000.0, 1200.0], tied | {"Z STUB | 4 | BASE CASE": 0.02})[0] == 0            # tied below the highest
+
+
+def test_a_line_at_its_limit_for_two_failures_is_one_line():
+    """The cable costs most for one failure and moves the price most for another. Naming it is right either way."""
+    assert counted([1000.0, 900.0], {"CABLE | 1 | BASE CASE": 0.05, "CABLE | 1 | LOSS OF X": 0.9}) == (4, 4, 4)
+    split = {"CABLE | 1 | BASE CASE": 0.5, "CABLE | 1 | LOSS OF X": 0.5, "FEEDER | 2 | BASE CASE": 0.6}
+    assert counted([900.0, 900.0, 1000.0], split) == (0, 4, 4)       # the cable's two parts add up to more than the feeder's one
 
 
 def test_scores_come_by_location_and_year_and_leave_out_days_outside_the_window():

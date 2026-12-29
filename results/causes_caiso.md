@@ -951,6 +951,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e24.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e24.other_dollars` | -$25 | -25.3489 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.caiso.e24.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e24.others_alone` | $606 | 605.667 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.caiso.e24.peak` | $1,137.32 | 1137.32 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e24.peak5` | $1,977.68 | 1977.68 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e24.peak5_at` | September 7 at 6:50 p.m. | 2022-09-08 01:50:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1711,6 +1712,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e44.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e44.other_dollars` | -$31 | -30.5821 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.caiso.e44.others` | 17 | 17 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e44.others_alone` | $349 | 348.533 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.caiso.e44.peak` | $641.19 | 641.191 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e44.peak5` | $1,000.07 | 1000.07 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e44.peak5_at` | August 28 at 6:30 p.m. | 2022-08-29 01:30:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -2052,6 +2054,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.list.local` | 2 | 2 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.caiso.list.market-wide` | 25 | 25 | `ppf.causes_report.register` | events on the list that were market-wide |
 | `causes.caiso.list.named` | 12 | 12 | `ppf.causes_report.register` | of those, events with a line named |
+| `causes.caiso.list.needed` | 10 | 10 | `ppf.causes_report.register` | named events in which they don't |
 | `causes.caiso.list.needs` | 25 | 25 | `ppf.causes_report.register` | events on the list with a local part to explain |
 | `causes.caiso.list.one.both` | 8.5 | 8.5 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
 | `causes.caiso.list.one.local` | 15.5 | 15.5 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
@@ -2062,6 +2065,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.list.q2.congestion` | 7 | 7 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.caiso.list.q2.system` | 43 | 43 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
 | `causes.caiso.list.second.both` | 5 | 5 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
+| `causes.caiso.list.second.first` | 10 | 10 | `ppf.causes_report.register` | events in which the second reading settles on the line the first one puts on top |
+| `causes.caiso.list.second.first_inside` | 9 | 9 | `ppf.causes_report.register` | of those, events in which its dollars for that line are inside the printed range |
+| `causes.caiso.list.second.first_partly` | 0 | 0 | `ppf.causes_report.register` | of the others, events in which that line also had a cost under a failure too rare to weigh, which its range leaves out |
+| `causes.caiso.list.second.first_past` | 16% | 0.162081 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
 | `causes.caiso.list.second.inside` | 18 | 18 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
 | `causes.caiso.list.second.open` | 5 | 5 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
 | `causes.caiso.list.second.past` | 16% | 0.162081 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
@@ -2069,8 +2076,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.list.second.same` | 5 | 5 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.caiso.list.several` | 38 | 38 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
 | `causes.caiso.list.several_congested` | 26 | 26 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
+| `causes.caiso.list.shared` | 0 | 0 | `ppf.causes_report.register` | named events in which a second line also carried at least a third of the charge, with a range clear of zero |
 | `causes.caiso.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
 | `causes.caiso.list.smallest` | $668 | 668.408 | `ppf.causes_report.register` | size of the smallest event on the list |
+| `causes.caiso.list.stand_in` | 2 | 2 | `ppf.causes_report.register` | named events in which the other lines still come within 20% of the charge when the named one is left out of the fit |
 | `causes.caiso.list.thirds.both` | 20 | 20 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: both |
 | `causes.caiso.list.thirds.local` | 2 | 2 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: local |
 | `causes.caiso.list.thirds.market-wide` | 28 | 28 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: market-wide |
@@ -2174,5 +2183,5 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.caiso.shortcut.all.n` | 1,424 | 1424 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
-| `causes.caiso.shortcut.all.same` | 826 | 826 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
-| `causes.caiso.shortcut.all.wrong` | 42% | 0.419944 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+| `causes.caiso.shortcut.all.same` | 834 | 834 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.caiso.shortcut.all.wrong` | 41% | 0.414326 | `ppf.causes_report.register` | share of those in which another line moved the price more |

@@ -27,7 +27,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.charge.2022.share` | 23% | 0.229077 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
 | `causes.ercot.charge.2022.short` | 74% | 0.736516 | `ppf.causes_report.register` | of ERCOT's charge for scarce reserves in the events of 2022, the share in those that began in February or July |
 | `causes.ercot.charge.cap.most` | $0.97 | 0.97 | `ppf.causes_report.register` | the largest charge for scarce reserves in any of them, dollars per megawatt-hour |
-| `causes.ercot.charge.cap.n` | 45 | 45 | `ppf.causes_report.register` | quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its highest cap |
+| `causes.ercot.charge.cap.n` | 49 | 49 | `ppf.causes_report.register` | quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its cap on offers, or over it |
 | `causes.ercot.charge.early_2023.most` | 4% | 0.0364692 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.early_2023.n` | 3 | 3 | `ppf.causes_report.register` | events on the list that began from January 1, 2023 to June 9, 2023 |
 | `causes.ercot.charge.early_2023.share` | 2% | 0.0198041 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
@@ -664,6 +664,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e18.matched` | 100% | 0.999653 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.ercot.e18.other_dollars` | $311 | 310.701 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.ercot.e18.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.ercot.e18.others_alone` | $1,813 | 1813.18 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.ercot.e18.peak` | $1,277.65 | 1277.65 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e18.peak_at` | January 25 at 9:00 p.m. | 2026-01-26 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e18.plants.line` | 12,916 MW | 12915.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1158,6 +1159,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e31.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.ercot.e31.other_dollars` | -$43 | -42.9735 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.ercot.e31.others` | 10 | 10 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.ercot.e31.others_alone` | $2,544 | 2543.83 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.ercot.e31.peak` | $1,622.99 | 1622.99 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e31.peak_at` | May 27 at 3:00 p.m. | 2022-05-27 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e31.plants.line` | 22,115 MW | 22114.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1477,6 +1479,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e40.matched` | 100% | 0.999623 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.ercot.e40.other_dollars` | $149 | 148.646 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.ercot.e40.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.ercot.e40.others_alone` | $2,478 | 2477.72 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.ercot.e40.peak` | $643.24 | 643.24 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e40.peak_at` | December 14 at 9:00 p.m. | 2025-12-15 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e40.plants.line` | 25,953 MW | 25953.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1634,6 +1637,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e44.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.ercot.e44.other_dollars` | -$55 | -54.5101 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.ercot.e44.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.ercot.e44.others_alone` | $3,704 | 3704.06 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.ercot.e44.peak` | $1,096.20 | 1096.2 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e44.peak_at` | August 21 at 4:00 p.m. | 2024-08-21 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e44.plants.line` | 8,828 MW | 8828.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1886,9 +1890,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.fit.forward.2022_on.HB_HOUSTON.r2` | 0.91 | 0.908529 | `ppf.causes_report.register` | R-squared, Houston Hub, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.HB_HOUSTON.share` | 72% | 0.723159 | `ppf.causes_report.register` | share of congestion dollars accounted for, Houston Hub, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.HB_NORTH.r2` | 0.85 | 0.853429 | `ppf.causes_report.register` | R-squared, North Hub, 2022 on, each day predicted from the 90 days before it only |
-| `causes.ercot.fit.forward.2022_on.HB_NORTH.share` | 74% | 0.744433 | `ppf.causes_report.register` | share of congestion dollars accounted for, North Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_NORTH.share` | 74% | 0.744434 | `ppf.causes_report.register` | share of congestion dollars accounted for, North Hub, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.HB_PAN.r2` | 0.95 | 0.94515 | `ppf.causes_report.register` | R-squared, Panhandle Hub, 2022 on, each day predicted from the 90 days before it only |
-| `causes.ercot.fit.forward.2022_on.HB_PAN.share` | 84% | 0.844355 | `ppf.causes_report.register` | share of congestion dollars accounted for, Panhandle Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_PAN.share` | 84% | 0.844356 | `ppf.causes_report.register` | share of congestion dollars accounted for, Panhandle Hub, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.HB_SOUTH.r2` | 0.82 | 0.821904 | `ppf.causes_report.register` | R-squared, South Hub, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.HB_SOUTH.share` | 71% | 0.709238 | `ppf.causes_report.register` | share of congestion dollars accounted for, South Hub, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.HB_WEST.r2` | 0.88 | 0.882213 | `ppf.causes_report.register` | R-squared, West Hub, 2022 on, each day predicted from the 90 days before it only |
@@ -1908,7 +1912,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.fit.forward.2022_on.LZ_SOUTH.r2` | 0.85 | 0.847671 | `ppf.causes_report.register` | R-squared, South zone, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.LZ_SOUTH.share` | 71% | 0.711897 | `ppf.causes_report.register` | share of congestion dollars accounted for, South zone, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.LZ_WEST.r2` | 0.84 | 0.838769 | `ppf.causes_report.register` | R-squared, West zone, 2022 on, each day predicted from the 90 days before it only |
-| `causes.ercot.fit.forward.2022_on.LZ_WEST.share` | 81% | 0.808005 | `ppf.causes_report.register` | share of congestion dollars accounted for, West zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_WEST.share` | 81% | 0.808004 | `ppf.causes_report.register` | share of congestion dollars accounted for, West zone, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.all.r2` | 0.82 | 0.816091 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2022_on.all.share` | 74% | 0.7444 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before it only |
 | `causes.ercot.fit.forward.2023.all.r2` | 0.87 | 0.874272 | `ppf.causes_report.register` | R-squared, all locations, 2023, each day predicted from the 90 days before it only |
@@ -2055,6 +2059,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.list.local` | 7 | 7 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.ercot.list.market-wide` | 28 | 28 | `ppf.causes_report.register` | events on the list that were market-wide |
 | `causes.ercot.list.named` | 13 | 13 | `ppf.causes_report.register` | of those, events with a line named |
+| `causes.ercot.list.needed` | 9 | 9 | `ppf.causes_report.register` | named events in which they don't |
 | `causes.ercot.list.needs` | 22 | 22 | `ppf.causes_report.register` | events on the list with a local part to explain |
 | `causes.ercot.list.one.both` | 8.8 | 8.83333 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
 | `causes.ercot.list.one.local` | 12.6 | 12.5833 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
@@ -2065,6 +2070,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.list.q2.congestion` | 11 | 11 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.ercot.list.q2.system` | 39 | 39 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
 | `causes.ercot.list.second.both` | 10 | 10 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
+| `causes.ercot.list.second.first` | 14 | 14 | `ppf.causes_report.register` | events in which the second reading settles on the line the first one puts on top |
+| `causes.ercot.list.second.first_inside` | 6 | 6 | `ppf.causes_report.register` | of those, events in which its dollars for that line are inside the printed range |
+| `causes.ercot.list.second.first_partly` | 4 | 4 | `ppf.causes_report.register` | of the others, events in which that line also had a cost under a failure too rare to weigh, which its range leaves out |
+| `causes.ercot.list.second.first_past` | 16% | 0.155265 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
 | `causes.ercot.list.second.inside` | 17 | 17 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
 | `causes.ercot.list.second.open` | 4 | 4 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
 | `causes.ercot.list.second.past` | 1% | 0.00993389 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
@@ -2072,8 +2081,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.list.second.same` | 10 | 10 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.ercot.list.several` | 49 | 49 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
 | `causes.ercot.list.several_congested` | 46 | 46 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
+| `causes.ercot.list.shared` | 2 | 2 | `ppf.causes_report.register` | named events in which a second line also carried at least a third of the charge, with a range clear of zero |
 | `causes.ercot.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
 | `causes.ercot.list.smallest` | $3,762 | 3761.51 | `ppf.causes_report.register` | size of the smallest event on the list |
+| `causes.ercot.list.stand_in` | 4 | 4 | `ppf.causes_report.register` | named events in which the other lines still come within 20% of the charge when the named one is left out of the fit |
 | `causes.ercot.list.thirds.both` | 8 | 8 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: both |
 | `causes.ercot.list.thirds.local` | 10 | 10 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: local |
 | `causes.ercot.list.thirds.market-wide` | 32 | 32 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: market-wide |
@@ -2214,8 +2225,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.ercot.shortcut.all.n` | 11,959 | 11959 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
-| `causes.ercot.shortcut.all.same` | 7,197 | 7197 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
-| `causes.ercot.shortcut.all.wrong` | 40% | 0.398194 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+| `causes.ercot.shortcut.all.same` | 9,347 | 9347 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.ercot.shortcut.all.wrong` | 22% | 0.218413 | `ppf.causes_report.register` | share of those in which another line moved the price more |
 
 ## causes.ercot.split
 

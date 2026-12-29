@@ -604,6 +604,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e11.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e11.other_dollars` | -$357 | -356.925 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e11.others` | 24 | 24 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e11.others_alone` | $4,937 | 4937.44 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.nyiso.e11.peak` | $1,238.17 | 1238.17 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e11.peak5` | $1,250.68 | 1250.68 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e11.peak5_at` | August 13 at 4:00 p.m. | 2021-08-13 20:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -646,6 +647,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e12.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e12.other_dollars` | $770 | 769.755 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e12.others` | 27 | 27 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e12.others_alone` | $5,460 | 5459.74 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.nyiso.e12.peak` | $1,201.70 | 1201.7 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e12.peak5` | $1,339.88 | 1339.88 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e12.peak5_at` | August 27 at 4:00 p.m. | 2021-08-27 20:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -752,6 +754,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e15.matched` | 97% | 0.966667 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e15.other_dollars` | -$216 | -216.109 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e15.others` | 28 | 28 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e15.others_alone` | $3,313 | 3313.26 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.nyiso.e15.peak` | $1,256.71 | 1256.71 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e15.peak5` | $1,579.54 | 1579.54 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e15.peak5_at` | August 12 at 4:17 p.m. | 2021-08-12 20:17:31+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -1429,6 +1432,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e33.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e33.other_dollars` | $241 | 241.11 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e33.others` | 25 | 25 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e33.others_alone` | $1,944 | 1944.34 | `ppf.causes_report.register` | what the other lines add up to when the named one is left out of the fit |
 | `causes.nyiso.e33.peak` | $478.97 | 478.97 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e33.peak5` | $1,267.03 | 1267.03 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e33.peak5_at` | August 26 at 8:10 p.m. | 2021-08-27 00:10:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -2287,6 +2291,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.list.local` | 23 | 23 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.nyiso.list.market-wide` | 9 | 9 | `ppf.causes_report.register` | events on the list that were market-wide |
 | `causes.nyiso.list.named` | 29 | 29 | `ppf.causes_report.register` | of those, events with a line named |
+| `causes.nyiso.list.needed` | 25 | 25 | `ppf.causes_report.register` | named events in which they don't |
 | `causes.nyiso.list.needs` | 41 | 41 | `ppf.causes_report.register` | events on the list with a local part to explain |
 | `causes.nyiso.list.one.both` | 20.0 | 20 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
 | `causes.nyiso.list.one.local` | 16.8 | 16.8 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
@@ -2297,6 +2302,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.list.q2.congestion` | 33 | 33 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.nyiso.list.q2.system` | 17 | 17 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
 | `causes.nyiso.list.second.both` | 25 | 25 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
+| `causes.nyiso.list.second.first` | 27 | 27 | `ppf.causes_report.register` | events in which the second reading settles on the line the first one puts on top |
+| `causes.nyiso.list.second.first_inside` | 17 | 17 | `ppf.causes_report.register` | of those, events in which its dollars for that line are inside the printed range |
+| `causes.nyiso.list.second.first_partly` | 0 | 0 | `ppf.causes_report.register` | of the others, events in which that line also had a cost under a failure too rare to weigh, which its range leaves out |
+| `causes.nyiso.list.second.first_past` | 16% | 0.156996 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
 | `causes.nyiso.list.second.inside` | 41 | 41 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
 | `causes.nyiso.list.second.open` | 5 | 5 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
 | `causes.nyiso.list.second.past` | 3% | 0.0316435 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
@@ -2304,8 +2313,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.list.second.same` | 25 | 25 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.nyiso.list.several` | 42 | 42 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
 | `causes.nyiso.list.several_congested` | 37 | 37 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
+| `causes.nyiso.list.shared` | 2 | 2 | `ppf.causes_report.register` | named events in which a second line also carried at least a third of the charge, with a range clear of zero |
 | `causes.nyiso.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
 | `causes.nyiso.list.smallest` | $2,090 | 2089.95 | `ppf.causes_report.register` | size of the smallest event on the list |
+| `causes.nyiso.list.stand_in` | 4 | 4 | `ppf.causes_report.register` | named events in which the other lines still come within 20% of the charge when the named one is left out of the fit |
 | `causes.nyiso.list.thirds.both` | 9 | 9 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: both |
 | `causes.nyiso.list.thirds.local` | 27 | 27 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: local |
 | `causes.nyiso.list.thirds.market-wide` | 14 | 14 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: market-wide |
@@ -2462,8 +2473,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.nyiso.shortcut.LONGIL.n` | 6,323 | 6323 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
-| `causes.nyiso.shortcut.LONGIL.same` | 4,521 | 4521 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
-| `causes.nyiso.shortcut.LONGIL.wrong` | 28% | 0.284991 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+| `causes.nyiso.shortcut.LONGIL.same` | 4,611 | 4611 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.nyiso.shortcut.LONGIL.wrong` | 27% | 0.270758 | `ppf.causes_report.register` | share of those in which another line moved the price more |
 | `causes.nyiso.shortcut.all.n` | 20,609 | 20609 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
-| `causes.nyiso.shortcut.all.same` | 16,320 | 16320 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
-| `causes.nyiso.shortcut.all.wrong` | 21% | 0.208113 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+| `causes.nyiso.shortcut.all.same` | 16,763 | 16763 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.nyiso.shortcut.all.wrong` | 19% | 0.186617 | `ppf.causes_report.register` | share of those in which another line moved the price more |

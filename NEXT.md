@@ -32,8 +32,8 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 - The table that splits the prices was built before the answer key was settled. No event had been looked up in it. The plan's log and the methods page both say so.
 - 13 of the 22 events with a local part have a named line, 9 of them firm. In 5 of the 13 it carries power toward Houston and in 3 it's on the edge of Austin. The second reading, set in advance for Texas, settles on a line in 4 of the other 9.
 - From 2022 on, line costs account for 82% of Texas's congestion dollars, and for 74% with only the 90 days before each day. The forward fit beats the main one in 10 of 78 location-years, under the third at which the plan calls for an audit.
-- The line whose limit cost the most is the wrong one to blame 40% of the time. ERCOT caps what a limit can cost, and costs at a cap hold 31% of its line-cost dollars.
-- Where a line's dollars can be read directly, 17 of 28 fall inside the printed range. The misses are small. None is more than 1% of the event's congestion charge past the end of its range.
+- The line whose limit cost the most is the wrong one to blame 22% of the time. ERCOT caps what a limit can cost, and costs at a cap hold 31% of its line-cost dollars.
+- Where a line's dollars can be read directly, 17 of 28 fall inside the printed range, and no miss is more than 1% of the event's congestion charge past the end of it. An event's first line can be further off. Where the second reading puts the same line first, its dollars are inside the range in 6 of 14 events, and the farthest miss is 16% of the charge.
 - ERCOT's own reports on the month name the same line in 9 of the 13, and the monitor's yearly reports do in 8, in passages about a month or a year. Both were looked up after the results and are worked out from the same line costs, so they score nothing. They are in `monitors/months_ercot.csv` and `monitors/context_ercot.csv`.
 - A line the monitor names for February 2021, near the Decordova plant, had been matched to the wrong one of two circuits. It is put right, and no score changed.
 - On December 18, 2026, 5 to 10 p.m. Central, the South load zone ran $101 to $120 while most of Texas ran $39 to $56. No hour reached the $200 a spike needs, so it is on no page. Run through the daily code, one line near Mission in the Rio Grande Valley (Frontera to South Mission, 138 kV) comes to $240 of the $250 of congestion over those five hours, and its cost sat at or near ERCOT's $3,500 cap. The fit at that zone is just under the bar, 0.48 against 0.50.
@@ -46,6 +46,26 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 - A call on customers that ran past midnight had counted for a spike the next evening. The check went from 6 events to 5.
 - The monitor's yearly reports do say what drove congestion in some months. Those passages are printed now, from `monitors/context_ercot.csv`. They are not in the key and score nothing.
 - ERCOT's price pages were read in row order, and now they are read by their time labels.
+
+**Two more reviews, after Texas's lines were named,** by two readers who had not seen the work.
+
+One worked ten Texas events out again from the raw files, refit all 22 with a local part and looked for later information in the forward scores and the daily job. Every event figure matched, all 13 named lines came first in their event's own hours, and it found no later information. These were fixed:
+
+- The test of the costliest line set each limit against each other limit and took the first of any that tied. Counted by line and with ties allowed, it was the wrong line in 22% of Texas's cases and not 40%. New York goes from 21% to 19%, Long Island from 28% to 27%, SPP from 57% to 55% and California from 42% to 41%. The live page says 21% for New York, 29% for Long Island and 57% for SPP until this round is published.
+- The printed ranges miss by more than the pages said. An event's first line is now held against its range too: inside it in 17 of 27 events in New York, 9 of 10 in California and 6 of 14 in Texas, with the farthest miss at 16% of the charge in each.
+- A row says when a second line carried a third of the charge as well, which is so in 5 of the 69 named events.
+- Each named line is left out of the fit once. The others can't make up the charge in 25 of New York's 29 named events, 11 of SPP's 15, 10 of California's 12 and 9 of Texas's 13. The other 14 entries say that they could.
+- A Texas limit keeps its sign when one of its stations gets a new name. It changed nothing that is printed, but a costly limit renamed later would have thrown off the daily page.
+- ERCOT's price sat at its cap in 49 quarter hours and not 45, because the cap was $2,000 from March 3 to the end of 2021.
+
+The other read every page as a hiring manager at a market monitor would, and checked all 50 Texas entries and about 30 cited report pages. These were fixed:
+
+- 35 entries said that the monitor's reports had nothing on those hours. The reports were searched again, and 5 have nothing now.
+- The home page's headline read as if it covered every market. New York's day-ahead price was below spike level in 74% of its spike hours, and in Texas that is 47%, so the headline names New York.
+- Texas's larger charge for scarce reserves in 2022 had been put down to a rule change. The monitor puts the months that hold most of it mainly down to shortages.
+- California also has a rule that sets what a line over its limit costs. The pages had left it out.
+
+Nobody has checked ERCOT's station names against a map of its own, and most entries for New York, SPP and California were not read again in these two.
 
 **Separate reviews of New York and SPP** by two readers who had not seen the work. They rebuilt the events from the raw files. The counts by kind, the split, the comparison with the monitors and the forward scores held. These were fixed, and the live pages keep the old versions until this round is published:
 
@@ -68,7 +88,9 @@ Four suggestions were not taken:
 
 **Some ERCOT hours in the published study are misdated.** ERCOT's real-time page skips a quarter hour now and then, and the study took its rows in order. So 1,117 location-hours on 9 days of 2026 are stored 15 or 30 minutes early, and are off by up to $37.73. With them put right, 5 of the 195 numbers in the four-market comparison would print differently, each by one in the last digit. ERCOT would have 10,919 spike hours in place of 10,918, and its 2026 rate would be 9.3 in place of 9.2. The 16.2 per 1,000 hours and the $1.86 average gap hold. The model's scores used the same hours and can't be restated without fitting it again. Nothing was rerun, and `live/history/ercot_prices.parquet` still holds those hours as they were. The methods page says all of this. Rerunning would change published numbers, so it is left as a decision.
 
-**The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. For Texas it reads the prices and line costs of each dispatch run from the copies it already saves, and names a line by the same rules as the others. The days from June 1 to December 22, 2026 came from the archive once, 4.2 MB of files. Run on every spike day of 2026 through December 21, it would have called 11 of 44 market-wide and named a line on 6 of the other 33. Neither part has run on GitHub.
+**The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. For Texas it reads the prices and line costs of each dispatch run from the copies it already saves, and names a line by the same rules as the others. The days from June 1 to December 22, 2026 came from the archive once, 4.2 MB of files. Run on every spike day of 2026 through December 21, it would have called 11 of 44 market-wide and named a line on 6 of the other 33. Neither part has run on GitHub. In a clean copy with no account details, a whole run took 4 min 17 s on December 29, with a day of prices and line costs to fetch in all four markets.
+
+SPP's explanation had been held back on about one day in four, because SPP never posts one or more of those days' five-minute files. A day counts as covered at 95% of its intervals now. The live page keeps holding those days back until this round is published.
 
 **A weekly fact sheet.** `python -m ppf brief --week 2026-12-28` writes one page on the week's three biggest events to `notes/facts`. Outside New York it needs the 90 days of line costs before the event. Those are stored from June 2026 on, so it can't explain weeks before September 2026. Texas's price parts are stored from November 1, 2026 on, and it needs the 30 days before the event to know the usual level, so Texas starts in December 2026.
 
@@ -76,7 +98,7 @@ Four suggestions were not taken:
 
 **Notes.** A Markdown file in `notes/` becomes a note on the site. The page and its place in the menu stay hidden until there is one. `notes/README.md` has the steps.
 
-**Counts.** 51,208,946 rows, 1,572 tests, 10,992 numbers and 86 plan changes, 57 of them after a result. Before Texas's lines it was 40,200,664 rows, 1,484 tests, 10,315 numbers and 80 changes, 54 after. No number from before the study of causes changed. New York's part of that study did, for the reasons above.
+**Counts.** 51,208,946 rows, 1,597 tests, 11,038 numbers and 95 plan changes, 66 of them after a result. Before Texas's lines it was 40,200,664 rows, 1,484 tests, 10,315 numbers and 80 changes, 54 after. No number from before the study of causes changed. New York's part of that study did, for the reasons above.
 
 **ERCOT's account.** Its three values are in `.env`, which git ignores. `python -m ppf archive` signs in and prints how far back each report goes. Everything the study needs is downloaded: 375 monthly files in `data/raw/ercot_archive`. Keep them, because ERCOT allows three downloads of a report in twelve months and wants them stored. Use the account only from the laptop. Nothing that runs every day reads it, and a test checks that. A run that needs it and can't find it stops at the start and says so.
 

@@ -65,8 +65,9 @@ SMALL = 0.05                # a price of reserves below this share of the price 
 CUTS_END = pd.Timestamp("2021-02-18", tz="America/Chicago")
 # What a line over its limit costs under New York's tariff (Market Services Tariff, section 17.1.4), in use since the date after it (2023 report).
 STEPS, STEPS_FROM = (200.0, 350.0, 600.0, 1500.0, 2500.0, 4000.0), pd.Timestamp("2023-11-14")
-# ERCOT's highest price cap, $9,000 through 2021 and $5,000 from January 1, 2022 (2022 report, page 51)
-CAP, CAP_CUT = (9000.0, 5000.0), pd.Timestamp("2022-01-01", tz="America/Chicago")
+# ERCOT's cap on offers and the day each figure came into force: $9,000 into the storm of February 2021, the lower cap of $2,000 for the
+# rest of that year once the storm's high gas prices were over (2021 report, pages 11, 12 and 40), and $5,000 since (2022 report, page 51)
+CAPS = ((9000.0, "2021-01-01"), (2000.0, "2021-03-03"), (5000.0, "2022-01-01"))
 # The periods ERCOT's charge for scarce reserves is summed over, apart from the February 2021 storm. "new" is the months for which
 # the monitor puts a cost on ERCOT's new reserve product (2023 report, page 57). On January 1, 2022 the charge was changed to rise
 # sooner as reserves run down, and its top was cut (2022 report, page 51). It ended when December 5, 2025 began.
@@ -307,6 +308,11 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
         if e.verdict != "not explained":
             top, first = weighed.iloc[0], weighed.loc[weighed["peak"].fillna(-np.inf).idxmax()]
             numbers.append(("lead", top["lead"], fmt_pct(top["lead"], 0), "share of the redraws of the days in which the named line has the most dollars"))
+            if len(two(weighed, e.actual_paired)) > 1:
+                words["shared"] = True
+            if stands_in(e.others_alone, e.actual_paired):
+                numbers.append(("others_alone", e.others_alone, usd(e.others_alone), "what the other lines add up to when the named one is left out of the fit"))
+                words["stand_in"] = True
             if e.peak_kind != "market-wide" and first["order"] != top["order"]:
                 numbers += [("peak_charge", e.peak_paired, usd(e.peak_paired), "congestion charge in the hour of the highest price"),
                             ("peak_first", first["peak"], usd(first["peak"]), f"{line_names.label(market, first['lines'][0])}: dollars of that hour's charge, the most of any line"),
@@ -518,8 +524,10 @@ def relaxed_numbers(add, lines: pd.DataFrame) -> None:
 def cap_numbers(add, quarters: pd.DataFrame) -> None:
     """ERCOT's charge for scarce reserves in the quarter hours when the price of power itself was at its cap."""
     at, end = quarters["ts_utc"], ercot_years.TOGETHER.tz_localize("America/Chicago")
-    full = quarters[(at < end) & (quarters["energy"] >= np.where(at < CAP_CUT, *CAP) - 1)]
-    add("charge.cap.n", len(full), "quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its highest cap")
+    since = pd.DatetimeIndex([day for _, day in CAPS]).tz_localize("America/Chicago").tz_convert("UTC")
+    cap = np.array([most for most, _ in CAPS])[since.searchsorted(pd.DatetimeIndex(at), side="right") - 1]
+    full = quarters[(at < end).to_numpy() & (quarters["energy"].to_numpy() >= cap - 1)]
+    add("charge.cap.n", len(full), "quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its cap on offers, or over it")
     add("charge.cap.most", float(full["reserve"].max()), "the largest charge for scarce reserves in any of them, dollars per megawatt-hour", fmt_usd)
 
 
@@ -596,6 +604,12 @@ def lines_named(add, market: str, needs: pd.DataFrame) -> list[str]:
         add(f"line.{slug(name)}.burst", n, f"{words}: the most of the events it led that began within {TOGETHER.days} days of one another")
         add(f"line.{slug(name)}.burst_days", f"{first:%Y-%m-%d}/{last:%Y-%m-%d}", f"{words}: when those began", lambda _, a=first, b=last: days_text(a, b))
     add("line.count", len(order), "different lines that carried the most in a named event")
+    weighed = lines[~lines["rare"].astype(bool)]
+    add("list.shared", sum(len(two(weighed[weighed["event"] == e.event], e.actual_paired)) > 1 for e in named.itertuples()),
+        "named events in which a second line also carried at least a third of the charge, with a range clear of zero")
+    others = sum(stands_in(e.others_alone, e.actual_paired) for e in named.itertuples())
+    add("list.stand_in", others, "named events in which the other lines still come within 20% of the charge when the named one is left out of the fit")
+    add("list.needed", len(named) - others, "named events in which they don't")
     first = lines[(lines["order"] == 1) & ~lines["rare"].astype(bool)].set_index("event")["dollars"].reindex(named["event"]).to_numpy()
     late = ((named["congestion"] - named["predicted"]).abs() > causes.WITHIN * named["congestion"].abs()).to_numpy() | (first < causes.TOP_SHARE * named["congestion"].to_numpy())
     add("list.full_charge", int(late.sum()), "named events that would miss the bar if it were held against their whole charge, with the intervals that have no usable line costs counted in")
@@ -632,6 +646,37 @@ def ranges_held(needs: pd.DataFrame, lines: pd.DataFrame, again: pd.DataFrame) -
     return tried, held, past
 
 
+def stands_in(others: float, paired: float) -> bool:
+    """Whether the lines left in the fit without the named one still come within the miss the rule allows."""
+    return bool(abs(others - paired) <= causes.WITHIN * abs(paired))
+
+
+def two(weighed: pd.DataFrame, paired: float) -> pd.DataFrame:
+    """The lines that meet the condition for a top line each on their own: a third of the charge and a range clear of zero."""
+    return weighed[weighed["clear"].astype(bool) & (weighed["dollars"] >= causes.TOP_SHARE * paired)]
+
+
+def first_held(needs: pd.DataFrame, lines: pd.DataFrame, again: pd.DataFrame) -> tuple[int, int, float, int]:
+    """The same test for the line an event is named by, wherever the second reading settles on the line the first one puts on
+    top. Returns how many events that is, how many have its dollars inside the range, how far past the end of its range the
+    farthest one is as a share of the event's charge, and in how many of those outside it the line also had a cost under a
+    failure too rare to weigh, which its range leaves out."""
+    tried, held, past, partly = 0, 0, 0.0, 0
+    paid = needs.set_index("event")["actual_paired"]
+    for x in again[again["settled"].astype(bool)].itertuples():
+        mine = lines[lines["event"] == x.event]
+        weighed, rare = mine[~mine["rare"].astype(bool)].sort_values("order"), mine[mine["rare"].astype(bool)]
+        direct = dict(zip(x.lines, x.dollars))
+        if weighed.empty or x.lines[0] not in weighed.iloc[0]["lines"]:
+            continue
+        top = weighed.iloc[0]
+        dollars = sum(direct.get(name, 0.0) for name in top["lines"])
+        off = max(top["low"] - dollars, dollars - top["high"], 0.0) / abs(paid[x.event])
+        tried, held, past = tried + 1, held + bool(off == 0), max(past, float(off))
+        partly += bool(off and rare["lines"].map(lambda names: bool(set(names) & set(top["lines"]))).any())
+    return tried, held, past, partly
+
+
 def second_numbers(add, market: str, needs: pd.DataFrame, lines: pd.DataFrame) -> None:
     """What the second reading of the lines' weights came to, next to the first."""
     again = store.read_table(f"causes_{market}_second").merge(needs[["event", "verdict"]], on="event")
@@ -646,6 +691,11 @@ def second_numbers(add, market: str, needs: pd.DataFrame, lines: pd.DataFrame) -
     add("list.second.ranges", tried, "listed lines, over all events, whose weight could be read directly on other days")
     add("list.second.inside", held, "of those, lines with the dollars from the direct reading inside the printed range")
     add("list.second.past", past, "how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge", lambda v: fmt_pct(v, 0))
+    tried, held, past, partly = first_held(needs, lines, again)
+    add("list.second.first", tried, "events in which the second reading settles on the line the first one puts on top")
+    add("list.second.first_inside", held, "of those, events in which its dollars for that line are inside the printed range")
+    add("list.second.first_past", past, "how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge", lambda v: fmt_pct(v, 0))
+    add("list.second.first_partly", partly, "of the others, events in which that line also had a cost under a failure too rare to weigh, which its range leaves out")
 
 
 def fit_numbers(add, market: str) -> None:
@@ -922,6 +972,7 @@ def rules(res: Results) -> None:
             ("days", weights.WINDOW, fmt_int, "days on each side of an event's day in the main fit"),
             ("forward_days", weights.FORWARD, fmt_int, "days before in the forward fit"),
             ("resamples", weights.RESAMPLES, fmt_int, "times the days are resampled for a line's range"),
+            ("together", weights.TOGETHER, lambda v: fmt_num(v, 2), "correlation of two limits' costs, in either direction, from which they are listed as one"),
             ("shown", SHOWN, whole, "least share of the charge a listed line carried"),
             ("unsure", UNSURE, whole, "the same for a line whose range reaches zero"),
             ("alone_days", direct.ON_DAYS, fmt_int, "days on which a line has to have had the only cost before its weight is read off the price"),
