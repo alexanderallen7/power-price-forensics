@@ -47,7 +47,7 @@ def test_a_line_with_a_plain_name_starts_its_bullet_with_a_capital():
     line = {"line": "30055_GATES1 _500_30060_MIDWAY _500_BR_1 _1", "together": [], "dollars": 177.0, "low": 159.0, "high": 188.0}
     answer = {"kind": "both", "congestion_above": 188.0, "shared_above": 208.0, "lines": [line], "named": True, "unexplained": 11.0, "congestion": 188.0, "reserves": None}
     text, left = brief._event(1, "caiso", event, answer, None)
-    assert "- A line down the San Joaquin Valley (Gates to Midway, 500 kV): $177 of the congestion charge, with a range of $159 to $188." in text and left is None
+    assert "- A line along the San Joaquin Valley (Gates to Midway, 500 kV): $177 of the congestion charge, with a range of $159 to $188." in text and left is None
 
 
 class Folders:

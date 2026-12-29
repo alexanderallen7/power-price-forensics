@@ -96,14 +96,20 @@ def test_a_limit_set_for_an_outage_is_called_that_and_the_outage_is_not_blamed()
 def test_californias_plain_names():
     assert line_names.full("caiso", "6110_COI_N-S") == "the lines that bring power in from Oregon (California-Oregon Intertie, north to south)"
     three = ["30060_MIDWAY _500_24156_VINCENT _500_BR_1 _3", "30060_MIDWAY _500_24156_VINCENT _500_BR_2 _3", "30060_MIDWAY _500_29402_WIRLWIND_500_BR_1 _1"]
-    assert {line_names.plain("caiso", n) for n in three} == {"one of the three main lines from northern to southern California"}
+    assert {line_names.plain("caiso", n) for n in three} == {"one of the three main lines between northern and southern California"}
     # another section of the same line reads the same
     assert line_names.plain("caiso", "30060_MIDWAY _500_24156_VINCENT _500_BR_2 _2") == line_names.plain("caiso", three[1])
 
 
-def test_every_market_that_is_explained_has_its_tables():
+def test_the_lines_between_north_and_south_and_the_ones_from_oregon_are_told_apart():
+    path = ["30060_MIDWAY _500_24156_VINCENT _500_BR_1 _3", "30060_MIDWAY _500_29402_WIRLWIND_500_BR_1 _1 | Base Case", "6410_CP1_NG"]
+    assert {line_names.group("caiso", n) for n in path} == {"north_south"} and line_names.group("caiso", "6110_COI_N-S | Base Case") == "oregon"
+    assert line_names.group("caiso", "6410_CP7_NG") is None and line_names.group("spp", "XFMR CIMARRON - CIMARRON") is None
+
+
+def test_every_market_whose_lines_are_named_has_its_tables():
     from ppf import causes_study
-    for market in causes_study.MARKETS:
+    for market in causes_study.LINED:
         assert market in line_names.STATIONS and market in line_names.PLAIN and market in line_names.AFTER
 
 

@@ -12,8 +12,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import (cases, causes, causes_study, checks, clean, config, line_names, markets, monitors, pairing, sitedata, store,
-               weights)
+from . import (cases, causes, causes_study, checks, clean, config, line_names, markets, monitors, pairing, root_causes, sitedata,
+               store, weights)
+from .ingest import caiso_causes
 from .ingest.caiso_causes import set_for_outage
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_usd
 
@@ -44,7 +45,7 @@ MEANS = {"reserves": "highest price of any reserve or regulation product, mean o
          "renewables": "wind and solar output less the forecast",
          "plants": "plant capacity on outage", "imports": "scheduled flow in, net",
          "held": "operating reserves held, in percent of demand, mean over the hour"}
-OWN_MEANS = {"caiso": {"demand": "demand above the forecast made the day before", "imports": "imports less exports scheduled over every tie"},
+OWN_MEANS = {"caiso": {"demand": "demand above the forecast made the day before", "imports": "power in less power out over every tie"},
              "ercot": {"reserves": "price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since",
                        "demand": "demand above the forecast made the day before", "imports": "power in less power out over ERCOT's ties"}}
 SHARED_IS = {"ercot": "the system price and what ERCOT adds to it"}          # the part every location pays. Elsewhere it is energy and losses
@@ -126,10 +127,23 @@ def mentions(market: str, hours: pd.DataFrame, settled: pd.DataFrame, reports: p
     return out
 
 
-def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple[float, str] | None = None) -> tuple[list[tuple], dict]:
+def said_by_iso(account: dict | None, lines: pd.DataFrame | None, hours: int) -> dict | None:
+    """What California ISO's own table says about an event, in words. `same` tells whether a limit it names is the line
+    with the most dollars in this study's fit, for an event that has one."""
+    if account is None:
+        return None
+    named = [{"plain": line_names.plain("caiso", x), "label": line_names.label("caiso", x)} for x in account["limits"]]
+    same = any(root_causes.same(x, lines.iloc[0]["lines"][0]) for x in account["limits"]) if named and lines is not None and len(lines) else None
+    return {"links": [f"{caiso_causes.REPORTS}{x}.html" for x in account["reports"]], "all": account["hours"] == hours,
+            "reasons": root_causes.sentence(account["reasons"]), "limits": named, "same": same}
+
+
+def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple[float, str] | None = None, least: tuple[str, float] | None = None,
+         account: dict | None = None) -> tuple[list[tuple], dict]:
     """One event as (numbers, words). A number is (name, value, text, note). `typical` is the local share and the kind
-    at the event's typical location, in a market that has the second count. The pages these words go to say which
-    cable from Westchester is meant in their first lines, so a line gets its shorter name here."""
+    at the event's typical location, in a market that has the second count. `least` is the location that rose the
+    least over the same hours, and by how much. `account` is what California ISO's own table says. The pages these words
+    go to say which cable from Westchester is meant in their first lines, so a line gets its shorter name here."""
     m = markets.MARKETS[market]
     where, hour = place(market, e.zone), pd.Timedelta(hours=1)
     first, last = (t.tz_convert(m.tz).tz_localize(None).normalize() for t in (e.start_utc, e.end_utc - hour))
@@ -158,6 +172,14 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
     if typical is not None:
         numbers.append(("typical_share", typical[0], fmt_pct(typical[0], 0), "the same share at the typical location: the median across the locations that spiked, each over its own spike hours"))
         words["typical"] = typical[1]
+    if least is not None:
+        side = "above" if least[1] > 0 else "below"
+        numbers.append(("least", least[1], usd(abs(least[1])), f"how far the price at {place(market, least[0])}, the location that rose the least, stood {side} its usual price over the same hours, added up"))
+        words |= {"least": {"place": place(market, least[0]), "side": side}, "everywhere": side == "above"}
+    if market == "caiso":
+        words["iso"] = said_by_iso(account, lines if e.kind != "market-wide" else None, int(e.hours))
+        if account is not None:
+            numbers.append(("iso_hours", account["hours"], fmt_int(account["hours"]), "of the spike hours, those California ISO's own table gives a cause for"))
     if e.verdict == causes_study.NOT_CHECKED:
         numbers.append(("congestion", e.congestion, usd(e.congestion), "the part of the price that belongs to the location, added up over the spike hours"))
     elif e.kind in ("local", "both"):
@@ -201,7 +223,8 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
         elif c.check in UNITS:
             text = UNITS[c.check]
             numbers += [(f"{c.check}.value", c.value, text(c.value), f"{OWN_MEANS.get(market, MEANS).get(c.check, MEANS[c.check])}, in the peak hour"),
-                        (f"{c.check}.line", c.line, text(c.line), f"{'5th' if checks.CHECKS[c.check].side == 'low' else '95th'} percentile of the 30 days before")]
+                        (f"{c.check}.line", c.line, text(c.line), f"{'5th' if checks.CHECKS[c.check].side == 'low' else '95th'} percentile of "
+                                                                  f"{'the same clock hour on ' if c.check in checks.SAME_HOUR.get(market, ()) else ''}the 30 days before")]
         elif c.check == "log":
             kinds = dict.fromkeys(d.split(" ", 1)[1] for d in c.detail)
             words["log"] = [ALERTS.get(k, k) for k in sorted(kinds, key=lambda k: list(ALERTS).index(k) if k in ALERTS else 0)]
@@ -226,7 +249,7 @@ def wilson(k: int, n: int) -> tuple[float, float]:
     return float(low), float(high)
 
 
-def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
+def overall(add, market: str, typical: pd.DataFrame | None, least: pd.DataFrame) -> dict:
     """The market's own numbers: its events, its fits and its checks. Without line costs there are no lines and no
     fits, and the split of the price is checked instead."""
     everything, events = (store.read_table(f"causes_{market}_{name}") for name in ("all", "events"))
@@ -242,6 +265,9 @@ def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
     for kind in KINDS:
         add(f"list.{kind}", int(mine.get(kind, 0)), f"events on the list that were {kind}")
         add(f"list.thirds.{kind}", int(thirds.get(kind, 0)), f"the same with the lines at one third and two thirds: {kind}")
+    spared = events["event"].map(least.set_index("event")["gap_kind"]).value_counts()
+    for kind in KINDS:
+        add(f"list.gap.{kind}", int(spared.get(kind, 0)), f"events on the list that would be {kind} by the share of the rise that the least affected location was spared, which needs no reference point")
     if typical is not None:
         again = events[["event", "zone"]].merge(typical, on="event", how="left")
         second, several = again["kind"], again["zones"] > 1
@@ -290,6 +316,11 @@ def lines_named(add, market: str, needs: pd.DataFrame) -> list[str]:
     for fail, why in (("fit", "the fit was too weak at that location"), ("close", "the lines missed the charge by more than 20%"),
                       ("top", "the line with the most dollars carried less than a third of the charge, or its range reached zero"), ("paired", "too few intervals could be matched")):
         add(f"list.why.{fail}", int(needs["fails"].str.split(";").map(lambda f: fail in f).sum()), f"events not explained where {why}")
+
+    if market in line_names.GROUPS:
+        leads = [line_names.group(market, x["lines"].iloc[0][0]) for _, x in lines[lines["event"].isin(needs["event"])].groupby("event")]
+        for name, what in (("north_south", "one of the three main lines between northern and southern California or the limit set in case two of them trip"), ("oregon", "the limit on the lines from Oregon")):
+            add(f"list.top.{name}", leads.count(name), f"events with a local part in which the line with the most dollars, named or not, is {what}")
 
     # which lines come up: the top line of each named event, and every event in which a line is listed
     tops, seen_in, dollars = {}, {}, {}
@@ -425,22 +456,45 @@ def comparison(add, market: str, typical: pd.DataFrame | None) -> list[dict]:
     return rows
 
 
+def iso_accounts(events: pd.DataFrame, hours: pd.DataFrame) -> dict:
+    """What California ISO's own table says about each event's spike hours at its main location."""
+    rows, head = caiso_causes.root_causes(), hours[hours["headline"]]
+    return {e: root_causes.account(pd.DatetimeIndex(head.loc[head["event"] == e, "ts_utc"]), rows) for e in events["event"]}
+
+
+def iso_numbers(add, events: pd.DataFrame, lines: pd.DataFrame, accounts: dict) -> None:
+    """How this study's answers compare with California ISO's own table. It was found after the results, so it scores nothing."""
+    largest = {e: x["lines"].iloc[0][0] for e, x in lines.groupby("event", sort=False)}
+    counts = root_causes.count(events, accounts, largest)
+    for name, note in (("rows", "events on the list with a row in California ISO's own table of causes"),
+                       ("named_row", "of the events with a line named here, those with a row"), ("named_same", "of those, events for which its table names the same line"),
+                       ("unexplained_limit", "of the events not explained here, those for which its table names a limit"),
+                       ("unexplained_same", "of those, events in which that is the line with the most dollars here"),
+                       ("wide_row", "of the market-wide events, those with a row"), ("wide_none", "of those, events for which it names no limit")):
+        add(f"iso.{name}", counts[name], note)
+
+
 def report(res: Results, market: str) -> dict:
     """Registers one market and returns the words its pages need."""
     def add(name: str, value, note: str, text=fmt_int) -> None:
         res.add(f"causes.{market}.{name}", value, text(value), SRC, note)
 
-    hours = causes.find(market, causes_study.hourly(market)).hours
-    typical = causes_study.typical(market, hours)
-    words = overall(add, market, typical)
+    hourly = causes_study.hourly(market)
+    found = causes.find(market, hourly)
+    hours, typical, least = found.hours, causes_study.typical(market, found.hours), causes.least(found, hourly)
+    words = overall(add, market, typical, least)
     words["monitor"] = comparison(add, market, typical)
     events, lines, seen = (store.read_table(f"causes_{market}_{n}") for n in ("events", "lines", "checks"))
     second = {} if typical is None else {t.event: (t.local_share, t.kind) for t in typical.itertuples()}
+    low = {x.event: (x.least, x.least_rise) for x in least.itertuples() if x.least is not None}
+    accounts = iso_accounts(events, hours) if market == "caiso" else {}
+    if accounts:
+        iso_numbers(add, events, lines, accounts)
     settled, reports = monitors.settled(market), monitors.reports().set_index("report")
     words["events"] = []
     for e in events.itertuples():
         key = f"e{e.rank:02d}"
-        numbers, card_words = card(market, e, lines[lines["event"] == e.event], seen[seen["event"] == e.event], second.get(e.event))
+        numbers, card_words = card(market, e, lines[lines["event"] == e.event], seen[seen["event"] == e.event], second.get(e.event), low.get(e.event), accounts.get(e.event))
         for name, value, text, note in numbers:
             res.add(f"causes.{market}.{key}.{name}", value, text, SRC, note)
         said = mentions(market, hours[hours["event"] == e.event], settled, reports)

@@ -110,6 +110,14 @@ def test_the_typical_locations_share_is_registered_next_to_the_headlines():
     assert "typical_share" not in {n[0] for n in numbers} and words["typical"] is None
 
 
+@pytest.mark.parametrize("rise,text,side", [(1429.3, "$1,429", "above"), (-163.0, "$163", "below")])
+def test_the_least_affected_location_is_given_with_the_side_of_usual_it_was_on(rise, text, side):
+    """A market-wide event says every location paid more only when the least affected one did."""
+    numbers, words = cr.card("nyiso", event(kind="market-wide", verdict="no line needed"), lines(), seen(), least=("NORTH", rise))
+    assert {name: said for name, _, said, _ in numbers}["least"] == text
+    assert words["least"] == {"place": "North", "side": side} and words["everywhere"] == (side == "above")
+
+
 def test_the_cable_goes_by_its_short_name_on_pages_that_introduce_it():
     words = made(event())[2]
     assert words["lines"][0]["plain"] == "the Dunwoodie cable" and words["lines"][0]["label"] == "Dunwoodie to Shore Road, 345 kV"
@@ -128,9 +136,9 @@ def test_a_location_reads_as_a_place(market, zone, said, city):
     assert words["where"] == said and words["city"] == city
 
 
-def california(checks=(), ties=(), **change):
+def california(checks=(), ties=(), account=None, **change):
     numbers, words = cr.card("caiso", event(zone="SP-15", locations=3, ties=ties, **change), lines().assign(lines=[["6110_COI_N-S"], ["OMS_19695948_DEV_RDB_ALIS"], ["A"], ["B"], ["C"]]),
-                             seen(checks), typical=(0.4, "both"))
+                             seen(checks), typical=(0.4, "both"), account=account)
     return {name: text for name, _, text, _ in numbers}, words
 
 
@@ -142,6 +150,13 @@ def test_a_check_the_files_do_not_reach_says_so_and_registers_nothing():
     assert not [k for k in text if k.startswith(("renewables", "plants"))]
 
 
+def test_a_check_set_against_the_same_clock_hour_says_so_in_the_registry():
+    rows = [("demand", True, 9.0, 5.0, None), ("imports", False, 4000.0, 1000.0, None)]
+    notes = {name: note for name, _, _, note in cr.card("caiso", event(zone="SP-15", ties=()), lines().assign(lines=[["A"], ["B"], ["C"], ["D"], ["E"]]), seen(rows))[0]}
+    assert notes["demand.line"] == "95th percentile of the same clock hour on the 30 days before" and notes["imports.line"] == "5th percentile of the 30 days before"
+    assert {n[3] for n in cr.card("nyiso", event(), lines(), seen(rows[:1]))[0] if n[0] == "demand.line"} == {"95th percentile of the 30 days before"}
+
+
 def test_limits_at_the_ties_are_named_and_carry_no_dollars():
     text, words = california(ties=np.array(["NOB_ITC import", "MALIN500_ISL import", "X_ITC export", "Y_ITC export"], dtype=object))
     assert text["ties"] == "4" and words["ties"] == [
@@ -150,6 +165,25 @@ def test_limits_at_the_ties_are_named_and_carry_no_dollars():
     text, words = california(ties=np.array([], dtype=object))
     assert "ties" not in text and words["ties"] == []
     assert "ties" not in made(event())[2]                      # New York's and SPP's words stay as they were
+
+
+ACCOUNT = {"hours": 2, "reports": ["r1", "r2"], "reasons": ["load_changes", "line_limits"], "limits": ["6410_CP1_NG", "6110_COI_N-S"]}
+
+
+def test_what_california_iso_said_stands_next_to_this_studys_answer():
+    text, words = california(account=ACCOUNT)
+    assert text["iso_hours"] == "2" and words["iso"]["all"] is False and california(account={**ACCOUNT, "hours": 3})[1]["iso"]["all"] is True
+    assert words["iso"]["links"] == ["https://www.caiso.com/documents/r1.html", "https://www.caiso.com/documents/r2.html"]
+    assert words["iso"]["reasons"] == "changes in demand and congestion"
+    assert [x["label"] for x in words["iso"]["limits"]] == ["Path 26, Control Point 1", "California-Oregon Intertie, north to south"]
+    assert words["iso"]["same"] is True                         # the second limit it names is the line with the most dollars here
+    assert california(account={**ACCOUNT, "limits": ["6410_CP1_NG"]})[1]["iso"]["same"] is False
+    assert california(account={**ACCOUNT, "reasons": ["load_changes"], "limits": []})[1]["iso"]["same"] is None
+
+
+def test_an_event_the_isos_table_leaves_out_says_so_and_other_markets_have_no_such_table():
+    text, words = california(account=None)
+    assert words["iso"] is None and "iso_hours" not in text and "iso" not in made(event())[2]
 
 
 def test_californias_alerts_are_spelled_out_from_the_mildest_to_the_most_serious():
@@ -299,11 +333,50 @@ def test_every_mention_links_to_the_page_of_a_listed_report(market):
             assert link in known and int(page) == m["page"]
 
 
+@pytest.mark.parametrize("market,gap,exceptions", [("nyiso", (27, 20, 3), []), ("spp", (19, 12, 19), []), ("caiso", (17, 10, 23), ["e38"])])
+def test_the_count_that_needs_no_reference_point_can_be_followed_event_by_event(registry, market, gap, exceptions):
+    from ppf import causes
+    value, events = lambda name: registry.value(f"causes.{market}.{name}"), words_of(market)["events"]        # noqa: E731
+    spared = [causes.kind_of(1 - value(f"{e['id']}.least") / value(f"{e['id']}.size")) for e in events]
+    assert {k: value(f"list.gap.{k}") for k in cr.KINDS} == {k: spared.count(k) for k in cr.KINDS} == dict(zip(cr.KINDS, gap))
+    assert all(e["everywhere"] == (value(f"{e['id']}.least") > 0) for e in events)
+    assert [e["id"] for e in events if e["kind"] == "market-wide" and not e["everywhere"]] == exceptions
+
+
+def test_what_california_iso_said_adds_up_event_by_event(registry):
+    value, events = lambda name: registry.value(f"causes.caiso.iso.{name}"), words_of("caiso")["events"]        # noqa: E731
+    told = {e["id"]: e["iso"] for e in events}
+    verdict = lambda *names: [e["id"] for e in events if e["verdict"] in names]        # noqa: E731
+    missing, named = verdict("not explained"), verdict("firm", "leans on nearby days")
+    assert value("rows") == sum(x is not None for x in told.values()) == 48 and [k for k, x in told.items() if x is None] == ["e39", "e42"]
+    assert (value("unexplained_limit"), value("unexplained_same")) == (sum(bool(told[k] and told[k]["limits"]) for k in missing), sum(bool(told[k] and told[k]["same"]) for k in missing)) == (12, 11)
+    assert (value("named_row"), value("named_same")) == (len(named), sum(bool(told[k]["same"]) for k in named)) == (12, 10)
+    assert (value("wide_row"), value("wide_none")) == (24, 20)
+
+
 # --- what the pages say about California in words -------------------------------------------
 
 def test_every_california_event_of_december_2022_was_market_wide(registry):
     assert registry.text("causes.caiso.list.busiest.month") == "December 2022"
     assert registry.value("causes.caiso.list.busiest.market-wide") == registry.value("causes.caiso.list.busiest.n") == 9
+
+
+def test_california_iso_lists_gas_prices_for_every_event_of_that_month():
+    began = [e for e in words_of("caiso")["events"] if e["event"].split("-")[1].startswith("202212")]
+    assert len(began) == 9 and all("high natural gas prices" in e["iso"]["reasons"] for e in began)
+
+
+def test_the_two_named_events_the_isos_table_gives_no_line_for_are_the_heat_wave(registry):
+    odd = [e["id"] for e in words_of("caiso")["events"] if e["verdict"] in ("firm", "leans on nearby days") and not e["iso"]["same"]]
+    assert [registry.text(f"causes.caiso.{k}.date") for k in odd] == ["September 6, 2022", "September 7, 2022"]
+    assert {e["iso"]["reasons"] for e in words_of("caiso")["events"] if e["id"] in odd} == {"changes in demand and power plant outages"}
+
+
+def test_no_check_but_the_notices_stands_out_in_california(registry):
+    """The page says so. A check stands out when it turns up in twice the share of events as of ordinary days, on 20 events or more."""
+    share = lambda k: (registry.value(f"causes.caiso.checks.{k}.event_share"), registry.value(f"causes.caiso.checks.{k}.ordinary_share"))        # noqa: E731
+    assert {k for k in ("held", "demand", "plants", "imports", "log") if share(k)[0] >= 2 * share(k)[1]} == {"log"}
+    assert registry.value("causes.caiso.checks.renewables.event_n") < 20
 
 
 def test_california_events_that_fail_on_the_fit_are_all_near_the_one_bad_day(registry):
@@ -322,8 +395,16 @@ def test_the_two_california_events_the_monitor_section_links_to(registry):
     assert events["e01"]["lines"][0]["name"] == "6110_COI_N_S"
 
 
+def test_most_of_californias_local_events_trace_to_two_groups_of_lines(registry):
+    """Counted by the line with the most dollars, named or not, so the count does not turn on which events pass the bar."""
+    value = lambda name: registry.value(f"causes.caiso.list.top.{name}")        # noqa: E731
+    named = [e["lines"][0]["name"] for e in words_of("caiso")["events"] if e["verdict"] in ("firm", "leans on nearby days")]
+    assert (value("north_south"), value("oregon")) == (12, 7) and value("north_south") + value("oregon") <= registry.value("causes.caiso.list.needs")
+    assert sum("COI" in n for n in named) == 6 and sum("VINCENT" in n or "WIRLWIND" in n or "CP1" in n for n in named) == 5
+
+
 def test_the_lines_named_in_california_are_the_oregon_limit_and_the_north_south_lines():
     names = {x["name"] for x in words_of("caiso")["lines"]}
     assert len(names) == 5 and {n for n in names if "COI" in n} == {"6110_COI_N_S"}
     plain = {x["plain"] for x in words_of("caiso")["lines"] if "COI" not in x["name"]}
-    assert all("northern to southern California" in p or "San Joaquin Valley" in p for p in plain), plain
+    assert all("between northern and southern California" in p or "San Joaquin Valley" in p for p in plain), plain

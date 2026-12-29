@@ -187,17 +187,17 @@ PLAIN = {
     },
     "caiso": {                                      # a line's name without the section of it that was at its limit
         "6110_COI_N-S": "the lines that bring power in from Oregon",
-        "6410_CP1_NG": "a limit on the three main lines from northern to southern California",
-        "30060_MIDWAY _500_24156_VINCENT _500_BR_1": "one of the three main lines from northern to southern California",
-        "30060_MIDWAY _500_24156_VINCENT _500_BR_2": "one of the three main lines from northern to southern California",
-        "30060_MIDWAY _500_29402_WIRLWIND_500_BR_1": "one of the three main lines from northern to southern California",
-        "30055_GATES1 _500_30060_MIDWAY _500_BR_1": "a line down the San Joaquin Valley",
-        "30056_GATES2 _500_30060_MIDWAY _500_BR_2": "a line down the San Joaquin Valley",
-        "30900_GATES _230_30970_MIDWAY _230_BR_1": "a smaller line down the San Joaquin Valley",
+        "6410_CP1_NG": "a limit on the main lines between northern and southern California in case two of them trip",
+        "30060_MIDWAY _500_24156_VINCENT _500_BR_1": "one of the three main lines between northern and southern California",
+        "30060_MIDWAY _500_24156_VINCENT _500_BR_2": "one of the three main lines between northern and southern California",
+        "30060_MIDWAY _500_29402_WIRLWIND_500_BR_1": "one of the three main lines between northern and southern California",
+        "30055_GATES1 _500_30060_MIDWAY _500_BR_1": "a line along the San Joaquin Valley",
+        "30056_GATES2 _500_30060_MIDWAY _500_BR_2": "a line along the San Joaquin Valley",
+        "30900_GATES _230_30970_MIDWAY _230_BR_1": "a smaller line along the San Joaquin Valley",
         "30055_GATES1 _500_30900_GATES _230_XF_12": "a transformer in the San Joaquin Valley",
         "30763_Q0577SS _230_30765_LOSBANOS_230_BR_1": "a line on the west side of the San Joaquin Valley",
         "30879_HENTAP1 _230_30885_MUSTANGS_230_BR_1": "a line southwest of Fresno",
-        "30005_ROUND MT_500_30015_TABLE MT_500_BR_1": "a line down the northern Sacramento Valley",
+        "30005_ROUND MT_500_30015_TABLE MT_500_BR_1": "a line along the northern Sacramento Valley",
         "37585_TRCY PMP_230_30625_TESLA D _230_BR_1": "a line near Tracy, east of the Bay Area",
         "30750_MOSSLD _230_30797_LASAGUIL_230_BR_1": "a line inland from Monterey Bay",
         "33932_MELONES _115_33500_MELNS JA_115_BR_1": "a smaller line in the Sierra foothills",
@@ -219,6 +219,16 @@ AFTER = {
     "spp": {},
     "caiso": {},
 }
+
+# Lines that do one job, counted together: California's three main lines between its north and its south, with the limit set
+# in case two of them trip, and the lines from Oregon.
+GROUPS = {"caiso": {"north_south": ("30060_MIDWAY _500_24156_VINCENT", "30060_MIDWAY _500_29402_WIRLWIND", "6410_CP1_NG"), "oregon": ("6110_COI",)}}
+
+
+def group(market: str, name: str) -> str | None:
+    """The group of lines a name belongs to, in a market that has them."""
+    return next((g for g, starts in GROUPS.get(market, {}).items() if name.startswith(starts)), None)
+
 
 # California's files write a line as "30790_PANOCHE _230_30900_GATES _230_BR_2 _1": each end's number, name and voltage,
 # then the circuit and the section of it. A few are written "MIDWAY-KERNPP_230_BR_3_1".

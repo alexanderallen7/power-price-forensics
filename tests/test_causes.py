@@ -156,6 +156,33 @@ def test_no_zone_is_the_most_congested_when_two_are_level():
     assert second["zones"] == 2 and second["most_congested"] is None and second["kind"] == "market-wide"
 
 
+# --- the location that rose the least ---------------------------------------------------------
+
+def test_the_least_affected_location_is_read_over_the_headlines_spike_hours():
+    """Over Long Island's two spike hours the west rose by $100 and the north fell by $30. What came later does not count."""
+    rows = pd.concat([hours("2022-07-01 10:00", [850, 850]), hours("2022-07-01 10:00", [150, 50, 950], zone="WEST"),
+                      hours("2022-07-01 10:00", [40, 30, 50], zone="NORTH")])
+    got = causes.least(causes.find("nyiso", rows), rows).iloc[0]
+    assert (got["event"], got["least"], got["least_rise"]) == ("nyiso-20220701-10", "NORTH", -30.0)
+    assert got["gap"] == pytest.approx(1 + 30 / 1600) and got["gap_kind"] == "local"
+
+
+@pytest.mark.parametrize("other, gap, kind", [(650.0, 0.25, "market-wide"), (450.0, 0.5, "both"), (250.0, 0.75, "local")])
+def test_the_gap_is_the_share_of_the_rise_that_another_place_was_spared(other, gap, kind):
+    rows = pd.concat([hours("2022-07-01 10:00", [850]), hours("2022-07-01 10:00", [other], zone="WEST")])
+    got = causes.least(causes.find("nyiso", rows), rows).iloc[0]
+    assert got["gap"] == pytest.approx(gap) and got["gap_kind"] == kind
+
+
+def test_a_location_without_a_price_in_every_hour_is_not_the_least_affected():
+    a = hours("2022-07-01 10:00", [850, 850])
+    short = pd.concat([a, hours("2022-07-01 10:00", [60], zone="WEST")])
+    alone = causes.least(causes.find("nyiso", short), short).iloc[0]
+    assert alone["least"] is None and np.isnan(alone["gap"]) and alone["gap_kind"] == "unknown"
+    rows = pd.concat([short, hours("2022-07-01 10:00", [80, 80], zone="NORTH")])
+    assert causes.least(causes.find("nyiso", rows), rows).iloc[0]["least"] == "NORTH"
+
+
 # --- lines ----------------------------------------------------------------------------------
 
 LINES = {"CABLE | 1 | BASE CASE": 0.9, "FEEDER | 2 | LOSS OF X": -0.25, "STUB | 3 | BASE CASE": 0.03}

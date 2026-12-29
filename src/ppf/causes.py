@@ -181,6 +181,25 @@ def typical(hours: pd.DataFrame, parts: pd.DataFrame) -> pd.DataFrame:
                       most_congested=[top[e][0] if len(top.get(e, [])) == 1 else None for e in out["event"]])
 
 
+def least(events: Events, hourly: pd.DataFrame) -> pd.DataFrame:
+    """For each event, the other location whose price rose the least over the spike hours of the headline location, and
+    by how many dollars. `gap` is the share of the headline's rise that this location was spared. It needs no reference
+    point, so it does not turn on where an operator measures congestion from. Added after the first results. A
+    location without a price in every one of those hours is left out."""
+    head = events.hours.loc[events.hours["headline"], ["event", "zone", "ts_utc"]]
+    rows = head.merge(hourly[["zone", "ts_utc", "rt", "baseline"]], on="ts_utc", suffixes=("_head", ""))
+    rows["rise"] = rows["rt"] - rows["baseline"]
+    each = rows.groupby(["event", "zone_head", "zone"])["rise"].agg(["sum", "count"]).reset_index()
+    own = each["zone"] == each["zone_head"]
+    others = each[~own & (each["count"] == each["event"].map(head.groupby("event").size()))]
+    low, size = others.loc[others.groupby("event")["sum"].idxmin()].set_index("event"), each[own].set_index("event")["sum"]
+    out = events.table[["event"]].copy()
+    out["least"] = [low["zone"].get(e) for e in out["event"]]
+    out["least_rise"] = out["event"].map(low["sum"]).astype(float)
+    out["gap"] = 1 - out["least_rise"] / out["event"].map(size)
+    return out.assign(gap_kind=[kind_of(s) for s in out["gap"]])
+
+
 # ---------------------------------------------------------------------------------------------
 # Q14. Which lines, and how many dollars each?
 # ---------------------------------------------------------------------------------------------
