@@ -438,6 +438,16 @@ def breach_numbers(add, states: pd.DataFrame) -> None:
     add("breached.shared_most", float(states.loc[~own, "most"].max()), "the highest cost of a limit it shares with MISO, dollars", usd)
 
 
+def limit_cap_numbers(add, lines: pd.DataFrame) -> None:
+    """How much of Texas's line costs is a figure ERCOT sets. Its files give the most each limit may cost, and a line over its
+    limit gets exactly that. `lines` has one row per limit and dispatch run."""
+    rows = lines[causes_study.in_window(lines["run_utc"], markets.MARKETS["ercot"].tz)]
+    at = rows["cost"] >= rows["cap"] - 0.01
+    add("capped.rows", float(at.mean()), "share of ERCOT's line costs that are exactly the most the limit may cost", lambda v: fmt_pct(v, 0))
+    add("capped.dollars", float(rows.loc[at, "cost"].sum() / rows["cost"].sum()), "share of its line-cost dollars those hold", lambda v: fmt_pct(v, 0))
+    add("capped.most", float(rows["cost"].max()), "the highest cost of any limit in one dispatch run, dollars", usd)
+
+
 def cap_numbers(add, quarters: pd.DataFrame) -> None:
     """ERCOT's charge for scarce reserves in the quarter hours when the price of power itself was at its cap."""
     at, end = quarters["ts_utc"], ercot_years.TOGETHER.tz_localize("America/Chicago")
@@ -612,6 +622,7 @@ def fit_numbers(add, market: str) -> None:
     used = how.isin(pairing.USABLE)
     add("data.intervals", len(how), "intervals of the window")
     add("data.used", int(used.sum()), "of those, intervals with a price and usable line costs")
+    add("data.unused", int((~used).sum()), "the other intervals")
     add("data.used_share", float(used.mean()), "the same as a share", fmt_pct)
 
 
@@ -631,6 +642,14 @@ def split_numbers(add, market: str) -> None:
     add("split.runs", len(both), "location-hours with a local part from both the dispatch runs the lines are fit on and ERCOT's settled prices")
     add("split.runs_close", float((apart <= CLOSE).mean()), "share of those in which the two are within two cents", fmt_pct)
     add("split.runs_missed", float(apart.sum() / both["congestion"].abs().sum()), "the differences added up, as a share of the congestion dollars", fmt_pct)
+    by_hour = apart.groupby(both["ts_utc"]).sum()
+    worst = by_hour.idxmax()
+    day, clock = cases.when(worst, tz).split(" at ")
+    add("split.runs_worst", f"{worst:%Y-%m-%dT%H:%MZ}", "the hour in which they differ the most, added up over the locations", lambda _: f"the one from {clock} on {day}, {worst.tz_convert(tz).year}")
+    add("split.runs_worst_share", float(by_hour.max() / by_hour.sum()), "share of all the differences that is in that hour", lambda v: fmt_pct(v, 0))
+    conditions = store.read_table(f"causes_{market}_conditions")
+    since = conditions.loc[causes_study.in_window(conditions["ts_utc"], tz) & conditions["renewable_miss"].notna(), "ts_utc"].min().tz_convert(tz)
+    add("data.renewables_from", f"{since:%Y-%m-%d}", "first day with what wind and solar could have produced", lambda _: f"{since:%B} {since.day}, {since.year}")
     added = store.read_table(f"causes_{market}_added")
     charge = added.loc[causes_study.in_window(added["ts_utc"], tz), "reserve"].dropna()
     add("charge.hours", len(charge), "hours from January 1, 2021 to December 4, 2025, when ERCOT had a charge for scarce reserves")
@@ -761,6 +780,7 @@ def report(res: Results, market: str) -> dict:
     if market == "ercot":
         charges = causes.charges(found, store.read_table("causes_ercot_added"))
         charge_numbers(add, events, charges)
+        limit_cap_numbers(add, store.read("ercot", "lines", "run_utc, name, contingency, cost, cap").drop_duplicates(["run_utc", "name", "contingency"], keep="last"))
         cap_numbers(add, ercot_years.quarter_hours(store.read("ercot", "system", "run_utc, energy")).merge(store.read("ercot", "adders"), on="ts_utc"))
         add("cited.new_reserve", 12e9, "what the monitor says ERCOT's new reserve product added to the cost of real-time power from June 10 through November 2023 (its 2023 report, page 57)",
             lambda v: f"${v / 1e9:.0f} billion")

@@ -417,7 +417,7 @@ def test_the_highest_hour_and_the_second_reading_can_be_counted_from_the_list(re
     settled = lambda some: [e for e in some if e["second"] and e["second"]["settled"]]        # noqa: E731
     assert count("second.open") == len(settled(open_ones)) and count("second.both") == len(settled(named))
     assert count("second.same") == sum(e["second"]["same"] for e in settled(named))
-    assert (count("second.ranges"), count("second.inside")) == {"nyiso": (51, 41), "caiso": (21, 18)}[market]
+    assert (count("second.ranges"), count("second.inside")) == {"nyiso": (51, 41), "caiso": (21, 18), "ercot": (28, 17)}[market]
 
 
 @pytest.mark.parametrize("market", causes_study.MARKETS)
@@ -432,7 +432,7 @@ def test_the_events_no_reading_can_name_a_line_for_can_be_counted_from_the_list(
         assert value("iso.second_row") == sum(e["iso"] is not None for e in settled) and value("iso.second_same") == sum(e["second"]["label"] in names(e) for e in settled)
 
 
-@pytest.mark.parametrize("market,missed", [("nyiso", 2), ("spp", 1), ("caiso", 0)])
+@pytest.mark.parametrize("market,missed", [("nyiso", 2), ("spp", 1), ("caiso", 0), ("ercot", 0)])
 def test_the_named_events_that_would_miss_the_bar_on_their_whole_charge_can_be_counted_from_the_list(registry, market, missed):
     """The bar is held against the intervals with usable line costs, and the methods page says how much rests on that."""
     from ppf import causes

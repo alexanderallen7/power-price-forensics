@@ -117,7 +117,7 @@ def test_a_card_in_texas_gives_the_line_by_its_two_ends():
     numbers, words = cr.card("ercot", e, LISTED, SEEN, (0.9, "local"))
     text = {name: said for name, _, said, _ in numbers}
     assert text["congestion"] == "$1,625" and text["typical_share"] == "90%" and text["l1.dollars"] == "$1,500" and text["r2"] == "0.31"
-    assert words["lines"] == [{"id": "l1", "name": cr.slug(LINE), "plain": "", "label": "Pawnee to Calaveras, 345 kV"}]
+    assert words["lines"] == [{"id": "l1", "name": cr.slug(LINE), "plain": "a line into San Antonio from the southeast", "label": "Pawnee to Calaveras, 345 kV"}]
     assert words["verdict"] == "not explained" and words["fails"] == ["fit"] and words["log"] == ["demand response"]
     notes = {name: note for name, _, _, note in numbers}
     assert "ERCOT adds" in notes["shared_above"] and "losses" not in notes["shared_above"]
@@ -163,6 +163,13 @@ def test_the_reserve_charge_is_counted_by_period_and_the_storm_and_the_new_marke
     assert got["charge.new.most"] == 0.05 and got["charge.2022.most"] == 0.3
 
 
+def test_the_share_of_line_costs_that_are_at_ercots_cap():
+    at = [utc("2024-07-15 22:00"), utc("2024-07-15 22:05"), utc("2024-07-15 22:10"), utc("2026-12-02 22:00")]
+    lines, got = pd.DataFrame({"run_utc": at, "cost": [3499.9999, 100.0, 400.0, 5251.0], "cap": [3500.0, 3500.0, 4500.0, 5251.0]}), {}
+    cr.limit_cap_numbers(lambda name, value, note, text=None: got.setdefault(name, value), lines)            # the last one is after the window
+    assert got == {"capped.rows": pytest.approx(1 / 3), "capped.dollars": pytest.approx(0.875), "capped.most": pytest.approx(3500.0)}
+
+
 def test_the_charge_from_the_runs_is_set_against_the_settled_one_hour_by_hour():
     """A run counts for as long as it was in force. The archive holds a run every five minutes or less, and the settled price is by the quarter hour."""
     at = pd.DatetimeIndex([utc("2024-07-15 22:00"), utc("2024-07-15 22:30"), utc("2024-07-15 23:00"), utc("2024-07-15 23:15")])
@@ -196,7 +203,8 @@ def stored(monkeypatch):
                                                                                     "runs": [1.0, 2.0, 3.0, 4.0, 5.0], "congestion": [1.0, 2.01, 3.0, 9.0, 9.0]}))
     saved = pd.DataFrame({"congestion": [5.0, 6.0, 7.0, 8.0], "settled": [5.01, 6.0, 7.5, 8.0]})
     added = pd.DataFrame({"ts_utc": pd.to_datetime(["2020-12-31 00:00", "2021-06-01 00:00", "2022-06-01 00:00", "2022-06-02 00:00", "2025-12-05 06:00"], utc=True), "reserve": [5.0, 0.0, 0.009, 0.01, np.nan]})
-    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "saved": saved, "added": added, "congestion": None}
+    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "saved": saved, "added": added, "congestion": None,
+              "conditions": pd.DataFrame({"ts_utc": pd.to_datetime(["2024-09-25 04:00", "2024-09-25 05:00", "2024-09-25 06:00"], utc=True), "renewable_miss": [np.nan, -50.0, 20.0]})}
     monkeypatch.setattr(cr.store, "read_table", lambda name: tables[name.removeprefix("causes_ercot_")])
 
 
@@ -212,6 +220,7 @@ def test_texas_also_registers_how_good_the_split_of_its_prices_is(monkeypatch):
     assert (got["saved.compared"], got["saved.close"], got["saved.most"]) == (4, 0.75, 0.5) and got["fit.penalty"] == 5
     assert got["split.hours"] == 1 and got["split.level"] == 3 and got["split.level_close"] == 2 / 3 and got["split.level_over"] == 1 and got["split.level_most"] == 3.0
     assert got["split.runs"] == 4 and got["split.runs_close"] == 0.75 and got["split.runs_missed"] == pytest.approx(5.01 / 15.01)
+    assert got["split.runs_worst"] == "2021-06-01T00:00Z" and got["split.runs_worst_share"] == 1 and got["data.renewables_from"] == "2024-09-25"          # midnight in Texas
     assert got["charge.hours"] == 3 and got["charge.none"] == 2 / 3       # the hours of the window in which the charge existed, and those with less than a cent of it
     assert [x["label"] for x in words["lines"]] == ["Pawnee to Calaveras, 345 kV"] and words["checks"] == ["reserves", "demand", "renewables", "plants", "imports", "log"]
 
