@@ -110,24 +110,33 @@ class Archive:
                403: "It turns away requests from outside the United States, and accounts that are not subscribed to its Public API."}
         raise Refused(f"ERCOT turned down {path} ({reply.status_code}). {why.get(reply.status_code, '')}".strip())
 
-    def listed(self, report: str, kind: str) -> list[File]:
-        """Every file of a report, oldest first. `kind` is "bundle" for monthly files and "archive" for single ones."""
+    def listed(self, report: str, kind: str, since: pd.Timestamp | None = None, until: pd.Timestamp | None = None) -> list[File]:
+        """Every file of a report, oldest first, or those posted between two moments on ERCOT's clock. `kind` is "bundle"
+        for monthly files and "archive" for single ones."""
+        between = {} if since is None else {"postDatetimeFrom": since.isoformat(), "postDatetimeTo": until.isoformat()}
         out, page, pages = [], 1, 1
         while page <= pages:
-            reply = self._ask("GET", f"/{kind}/{report.lower()}", params={"page": page, "size": MOST_FILES}).json()
+            reply = self._ask("GET", f"/{kind}/{report.lower()}", params={"page": page, "size": MOST_FILES, **between}).json()
             pages = int((reply.get("_meta") or {}).get("totalPages") or 1)
             out += [File(int(f["docId"]), f["friendlyName"], pd.Timestamp(f["postDatetime"])) for f in reply.get(f"{kind}s") or []]
             page += 1
         return sorted(out, key=lambda f: (f.posted, f.name))
 
-    def download(self, report: str, doc_ids: list[int], kind: str) -> bytes:
-        """These files in one zip, as ERCOT packs them."""
+    def month(self, report: str, doc_id: int) -> bytes:
+        """A monthly file, from the address ERCOT lists for it. Asking for the older price files by number is refused."""
+        return self._zip(report, self._ask("GET", f"/bundle/{report.lower()}", params={"download": doc_id}))
+
+    def download(self, report: str, doc_ids: list[int]) -> bytes:
+        """These single files in one zip, as ERCOT packs them."""
         if len(doc_ids) > MOST_FILES:
             raise ValueError(f"ERCOT sends at most {MOST_FILES:,} files at a time, and {len(doc_ids):,} were asked for")
-        content = self._ask("POST", f"/{kind}/{report.lower()}/download", json={"docIds": list(doc_ids)}).content
-        if not content.startswith(b"PK"):
+        return self._zip(report, self._ask("POST", f"/archive/{report.lower()}/download", json={"docIds": list(doc_ids)}))
+
+    @staticmethod
+    def _zip(report: str, reply: requests.Response) -> bytes:
+        if not reply.content.startswith(b"PK"):
             raise Refused(f"what ERCOT sent for {report} is not a zip")
-        return content
+        return reply.content
 
 
 def survey(archive: Archive, reports: dict[str, str] = REPORTS, log=print) -> None:

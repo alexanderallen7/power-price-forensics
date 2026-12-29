@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 
+import pandas as pd
 import pytest
 
 from ppf.ingest import ercot_archive as archive
@@ -79,16 +80,32 @@ def test_every_page_of_a_list_is_read_and_comes_back_oldest_first():
     assert [sent["params"]["page"] for _, _, sent in ercot.asked] == [1, 2]
 
 
-def test_files_are_asked_for_by_number_and_must_come_back_as_a_zip():
+def test_single_files_are_asked_for_by_number_and_must_come_back_as_a_zip():
     ercot = Ercot(Reply(content=b"PK\x03\x04rest"), Reply(content=b"<html>sorry</html>"))
     a = signed_in(ercot)
-    assert a.download("NP6-86-CD", [1, 2], "bundle") == b"PK\x03\x04rest"
+    assert a.download("NP6-86-CD", [1, 2]) == b"PK\x03\x04rest"
     method, url, sent = ercot.asked[0]
-    assert (method, url, sent["json"]) == ("POST", archive.API + "/bundle/np6-86-cd/download", {"docIds": [1, 2]})
+    assert (method, url, sent["json"]) == ("POST", archive.API + "/archive/np6-86-cd/download", {"docIds": [1, 2]})
     with pytest.raises(archive.Refused, match="not a zip"):
-        a.download("NP6-86-CD", [1], "bundle")
+        a.download("NP6-86-CD", [1])
     with pytest.raises(ValueError, match="1,000"):
-        a.download("NP6-86-CD", list(range(1001)), "archive")
+        a.download("NP6-86-CD", list(range(1001)))
+
+
+def test_a_monthly_file_is_read_at_the_address_ercot_lists_for_it():
+    ercot = Ercot(Reply(content=b"PK\x03\x04rest"), Reply(content=b"{}"))         # asking for one by number fails for the older price files
+    a = signed_in(ercot)
+    assert a.month("NP6-788-CD", -756356875) == b"PK\x03\x04rest"
+    method, url, sent = ercot.asked[0]
+    assert (method, url, sent["params"]) == ("GET", archive.API + "/bundle/np6-788-cd", {"download": -756356875})
+    with pytest.raises(archive.Refused, match="not a zip"):
+        a.month("NP6-788-CD", 1)
+
+
+def test_a_list_can_be_cut_to_the_days_files_were_posted_on():
+    ercot = Ercot(Reply(body={"_meta": {"totalPages": 1}, "archives": []}))
+    signed_in(ercot).listed("NP6-86-CD", "archive", pd.Timestamp("2026-12-01"), pd.Timestamp("2026-12-27 01:00"))
+    assert ercot.asked[0][2]["params"] == {"page": 1, "size": 1000, "postDatetimeFrom": "2026-12-01T00:00:00", "postDatetimeTo": "2026-12-27T01:00:00"}
 
 
 def test_requests_are_spaced_to_stay_under_ercots_limit():

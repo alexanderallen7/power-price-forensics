@@ -81,12 +81,12 @@ def parse_reserves(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def parse_lines(raw: pd.DataFrame) -> pd.DataFrame:
-    """One row per run and constraint with a cost."""
+    """One row per run and constraint with a cost, next to the most ERCOT lets that cost reach."""
     words = lambda c: raw[c].fillna("").astype(str).str.split().str.join(" ").to_numpy()       # noqa: E731
     out = pd.DataFrame({"run_utc": _runs(raw), "name": words("ConstraintName"), "contingency": words("ContingencyName"),
                         "from_station": words("FromStation"), "to_station": words("ToStation"),
                         "from_kv": raw["FromStationkV"].to_numpy(), "to_kv": raw["ToStationkV"].to_numpy(),
-                        "cost": raw["ShadowPrice"].to_numpy(dtype=np.float64)})
+                        "cost": raw["ShadowPrice"].to_numpy(dtype=np.float64), "cap": raw["MaxShadowPrice"].to_numpy(dtype=np.float64)})
     out = out[out["cost"] != 0].drop_duplicates(["run_utc", "name", "contingency"], keep="last")
     return out.sort_values(["run_utc", "name", "contingency"], kind="stable").reset_index(drop=True)
 
