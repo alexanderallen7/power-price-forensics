@@ -115,6 +115,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.checks.reserves.event_share` | 78% | 0.78 | `ppf.causes_report.register` | the same as a share |
 | `causes.nyiso.checks.reserves.ordinary_n` | 1,016 | 1016 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.nyiso.checks.reserves.ordinary_share` | 8% | 0.0846457 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.nyiso.checks.reserves.small` | 2 | 2 | `ppf.causes_report.register` | of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak |
 
 ## causes.nyiso.daily
 

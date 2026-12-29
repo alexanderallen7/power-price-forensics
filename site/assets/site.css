@@ -285,6 +285,8 @@ footer p { margin: 0 0 0.35rem; max-width: 52rem; }
 .ev-body .n.long { white-space: normal; }
 .ev-table { margin: 0 0 0.7rem; }
 .ev-table .seen { padding-left: 1.2rem; }
+.ev-table .part { padding-left: 1.2rem; }
+.checks-by-market .none { font-size: 0.86rem; color: var(--ink-2); }
 .ev-table .total td { font-weight: 700; border-top: 1px solid var(--ink); }
 .ev-notes { font-family: var(--body); margin: 0; padding-left: 1.1rem; }
 .ev-notes li { margin-bottom: 0.45rem; }
@@ -299,11 +301,12 @@ footer p { margin: 0 0 0.35rem; max-width: 52rem; }
 .controls input[type="search"] { font: inherit; font-size: 1rem; color: var(--ink); background: #fff; border: 1px solid #aeb7c0; border-radius: 4px; padding: 0.4rem 0.6rem; min-height: 2.5rem; width: min(100%, 17rem); }
 /* On a phone the name of a line or a check gets a row to itself, with its numbers under it. */
 @media (max-width: 40rem) {
-  .stack, .stack thead, .stack tbody { display: block; }
-  .stack tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
-  .stack th, .stack td { border-bottom: 0; }
-  .stack th { white-space: normal; }
-  .stack th:first-child, .stack td:first-child { grid-column: 1 / -1; padding-bottom: 0; }
+  .stacked, .stacked thead, .stacked tbody { display: block; }
+  .stacked tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
+  .stacked th, .stacked td { border-bottom: 0; }
+  .stacked th { white-space: normal; }
+  .stacked th:first-child, .stacked td:first-child { grid-column: 1 / -1; padding-bottom: 0; }
+  .checks-by-market tr { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .dollars-table, .dollars-table tbody { display: block; }
   .dollars-table thead { display: none; }
   .dollars-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 1rem; align-items: start; border-bottom: 1px solid var(--rule); }

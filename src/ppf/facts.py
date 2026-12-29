@@ -33,8 +33,8 @@ SOURCES = [
     Source("NYISO", "Its own price, load, load forecast and fuel mix files, for every date, and its line cost, outage, reserve price, flow and log files.",
            "Says nothing on reusing its data files. It grants no license and names no restriction on data.",
            "https://www.nyiso.com/legal-notice"),
-    Source("ERCOT", "Its own settlement point price and load files, for every date. Its reports on each dispatch run are saved from "
-           "December 23, 2026 on, and no number here uses them yet.",
+    Source("ERCOT", "Its own settlement point price and load files, for every date. Its yearly files of system prices, price adders and reserve "
+           "prices, and its reports on each dispatch run from December 23, 2026 on.",
            "Public data may be used, reproduced and redistributed in compilations, charts and analyses.",
            "https://www.ercot.com/help/terms"),
     Source("SPP", "Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. Its line cost, reserve price, "
@@ -45,13 +45,13 @@ SOURCES = [
            "tie flow and plant outage files, its emergency notices, and its market monitor's reports.",
            "Material may be used if CAISO is credited and its notices are kept.",
            "https://www.caiso.com/privacy-terms-of-use"),
-    Source("EIA", "PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand and demand forecasts.",
+    Source("EIA", "PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand, demand forecasts and power traded between grids.",
            "Public domain. It asks for a source line with a date.",
            "https://www.eia.gov/about/copyrights_reuse.php"),
     Source("Open-Meteo", "Temperature: ERA5 history and archived GFS forecasts.",
            "Data is under CC BY 4.0. The free service is for non-commercial use.",
            "https://open-meteo.com/en/licence", gives="data"),
-    Source("Potomac Economics", "Facts from its reports as New York's market monitor, each with a link and a page. None is copied.",
+    Source("Potomac Economics", "Facts from its reports as the market monitor of New York and of Texas, each with a link and a page. None is copied.",
            "No terms page was found. Its site carries a copyright line.",
            "https://www.potomaceconomics.com/", gives="reports"),
     Source("PJM", "Not read. PJM's prices come from EIA's copy and end June 22, 2025.",

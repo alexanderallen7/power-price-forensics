@@ -11,8 +11,11 @@
   "lines_out": ("Lines that went out in the hour before", None),
 } %}
 {# What the same check is called where a market's files show something a little different. #}
-{% set OWN = {"caiso": {"demand": "Demand over the forecast from the day before", "log": "Emergency notices by then"}} %}
-{% macro hub_or_zone(m) %}{{ "zone" if m == "nyiso" else "hub" }}{% endmacro %}
+{% set OWN = {"caiso": {"demand": "Demand over the forecast from the day before", "log": "Emergency notices by then"},
+              "ercot": {"demand": "Demand over the forecast from the day before", "log": "Customers paid to cut their use, called on by then"}} %}
+{# What the part every location shares is made of, where it isn't energy and losses alone. #}
+{% set SHARED = {"caiso": "energy, losses and, since May 2026, greenhouse gas costs", "ercot": "the system price and what ERCOT adds to it"} %}
+{% macro hub_or_zone(m) %}{{ {"nyiso": "zone", "ercot": "location"}.get(m, "hub") }}{% endmacro %}
 {% macro line_cell(x) %}
 {% if x.plain %}{{ t(x.plain | cap) }}<span class="under">{{ t(x.label) }}</span>{% else %}{{ t(x.label | cap) }}{% endif %}
 {% endmacro %}
@@ -20,11 +23,11 @@
 {# California ISO names a limit for some events that this study can't settle. Those say whose answer it is. #}
 {% macro iso_only(e) %}{% if e.verdict == "not explained" and e.get("iso") and e.iso.limits %}yes{% endif %}{% endmacro %}
 {% macro answer(e) %}
-{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The part of the price every location pays{% endif %}{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
+{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The part of the price every location pays{% endif %}{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% elif e.verdict == "lines not checked" %}Lines not checked{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
 {% endmacro %}
 
 {% macro sureness(e) %}
-{% if e.kind == "market-wide" %}none{% elif iso_only(e) | trim %}iso{% elif e.verdict == "not explained" %}no{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
+{% if e.kind == "market-wide" %}none{% elif iso_only(e) | trim %}iso{% elif e.verdict == "not explained" %}no{% elif e.verdict == "lines not checked" %}unchecked{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
 {% endmacro %}
 
 {# What each line added to the event's congestion charge, and what is left over. #}
@@ -52,6 +55,7 @@
 
 {% macro how_sure(k, e) %}
   <p>{% if e.kind == "market-wide" %}The split comes straight from the operator's published prices, and no line has to be estimated.
+  {% elif e.verdict == "lines not checked" %}The split comes straight from ERCOT's published prices. It says how much of the rise was local, and not which line was behind it.
   {% else %}
   {% if e.verdict == "firm" %}<b>Firm.</b> The same line comes out on top when the week around each day is hidden from the fit.{{ " " }}
   {% elif e.verdict == "leans on nearby days" %}<b>Leans on nearby days.</b>{{ " " }}
@@ -129,7 +133,7 @@
   <span class="ev-place">{{ e.place }}{% if e.city %} ({{ e.city }}){% endif %}</span>
   <span class="ev-size">{{ r(k ~ "size") }}</span>
   <span class="ev-kind">{{ e.kind | cap }}</span>
-  <span class="ev-answer{{ ' quiet' if (sureness(e) | trim) in ('none', 'no') }}">{{ answer(e) }}</span>
+  <span class="ev-answer{{ ' quiet' if (sureness(e) | trim) in ('none', 'no', 'unchecked') }}">{{ answer(e) }}</span>
 </summary>
 <div class="ev-body">
   <h4>What happened</h4>
@@ -144,7 +148,13 @@
   <h4>What kind of spike</h4>
   <table class="ev-table">
     <tbody>
-      <tr><td>The part every location shares ({% if m == "caiso" %}energy, losses and, since May 2026, greenhouse gas costs{% else %}energy and losses{% endif %}), above its usual level</td><td class="num">{{ r(k ~ "shared_above") }}</td></tr>
+      <tr><td>The part every location shares ({{ SHARED.get(m, "energy and losses") }}), above its usual level</td><td class="num">{{ r(k ~ "shared_above") }}</td></tr>
+      {% if has(k ~ "reserve_charge") %}
+      <tr><td class="part">ERCOT's charge for scarce reserves in those hours</td><td class="num">{{ r(k ~ "reserve_charge") }}</td></tr>
+      {% endif %}
+      {% if has(k ~ "reliability_charge") %}
+      <tr><td class="part">ERCOT's reliability adder in those hours</td><td class="num">{{ r(k ~ "reliability_charge") }}</td></tr>
+      {% endif %}
       <tr><td>Congestion {{ e.where }}, above its usual level</td><td class="num">{{ r(k ~ "congestion_above") }}</td></tr>
     </tbody>
   </table>
@@ -153,7 +163,10 @@
   <p>That is measured {{ e.where }}, where prices rose the most. At the typical {{ spot }} of the {{ r(k ~ "locations") }} that spiked, {% if r_value(k ~ "typical_share") < 0 %}congestion was below its usual level{% elif r_value(k ~ "typical_share") > 1 %}the shared part was below its usual level{% else %}congestion was {{ r(k ~ "typical_share") }} of the rise{% endif %}, which {% if e.typical == e.kind %}gives the same answer{% elif e.typical == "both" %}counts as both{% else %}counts as {{ e.typical }}{% endif %}.</p>
   {% endif %}
 
-  {% if e.kind != "market-wide" %}
+  {% if e.verdict == "lines not checked" %}
+  <h4>Which lines</h4>
+  <p>Not checked. ERCOT's open page keeps what each line's limit cost for seven days, and older files need an account. The congestion charge {{ e.where }} through those hours came to {{ r(k ~ "congestion") }}.</p>
+  {% elif e.kind != "market-wide" %}
   <h4>Which lines, in dollars</h4>
   {{ dollars(k, e) }}
   {% if e.lines | selectattr("outage", "defined") | list %}

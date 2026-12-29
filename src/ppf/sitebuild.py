@@ -219,10 +219,10 @@ def ordered_keys(res: Results, prefix: str, first: list[str]) -> list[str]:
 
 
 def causes_context(src: Path | None = None) -> dict:
-    """The words that go with the numbers on causes, by file, and how many locations each market has."""
+    """The words that go with the numbers on causes, by file."""
     folder = Path(src or config.SITE_SRC) / "data" / "causes"
     found = {f.stem: json.loads(f.read_text(encoding="utf-8")) for f in sorted(folder.glob("*.json"))}
-    return {"causes": found, "causes_places": {m: len(s["zones"]) - 1 for m, s in found.get("scores", {}).items()}}
+    return {"causes": found}
 
 
 def report_page(report: str, page: int) -> str:

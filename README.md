@@ -3,7 +3,7 @@
 A study of U.S. wholesale electricity prices in seven markets, built from 40.2 million rows of free public data, with a site that a scheduled job rebuilds every day.
 
 - **Texas prices spike about three times as often as California's.** From January 2021 to November 2026, the average ERCOT location spent 16.2 of every 1,000 hours at spike level and the average CAISO location spent 5.6.
-- **Where New York prices rose the most, full power lines usually had a part.** Measured there, 41 of the 50 largest spikes from January 2021 to November 2026 came at least partly from lines at their limit, and the line could be named in 28. At the typical zone that spiked, 27 of the 50 were market-wide. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road). In SPP, 28 of the 50 largest were market-wide, and in California 25 of 50.
+- **Where New York prices rose the most, full power lines usually had a part.** Measured there, 41 of the 50 largest spikes from January 2021 to November 2026 came at least partly from lines at their limit, and the line could be named in 28. At the typical zone that spiked, 27 of the 50 were market-wide. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road). In SPP, 28 of the 50 largest were market-wide, in Texas 28 and in California 25.
 - **The day-ahead price is right on average and misses the worst hours.** Over the same years its average gap to the real-time price cannot be told apart from zero in 3 of 4 markets. In New York from 2021 to 2025, it was below spike level in 74% of the hours when the real-time price spiked.
 - **A forecasting model built from public data made the day-ahead price less accurate.** From January 2022 to November 2026, adding its forecast raised the average error in all 4 markets, by 6.9% to 48.5%. Trading on that forecast lost money, as those scores predicted.
 
@@ -31,10 +31,10 @@ The main window was added after the seven-market results were known. It uses the
 ## How it's built
 
 - **40.2 million rows** of prices, line costs, load, forecasts and fuel mix from NYISO, ERCOT, SPP, CAISO and EIA, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes 6 public sources of data. A seventh, New York's market monitor, gives facts from its reports. Each source's terms of use are listed under [Sources](#sources).
-- **1,342 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
-- **A registry of 8,520 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
-- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 57 changes since, and the 31 made after seeing a result are labeled that way.
-- **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind the day's highest hour in New York, SPP and California, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
+- **1,358 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
+- **A registry of 9,653 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
+- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 58 changes since, and the 32 made after seeing a result are labeled that way.
+- **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind each one's highest hour of the day, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.
 
 ## Findings: four markets, January 2021 to November 2026
@@ -63,27 +63,31 @@ SPP and CAISO come from EIA's copy through June 22, 2025 and from each operator'
 
 On hours both sources hold, SPP's own day-ahead prices agree with EIA's copy within a cent in 100.00% of 8,400 location-hours, and its real-time prices in 97.18% of 61,512.
 
-## Findings: why prices spiked in New York, SPP and California
+## Findings: why prices spiked in New York, SPP, California and Texas
 
-*NYISO, SPP and CAISO, January 1, 2021 to November 30, 2026. Texas is not covered yet.*
+*NYISO, SPP, CAISO and ERCOT, January 1, 2021 to November 30, 2026.*
 
 Every price has a part that all locations share and a part that belongs to the location, called congestion. Congestion is the charge for getting power past lines that are full. This part of the study takes the 50 biggest spikes in each market and splits them that way. A spike is local when congestion is 75% or more of its rise, market-wide when it is 25% or less, and both in between.
 
-The operators also publish what each full line's limit cost. They do not publish how much each line counts at each location, so that is estimated from the 45 days on either side, with the day itself hidden. A line is named only when the estimate meets four conditions set in advance. Otherwise the site says "Not explained by public data."
+The operators also publish what each full line's limit cost. They do not publish how much each line counts at each location, so that is estimated from the 45 days on either side, with the day itself hidden. A line is named only when the estimate meets four conditions set in advance. Otherwise the site says "Not explained by public data." Texas's spikes are split the same way, and no line is named there. ERCOT's open page keeps what each line's limit cost for seven days, and older files need an account.
 
 ### In New York the answer depends on where you measure
 
 At the zone where prices rose the most, 23 of the 50 were local, 18 were both and 9 were market-wide. Of the 41 with a local part, the line could be named in 28. The Dunwoodie cable carried the most in 9 of them.
 
-That zone is usually the most congested one too, so a second count was added after seeing the first. It works out congestion's share of the rise at every zone that spiked, each over its own spike hours, and goes by the middle one. That gives 17 local, 6 both and 27 market-wide, and 18 of the 41 change to market-wide. California's second count was set in advance. SPP is studied at two hubs, too few to have a typical one, so it has none.
+That zone is usually the most congested one too, so a second count was added after seeing the first. It works out congestion's share of the rise at every zone that spiked, each over its own spike hours, and goes by the middle one. That gives 17 local, 6 both and 27 market-wide, and 18 of the 41 change to market-wide. For California and Texas the second count was set in advance. SPP is studied at two hubs, too few to have a typical one, so it has none.
 
 On June 24, 2025 at 5:45 p.m., power on Long Island cost $7,337.77 per megawatt-hour, the highest 5-minute price in any New York zone since 2021. Congestion was $5,147.04 of it, and the Dunwoodie cable added $3,893. The site replays the evening five minutes at a time.
 
-### Most of SPP's were market-wide, and half of California's
+### Most of SPP's and Texas's were market-wide, and half of California's
 
 In 28 of SPP's 50, most of the rise was in the part of the price that both hubs pay. The other 22 had a local part, and 15 of those have a named line. The same 2 pieces of equipment are behind all of them: a transformer just west of Oklahoma City and the line from Nebraska City toward Omaha.
 
 In California 25 of 50 were market-wide where prices rose the most, and 30 at the typical hub. December 2022 alone holds 9 of them, a month when the ISO's monitor says natural gas prices in the West were extraordinarily high. The other 25 had a local part, and the line could be named in 12. The limit on the lines that bring power in from Oregon carried the most in 6 of those. The biggest event was the heat wave of September 2022. At the hub for Northern California it cost $12,635 more than usual to buy one megawatt through 10 spike hours, and that limit added $4,066.
+
+In Texas 28 of 50 were market-wide where prices rose the most, and 40 at the typical location. The biggest was Winter Storm Uri in February 2021. One megawatt in LCRA's zone, around central Texas, cost $1,028,606 more than usual over 168 spike hours. More than half of that, $560,705, was a reliability adder that the state's utility commission had told ERCOT to raise for the customers it had cut off. The second biggest event came to $28,194.
+
+The months from June 10 to November 30, 2023 hold 17 of Texas's 50. In those, ERCOT's charge for scarce reserves came to 3% of the rise in what every location pays. In the 22 before them, leaving out Uri, it was 20%. ERCOT's monitor says most of the price spikes that June, August and September did not reflect true shortages, and that a new kind of reserve was holding plants back from the real-time market.
 
 ### The official monitors often put it differently
 
@@ -91,7 +95,9 @@ Each market has an independent monitor that explains some of the same events in 
 
 A second comparison was added after seeing that. In 10 of the 23 New York's monitor is writing about the whole state, so those are taken at the typical zone. Then 7 of the 10 agree, up from 2, and the total is 11 of 23. That is what calling every event market-wide gets, so the match is still weak.
 
-In SPP they agree on 4 of 7, where calling every one market-wide would have matched 6. In California only 5 can be compared. They agree on 2, or 3 at the typical hub, and calling every one market-wide would have matched 3. On lines the match is better and rests on few cases. New York's monitor names a line or a path for 6 events, and the line with the most dollars here is on it in 5.
+In SPP they agree on 4 of 7, where calling every one market-wide would have matched 6. In California only 5 can be compared. They agree on 2, or 3 at the typical hub, and calling every one market-wide would have matched 3. In Texas 8 can be compared. They agree on 4, or 6 at the typical location, and calling every one market-wide would have matched 6.
+
+On lines the match is better and rests on few cases. New York's monitor names a line or a path for 6 events, and the line with the most dollars here is on it in 5.
 
 ### How much of the congestion the lines explain
 
@@ -172,7 +178,7 @@ Two more runs were added after that result, and both are logged as added after.
 
 *Four markets, every day from December 1, 2026. PJM, MISO and ISO-NE data ends June 22, 2025, so they are not updated.*
 
-A scheduled job runs once a day on GitHub. It is set for 15:30 UTC and usually starts some hours later. For NYISO, ERCOT, SPP and CAISO it downloads the newest day-ahead and real-time prices from the operator's own files, works out what was behind the highest hour in New York, SPP and California, makes the model's forecast for the day in progress, and rebuilds the [Yesterday on the grid](https://alexanderallen7.github.io/power-price-forensics/yesterday.html) page. For each market that page shows the latest complete day: the average price, the highest hour, and the model's forecast next to what happened. In New York, SPP and California it also says why the highest hour spiked, as far as public data can show.
+A scheduled job runs once a day on GitHub. It is set for 15:30 UTC and usually starts some hours later. For NYISO, ERCOT, SPP and CAISO it downloads the newest day-ahead and real-time prices from the operator's own files, works out what was behind the highest hour, makes the model's forecast for the day in progress, and rebuilds the [Yesterday on the grid](https://alexanderallen7.github.io/power-price-forensics/yesterday.html) page. For each market that page shows the latest complete day: the average price, the highest hour, and the model's forecast next to what happened. In New York, SPP and California it also says why the highest hour spiked, as far as public data can show. In Texas it says whether the spike was local or market-wide, and names no line.
 
 The page also keeps a running tally of the model against the day-ahead price, starting the day after the main window ends. Those are days the study never saw. The tally changes every day, so its numbers are on the site and in [RESULTS.md](RESULTS.md) under names starting with `live`, and none of them are quoted here.
 
@@ -181,7 +187,7 @@ Five checks were run on the daily files and the daily code:
 - **Same prices.** On the days both sources cover, the operators' daily files were compared with the study's copy hour by hour, 40,990 location-hours in all. Day-ahead prices matched within a cent in every hour except 12 location-hours in ERCOT. Real-time prices matched in every hour in NYISO, and in 99.87%, 99.81% and 98.74% of hours in ERCOT, SPP and CAISO. CAISO's 20 differing hours fall on 4 days in June 2025, all in hours that CAISO's own records list as corrected or filled in. 9 are in the three hours of June 3 that CAISO says it corrected. The other 11 are in hours it lists as price fills, with no reason given.
 - **Same model.** The daily job reuses the study's code for inputs and fitting. Replayed on the main window's prices for its last block, it reproduced 42,485 of 42,485 stored forecasts exactly.
 - **Nothing from the day itself.** For five days in each market, the stored forecasts were made again from a store with every real-time price from the forecast day on removed. 3,480 of 3,480 came out identical.
-- **Same answers on causes.** Run on the spike days of 2026, the daily code predicted the same congestion charge as the study's own fit, to the cent, on all 42 New York days, all 34 SPP days and all 9 California days that could be compared. A line can't always be named. On the New York days that needed one the page would have named it on 24 of 42, in SPP on 24 of 36 and in California on 2 of 9.
+- **Same answers on causes.** Run on the spike days of 2026, the daily code predicted the same congestion charge as the study's own fit, to the cent, on all 42 New York days, all 34 SPP days and all 9 California days that could be compared. A line can't always be named. On the New York days that needed one the page would have named it on 24 of 42, in SPP on 24 of 36 and in California on 2 of 9. In Texas the daily split was set against ERCOT's settled prices for December 23 to December 26, 2026, and 99.0% of 1,235 location-hours were within two cents.
 - **Days NYISO's hourly file lacks.** NYISO's archive of hourly real-time prices is missing 19 days of July 2026, among them days with hourly prices up to $2,200.95. They are built from NYISO's 5-minute archive, each row weighted by the time since the row before it. On the 73 days of June to August 2026 that both archives hold, that rule was within a cent of NYISO's own hourly price in 100.00% of 19,272 zone-hours. A plain mean of the regular intervals matched in 92.1%.
 
 A forecast is stored with the time it was made and is never overwritten. Forecasts for days before the store was built were made in one pass, and the page counts them apart from forecasts committed before their own day was over.
@@ -265,19 +271,19 @@ These are associations in five years of data. Cold days are also high-load days 
 ## Methods
 
 - **New York data.** NYISO's public CSV archives, which need no account: 5-minute real-time zonal prices, hourly day-ahead prices, NYISO's hourly real-time prices, hourly load, the day-ahead load forecast and the 5-minute fuel mix. Temperature comes from the ERA5 reanalysis through Open-Meteo, at each zone's largest city. That is 17.1 million rows from 432 source files. Each file is cached with a checksum and never downloaded twice.
-- **Data for the other markets.** ERCOT's settlement point price files and hourly load archive. For PJM, MISO, SPP, CAISO and ISO-NE, the files EIA republished on its Wholesale Electricity Market Portal and stopped updating on June 22, 2025. SPP and CAISO continue after that day from their own files, which also fill hours EIA's copy lacks. SPP reprices some intervals after the fact, and those values, from SPP's own portal, replace EIA's: 4,348 real-time prices replaced and 1,168 added. None of these sources needs an account.
+- **Data for the other markets.** ERCOT's settlement point price files, its hourly load archive, and its yearly files of system prices, price adders and reserve prices. For PJM, MISO, SPP, CAISO and ISO-NE, the files EIA republished on its Wholesale Electricity Market Portal and stopped updating on June 22, 2025. SPP and CAISO continue after that day from their own files, which also fill hours EIA's copy lacks. SPP reprices some intervals after the fact, and those values, from SPP's own portal, replace EIA's: 4,348 real-time prices replaced and 1,168 added. None of these sources needs an account.
 - **Time.** Every timestamp is stored as the UTC start of its interval. The 23-hour and 25-hour days at the clock changes are kept as they are. Each market's days and hours follow its own clock.
 - **Market numbers.** A market's number is the plain average across its hubs and zones, and one reference location per market is reported next to it. Missing hours are never estimated.
 - **Price parts.** NYISO publishes a price as energy plus losses minus congestion. This project stores congestion with the sign flipped so the three parts add up to the price, and a test checks that they do.
 - **Spike types.** A spike is system-wide when the energy part alone is at the zone's spike level. It is local congestion when energy plus losses is below that level. Anything else is counted as tipped over by losses.
-- **Why prices spiked.** Spike hours at one location join into one event when at most one hour lies between them, and an event's size is the price above its usual level, added up over those hours. A location's congestion charge is a sum over the lines at their limit, each one's cost times a weight. The weights are estimated by ridge regression, one location and one day at a time, on the 45 days on either side with the day hidden, in 5-minute intervals in New York and California and in hours in SPP. The one setting was picked on 2021 alone. A line's range comes from drawing the days again 1,000 times. A line is named when the fit's R-squared at the location is at least 0.5, the lines add up to within 20% of the charge, the top line carries at least a third of it with a range clear of zero, and at least half of the intervals could be used.
+- **Why prices spiked.** Spike hours at one location join into one event when at most one hour lies between them, and an event's size is the price above its usual level, added up over those hours. A location's congestion charge is a sum over the lines at their limit, each one's cost times a weight. The weights are estimated by ridge regression, one location and one day at a time, on the 45 days on either side with the day hidden, in 5-minute intervals in New York and California and in hours in SPP. The one setting was picked on 2021 alone. A line's range comes from drawing the days again 1,000 times. A line is named when the fit's R-squared at the location is at least 0.5, the lines add up to within 20% of the charge, the top line carries at least a third of it with a range clear of zero, and at least half of the intervals could be used. Texas's settled prices are split with ERCOT's system price and the amounts it adds to every price. No line is named there.
 - **Tests of the average gap.** Daily average gaps, Newey-West standard errors with 7 lags, and Benjamini-Hochberg control of the false discovery rate at 5% across the New York zone-and-hour cells and across each window's market tests.
 - **Forecasts.** LightGBM models for the gap between real-time and day-ahead: its average, 7 quantiles and the probability of three events. Every input is stored with the time it became public, and the code refuses any input from at or after a market's day-ahead bidding deadline. Models are refit every 3 months on days up to 2 days before the quarter they forecast. In the preregistered model, New York also sees load, the load forecast and temperature, and the other markets see prices and the calendar. The exploratory model adds demand, the demand forecast and forecast temperature in every market.
 - **Scoring.** Average absolute error against the day-ahead price with a Diebold-Mariano test, Brier score and log loss against rates from the trailing 365 days, and pinball loss against trailing quantiles. Skill intervals resample whole days.
 - **Trading test.** Entry threshold, cost, Kelly fraction, caps, bankroll and stop were fixed in the plan. The shuffle test keeps each location's signals in whole days and deals them to random days, 1,000 times with a fixed seed. Three days of the result were recomputed by hand outside the trading code.
 - **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was smoothed or clipped, and no price was estimated. The logs are on the site's New York and seven-market pages.
 - **Daily update.** Hourly prices for four markets are kept in `live/` as one small file per market and day. The job fetches every day since the last complete one, so a missed run is made up by the next. The one built series is New York's hourly real-time price on days NYISO's hourly archive lacks, computed from its 5-minute prices. The live numbers have their own registry, and the job stops before publishing if the tally ever shows the model cutting the day-ahead error by more than 10% over a month or more.
-- **Changes after the plan.** The plan's amendment log lists all 57 changes and whether each was made before or after seeing results. 31 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
+- **Changes after the plan.** The plan's amendment log lists all 58 changes and whether each was made before or after seeing results. 32 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
 - **Numbers.** The analysis code writes every number in this README and on the site to a registry, and [RESULTS.md](RESULTS.md) lists each one with the function that produced it. The README and site builds fail if a page shows a number that is not in the registry.
 
 ## Limitations
@@ -292,8 +298,8 @@ These are associations in five years of data. Cold days are also high-load days 
 - **Two storms are two events.** The storm pages describe them and do not generalize from them.
 - **One unusual year carries a lot of weight.** 2022 holds 48% of New York's spike intervals, and results that pool the years lean on it.
 - **What comes with a spike is an association.** The counts by load, temperature and hour do not isolate a cause.
-- **Dollars by line are an estimate of how a price was built.** They do not say why a line was full or why reserves were short, and nothing here says a company did anything wrong. They cover New York, SPP and California so far.
-- **Some big spikes stay unexplained.** That is 13 of New York's 50, 7 of SPP's and 13 of California's, where the evidence fell short of the conditions for naming a line.
+- **Dollars by line are an estimate of how a price was built.** They do not say why a line was full or why reserves were short, and nothing here says a company did anything wrong. They cover New York, SPP and California.
+- **Some big spikes stay unexplained.** That is 13 of New York's 50, 7 of SPP's and 13 of California's, where the evidence fell short of the conditions for naming a line. In Texas 22 of 50 had a local part, and the lines behind them were not checked, because older line costs need an account.
 - **Limits on trade at California's borders get no dollars.** California ISO puts their cost into the price at the border, so this study lists them and can't say what they added at a hub.
 - **Fuel prices are not checked.** When expensive gas raises every price, a spike reads as market-wide and the reason has to come from the monitor.
 - **Temperature is coarse.** One city per zone, from a weather model's reanalysis instead of station readings.
@@ -341,14 +347,14 @@ python -m ppf all
 | `python -m ppf window` | Build the four-market table through the last complete month, rerun the comparison on it and register the numbers |
 | `python -m ppf fit` | Fit the models for the four-market window and the exploratory models |
 | `python -m ppf score` | Score every model in both windows and register the numbers |
-| `python -m ppf lines` | Download and parse line costs, outages, reserve prices, flows and operators' logs for New York, SPP and California |
+| `python -m ppf lines` | Download and parse line costs, outages, reserve prices, flows and operators' logs, and ERCOT's yearly files of system prices |
 | `python -m ppf linefit` | Fit how each line's cost moves each location's price, day by day |
 | `python -m ppf explain` | Explain the biggest price events and compare them with the monitors' reports |
 | `python -m ppf causes` | Register the numbers on causes and write the words that go with them |
 | `python -m ppf livebuild` | Build the live store: the study's prices, then every day since from the operators' files, with forecasts |
 | `python -m ppf livecheck` | Compare the operators' files with the study's copy, replay the study's last forecasts through the daily code, and register the numbers |
 | `python -m ppf brief --week 2026-12-28` | Write a one-page fact sheet for a week to `notes/facts`: its three biggest events and what can be said about them |
-| `python -m ppf linestore` | Build what the daily explanations read: SPP's and California's line costs since June 2026 and the Texas days saved with `collect` |
+| `python -m ppf linestore` | Build what the daily explanations read: SPP's and California's line costs since June 2026, Texas's price parts since November 2026, and the Texas days saved with `collect` |
 | `python -m ppf collect` | Save ERCOT's reports on each dispatch run before its public page drops them |
 | `python -m ppf daily` | Fetch the newest days, explain each day's highest hour, store the day's forecast and compute the Yesterday page's numbers |
 | `python -m ppf facts` | Count rows, sources, tests and plan changes for the "How it's built" numbers |
@@ -372,7 +378,7 @@ The figures and the site are drawn from the JSON in `site/data/`, which is commi
 | `monitors/` | What each market's official monitor wrote about its price events, with a link and a page for each, and the rules for reading the reports |
 | `src/ppf/` | Ingest, cleaning, spike rule, price parts, spreads, the New York study, the market comparisons, the storm studies, the study of why prices spiked, the forecasting models, their scoring, the paper trading test, site build |
 | `site/` | Page templates, chart scripts and the pre-aggregated data |
-| `live/` | The daily update's store: hourly prices and stored forecasts for four markets, SPP's and California's line costs, and ERCOT's dispatch runs |
+| `live/` | The daily update's store: hourly prices and stored forecasts for four markets, SPP's and California's line costs, and ERCOT's dispatch runs and price parts |
 | `results/` | The two number registries, the study's and the daily update's, and the printed lists of the numbers on causes |
 | `.github/workflows/` | The test run and site build on every push, and the scheduled daily refresh |
 | `tests/` | The test suite |
@@ -384,12 +390,12 @@ Each source's terms of use were read before its files were used. This table is t
 | Source | What comes from it | What its terms say |
 |---|---|---|
 | NYISO | Its own price, load, load forecast and fuel mix files, for every date, and its line cost, outage, reserve price, flow and log files. | Says nothing on reusing its data files. It grants no license and names no restriction on data. |
-| ERCOT | Its own settlement point price and load files, for every date. Its reports on each dispatch run are saved from December 23, 2026 on, and no number here uses them yet. | Public data may be used, reproduced and redistributed in compilations, charts and analyses. |
+| ERCOT | Its own settlement point price and load files, for every date. Its yearly files of system prices, price adders and reserve prices, and its reports on each dispatch run from December 23, 2026 on. | Public data may be used, reproduced and redistributed in compilations, charts and analyses. |
 | SPP | Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. Its line cost, reserve price, forecast, outage and flow files, and its market monitor's reports. | Copying and distribution are allowed with a citation, for non-commercial use. |
 | CAISO | Its own price files after June 22, 2025, and hours EIA's copy lacks before then. Its line cost, reserve, demand, wind and solar, tie flow and plant outage files, its emergency notices, and its market monitor's reports. | Material may be used if CAISO is credited and its notices are kept. |
-| EIA | PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand and demand forecasts. | Public domain. It asks for a source line with a date. |
+| EIA | PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand, demand forecasts and power traded between grids. | Public domain. It asks for a source line with a date. |
 | Open-Meteo | Temperature: ERA5 history and archived GFS forecasts. | Data is under CC BY 4.0. The free service is for non-commercial use. |
-| Potomac Economics | Facts from its reports as New York's market monitor, each with a link and a page. None is copied. | No terms page was found. Its site carries a copyright line. |
+| Potomac Economics | Facts from its reports as the market monitor of New York and of Texas, each with a link and a page. None is copied. | No terms page was found. Its site carries a copyright line. |
 | PJM | Not read. PJM's prices come from EIA's copy and end June 22, 2025. | Data Miner data may not be redistributed by non-members. |
 | MISO | Not read. MISO's prices come from EIA's copy and end June 22, 2025. | Bars reproducing, distributing or making derivative works of site content, and bars scripted access. |
 | ISO-NE | Not read. ISO-NE's prices come from EIA's copy and end June 22, 2025. | Says duplication or non-personal use of its content may violate copyright. It grants no permission. |

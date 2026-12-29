@@ -2,14 +2,14 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "57",
-  "value": 57
+  "text": "58",
+  "value": 58
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "31",
-  "value": 31
+  "text": "32",
+  "value": 32
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "8,520",
-  "value": 8520
+  "text": "9,653",
+  "value": 9653
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -80,8 +80,8 @@
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,342",
-  "value": 1342
+  "text": "1,358",
+  "value": 1358
  },
  "cases.elliott.days": {
   "note": "days in the window",
@@ -11762,6 +11762,12 @@
   "text": "17",
   "value": 17
  },
+ "causes.ercot.cited.new_reserve": {
+  "note": "what the monitor says ERCOT's new reserve product added to the cost of real-time power from June 10 through November 2023 (its 2023 report, page 57)",
+  "source": "ppf.causes_report.register",
+  "text": "$12 billion",
+  "value": 12000000000.0
+ },
  "causes.ercot.daily.close": {
   "note": "share of those in which the two are within two cents",
   "source": "ppf.causes_report.register",
@@ -19027,6 +19033,12 @@
   "source": "ppf.causes_report.register",
   "text": "8%",
   "value": 0.08464566929133858
+ },
+ "causes.nyiso.checks.reserves.small": {
+  "note": "of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.nyiso.daily.compared": {
   "note": "of the days that need a line, those with a stored forward prediction for the hour",
@@ -30361,6 +30373,12 @@
   "source": "ppf.causes_report.register",
   "text": "6%",
   "value": 0.0570409982174688
+ },
+ "causes.spp.checks.reserves.small": {
+  "note": "of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
  },
  "causes.spp.daily.compared": {
   "note": "of the days that need a line, those with a stored forward prediction for the hour",
@@ -56428,6 +56446,12 @@
   "source": "docs/plan.md, section 10",
   "text": "3%",
   "value": 0.03
+ },
+ "rules.causes.small": {
+  "note": "share of the price of power below which a price of reserves is counted as small",
+  "source": "docs/plan.md, section 10",
+  "text": "5%",
+  "value": 0.05
  },
  "rules.causes.unusual": {
   "note": "share of the month's hours a level has to pass to count as unusual",

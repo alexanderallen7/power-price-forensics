@@ -2,7 +2,7 @@
 {% from "_parts.html" import in_short, details %}
 {% block description %}The latest full day in four U.S. power markets: the average price, the largest spike and why it happened, and what a forecasting model predicted. Rebuilt every day from the grid operators' own files.{% endblock %}
 {% set src_live = "Sources: daily price files published by NYISO, ERCOT, SPP and CAISO, fetched by this project's daily job. Hourly prices at hubs and zones." %}
-{% set src_why = "Sources: NYISO's, SPP's and CAISO's prices and line costs, NYISO's and SPP's reserve prices, and the reserves CAISO held. The dollars by line are this project's estimate." %}
+{% set src_why = "Sources: prices from all four operators, line costs from NYISO, SPP and CAISO, reserve prices from NYISO, SPP and ERCOT, and the reserves CAISO held. The dollars by line are this project's estimate." %}
 {% macro level(what, key, side) %}{{ what }} was {% if side == "level" %}at its usual level{% else %}{{ r(key) }} {{ side }} its usual level{% endif %}{% endmacro %}
 {% macro line_name(x, start=False) %}{% if x.plain %}{{ t(x.plain | cap) if start else t(x.plain) }} ({{ t(x.label) }}){% else %}{{ t(x.label | cap) if start else t(x.label) }}{% endif %}{% endmacro %}
 {# One market's highest hour. Every sentence is fixed, and every number and name in it is registered by ppf.causes_live. #}
@@ -27,6 +27,7 @@ There was a price spike on {{ r('live.' ~ m.key ~ '.day') }}. The files that wou
 {% elif w.reserves is none %}There were no reserve figures to check for that hour.
 {% else %}Operating reserves were not unusually low.
 {% endif %}
+{% elif m.key == "ercot" and w.reserves %}Reserve prices were unusually high for the month in the same hour, at {{ r(k ~ "reserve") }}.
 {% elif w.reserves %}Reserve prices were unusually high in the same hour, a sign the grid was short of spare power.
 {% elif w.reserves is none %}There were no reserve prices to check for that hour.
 {% else %}Reserve prices were not unusually high.
@@ -37,6 +38,8 @@ There was a price spike on {{ r('live.' ~ m.key ~ '.day') }}. The files that wou
 {% if w.lines | length > 1 %}
 {{ line_name(w.lines[1], True) }} accounted for {{ r(k ~ "l2.dollars") }}.
 {% endif %}
+{% elif w.reason == "files" %}
+This study doesn't name lines in Texas, because ERCOT's open page keeps what their limits cost for only seven days.
 {% elif w.kind != "market-wide" %}
 Which line was behind it is not explained by public data:
 {% if w.reason == "paired" %}usable line costs cover only {{ r(k ~ "matched") }} of that hour.
@@ -54,7 +57,7 @@ Which line was behind it is not explained by public data:
   <h1>Yesterday on the grid</h1>
   {% call in_short() %}
   <p>This page is rebuilt every day from the files of NYISO, ERCOT, SPP and CAISO. For each market it shows the latest full day and what the <a href="model.html">forecasting model</a> predicted against what happened.</p>
-  <p>In New York, SPP and California it also says why the day's highest hour spiked, as far as public data can show. Texas is not explained yet.</p>
+  <p>In New York, SPP and California it also says why the day's highest hour spiked, as far as public data can show. In Texas it says whether the spike was local or market-wide, and names no line.</p>
   <p>The study found that the model does not improve on the day-ahead price. The tally further down keeps scoring it on days the study never saw.</p>
   {% endcall %}
   <p class="window">Four markets, scored daily from December 1, 2026. PJM, MISO and ISO-NE data ends {{ r('main.window.eia_end') }}, so they are not on this page.</p>
@@ -109,7 +112,7 @@ Which line was behind it is not explained by public data:
   {% if live.markets | selectattr("why", "defined") | list %}
   <h3 id="why">Why prices spiked, where they did</h3>
   <div class="prose">
-    <p>In New York, SPP and California the daily job also reads what each line at its limit cost that day, and explains the highest hour by the rules of <a href="causes.html">Why prices spiked</a>. Dollars are per megawatt-hour in that hour.</p>
+    <p>In New York, SPP and California the daily job also reads what each line at its limit cost that day, and explains the highest hour by the rules of <a href="causes.html">Why prices spiked</a>. In Texas it splits the price by the same rules and goes no further. Dollars are per megawatt-hour in that hour.</p>
     <ul>
       {% for m in live.markets if m.get("why") %}
       <li id="why-{{ m.key }}"><b>{{ m.name }}.</b> {{ why(m, m.why) }}</li>
@@ -128,7 +131,7 @@ Which line was behind it is not explained by public data:
   <div class="prose">
     <p>Part of a price is the same everywhere in the market. The rest is congestion, which is what lines at their limit add at one location. A spike is local when at least {{ r("rules.causes.local_high") }} of its rise is congestion, market-wide when {{ r("rules.causes.local_low") }} or less is, and both in between. The usual level of each part is its middle value at that location over the {{ r("plan.baseline_days") }} days before.</p>
     <p>How many dollars a line added is worked out from how its cost and that location's congestion have moved together. Here the fit sees only the {{ r("rules.causes.forward_days") }} days before the day, since the days after it have not happened yet. A line is named only when the line costs can be matched to at least half of the hour, that fit has done well over those {{ r("rules.causes.forward_days") }} days, its lines add up to within {{ r("rules.causes.miss") }} of the charge, and one of them clearly carried at least a third of it.</p>
-    <p>That bar is often missed. Run on every spike day of 2026 through {{ r("causes.nyiso.daily.through") }}, the same code calls {{ r("causes.nyiso.daily.wide") }} of New York's {{ r("causes.nyiso.daily.days") }} days market-wide and names a line on {{ r("causes.nyiso.daily.named") }} of the other {{ r("causes.nyiso.daily.needs") }}. In SPP, through {{ r("causes.spp.daily.through") }}, it calls {{ r("causes.spp.daily.wide") }} of {{ r("causes.spp.daily.days") }} market-wide and names a line on {{ r("causes.spp.daily.named") }} of the other {{ r("causes.spp.daily.needs") }}. In California, through {{ r("causes.caiso.daily.through") }}, it calls {{ r("causes.caiso.daily.wide") }} of {{ r("causes.caiso.daily.days") }} market-wide and names a line on {{ r("causes.caiso.daily.named") }} of the other {{ r("causes.caiso.daily.needs") }}.</p>
+    <p>That bar is often missed. Run on every spike day of 2026 through {{ r("causes.nyiso.daily.through") }}, the same code calls {{ r("causes.nyiso.daily.wide") }} of New York's {{ r("causes.nyiso.daily.days") }} days market-wide and names a line on {{ r("causes.nyiso.daily.named") }} of the other {{ r("causes.nyiso.daily.needs") }}. In SPP, through {{ r("causes.spp.daily.through") }}, it calls {{ r("causes.spp.daily.wide") }} of {{ r("causes.spp.daily.days") }} market-wide and names a line on {{ r("causes.spp.daily.named") }} of the other {{ r("causes.spp.daily.needs") }}. In California, through {{ r("causes.caiso.daily.through") }}, it calls {{ r("causes.caiso.daily.wide") }} of {{ r("causes.caiso.daily.days") }} market-wide and names a line on {{ r("causes.caiso.daily.named") }} of the other {{ r("causes.caiso.daily.needs") }}. In Texas, through {{ r("causes.ercot.daily.through") }}, it calls {{ r("causes.ercot.daily.wide") }} of {{ r("causes.ercot.daily.days") }} market-wide.</p>
   </div>
   {% endcall %}
   {% set stale = live.markets | selectattr('error') | map(attribute='name') | list %}
@@ -232,7 +235,7 @@ Which line was behind it is not explained by public data:
       <li><b>When a forecast is made.</b> The forecast for a day is made on the first run that has the previous day's real-time prices, which is normally partway through the day itself. It is stored with the time it was made and never overwritten.</li>
       <li><b>Same code as the study.</b> The daily job builds its inputs and fits its models with the functions the study used. Replayed on the study's own prices, it reproduced {{ r('livecheck.replay.identical') }} of {{ r('livecheck.replay.n') }} stored forecasts exactly.</li>
       <li><b>Nothing from the day itself.</b> As a check, the stored forecasts for {{ r('livecheck.cutoff.days') }} market-days were made again from a store with every real-time price from the forecast day on removed. {{ r('livecheck.cutoff.identical') }} of {{ r('livecheck.cutoff.n') }} came out identical.</li>
-      <li><b>Why the highest hour spiked.</b> New York's line costs come from NYISO's monthly archives, read again on every run, SPP's from its daily files, and California's from CAISO's OASIS service, a day at a time. No outage or line limit for a day that is not over is stored or shown. If a market's files can't be read, its price is shown without an explanation. The job also saves ERCOT's reports on each dispatch run, which ERCOT's page drops after a few days, so that Texas can be explained later.</li>
+      <li><b>Why the highest hour spiked.</b> New York's line costs come from NYISO's monthly archives, read again on every run, SPP's from its daily files, and California's from CAISO's OASIS service, a day at a time. No outage or line limit for a day that is not over is stored or shown. If a market's files can't be read, its price is shown without an explanation. Texas's price is split with ERCOT's reports on each dispatch run. ERCOT's page drops those after a few days, so the job saves a cut-down copy of each day.</li>
       <li><b>No price is estimated.</b> An hour the operator did not publish stays missing, and a market whose files cannot be read keeps its last day until they can. Every series is kept as first published. One series is built here: New York's hourly real-time price on any day NYISO's hourly archive lacks, computed from NYISO's own 5-minute prices. The <a href="methods.html#live">methods page</a> has the rule and its check.</li>
     </ul>
   </div>

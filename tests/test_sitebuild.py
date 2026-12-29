@@ -512,7 +512,7 @@ def test_an_events_card_gives_its_typical_zone_when_more_than_one_spiked(causes_
     import re
     from ppf import results
     res, words = results.load_all(), sitebuild.causes_context()["causes"]
-    place = {"nyiso": "zone", "caiso": "hub"}
+    place = {"nyiso": "zone", "caiso": "hub", "ercot": "location"}
     for market in causes_study.MARKETS:
         told = 0
         for e in words[market]["events"]:
@@ -538,7 +538,22 @@ def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages)
             assert ("Every location paid more" in card) == (e["kind"] == "market-wide" and e["everywhere"]), e["id"]
             assert ("The part of the price every location pays" in card) == (e["kind"] == "market-wide" and not e["everywhere"]), e["id"]
             assert ("is a likely trigger" in card) == e["likely"], e["id"]
+            assert ("Lines not checked" in card) == ("keeps what each line's limit cost for seven days" in card) == (e["verdict"] == causes_study.NOT_CHECKED), e["id"]
             assert "What the market monitor said" in card and "How sure this is" in card
+
+
+def test_a_texas_card_gives_what_ercot_added_in_dollars(causes_pages):
+    import re
+    from ppf import results
+    res, told = results.load_all(), {"reserve": 0, "reliability": 0}
+    for e in sitebuild.causes_context()["causes"]["ercot"]["events"]:
+        card = plain_text(re.search(rf'<details class="event" id="ercot-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group())
+        for name, says in (("reserve", "ERCOT's charge for scarce reserves in those hours"), ("reliability", "ERCOT's reliability adder in those hours")):
+            key = f"causes.ercot.{e['id']}.{name}_charge"
+            assert (says in card) == (key in res.entries), (e["id"], name)
+            assert key not in res.entries or res.text(key) in card
+            told[name] += key in res.entries
+    assert told["reliability"] == 50 > told["reserve"]                  # the charge for reserves ended on December 5, 2025
 
 
 def test_a_card_says_every_location_paid_more_only_when_the_least_affected_one_did(causes_pages):
@@ -653,8 +668,23 @@ def test_a_day_that_misses_the_bar_is_called_not_explained_and_says_why(tmp_path
 def test_quiet_days_missing_files_and_markets_not_covered_each_get_their_own_line(tmp_path):
     assert "There was no price spike on December 20, 2026." in why_text(tmp_path, "nyiso", None, spike=False)
     assert "could not be read" in why_text(tmp_path, "nyiso", None)
-    assert "does not explain ERCOT's prices yet" in why_text(tmp_path, "ercot", None, "HB_NORTH")
+    assert "could not be read" in why_text(tmp_path, "ercot", None, "HB_NORTH")
     assert "There was no price spike" in why_text(tmp_path, "ercot", None, "HB_NORTH", spike=False)
+
+
+def test_a_texas_spike_is_split_and_no_line_is_looked_for(tmp_path):
+    local = {**WIDE, "kind": "local", "shared_above": 5.0, "congestion_above": 900.0, "congestion": 902.0, "reserves": False, "fails": ["files"]}
+    text = why_text(tmp_path, "ercot", local, "LZ_WEST")
+    assert "This was a local spike. Congestion in the West zone was $900 above its usual level" in text
+    assert "This study doesn't name lines in Texas" in text and "not explained by public data" not in text
+
+
+def test_a_high_reserve_price_in_texas_is_given_in_dollars_and_not_read_as_a_shortage(tmp_path):
+    """High for the month can be a few cents there."""
+    text = why_text(tmp_path, "ercot", {**WIDE, "reserve": 0.544}, "HB_NORTH")
+    assert "Reserve prices were unusually high for the month in the same hour, at $0.54." in text and "short of spare power" not in text
+    calm = why_text(tmp_path, "ercot", {**WIDE, "reserve": 0.2, "reserves": False}, "HB_NORTH")
+    assert "Reserve prices were not unusually high." in calm
 
 
 def test_a_store_written_before_explanations_existed_still_builds(tmp_path):

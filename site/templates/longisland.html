@@ -99,7 +99,7 @@
     <p>As the record began, {{ r(c ~ "record.lines") }} lines were at their limit. Of those, {{ r(c ~ "record.tied") }} cost {{ r(c ~ "ceiling") }}, the highest cost any line in New York has reached since 2021. A line's cost doesn't tell you what it did to Long Island. The Dunwoodie cable added {{ r(cable ~ "dollars") }} and a line in the western Adirondacks at the same cost added {{ r(c ~ "record.line.ADIRNDCK_230_PORTER_230_1.dollars") }}.</p>
     <p>With June 24 hidden from the fit, the lines add up to {{ r(c ~ "record.predicted") }}. That leaves {{ r(c ~ "record.unexplained") }} of the {{ r(c ~ "record.congestion") }} not accounted for. The <a href="causes.html#method">main page</a> has this as a chart.</p>
   </div>
-  <div class="table-wrap"><table class="stack">
+  <div class="table-wrap"><table class="stacked">
     <thead><tr><th>Line at its limit</th><th class="num">Cost of the limit</th><th class="num">Dollars on Long Island</th><th class="num">Range</th></tr></thead>
     <tbody>
       {% for x in causes.longisland.record.rows %}

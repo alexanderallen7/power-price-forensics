@@ -96,6 +96,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.checks.reserves.event_share` | 70% | 0.7 | `ppf.causes_report.register` | the same as a share |
 | `causes.spp.checks.reserves.ordinary_n` | 1,122 | 1122 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.spp.checks.reserves.ordinary_share` | 6% | 0.057041 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.spp.checks.reserves.small` | 0 | 0 | `ppf.causes_report.register` | of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak |
 
 ## causes.spp.daily
 

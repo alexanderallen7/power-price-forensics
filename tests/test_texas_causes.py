@@ -98,6 +98,7 @@ def test_a_card_without_line_costs_gives_the_local_dollars_and_no_verdict_on_lin
 def test_a_texas_location_reads_as_a_place(zone, where, city):
     words = cr.whereabouts("ercot", zone)
     assert words["where"] == where and words["city"] == city
+    assert not city or city not in words["place"]                      # the page prints the city after the name, once
 
 
 def test_a_card_gives_what_ercot_added_and_leaves_out_a_charge_that_had_ended():

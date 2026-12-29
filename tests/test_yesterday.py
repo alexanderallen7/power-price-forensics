@@ -344,7 +344,7 @@ def test_each_market_carries_what_is_known_about_its_highest_hour(tmp_path):
     res, out = run(tmp_path, markets=("spp", "caiso", "ercot"), why={"spp": {"day": "2022-03-01", "status": "explained", **split}})
     found = {m["key"]: m["why"] for m in out["markets"]}
     assert found["spp"]["status"] == "explained" and res.text("live.spp.why.shared") == "$860"
-    assert found["caiso"] == {"status": "no files"} and found["ercot"] == {"status": "not covered"}        # Texas has no study of its spikes yet
+    assert found["caiso"] == found["ercot"] == {"status": "no files"}                             # there was a spike, and nothing to explain it with
     _, out = run(tmp_path, why={"spp": {"day": "2022-02-28", "status": "explained", **split}})     # an answer about another day
     assert {m["key"]: m["why"] for m in out["markets"]}["spp"] == {"status": "no files"}
 

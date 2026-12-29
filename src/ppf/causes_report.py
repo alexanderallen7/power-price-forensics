@@ -82,7 +82,8 @@ def whereabouts(market: str, zone: str) -> dict:
     one of California's hubs, or a Texas utility's zone, it is the part of the state."""
     name = place(market, zone)
     if zone in UTILITIES:
-        return {"place": name, "where": f"in {UTILITIES[zone][0]}'s zone", "city": UTILITIES[zone][1]}
+        name, city = UTILITIES[zone]
+        return {"place": name, "where": f"in {name}'s zone", "city": city}
     if market == "ercot" and zone.startswith("LZ_"):
         return {"place": name, "where": f"in the {name}", "city": None}
     if market == "caiso":
@@ -533,7 +534,10 @@ def report(res: Results, market: str) -> dict:
     if market == "ercot":
         charges = causes.charges(found, store.read_table("causes_ercot_added"))
         charge_numbers(add, events, charges)
+        add("cited.new_reserve", 12e9, "what the monitor says ERCOT's new reserve product added to the cost of real-time power from June 10 through November 2023 (its 2023 report, page 57)",
+            lambda v: f"${v / 1e9:.0f} billion")
         extra = {x.event: (x.reserve, x.reliability) for x in charges.itertuples()}
+    if "reserves" in set(seen["check"]):
         high = seen[(seen["check"] == "reserves") & (seen["seen"] == True)].merge(events[["event", "peak"]], on="event")        # noqa: E712
         add("checks.reserves.small", int((high["value"] < SMALL * high["peak"]).sum()), "of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak")
     settled, reports = monitors.settled(market), monitors.reports().set_index("report")
@@ -567,6 +571,7 @@ def rules(res: Results) -> None:
             ("rare", checks.RARE, whole, "most of the ordinary hours that may hold a new outage for one to be called likely"),
             ("kv", checks.MIN_KV, fmt_int, "lowest voltage, in kilovolts, at which a line going out is counted"),
             ("before", checks.BEFORE / pd.Timedelta(minutes=1), fmt_int, "minutes before the highest 5-minute price in which a line has to go out"),
+            ("small", SMALL, whole, "share of the price of power below which a price of reserves is counted as small"),
             ("quick_floor", causes.SHORTCUT_FROM, usd, "congestion at a location before the costliest line is compared with the one that moved the price most")):
         res.add(f"rules.causes.{name}", value, text(value), "docs/plan.md, section 10", note)
 
