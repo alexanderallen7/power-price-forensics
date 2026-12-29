@@ -222,6 +222,20 @@ def test_below_the_bar_nothing_is_explained(change, failed):
     assert out["predicted"] + out["unexplained"] == pytest.approx(actual)      # the numbers are shown anyway
 
 
+def test_the_worst_day_is_the_one_with_the_most_squared_error_and_the_fit_is_scored_without_it():
+    f, _, _ = fits(noise=2.0)
+    before = causes.location_scores(f, "main").query("span == '2022 on' and zone == 'all'").iloc[0]
+    bad = f.panel.where[pd.Timestamp("2022-07-04")]
+    f.predicted["main"][bad] = f.predicted["main"][bad] + 500.0           # one day's weights went wrong
+    broken = causes.location_scores(f, "main").query("span == '2022 on' and zone == 'all'").iloc[0]
+    out = causes.worst_day(f)
+    assert out["day"] == pd.Timestamp("2022-07-04") and out["share"] > 0.9
+    assert broken["r2"] < 0 < out["r2"] == pytest.approx(before["r2"], abs=0.01)
+    kept = [i for i in range(len(f.panel.days)) if i != bad]
+    actual, guess = (np.vstack([rows[i] for i in kept]) for rows in ([d.Y for d in f.panel.days], f.predicted["main"]))
+    assert out["r2"] == pytest.approx(weights.score(actual, guess)["r2"], abs=1e-9)
+
+
 def test_a_market_whose_fit_is_weak_names_no_line():
     f, spike, actual = fits(noise=2.0)
     f.names_lines = False

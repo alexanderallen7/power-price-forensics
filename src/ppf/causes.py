@@ -336,6 +336,16 @@ def location_scores(fits: Fits, kind: str, predicted: list | None = None) -> pd.
     return pd.DataFrame(out)
 
 
+def worst_day(fits: Fits, kind: str = "main") -> dict:
+    """The day from 2022 on that holds the most of a fit's squared error, how much of it, and the R-squared without it."""
+    rows = [(d, p) for d, p in zip(fits.panel.days, fits.predicted[kind])
+            if p is not None and d.day.year > PENALTY_YEAR and d.day <= LAST_DAY]
+    missed = np.array([((d.Y - p) ** 2).sum() for d, p in rows])
+    day, _ = rows.pop(int(missed.argmax()))
+    rest = weights.score(np.vstack([d.Y for d, _ in rows]), np.vstack([p for _, p in rows]))
+    return {"day": day.day, "share": float(missed.max() / missed.sum()), "r2": rest["r2"]}
+
+
 def shortcut(fits: Fits, kind: str = "main") -> pd.DataFrame:
     """How often the line with the highest cost is also the one that moved the price most, over every
     interval whose fitted congestion is at least `SHORTCUT_FROM` dollars."""

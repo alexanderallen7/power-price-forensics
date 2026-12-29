@@ -278,6 +278,11 @@ def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
         years = "2022 on" if s.span == MAIN_SPAN else s.span
         add(f"{at}.r2", s.r2, f"R-squared, {where}, {years}, {FIT_NOTE[s.fit]}", lambda v: fmt_num(v, 2))
         add(f"{at}.share", s.share, f"share of congestion dollars accounted for, {where}, {years}, {FIT_NOTE[s.fit]}", lambda v: fmt_pct(v, 0))
+    worst = causes.worst_day(causes_study.load_fits(market, ("main",)))
+    add("fit.worst_day.date", f"{worst['day']:%Y-%m-%d}", "the day from 2022 on that holds the most of the main fit's squared error",
+        lambda _: f"{worst['day']:%B} {worst['day'].day}, {worst['day'].year}")
+    add("fit.worst_day.share", worst["share"], "share of the main fit's squared error from 2022 on that is on that day", lambda v: fmt_pct(v, 0))
+    add("fit.worst_day.r2", worst["r2"], "R-squared of the main fit from 2022 on, all locations, without that day", lambda v: fmt_num(v, 2))
     ahead, total = causes_study.audit(scores)
     add("fit.audit.ahead", ahead, "location-years in which the forward fit beat the main one")
     add("fit.audit.total", total, "location-years compared")
