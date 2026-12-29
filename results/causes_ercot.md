@@ -13,20 +13,22 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 |---|---|---|---|---|
 | `causes.ercot.charge.2021.most` | 11% | 0.109536 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.2021.n` | 4 | 4 | `ppf.causes_report.register` | events on the list that began from February 21, 2021 to December 31, 2021 |
-| `causes.ercot.charge.2021.share` | 7% | 0.0720297 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.2021.share` | 7% | 0.0720297 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
 | `causes.ercot.charge.2022.most` | 55% | 0.553378 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.2022.n` | 15 | 15 | `ppf.causes_report.register` | events on the list that began from January 1, 2022 to December 31, 2022 |
-| `causes.ercot.charge.2022.share` | 23% | 0.229077 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.2022.share` | 23% | 0.229077 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
+| `causes.ercot.charge.cap.most` | $0.97 | 0.97 | `ppf.causes_report.register` | the largest charge for scarce reserves in any of them, dollars per megawatt-hour |
+| `causes.ercot.charge.cap.n` | 45 | 45 | `ppf.causes_report.register` | quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its highest cap |
 | `causes.ercot.charge.early_2023.most` | 4% | 0.0364692 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.early_2023.n` | 3 | 3 | `ppf.causes_report.register` | events on the list that began from January 1, 2023 to June 9, 2023 |
-| `causes.ercot.charge.early_2023.share` | 2% | 0.0198041 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.early_2023.share` | 2% | 0.0198041 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
 | `causes.ercot.charge.hours` | 43,176 | 43176 | `ppf.causes_report.register` | hours from January 1, 2021 to December 4, 2025, when ERCOT had a charge for scarce reserves |
 | `causes.ercot.charge.later.most` | 7% | 0.0694645 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.later.n` | 6 | 6 | `ppf.causes_report.register` | events on the list that began from December 1, 2023 to December 4, 2025 |
-| `causes.ercot.charge.later.share` | 4% | 0.0355851 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.later.share` | 4% | 0.0355851 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
 | `causes.ercot.charge.new.most` | 9% | 0.0891021 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.new.n` | 17 | 17 | `ppf.causes_report.register` | events on the list that began from June 10, 2023 to November 30, 2023 |
-| `causes.ercot.charge.new.share` | 3% | 0.0295752 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.new.share` | 3% | 0.0295752 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
 | `causes.ercot.charge.none` | 92% | 0.923545 | `ppf.causes_report.register` | share of those hours in which the charge was under one cent |
 
 ## causes.ercot.checks
@@ -41,10 +43,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.checks.imports.event_share` | 2% | 0.02 | `ppf.causes_report.register` | the same as a share |
 | `causes.ercot.checks.imports.ordinary_n` | 986 | 986 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.ercot.checks.imports.ordinary_share` | 2% | 0.0233266 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
-| `causes.ercot.checks.log.event` | 6 | 6 | `ppf.causes_report.register` | events on the list in which it was seen |
-| `causes.ercot.checks.log.event_share` | 12% | 0.12 | `ppf.causes_report.register` | the same as a share |
+| `causes.ercot.checks.log.event` | 5 | 5 | `ppf.causes_report.register` | events on the list in which it was seen |
+| `causes.ercot.checks.log.event_share` | 10% | 0.1 | `ppf.causes_report.register` | the same as a share |
 | `causes.ercot.checks.log.ordinary_n` | 988 | 988 | `ppf.causes_report.register` | ordinary days checked |
-| `causes.ercot.checks.log.ordinary_share` | 1% | 0.00809717 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.ercot.checks.log.ordinary_share` | 0% | 0 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
 | `causes.ercot.checks.reserves.event` | 31 | 31 | `ppf.causes_report.register` | events on the list in which it was seen |
 | `causes.ercot.checks.reserves.event_n` | 49 | 49 | `ppf.causes_report.register` | events on the list the operator's files reach |
 | `causes.ercot.checks.reserves.event_share` | 63% | 0.632653 | `ppf.causes_report.register` | the same as a share |
@@ -57,6 +59,12 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.ercot.cited.new_reserve` | $12 billion | 1.2e+10 | `ppf.causes_report.register` | what the monitor says ERCOT's new reserve product added to the cost of real-time power from June 10 through November 2023 (its 2023 report, page 57) |
+
+## causes.ercot.context
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.context.events` | 10 | 10 | `ppf.causes_report.register` | events with a local part for which the monitor's reports have a passage about the month or the day, and which are not in the key for it |
 
 ## causes.ercot.daily
 
@@ -103,6 +111,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e02.date` | July 13, 2022 | 2022-07-13/2022-07-13 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e02.demand.line` | 4.1% | 4.05324 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e02.demand.value` | -1.8% | -1.84909 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e02.gap` | 26% | 0.255464 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e02.hours` | 10 | 10 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e02.imports.line` | -117 MW | -117.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e02.imports.value` | 814 MW | 814 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -128,6 +137,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e03.date` | June 20, 2023 | 2023-06-20/2023-06-20 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e03.demand.line` | 5.0% | 5.00129 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e03.demand.value` | -1.0% | -0.95094 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e03.gap` | 25.5% | 0.25498 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e03.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e03.imports.line` | -247 MW | -247.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e03.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -228,6 +238,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e07.date` | August 10, 2023 | 2023-08-10/2023-08-10 | `ppf.causes_report.register` | local days with a spike hour at Houston Hub |
 | `causes.ercot.e07.demand.line` | 2.0% | 2.04181 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e07.demand.value` | -2.0% | -2.03147 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e07.gap` | 66% | 0.657582 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e07.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at Houston Hub |
 | `causes.ercot.e07.imports.line` | -312 MW | -312.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e07.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -304,6 +315,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e10.date` | May 13, 2022 | 2022-05-13/2022-05-13 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e10.demand.line` | 8.2% | 8.21332 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e10.demand.value` | -4.5% | -4.48218 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e10.gap` | 28% | 0.275283 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e10.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e10.imports.line` | -259 MW | -259.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e10.imports.value` | 864 MW | 864 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -329,6 +341,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e11.date` | February 11, 2021 | 2021-02-11/2021-02-11 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e11.demand.line` | 7.9% | 7.94139 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e11.demand.value` | 18.7% | 18.692 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e11.gap` | 57% | 0.574133 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e11.hours` | 10 | 10 | `ppf.causes_report.register` | spike hours at CPS Energy (San Antonio) |
 | `causes.ercot.e11.imports.line` | -414 MW | -414.15 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e11.imports.value` | 1,191 MW | 1191 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -430,6 +443,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e15.date` | April 29, 2021 | 2021-04-29/2021-04-29 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e15.demand.line` | 4.8% | 4.75755 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e15.demand.value` | -0.6% | -0.571222 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e15.gap` | 102% | 1.0213 | `ppf.causes_report.register` | share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e15.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e15.imports.line` | -157 MW | -157 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e15.imports.value` | 233 MW | 233 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -456,6 +470,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e16.date` | February 19, 2025 | 2025-02-19/2025-02-19 | `ppf.causes_report.register` | local days with a spike hour at LCRA |
 | `causes.ercot.e16.demand.line` | 4.7% | 4.71366 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e16.demand.value` | 4.3% | 4.2675 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e16.gap` | 99% | 0.994755 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e16.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at LCRA |
 | `causes.ercot.e16.imports.line` | -281 MW | -281.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e16.imports.value` | 77 MW | 77 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -481,6 +496,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e17.date` | August 4, 2023 | 2023-08-04/2023-08-04 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e17.demand.line` | 2.7% | 2.66528 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e17.demand.value` | -1.9% | -1.90278 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e17.gap` | 59% | 0.590289 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e17.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at CPS Energy (San Antonio) |
 | `causes.ercot.e17.imports.line` | -291 MW | -291.3 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e17.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -503,7 +519,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.ercot.e18.congestion` | $2,103 | 2103.07 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
-| `causes.ercot.e18.congestion_above` | $2,115 | 2115.31 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
+| `causes.ercot.e18.congestion_above` | $2,116 | 2116.26 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e18.date` | January 25 to 26, 2026 | 2026-01-25/2026-01-26 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e18.demand.line` | 4.6% | 4.60413 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e18.demand.value` | -3.2% | -3.15595 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
@@ -511,7 +527,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e18.imports.line` | -604 MW | -604.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e18.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
 | `causes.ercot.e18.least` | $3,145 | 3144.61 | `ppf.causes_report.register` | how far the price at Houston zone, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.ercot.e18.local_share` | 25% | 0.251562 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.ercot.e18.local_share` | 25.2% | 0.251647 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e18.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e18.peak` | $1,277.65 | 1277.65 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e18.peak_at` | January 25 at 9:00 p.m. | 2026-01-26 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
@@ -520,7 +536,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e18.reserves.value` | $19.75 | 19.75 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
 | `causes.ercot.e18.shared_above` | $6,293 | 6293.38 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e18.size` | $8,428 | 8427.99 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
-| `causes.ercot.e18.typical_share` | 20% | 0.197431 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e18.typical_share` | 20% | 0.197599 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.ercot.e18.usual` | $19.48 | 19.4787 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e19
@@ -531,6 +547,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e19.date` | July 9, 2022 | 2022-07-09/2022-07-09 | `ppf.causes_report.register` | local days with a spike hour at LCRA |
 | `causes.ercot.e19.demand.line` | 4.1% | 4.05324 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e19.demand.value` | -1.3% | -1.31446 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e19.gap` | 28% | 0.284146 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e19.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at LCRA |
 | `causes.ercot.e19.imports.line` | -137 MW | -137.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e19.imports.value` | 904 MW | 904 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -557,6 +574,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e20.date` | May 9, 2022 | 2022-05-09/2022-05-09 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e20.demand.line` | 8.0% | 8.01848 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e20.demand.value` | -0.3% | -0.319948 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e20.gap` | 101% | 1.00687 | `ppf.causes_report.register` | share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e20.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e20.imports.line` | -260 MW | -260.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e20.imports.value` | -140 MW | -140 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -582,6 +600,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e21.date` | September 7, 2023 | 2023-09-07/2023-09-07 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e21.demand.line` | 4.1% | 4.0839 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e21.demand.value` | 0.3% | 0.317854 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e21.gap` | 38% | 0.383502 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e21.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at CPS Energy (San Antonio) |
 | `causes.ercot.e21.imports.line` | -118 MW | -118.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e21.imports.value` | 814 MW | 814 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -787,6 +806,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e29.date` | April 5, 2022 | 2022-04-05/2022-04-05 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e29.demand.line` | 6.2% | 6.23424 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e29.demand.value` | 1.6% | 1.61254 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e29.gap` | 102% | 1.01667 | `ppf.causes_report.register` | share of the rise that West zone was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e29.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e29.imports.line` | -306 MW | -306.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e29.imports.value` | 155 MW | 155 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -839,6 +859,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e31.date` | May 27, 2022 | 2022-05-27/2022-05-27 | `ppf.causes_report.register` | local days with a spike hour at Houston Hub |
 | `causes.ercot.e31.demand.line` | 8.5% | 8.54854 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e31.demand.value` | -0.5% | -0.455626 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e31.gap` | 100% | 1.00342 | `ppf.causes_report.register` | share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e31.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Houston Hub |
 | `causes.ercot.e31.imports.line` | -404 MW | -404.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e31.imports.value` | 639 MW | 639 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -940,6 +961,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e35.date` | July 18, 2022 | 2022-07-18/2022-07-18 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.ercot.e35.demand.line` | 3.9% | 3.89137 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e35.demand.value` | -0.1% | -0.0960785 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e35.gap` | 57% | 0.567802 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e35.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.ercot.e35.imports.line` | 3 MW | 2.9 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e35.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -965,6 +987,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e36.date` | August 7, 2023 | 2023-08-07/2023-08-07 | `ppf.causes_report.register` | local days with a spike hour at Houston Hub |
 | `causes.ercot.e36.demand.line` | 1.9% | 1.93281 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e36.demand.value` | -2.9% | -2.90123 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e36.gap` | 66% | 0.659661 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e36.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at Houston Hub |
 | `causes.ercot.e36.imports.line` | -316 MW | -316.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e36.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -991,6 +1014,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e37.date` | May 10, 2022 | 2022-05-10/2022-05-10 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e37.demand.line` | 8.1% | 8.10035 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e37.demand.value` | 1.7% | 1.7333 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e37.gap` | 99% | 0.987319 | `ppf.causes_report.register` | share of the rise that West Hub was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e37.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e37.imports.line` | -261 MW | -261 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e37.imports.value` | -339 MW | -339 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -1042,6 +1066,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e39.date` | July 8, 2022 | 2022-07-08/2022-07-08 | `ppf.causes_report.register` | local days with a spike hour at LCRA |
 | `causes.ercot.e39.demand.line` | 4.1% | 4.05324 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e39.demand.value` | -2.0% | -2.04887 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e39.gap` | 38% | 0.379989 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e39.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at LCRA |
 | `causes.ercot.e39.imports.line` | -137 MW | -137.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e39.imports.value` | 904 MW | 904 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -1068,6 +1093,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e40.date` | December 14 to 15, 2025 | 2025-12-14/2025-12-15 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e40.demand.line` | 2.1% | 2.13549 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e40.demand.value` | -2.0% | -2.00499 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e40.gap` | 104% | 1.04283 | `ppf.causes_report.register` | share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e40.hours` | 14 | 14 | `ppf.causes_report.register` | spike hours at CPS Energy (San Antonio) |
 | `causes.ercot.e40.imports.line` | -415 MW | -415.45 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e40.imports.value` | 810 MW | 810 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -1077,6 +1103,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e40.peak` | $643.24 | 643.24 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e40.peak_at` | December 14 at 9:00 p.m. | 2025-12-15 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e40.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
+| `causes.ercot.e40.reserves.value` | $28.15 | 28.1525 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
 | `causes.ercot.e40.shared_above` | $2,108 | 2107.53 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e40.size` | $4,836 | 4836.03 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e40.typical_share` | 27% | 0.271013 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1091,6 +1118,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e41.date` | May 11, 2022 | 2022-05-11/2022-05-11 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e41.demand.line` | 8.3% | 8.27497 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e41.demand.value` | -1.1% | -1.14166 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e41.gap` | 104% | 1.03807 | `ppf.causes_report.register` | share of the rise that West Hub was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e41.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e41.imports.line` | -259 MW | -259.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e41.imports.value` | -27 MW | -27 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -1116,6 +1144,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e42.date` | July 17, 2022 | 2022-07-17/2022-07-17 | `ppf.causes_report.register` | local days with a spike hour at LCRA |
 | `causes.ercot.e42.demand.line` | 3.9% | 3.89137 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e42.demand.value` | -0.9% | -0.889163 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e42.gap` | 47% | 0.474497 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e42.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at LCRA |
 | `causes.ercot.e42.imports.line` | 1 MW | 0.95 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e42.imports.value` | 863 MW | 863 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -1142,6 +1171,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e43.date` | April 14, 2021 | 2021-04-14/2021-04-14 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e43.demand.line` | 4.5% | 4.47932 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e43.demand.value` | 1.7% | 1.65873 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e43.gap` | 85% | 0.847841 | `ppf.causes_report.register` | share of the rise that Rayburn was spared, which makes it local without the operator's reference point |
 | `causes.ercot.e43.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e43.imports.line` | -165 MW | -165.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e43.imports.value` | 561 MW | 561 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -1270,6 +1300,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e48.date` | July 31, 2023 | 2023-07-31/2023-07-31 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e48.demand.line` | 2.7% | 2.66528 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e48.demand.value` | -1.3% | -1.33625 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.ercot.e48.gap` | 53% | 0.532389 | `ppf.causes_report.register` | share of the rise that South zone was spared, which makes it both without the operator's reference point |
 | `causes.ercot.e48.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at CPS Energy (San Antonio) |
 | `causes.ercot.e48.imports.line` | -279 MW | -279.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e48.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
@@ -1334,7 +1365,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e50.reserves.value` | $331.82 | 331.825 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
 | `causes.ercot.e50.shared_above` | $3,370 | 3369.82 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e50.size` | $3,762 | 3761.51 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
-| `causes.ercot.e50.typical_share` | 0% | -0.001844 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e50.typical_share` | 0% | -0.00177365 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.ercot.e50.usual` | $24.16 | 24.155 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.events
@@ -1373,6 +1404,18 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.list.typical.changed` | 12 | 12 | `ppf.causes_report.register` | events with a local part where prices rose the most that were market-wide at the typical location |
 | `causes.ercot.list.typical.local` | 1 | 1 | `ppf.causes_report.register` | events on the list that were local at the typical location, where the local share is the median of those that spiked |
 | `causes.ercot.list.typical.market-wide` | 40 | 40 | `ppf.causes_report.register` | events on the list that were market-wide at the typical location, where the local share is the median of those that spiked |
+
+## causes.ercot.misdated
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.misdated.days` | 9 | 9 | `ppf.causes_report.register` | days they fall on |
+| `causes.ercot.misdated.gap` | $1.86 | 1.85699 | `ppf.causes_report.register` | ERCOT's mean day-ahead minus real-time price with them put right, mean across locations |
+| `causes.ercot.misdated.hours` | 1,117 | 1117 | `ppf.causes_report.register` | location-hours of 2026 that the study's ERCOT prices hold one or two quarter hours early |
+| `causes.ercot.misdated.most` | $37.73 | 37.7325 | `ppf.causes_report.register` | the most the stored price of one of them is off by, dollars per megawatt-hour |
+| `causes.ercot.misdated.rate` | 16.2 | 16.2022 | `ppf.causes_report.register` | ERCOT's H1 spike hours per 1,000 hours with them put right, mean across locations |
+| `causes.ercot.misdated.rate_2026` | 9.3 | 9.25073 | `ppf.causes_report.register` | the same for 2026 |
+| `causes.ercot.misdated.spike_hours` | 10,919 | 10919 | `ppf.causes_report.register` | ERCOT's H1 spike location-hours in the window with them put right |
 
 ## causes.ercot.monitor
 
@@ -1433,12 +1476,50 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 |---|---|---|---|---|
 | `causes.ercot.places` | 13 | 13 | `ppf.causes_report.register` | hubs or zones of the market in this study |
 
+## causes.ercot.ref
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.ref.apart` | $71.63 | 71.625 | `ppf.causes_report.register` | median distance between the highest and the lowest price in those hours |
+| `causes.ercot.ref.houston.alone` | 30 | 30 | `ppf.causes_report.register` | events of the window that hit Houston and nowhere else |
+| `causes.ercot.ref.houston.alone.both` | 29 | 29 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.ercot.ref.houston.alone.local` | 0 | 0 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.ercot.ref.houston.alone.market-wide` | 1 | 1 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.ercot.ref.houston.weight` | 31% | 0.313107 | `ppf.causes_report.register` | how much the price in Houston counts in that average, fit on March 2021 through 2023 |
+| `causes.ercot.ref.miss` | $1.72 | 1.71576 | `ppf.causes_report.register` | median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart |
+| `causes.ercot.ref.north.alone` | 13 | 13 | `ppf.causes_report.register` | events of the window that hit the north and nowhere else |
+| `causes.ercot.ref.north.alone.both` | 10 | 10 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.ercot.ref.north.alone.local` | 3 | 3 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.ercot.ref.north.alone.market-wide` | 0 | 0 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.ercot.ref.north.weight` | 28% | 0.279404 | `ppf.causes_report.register` | how much the price in the north counts in that average, fit on March 2021 through 2023 |
+| `causes.ercot.ref.south.alone` | 83 | 83 | `ppf.causes_report.register` | events of the window that hit the south and nowhere else |
+| `causes.ercot.ref.south.alone.both` | 28 | 28 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.ercot.ref.south.alone.local` | 52 | 52 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.ercot.ref.south.alone.market-wide` | 3 | 3 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.ercot.ref.south.weight` | 27% | 0.271707 | `ppf.causes_report.register` | how much the price in the south counts in that average, fit on March 2021 through 2023 |
+| `causes.ercot.ref.west.alone` | 74 | 74 | `ppf.causes_report.register` | events of the window that hit the west and the Panhandle and nowhere else |
+| `causes.ercot.ref.west.alone.both` | 23 | 23 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.ercot.ref.west.alone.local` | 47 | 47 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.ercot.ref.west.alone.market-wide` | 4 | 4 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.ercot.ref.west.weight` | 14% | 0.135781 | `ppf.causes_report.register` | how much the price in the west and the Panhandle counts in that average, fit on March 2021 through 2023 |
+
 ## causes.ercot.split
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.split.hours` | 673,920 | 673920 | `ppf.causes_report.register` | hours at one location split into the part every location pays and the rest |
+| `causes.ercot.split.hours` | 673,920 | 673920 | `ppf.causes_report.register` | hours at one location split into the shared part of the price and the rest |
 | `causes.ercot.split.level` | 40,364 | 40364 | `ppf.causes_report.register` | quarter hours in which every location paid the same price |
-| `causes.ercot.split.level_close` | 98.2% | 0.981964 | `ppf.causes_report.register` | share of those in which the split leaves at most two cents at every location |
+| `causes.ercot.split.level_close` | 98.2% | 0.982261 | `ppf.causes_report.register` | share of those in which the split leaves at most two cents at every location |
 | `causes.ercot.split.level_most` | $5.95 | 5.94575 | `ppf.causes_report.register` | the most it leaves in any of them, dollars per megawatt-hour |
-| `causes.ercot.split.level_over` | 19 | 19 | `ppf.causes_report.register` | of those, quarter hours in which it leaves more than a dollar somewhere |
+| `causes.ercot.split.level_over` | 9 | 9 | `ppf.causes_report.register` | of those, quarter hours in which it leaves more than a dollar somewhere |
+
+## causes.ercot.storm
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.storm.after.hours` | 34 | 34 | `ppf.causes_report.register` | spike hours of the February 2021 storm after the last order to cut customers off was called back |
+| `causes.ercot.storm.after.reliability` | $273,714 | 273714 | `ppf.causes_report.register` | ERCOT's reliability adder in those hours |
+| `causes.ercot.storm.after.share` | 49% | 0.488161 | `ppf.causes_report.register` | the same as a share of the adder over the whole event |
+| `causes.ercot.storm.after.size` | $297,610 | 297610 | `ppf.causes_report.register` | dollars above the usual price in those hours |
+| `causes.ercot.storm.cap.after` | 33 | 33 | `ppf.causes_report.register` | hours it stayed there after the last order to cut customers off was called back |
+| `causes.ercot.storm.cap.during` | 50 | 49.75 | `ppf.causes_report.register` | hours North Hub's price held at the cap without a break before that order |

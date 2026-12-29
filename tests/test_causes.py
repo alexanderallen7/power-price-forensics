@@ -183,6 +183,47 @@ def test_a_location_without_a_price_in_every_hour_is_not_the_least_affected():
     assert causes.least(causes.find("nyiso", rows), rows).iloc[0]["least"] == "NORTH"
 
 
+# --- where congestion is measured from ----------------------------------------------------------
+
+def hub_parts(weights, first="2022-01-01", last="2024-12-31 23:00"):
+    """Hourly prices at three places that move on their own, and the energy part an operator makes from them with these weights."""
+    ts = pd.date_range(first, last, freq="6h", tz="UTC")
+    rng = np.random.default_rng(3)
+    price = pd.DataFrame({z: 40 + 160 * rng.random(len(ts)) for z in weights}, index=ts)
+    energy = sum(w * price[z] for z, w in weights.items())
+    return pd.concat([pd.DataFrame({"zone": z, "ts_utc": ts, "price": price[z].to_numpy(), "energy": energy.to_numpy()}) for z in weights], ignore_index=True), price
+
+
+def test_how_much_each_place_counts_in_the_shared_part_is_found():
+    parts, price = hub_parts({"LONGIL": 0.0, "WEST": 0.3, "NORTH": 0.7})
+    got = causes.reference(parts)
+    assert got.weights.round(6).to_dict() == {"LONGIL": 0.0, "NORTH": 0.7, "WEST": 0.3}
+    later = price[price.index >= "2024-01-01"]
+    apart = later.max(axis=1) - later.min(axis=1)
+    assert got.miss == pytest.approx(0, abs=1e-6) and got.apart == pytest.approx(apart[apart > 50].median())
+
+
+def test_the_weights_are_fit_on_earlier_hours_and_judged_on_later_ones():
+    """The reference moves in 2024. The weights stay those of the years before, and the miss shows it."""
+    before, _ = hub_parts({"LONGIL": 0.5, "WEST": 0.5}, last="2023-12-31 18:00")
+    after, price = hub_parts({"LONGIL": 0.9, "WEST": 0.1}, first="2024-01-01")
+    got = causes.reference(pd.concat([before, after]))
+    assert got.weights.round(6).to_dict() == {"LONGIL": 0.5, "WEST": 0.5}
+    gap = (price["LONGIL"] - price["WEST"]).abs()
+    assert got.miss == pytest.approx(0.4 * gap[gap > 50].median())
+
+
+def test_events_that_hit_one_part_of_the_market_and_nowhere_else_are_counted_by_kind():
+    """The second spike reached the west too, and the third was in the west alone."""
+    rows = pd.concat([hours("2022-07-01 10:00", [850]), hours("2022-07-02 10:00", [850]), hours("2022-07-02 10:00", [700], zone="WEST"),
+                      hours("2022-07-03 10:00", [850], zone="WEST"), hours("2022-07-04 10:00", [850])])
+    found = causes.find("nyiso", rows)
+    kinds = pd.DataFrame({"event": [f"nyiso-2022070{d}-10" for d in (1, 2, 3, 4)], "kind": ["local", "both", "market-wide", "both"]})
+    assert causes.alone(found, kinds, ("LONGIL",)) == {"local": 1, "both": 1, "market-wide": 0}
+    assert causes.alone(found, kinds, ("LONGIL", "WEST")) == {"local": 1, "both": 2, "market-wide": 1}
+    assert causes.alone(found, kinds, ("NORTH",)) == {"local": 0, "both": 0, "market-wide": 0}
+
+
 # --- lines ----------------------------------------------------------------------------------
 
 LINES = {"CABLE | 1 | BASE CASE": 0.9, "FEEDER | 2 | LOSS OF X": -0.25, "STUB | 3 | BASE CASE": 0.03}

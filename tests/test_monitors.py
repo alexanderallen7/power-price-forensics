@@ -99,6 +99,16 @@ def test_a_market_without_a_worked_example_sets_nothing_aside():
     assert got["use"].tolist() == ["scored", "scored"] and got["entry"].tolist() == ["caiso-20220906-all", "caiso-20261213-sp15"]
 
 
+def test_passages_about_a_month_keep_to_the_reports_and_out_of_the_key():
+    """Added after Texas's results, so they are printed and score nothing. No other market has any."""
+    table, pages = monitors.context("ercot"), monitors.reports().set_index("report")["pages"].astype(int)
+    assert len(table) == 8 and all(1 <= int(p) <= pages[r] for r, p in zip(table["report"], table["page"]))
+    assert all(set(z) <= set(monitors.LOCATIONS["ercot"]) for z in table["zones"]) and (table["last_day"] >= table["first_day"]).all()
+    assert (table["note"].str.split().str.len() <= 40).all()
+    assert monitors.context("nyiso").empty and monitors.context("spp").empty and monitors.context("caiso").empty
+    assert "`context_ercot.csv`" in (monitors.DIR / "README.md").read_text(encoding="utf-8")
+
+
 def test_reports_are_linked_and_not_copied():
     table = monitors.reports()
     assert table["link"].str.startswith("https://").all() and table["report"].is_unique

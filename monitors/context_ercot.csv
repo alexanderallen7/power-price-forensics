@@ -1,0 +1,9 @@
+report,page,first_day,last_day,zones,note
+TX-2021-annual,89,2021-03-01,2021-04-30,all,"Congestion went up in March and April 2021, likely because many lines and plants were out for maintenance and repairs after the February storm."
+TX-2021-annual,51,2021-04-01,2021-04-30,HB_HOUSTON;LZ_HOUSTON;HB_WEST;LZ_WEST,"Congestion and differences in demand set Houston and the west apart from the other zones in April 2021."
+TX-2022-annual,85,2022-04-01,2022-04-30,HB_NORTH;HB_HOUSTON;HB_SOUTH;LZ_NORTH;LZ_HOUSTON;LZ_SOUTH;LZ_AEN;LZ_CPS;LZ_LCRA;LZ_RAYBN,"The limit on power leaving West Texas brought more congestion in April 2022, because of outages in the west."
+TX-2022-annual,85,2022-05-01,2022-05-31,HB_HOUSTON;LZ_HOUSTON,"Outages in May 2022 cut how much power could flow into Houston from the north and the south."
+TX-2022-annual,88,2022-05-01,2022-05-31,HB_HOUSTON;LZ_HOUSTON,"Three limits had a cost mostly in May 2022, to make way for new transmission structures: the Jewett to Singleton 345 kV lines, the South Texas Project to Hillje 345 kV line and the flow from the north to Houston."
+TX-2022-annual,157,2022-07-01,2022-07-31,HB_HOUSTON;LZ_HOUSTON;LZ_AEN;LZ_LCRA,"Forced outages in Central Texas and Houston are one of the reasons it gives for that July's volatile zone prices."
+TX-2023-annual,88,2023-08-01,2023-08-31,HB_HOUSTON;LZ_HOUSTON,"Forced outages of plants around Houston caused most of that August's congestion on the 345 kV line from the South Texas Project to W.A. Parish."
+TX-2025-annual,113,2025-02-19,2025-02-19,all,"ERCOT had plants with stored fuel running for three days that February. Prices were highest on February 19, and the charge for scarce reserves did not point to a significant shortage."

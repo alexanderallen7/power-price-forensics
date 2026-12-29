@@ -32,6 +32,7 @@ TOP_SHARE = 1 / 3
 MIN_PAIRED = 0.5
 RANGE = (0.025, 0.975)
 SHORTCUT_FROM = 200.0               # fitted congestion at which the shortcut is compared
+APART, FAR_APART = 5.0, 50.0        # how far apart a market's prices are in the hours that fit, and that test, the average its energy part behaves like
 
 
 # ---------------------------------------------------------------------------------------------
@@ -205,6 +206,42 @@ def least(events: Events, hourly: pd.DataFrame) -> pd.DataFrame:
     out["least_rise"] = out["event"].map(low["sum"]).astype(float)
     out["gap"] = 1 - out["least_rise"] / out["event"].map(size)
     return out.assign(gap_kind=[kind_of(s) for s in out["gap"]])
+
+
+# ---------------------------------------------------------------------------------------------
+# Where congestion is measured from. Added after the results
+# ---------------------------------------------------------------------------------------------
+
+@dataclass
+class Reference:
+    """The average that the energy part of a market's prices behaves like."""
+    weights: pd.Series              # how much each location's price counts, adding up to one
+    miss: float                     # median distance between the energy part and that average, in later hours with prices far apart
+    apart: float                    # median distance between the highest and the lowest price in those hours
+
+
+def reference(parts: pd.DataFrame, fit_from: str = "2021-03-01", judged_from: str = "2024-01-01") -> Reference:
+    """How much each location's price counts in the energy part that an operator gives to all of them. Congestion is
+    measured from a reference point. When that point is an average over the market, a spike in one big place raises the
+    part that every other place shares. Least squares with weights that add up to one, fit on hours in which prices were
+    more than $5 apart and judged on later ones in which they were more than $50 apart. The first two months of 2021 are
+    left out, because one storm's prices would outweigh everything after them."""
+    price = parts.pivot(index="ts_utc", columns="zone", values="price")
+    energy = parts.groupby("ts_utc")["energy"].first()
+    whole = price.notna().all(axis=1) & energy.notna() & (price.index >= pd.Timestamp(fit_from, tz="UTC"))
+    price, energy = price[whole], energy[whole]
+    apart, late = price.max(axis=1) - price.min(axis=1), price.index >= pd.Timestamp(judged_from, tz="UTC")
+    x, y = (t[(apart > APART) & ~late].to_numpy() for t in (price, energy))
+    b, *_ = np.linalg.lstsq(x[:, :-1] - x[:, -1:], y - x[:, -1], rcond=None)
+    weight, far = pd.Series(np.append(b, 1 - b.sum()), price.columns), (apart > FAR_APART) & late
+    return Reference(weight, float((energy[far] - price[far] @ weight).abs().median()), float(apart[far].median()))
+
+
+def alone(events: Events, kinds: pd.DataFrame, places) -> dict[str, int]:
+    """The kinds of the events that hit these locations and nowhere else. `kinds` has a row for each event."""
+    elsewhere = events.hours.loc[~events.hours["zone"].isin(list(places)), "event"].unique()
+    counts = kinds.loc[~kinds["event"].isin(elsewhere), "kind"].value_counts()
+    return {kind: int(counts.get(kind, 0)) for kind in ("local", "both", "market-wide")}
 
 
 # ---------------------------------------------------------------------------------------------

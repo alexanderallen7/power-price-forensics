@@ -178,3 +178,17 @@ of the same locations whose dates overlap are one event, with the dates, reasons
 - `scored`: compared with this study's answer, if a price spiked there under the study's rule.
 - `day-ahead only`: listed and not scored. The spikes in this study are in real-time prices.
 - `worked example`: June 23 to 25, 2025, which was looked at before the rules were written.
+
+One entry in Texas's key is thinner than the rest. For January 16, 2024 the 2024 report has a single line, on
+one dispatch run in which the charge for scarce reserves reached $88. Without that entry the two answers would
+agree on 3 of 7 Texas events, and on 5 of 7 at the typical location.
+
+## Passages about a month
+
+`context_ercot.csv` was added after Texas's results. The monitor's yearly reports give dates for few events
+with a local part, but they do say what drove congestion in some months. A separate review pointed out that a
+card saying the reports give no dated cause leaves this out. So the file holds passages about a whole month or
+two, and one about a day for which the report gives prices and no cause. Each is in our own words, with its page.
+They are printed on the events with a local part whose dates and main location they cover. They are not in the
+key and score nothing. "Central Texas" is read as Austin Energy and LCRA. No such file was made for the other
+markets.

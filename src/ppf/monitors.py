@@ -65,6 +65,13 @@ def settled(market: str) -> pd.DataFrame:
     return table[table["kept"] == "yes"].reset_index(drop=True)
 
 
+def context(market: str) -> pd.DataFrame:
+    """Passages about a whole month, or about a day the report gives no cause for. They are printed and are not in the key.
+    Texas's were added after its results, and no other market has any."""
+    path = DIR / f"context_{market}.csv"
+    return _of(_read(path), market) if path.exists() else pd.DataFrame(columns=["report", "page", "first_day", "last_day", "zones", "note"])
+
+
 def _overlap(a, b) -> float:
     """How much two mentions share, as a product of shares: days, locations, what was high. 0 if not the same."""
     if a.report != b.report:

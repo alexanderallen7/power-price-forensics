@@ -2,14 +2,14 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "59",
-  "value": 59
+  "text": "65",
+  "value": 65
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "33",
-  "value": 33
+  "text": "39",
+  "value": 39
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "9,664",
-  "value": 9664
+  "text": "9,823",
+  "value": 9823
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -80,8 +80,8 @@
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,358",
-  "value": 1358
+  "text": "1,386",
+  "value": 1386
  },
  "cases.elliott.days": {
   "note": "days in the window",
@@ -1868,7 +1868,7 @@
  "causes.caiso.e01.typical_share": {
   "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
   "source": "ppf.causes_report.register",
-  "text": "25%",
+  "text": "25.4%",
   "value": 0.2535147364840077
  },
  "causes.caiso.e01.unexplained": {
@@ -2056,6 +2056,12 @@
   "source": "ppf.causes_report.register",
   "text": "0.0%",
   "value": -0.027509869112063434
+ },
+ "causes.caiso.e03.gap": {
+  "note": "share of the rise that NP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "91%",
+  "value": 0.9130361652128337
  },
  "causes.caiso.e03.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -2416,6 +2422,12 @@
   "source": "ppf.causes_report.register",
   "text": "9.2%",
   "value": 9.158141884569515
+ },
+ "causes.caiso.e05.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "37%",
+  "value": 0.3658251017813633
  },
  "causes.caiso.e05.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -3362,6 +3374,12 @@
   "text": "9.3%",
   "value": 9.28573025509487
  },
+ "causes.caiso.e11.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "55%",
+  "value": 0.5527216071160956
+ },
  "causes.caiso.e11.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -3656,6 +3674,12 @@
   "text": "-1.2%",
   "value": -1.1884865366759478
  },
+ "causes.caiso.e13.gap": {
+  "note": "share of the rise that NP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "86%",
+  "value": 0.8616014676520248
+ },
  "causes.caiso.e13.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -3829,6 +3853,12 @@
   "source": "ppf.causes_report.register",
   "text": "11.6%",
   "value": 11.6286786118742
+ },
+ "causes.caiso.e14.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "89%",
+  "value": 0.8850804872287306
  },
  "causes.caiso.e14.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -4049,6 +4079,12 @@
   "text": "4.1%",
   "value": 4.111180412084359
  },
+ "causes.caiso.e15.gap": {
+  "note": "share of the rise that ZP-26 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "106%",
+  "value": 1.063362631185325
+ },
  "causes.caiso.e15.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -4247,6 +4283,12 @@
   "text": "-0.2%",
   "value": -0.23248462689565708
  },
+ "causes.caiso.e16.gap": {
+  "note": "share of the rise that NP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "90%",
+  "value": 0.9038666945589691
+ },
  "causes.caiso.e16.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -4429,6 +4471,12 @@
   "source": "ppf.causes_report.register",
   "text": "-1.6%",
   "value": -1.6262451002885925
+ },
+ "causes.caiso.e17.gap": {
+  "note": "share of the rise that ZP-26 was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "39%",
+  "value": 0.39163809412484596
  },
  "causes.caiso.e17.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -4868,6 +4916,12 @@
   "text": "2.0%",
   "value": 1.9589317492751723
  },
+ "causes.caiso.e20.gap": {
+  "note": "share of the rise that ZP-26 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "80%",
+  "value": 0.7965502406860929
+ },
  "causes.caiso.e20.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -5119,6 +5173,12 @@
   "source": "ppf.causes_report.register",
   "text": "2.8%",
   "value": 2.7512871169210085
+ },
+ "causes.caiso.e21.gap": {
+  "note": "share of the rise that NP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "90%",
+  "value": 0.9001145592107239
  },
  "causes.caiso.e21.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -5521,6 +5581,12 @@
   "source": "ppf.causes_report.register",
   "text": "0.5%",
   "value": 0.45674191487912186
+ },
+ "causes.caiso.e23.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "88%",
+  "value": 0.8830803813328464
  },
  "causes.caiso.e23.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -6329,6 +6395,12 @@
   "text": "-1.8%",
   "value": -1.8110013489500365
  },
+ "causes.caiso.e27.gap": {
+  "note": "share of the rise that NP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "94%",
+  "value": 0.9385610701312039
+ },
  "causes.caiso.e27.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -6848,6 +6920,12 @@
   "text": "-0.9%",
   "value": -0.8758752146295401
  },
+ "causes.caiso.e30.gap": {
+  "note": "share of the rise that NP-15 was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "30%",
+  "value": 0.3048206070603756
+ },
  "causes.caiso.e30.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -6997,6 +7075,12 @@
   "source": "ppf.causes_report.register",
   "text": "-5.6%",
   "value": -5.60133231630301
+ },
+ "causes.caiso.e31.gap": {
+  "note": "share of the rise that ZP-26 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "110%",
+  "value": 1.0965184875899332
  },
  "causes.caiso.e31.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -7667,6 +7751,12 @@
   "text": "3.0%",
   "value": 2.970906598084899
  },
+ "causes.caiso.e34.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it market-wide without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "11%",
+  "value": 0.11322540220968869
+ },
  "causes.caiso.e34.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -8150,6 +8240,12 @@
   "text": "25.2%",
   "value": 25.230026640762105
  },
+ "causes.caiso.e37.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "105%",
+  "value": 1.052060756525349
+ },
  "causes.caiso.e37.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -8348,6 +8444,12 @@
   "text": "16.8%",
   "value": 16.832961525532486
  },
+ "causes.caiso.e38.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "110%",
+  "value": 1.102666366164256
+ },
  "causes.caiso.e38.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -8509,6 +8611,12 @@
   "source": "ppf.causes_report.register",
   "text": "0.2%",
   "value": 0.21267794746091528
+ },
+ "causes.caiso.e39.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it market-wide without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "16%",
+  "value": 0.16464179197984175
  },
  "causes.caiso.e39.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -8711,6 +8819,12 @@
   "text": "0.4%",
   "value": 0.3651300285898662
  },
+ "causes.caiso.e40.gap": {
+  "note": "share of the rise that ZP-26 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "98%",
+  "value": 0.977598618121306
+ },
  "causes.caiso.e40.held.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
@@ -8908,6 +9022,12 @@
   "source": "ppf.causes_report.register",
   "text": "4.5%",
   "value": 4.496200887554047
+ },
+ "causes.caiso.e41.gap": {
+  "note": "share of the rise that ZP-26 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "100%",
+  "value": 0.9959152497580857
  },
  "causes.caiso.e41.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -9262,6 +9382,12 @@
   "source": "ppf.causes_report.register",
   "text": "4.0%",
   "value": 3.953635517066245
+ },
+ "causes.caiso.e43.gap": {
+  "note": "share of the rise that ZP-26 was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "81%",
+  "value": 0.8123013863990765
  },
  "causes.caiso.e43.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -10252,6 +10378,12 @@
   "source": "ppf.causes_report.register",
   "text": "-2.2%",
   "value": -2.228084276951414
+ },
+ "causes.caiso.e49.gap": {
+  "note": "share of the rise that SP-15 was spared, which makes it market-wide without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "18%",
+  "value": 0.17835337006873098
  },
  "causes.caiso.e49.held.line": {
   "note": "5th percentile of the 30 days before",
@@ -11600,6 +11732,108 @@
   "text": "3",
   "value": 3
  },
+ "causes.caiso.ref.apart": {
+  "note": "median distance between the highest and the lowest price in those hours",
+  "source": "ppf.causes_report.register",
+  "text": "$65.56",
+  "value": 65.55606333333331
+ },
+ "causes.caiso.ref.middle.alone": {
+  "note": "events of the window that hit ZP-26 and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.caiso.ref.middle.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.caiso.ref.middle.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.caiso.ref.middle.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.caiso.ref.middle.weight": {
+  "note": "how much the price in ZP-26 counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.001401141451041088
+ },
+ "causes.caiso.ref.miss": {
+  "note": "median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart",
+  "source": "ppf.causes_report.register",
+  "text": "$14.53",
+  "value": 14.534486601666345
+ },
+ "causes.caiso.ref.north.alone": {
+  "note": "events of the window that hit NP-15 and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "31",
+  "value": 31
+ },
+ "causes.caiso.ref.north.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "21",
+  "value": 21
+ },
+ "causes.caiso.ref.north.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "6",
+  "value": 6
+ },
+ "causes.caiso.ref.north.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
+ },
+ "causes.caiso.ref.north.weight": {
+  "note": "how much the price in NP-15 counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "36%",
+  "value": 0.36216795037207644
+ },
+ "causes.caiso.ref.south.alone": {
+  "note": "events of the window that hit SP-15 and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "37",
+  "value": 37
+ },
+ "causes.caiso.ref.south.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "34",
+  "value": 34
+ },
+ "causes.caiso.ref.south.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.caiso.ref.south.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
+ },
+ "causes.caiso.ref.south.weight": {
+  "note": "how much the price in SP-15 counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "64%",
+  "value": 0.6364309081768824
+ },
  "causes.caiso.shortcut.all.n": {
   "note": "intervals with fitted congestion of at least $200",
   "source": "ppf.causes_report.register",
@@ -11631,7 +11865,7 @@
   "value": 4
  },
  "causes.ercot.charge.2021.share": {
-  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together",
   "source": "ppf.causes_report.register",
   "text": "7%",
   "value": 0.07202969557453544
@@ -11649,10 +11883,22 @@
   "value": 15
  },
  "causes.ercot.charge.2022.share": {
-  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together",
   "source": "ppf.causes_report.register",
   "text": "23%",
   "value": 0.2290773308376293
+ },
+ "causes.ercot.charge.cap.most": {
+  "note": "the largest charge for scarce reserves in any of them, dollars per megawatt-hour",
+  "source": "ppf.causes_report.register",
+  "text": "$0.97",
+  "value": 0.97
+ },
+ "causes.ercot.charge.cap.n": {
+  "note": "quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its highest cap",
+  "source": "ppf.causes_report.register",
+  "text": "45",
+  "value": 45
  },
  "causes.ercot.charge.early_2023.most": {
   "note": "the largest such share in any one of them",
@@ -11667,7 +11913,7 @@
   "value": 3
  },
  "causes.ercot.charge.early_2023.share": {
-  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together",
   "source": "ppf.causes_report.register",
   "text": "2%",
   "value": 0.019804068537158034
@@ -11691,7 +11937,7 @@
   "value": 6
  },
  "causes.ercot.charge.later.share": {
-  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together",
   "source": "ppf.causes_report.register",
   "text": "4%",
   "value": 0.03558505434500192
@@ -11709,7 +11955,7 @@
   "value": 17
  },
  "causes.ercot.charge.new.share": {
-  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together",
   "source": "ppf.causes_report.register",
   "text": "3%",
   "value": 0.029575155864518567
@@ -11771,14 +12017,14 @@
  "causes.ercot.checks.log.event": {
   "note": "events on the list in which it was seen",
   "source": "ppf.causes_report.register",
-  "text": "6",
-  "value": 6
+  "text": "5",
+  "value": 5
  },
  "causes.ercot.checks.log.event_share": {
   "note": "the same as a share",
   "source": "ppf.causes_report.register",
-  "text": "12%",
-  "value": 0.12
+  "text": "10%",
+  "value": 0.1
  },
  "causes.ercot.checks.log.ordinary_n": {
   "note": "ordinary days checked",
@@ -11789,8 +12035,8 @@
  "causes.ercot.checks.log.ordinary_share": {
   "note": "share of ordinary days on which it was seen at the same hour",
   "source": "ppf.causes_report.register",
-  "text": "1%",
-  "value": 0.008097165991902834
+  "text": "0%",
+  "value": 0.0
  },
  "causes.ercot.checks.reserves.event": {
   "note": "events on the list in which it was seen",
@@ -11833,6 +12079,12 @@
   "source": "ppf.causes_report.register",
   "text": "$12 billion",
   "value": 12000000000.0
+ },
+ "causes.ercot.context.events": {
+  "note": "events with a local part for which the monitor's reports have a passage about the month or the day, and which are not in the key for it",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
  },
  "causes.ercot.daily.close": {
   "note": "share of those in which the two are within two cents",
@@ -12020,6 +12272,12 @@
   "text": "-1.8%",
   "value": -1.8490918735948658
  },
+ "causes.ercot.e02.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "26%",
+  "value": 0.25546358410123926
+ },
  "causes.ercot.e02.hours": {
   "note": "spike hours at Austin Energy",
   "source": "ppf.causes_report.register",
@@ -12139,6 +12397,12 @@
   "source": "ppf.causes_report.register",
   "text": "-1.0%",
   "value": -0.9509404182559522
+ },
+ "causes.ercot.e03.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "25.5%",
+  "value": 0.2549798983255811
  },
  "causes.ercot.e03.hours": {
   "note": "spike hours at Austin Energy",
@@ -12620,6 +12884,12 @@
   "text": "-2.0%",
   "value": -2.0314745283456226
  },
+ "causes.ercot.e07.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "66%",
+  "value": 0.6575820949761473
+ },
  "causes.ercot.e07.hours": {
   "note": "spike hours at Houston Hub",
   "source": "ppf.causes_report.register",
@@ -12986,6 +13256,12 @@
   "text": "-4.5%",
   "value": -4.482182628062359
  },
+ "causes.ercot.e10.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "28%",
+  "value": 0.2752832574022068
+ },
  "causes.ercot.e10.hours": {
   "note": "spike hours at Houston zone",
   "source": "ppf.causes_report.register",
@@ -13105,6 +13381,12 @@
   "source": "ppf.causes_report.register",
   "text": "18.7%",
   "value": 18.692016723073856
+ },
+ "causes.ercot.e11.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "57%",
+  "value": 0.5741330414395327
  },
  "causes.ercot.e11.hours": {
   "note": "spike hours at CPS Energy (San Antonio)",
@@ -13592,6 +13874,12 @@
   "text": "-0.6%",
   "value": -0.5712222882867546
  },
+ "causes.ercot.e15.gap": {
+  "note": "share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "102%",
+  "value": 1.0213033330097858
+ },
  "causes.ercot.e15.hours": {
   "note": "spike hours at Houston zone",
   "source": "ppf.causes_report.register",
@@ -13718,6 +14006,12 @@
   "text": "4.3%",
   "value": 4.267496457644548
  },
+ "causes.ercot.e16.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "99%",
+  "value": 0.9947550336968987
+ },
  "causes.ercot.e16.hours": {
   "note": "spike hours at LCRA",
   "source": "ppf.causes_report.register",
@@ -13838,6 +14132,12 @@
   "text": "-1.9%",
   "value": -1.9027782680834493
  },
+ "causes.ercot.e17.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "59%",
+  "value": 0.5902886496964668
+ },
  "causes.ercot.e17.hours": {
   "note": "spike hours at CPS Energy (San Antonio)",
   "source": "ppf.causes_report.register",
@@ -13943,8 +14243,8 @@
  "causes.ercot.e18.congestion_above": {
   "note": "congestion above its usual level, added up over the spike hours",
   "source": "ppf.causes_report.register",
-  "text": "$2,115",
-  "value": 2115.3053710277777
+  "text": "$2,116",
+  "value": 2116.25973025
  },
  "causes.ercot.e18.date": {
   "note": "local days with a spike hour at CPS Energy (San Antonio)",
@@ -13991,8 +14291,8 @@
  "causes.ercot.e18.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
-  "text": "25%",
-  "value": 0.251561948226546
+  "text": "25.2%",
+  "value": 0.2516468839368868
  },
  "causes.ercot.e18.locations": {
   "note": "locations of the market that spiked during the event",
@@ -14046,7 +14346,7 @@
   "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
   "source": "ppf.causes_report.register",
   "text": "20%",
-  "value": 0.19743117042693253
+  "value": 0.19759872387666513
  },
  "causes.ercot.e18.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -14077,6 +14377,12 @@
   "source": "ppf.causes_report.register",
   "text": "-1.3%",
   "value": -1.3144616327938397
+ },
+ "causes.ercot.e19.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "28%",
+  "value": 0.2841457331730769
  },
  "causes.ercot.e19.hours": {
   "note": "spike hours at LCRA",
@@ -14204,6 +14510,12 @@
   "text": "-0.3%",
   "value": -0.31994813175660886
  },
+ "causes.ercot.e20.gap": {
+  "note": "share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "101%",
+  "value": 1.00686696708979
+ },
  "causes.ercot.e20.hours": {
   "note": "spike hours at Houston zone",
   "source": "ppf.causes_report.register",
@@ -14323,6 +14635,12 @@
   "source": "ppf.causes_report.register",
   "text": "0.3%",
   "value": 0.31785429356565587
+ },
+ "causes.ercot.e21.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "38%",
+  "value": 0.3835023601742765
  },
  "causes.ercot.e21.hours": {
   "note": "spike hours at CPS Energy (San Antonio)",
@@ -15314,6 +15632,12 @@
   "text": "1.6%",
   "value": 1.6125388799110407
  },
+ "causes.ercot.e29.gap": {
+  "note": "share of the rise that West zone was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "102%",
+  "value": 1.0166719230557624
+ },
  "causes.ercot.e29.hours": {
   "note": "spike hours at Austin Energy",
   "source": "ppf.causes_report.register",
@@ -15565,6 +15889,12 @@
   "source": "ppf.causes_report.register",
   "text": "-0.5%",
   "value": -0.45562599049128183
+ },
+ "causes.ercot.e31.gap": {
+  "note": "share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "100%",
+  "value": 1.0034244780443138
  },
  "causes.ercot.e31.hours": {
   "note": "spike hours at Houston Hub",
@@ -16052,6 +16382,12 @@
   "text": "-0.1%",
   "value": -0.09607848094864702
  },
+ "causes.ercot.e35.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "57%",
+  "value": 0.5678021036599876
+ },
  "causes.ercot.e35.hours": {
   "note": "spike hours at North Hub",
   "source": "ppf.causes_report.register",
@@ -16171,6 +16507,12 @@
   "source": "ppf.causes_report.register",
   "text": "-2.9%",
   "value": -2.9012281129817463
+ },
+ "causes.ercot.e36.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "66%",
+  "value": 0.6596607271851673
  },
  "causes.ercot.e36.hours": {
   "note": "spike hours at Houston Hub",
@@ -16297,6 +16639,12 @@
   "source": "ppf.causes_report.register",
   "text": "1.7%",
   "value": 1.733299782412412
+ },
+ "causes.ercot.e37.gap": {
+  "note": "share of the rise that West Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "99%",
+  "value": 0.9873187089105158
  },
  "causes.ercot.e37.hours": {
   "note": "spike hours at Houston zone",
@@ -16544,6 +16892,12 @@
   "text": "-2.0%",
   "value": -2.0488672369096683
  },
+ "causes.ercot.e39.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "38%",
+  "value": 0.37998856188574104
+ },
  "causes.ercot.e39.hours": {
   "note": "spike hours at LCRA",
   "source": "ppf.causes_report.register",
@@ -16670,6 +17024,12 @@
   "text": "-2.0%",
   "value": -2.0049906643167525
  },
+ "causes.ercot.e40.gap": {
+  "note": "share of the rise that Panhandle Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "104%",
+  "value": 1.0428295301985666
+ },
  "causes.ercot.e40.hours": {
   "note": "spike hours at CPS Energy (San Antonio)",
   "source": "ppf.causes_report.register",
@@ -16724,6 +17084,12 @@
   "text": "$0",
   "value": 0.0
  },
+ "causes.ercot.e40.reserves.value": {
+  "note": "price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour",
+  "source": "ppf.causes_report.register",
+  "text": "$28.15",
+  "value": 28.152500000000003
+ },
  "causes.ercot.e40.shared_above": {
   "note": "the system price and what ERCOT adds to it above their usual level, added up over the spike hours",
   "source": "ppf.causes_report.register",
@@ -16777,6 +17143,12 @@
   "source": "ppf.causes_report.register",
   "text": "-1.1%",
   "value": -1.1416599614386125
+ },
+ "causes.ercot.e41.gap": {
+  "note": "share of the rise that West Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "104%",
+  "value": 1.0380719482210432
  },
  "causes.ercot.e41.hours": {
   "note": "spike hours at Houston zone",
@@ -16897,6 +17269,12 @@
   "source": "ppf.causes_report.register",
   "text": "-0.9%",
   "value": -0.8891626605246561
+ },
+ "causes.ercot.e42.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "47%",
+  "value": 0.4744966194071083
  },
  "causes.ercot.e42.hours": {
   "note": "spike hours at LCRA",
@@ -17023,6 +17401,12 @@
   "source": "ppf.causes_report.register",
   "text": "1.7%",
   "value": 1.6587313776685653
+ },
+ "causes.ercot.e43.gap": {
+  "note": "share of the rise that Rayburn was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "85%",
+  "value": 0.8478414962301372
  },
  "causes.ercot.e43.hours": {
   "note": "spike hours at Houston zone",
@@ -17642,6 +18026,12 @@
   "text": "-1.3%",
   "value": -1.336250587159138
  },
+ "causes.ercot.e48.gap": {
+  "note": "share of the rise that South zone was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "53%",
+  "value": 0.5323889683048257
+ },
  "causes.ercot.e48.hours": {
   "note": "spike hours at CPS Energy (San Antonio)",
   "source": "ppf.causes_report.register",
@@ -17970,7 +18360,7 @@
   "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
   "source": "ppf.causes_report.register",
   "text": "0%",
-  "value": -0.0018440038745135383
+  "value": -0.0017736476149473961
  },
  "causes.ercot.e50.usual": {
   "note": "median price of the 30 days before the peak's day, dollars per megawatt-hour",
@@ -18139,6 +18529,48 @@
   "source": "ppf.causes_report.register",
   "text": "40",
   "value": 40
+ },
+ "causes.ercot.misdated.days": {
+  "note": "days they fall on",
+  "source": "ppf.causes_report.register",
+  "text": "9",
+  "value": 9
+ },
+ "causes.ercot.misdated.gap": {
+  "note": "ERCOT's mean day-ahead minus real-time price with them put right, mean across locations",
+  "source": "ppf.causes_report.register",
+  "text": "$1.86",
+  "value": 1.8569907691813072
+ },
+ "causes.ercot.misdated.hours": {
+  "note": "location-hours of 2026 that the study's ERCOT prices hold one or two quarter hours early",
+  "source": "ppf.causes_report.register",
+  "text": "1,117",
+  "value": 1117
+ },
+ "causes.ercot.misdated.most": {
+  "note": "the most the stored price of one of them is off by, dollars per megawatt-hour",
+  "source": "ppf.causes_report.register",
+  "text": "$37.73",
+  "value": 37.732500000000016
+ },
+ "causes.ercot.misdated.rate": {
+  "note": "ERCOT's H1 spike hours per 1,000 hours with them put right, mean across locations",
+  "source": "ppf.causes_report.register",
+  "text": "16.2",
+  "value": 16.202219848053183
+ },
+ "causes.ercot.misdated.rate_2026": {
+  "note": "the same for 2026",
+  "source": "ppf.causes_report.register",
+  "text": "9.3",
+  "value": 9.25072931060955
+ },
+ "causes.ercot.misdated.spike_hours": {
+  "note": "ERCOT's H1 spike location-hours in the window with them put right",
+  "source": "ppf.causes_report.register",
+  "text": "10,919",
+  "value": 10919
  },
  "causes.ercot.monitor.agree": {
   "note": "events where both give the same kind",
@@ -18434,8 +18866,140 @@
   "text": "13",
   "value": 13
  },
+ "causes.ercot.ref.apart": {
+  "note": "median distance between the highest and the lowest price in those hours",
+  "source": "ppf.causes_report.register",
+  "text": "$71.63",
+  "value": 71.625
+ },
+ "causes.ercot.ref.houston.alone": {
+  "note": "events of the window that hit Houston and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "30",
+  "value": 30
+ },
+ "causes.ercot.ref.houston.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "29",
+  "value": 29
+ },
+ "causes.ercot.ref.houston.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.ercot.ref.houston.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "1",
+  "value": 1
+ },
+ "causes.ercot.ref.houston.weight": {
+  "note": "how much the price in Houston counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "31%",
+  "value": 0.31310737075514217
+ },
+ "causes.ercot.ref.miss": {
+  "note": "median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart",
+  "source": "ppf.causes_report.register",
+  "text": "$1.72",
+  "value": 1.7157639521240817
+ },
+ "causes.ercot.ref.north.alone": {
+  "note": "events of the window that hit the north and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "13",
+  "value": 13
+ },
+ "causes.ercot.ref.north.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
+ },
+ "causes.ercot.ref.north.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
+ },
+ "causes.ercot.ref.north.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "0",
+  "value": 0
+ },
+ "causes.ercot.ref.north.weight": {
+  "note": "how much the price in the north counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "28%",
+  "value": 0.279404200115019
+ },
+ "causes.ercot.ref.south.alone": {
+  "note": "events of the window that hit the south and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "83",
+  "value": 83
+ },
+ "causes.ercot.ref.south.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "28",
+  "value": 28
+ },
+ "causes.ercot.ref.south.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "52",
+  "value": 52
+ },
+ "causes.ercot.ref.south.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
+ },
+ "causes.ercot.ref.south.weight": {
+  "note": "how much the price in the south counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "27%",
+  "value": 0.2717073471824446
+ },
+ "causes.ercot.ref.west.alone": {
+  "note": "events of the window that hit the west and the Panhandle and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "74",
+  "value": 74
+ },
+ "causes.ercot.ref.west.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "23",
+  "value": 23
+ },
+ "causes.ercot.ref.west.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "47",
+  "value": 47
+ },
+ "causes.ercot.ref.west.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
+ },
+ "causes.ercot.ref.west.weight": {
+  "note": "how much the price in the west and the Panhandle counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "14%",
+  "value": 0.13578108194739413
+ },
  "causes.ercot.split.hours": {
-  "note": "hours at one location split into the part every location pays and the rest",
+  "note": "hours at one location split into the shared part of the price and the rest",
   "source": "ppf.causes_report.register",
   "text": "673,920",
   "value": 673920
@@ -18450,7 +19014,7 @@
   "note": "share of those in which the split leaves at most two cents at every location",
   "source": "ppf.causes_report.register",
   "text": "98.2%",
-  "value": 0.9819641264493113
+  "value": 0.9822614210682786
  },
  "causes.ercot.split.level_most": {
   "note": "the most it leaves in any of them, dollars per megawatt-hour",
@@ -18461,8 +19025,44 @@
  "causes.ercot.split.level_over": {
   "note": "of those, quarter hours in which it leaves more than a dollar somewhere",
   "source": "ppf.causes_report.register",
-  "text": "19",
-  "value": 19
+  "text": "9",
+  "value": 9
+ },
+ "causes.ercot.storm.after.hours": {
+  "note": "spike hours of the February 2021 storm after the last order to cut customers off was called back",
+  "source": "ppf.causes_report.register",
+  "text": "34",
+  "value": 34
+ },
+ "causes.ercot.storm.after.reliability": {
+  "note": "ERCOT's reliability adder in those hours",
+  "source": "ppf.causes_report.register",
+  "text": "$273,714",
+  "value": 273714.2625
+ },
+ "causes.ercot.storm.after.share": {
+  "note": "the same as a share of the adder over the whole event",
+  "source": "ppf.causes_report.register",
+  "text": "49%",
+  "value": 0.48816071532132027
+ },
+ "causes.ercot.storm.after.size": {
+  "note": "dollars above the usual price in those hours",
+  "source": "ppf.causes_report.register",
+  "text": "$297,610",
+  "value": 297609.585
+ },
+ "causes.ercot.storm.cap.after": {
+  "note": "hours it stayed there after the last order to cut customers off was called back",
+  "source": "ppf.causes_report.register",
+  "text": "33",
+  "value": 33.0
+ },
+ "causes.ercot.storm.cap.during": {
+  "note": "hours North Hub's price held at the cap without a break before that order",
+  "source": "ppf.causes_report.register",
+  "text": "50",
+  "value": 49.75
  },
  "causes.nyiso.case.ceiling": {
   "note": "highest cost of any line in New York's files since October 2020",
@@ -19388,6 +19988,12 @@
   "text": "5.4%",
   "value": 5.3688415626695685
  },
+ "causes.nyiso.e02.gap": {
+  "note": "share of the rise that Long Island was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "45%",
+  "value": 0.45322660743909204
+ },
  "causes.nyiso.e02.hours": {
   "note": "spike hours at West",
   "source": "ppf.causes_report.register",
@@ -19919,7 +20525,7 @@
  "causes.nyiso.e04.typical_share": {
   "note": "the same share at the typical location: the median across the locations that spiked, each over its own spike hours",
   "source": "ppf.causes_report.register",
-  "text": "75%",
+  "text": "75.3%",
   "value": 0.753224782534091
  },
  "causes.nyiso.e04.unexplained": {
@@ -20191,6 +20797,12 @@
   "source": "ppf.causes_report.register",
   "text": "6.1%",
   "value": 6.128165749736625
+ },
+ "causes.nyiso.e06.gap": {
+  "note": "share of the rise that Hudson Valley was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "76%",
+  "value": 0.7620286808318943
  },
  "causes.nyiso.e06.hours": {
   "note": "spike hours at Dunwoodie",
@@ -20569,6 +21181,12 @@
   "source": "ppf.causes_report.register",
   "text": "0.7%",
   "value": 0.6889176503071637
+ },
+ "causes.nyiso.e08.gap": {
+  "note": "share of the rise that North was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "76%",
+  "value": 0.7628656776684037
  },
  "causes.nyiso.e08.hours": {
   "note": "spike hours at New York City",
@@ -21596,6 +22214,12 @@
   "text": "3.5%",
   "value": 3.5430143739058284
  },
+ "causes.nyiso.e13.gap": {
+  "note": "share of the rise that Long Island was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "49%",
+  "value": 0.4869963906684126
+ },
  "causes.nyiso.e13.hours": {
   "note": "spike hours at New York City",
   "source": "ppf.causes_report.register",
@@ -22426,6 +23050,12 @@
   "source": "ppf.causes_report.register",
   "text": "-1.0%",
   "value": -1.0298249809039817
+ },
+ "causes.nyiso.e18.gap": {
+  "note": "share of the rise that North was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "54%",
+  "value": 0.5369354304924143
  },
  "causes.nyiso.e18.hours": {
   "note": "spike hours at Long Island",
@@ -24014,6 +24644,12 @@
   "text": "4.3%",
   "value": 4.311444594230229
  },
+ "causes.nyiso.e27.gap": {
+  "note": "share of the rise that Long Island was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "51%",
+  "value": 0.5147018691286188
+ },
  "causes.nyiso.e27.hours": {
   "note": "spike hours at West",
   "source": "ppf.causes_report.register",
@@ -24899,7 +25535,7 @@
  "causes.nyiso.e32.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
-  "text": "25%",
+  "text": "25.2%",
   "value": 0.252060568072136
  },
  "causes.nyiso.e32.locations": {
@@ -25393,6 +26029,12 @@
   "source": "ppf.causes_report.register",
   "text": "3.5%",
   "value": 3.5022913705583747
+ },
+ "causes.nyiso.e35.gap": {
+  "note": "share of the rise that Long Island was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "59%",
+  "value": 0.5901758256251012
  },
  "causes.nyiso.e35.hours": {
   "note": "spike hours at West",
@@ -26165,6 +26807,12 @@
   "text": "4.6%",
   "value": 4.595840996854994
  },
+ "causes.nyiso.e39.gap": {
+  "note": "share of the rise that Capital was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "80%",
+  "value": 0.8012385311600356
+ },
  "causes.nyiso.e39.hours": {
   "note": "spike hours at Long Island",
   "source": "ppf.causes_report.register",
@@ -26488,6 +27136,12 @@
   "source": "ppf.causes_report.register",
   "text": "7.0%",
   "value": 7.0230074129679965
+ },
+ "causes.nyiso.e41.gap": {
+  "note": "share of the rise that North was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "98%",
+  "value": 0.9812561150779607
  },
  "causes.nyiso.e41.hours": {
   "note": "spike hours at Long Island",
@@ -28198,6 +28852,12 @@
   "source": "ppf.causes_report.register",
   "text": "5.9%",
   "value": 5.904558235747848
+ },
+ "causes.nyiso.e50.gap": {
+  "note": "share of the rise that North was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "32%",
+  "value": 0.3161072846066063
  },
  "causes.nyiso.e50.hours": {
   "note": "spike hours at Long Island",
@@ -29924,6 +30584,78 @@
   "text": "11",
   "value": 11
  },
+ "causes.nyiso.ref.apart": {
+  "note": "median distance between the highest and the lowest price in those hours",
+  "source": "ppf.causes_report.register",
+  "text": "$84.91",
+  "value": 84.91
+ },
+ "causes.nyiso.ref.long_island.alone": {
+  "note": "events of the window that hit Long Island and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "190",
+  "value": 190
+ },
+ "causes.nyiso.ref.long_island.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "26",
+  "value": 26
+ },
+ "causes.nyiso.ref.long_island.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "158",
+  "value": 158
+ },
+ "causes.nyiso.ref.long_island.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "6",
+  "value": 6
+ },
+ "causes.nyiso.ref.long_island.weight": {
+  "note": "how much the price in Long Island counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": 0.0009229885615805733
+ },
+ "causes.nyiso.ref.miss": {
+  "note": "median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart",
+  "source": "ppf.causes_report.register",
+  "text": "$4.14",
+  "value": 4.143302994056803
+ },
+ "causes.nyiso.ref.new_york_city.alone": {
+  "note": "events of the window that hit New York City and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "24",
+  "value": 24
+ },
+ "causes.nyiso.ref.new_york_city.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "7",
+  "value": 7
+ },
+ "causes.nyiso.ref.new_york_city.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "16",
+  "value": 16
+ },
+ "causes.nyiso.ref.new_york_city.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "1",
+  "value": 1
+ },
+ "causes.nyiso.ref.new_york_city.weight": {
+  "note": "how much the price in New York City counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "0%",
+  "value": -2.5045797332090558e-05
+ },
  "causes.nyiso.shortcut.LONGIL.n": {
   "note": "intervals with fitted congestion of at least $200",
   "source": "ppf.causes_report.register",
@@ -30530,6 +31262,12 @@
   "text": "-4.2%",
   "value": -4.24849069730906
  },
+ "causes.spp.e01.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "38%",
+  "value": 0.37770041098150275
+ },
  "causes.spp.e01.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -30656,6 +31394,12 @@
   "text": "-7.2%",
   "value": -7.217832008262681
  },
+ "causes.spp.e02.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "32%",
+  "value": 0.31769741399825
+ },
  "causes.spp.e02.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -30781,6 +31525,12 @@
   "source": "ppf.causes_report.register",
   "text": "-5.8%",
   "value": -5.779730643232284
+ },
+ "causes.spp.e03.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "32%",
+  "value": 0.31647207946480194
  },
  "causes.spp.e03.hours": {
   "note": "spike hours at South Hub",
@@ -30913,6 +31663,12 @@
   "source": "ppf.causes_report.register",
   "text": "5.4%",
   "value": 5.437838093213343
+ },
+ "causes.spp.e04.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "103%",
+  "value": 1.02847843959961
  },
  "causes.spp.e04.hours": {
   "note": "spike hours at North Hub",
@@ -31370,6 +32126,12 @@
   "text": "2.9%",
   "value": 2.8982761886720887
  },
+ "causes.spp.e07.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "100%",
+  "value": 0.9998417433684098
+ },
  "causes.spp.e07.hours": {
   "note": "spike hours at North Hub",
   "source": "ppf.causes_report.register",
@@ -31588,6 +32350,12 @@
   "source": "ppf.causes_report.register",
   "text": "-2.5%",
   "value": -2.498853347376284
+ },
+ "causes.spp.e08.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "96%",
+  "value": 0.9616614321567027
  },
  "causes.spp.e08.hours": {
   "note": "spike hours at North Hub",
@@ -31949,6 +32717,12 @@
   "text": "0.2%",
   "value": 0.19601370032600318
  },
+ "causes.spp.e10.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "92%",
+  "value": 0.919146752495871
+ },
  "causes.spp.e10.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -32210,6 +32984,12 @@
   "text": "-1.7%",
   "value": -1.7340921275104115
  },
+ "causes.spp.e11.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "95%",
+  "value": 0.950529949186238
+ },
  "causes.spp.e11.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -32444,6 +33224,12 @@
   "text": "-1.4%",
   "value": -1.3682493657122152
  },
+ "causes.spp.e12.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "95%",
+  "value": 0.9512404954416972
+ },
  "causes.spp.e12.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -32671,6 +33457,12 @@
   "source": "ppf.causes_report.register",
   "text": "0.3%",
   "value": 0.31053848695077324
+ },
+ "causes.spp.e13.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "82%",
+  "value": 0.8193658868912554
  },
  "causes.spp.e13.hours": {
   "note": "spike hours at South Hub",
@@ -33050,6 +33842,12 @@
   "text": "2.7%",
   "value": 2.714672156656217
  },
+ "causes.spp.e16.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "37%",
+  "value": 0.3692304517994095
+ },
  "causes.spp.e16.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -33307,6 +34105,12 @@
   "source": "ppf.causes_report.register",
   "text": "1.4%",
   "value": 1.4368686868686975
+ },
+ "causes.spp.e18.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "92%",
+  "value": 0.9185838951999616
  },
  "causes.spp.e18.hours": {
   "note": "spike hours at North Hub",
@@ -33623,6 +34427,12 @@
   "text": "-3.2%",
   "value": -3.2093392177998337
  },
+ "causes.spp.e20.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "76%",
+  "value": 0.7630695929294014
+ },
  "causes.spp.e20.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -33814,6 +34624,12 @@
   "source": "ppf.causes_report.register",
   "text": "2.4%",
   "value": 2.369185416395725
+ },
+ "causes.spp.e21.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "47%",
+  "value": 0.472337418851996
  },
  "causes.spp.e21.hours": {
   "note": "spike hours at North Hub",
@@ -34199,6 +35015,12 @@
   "text": "2.0%",
   "value": 1.9602218397399174
  },
+ "causes.spp.e24.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "81%",
+  "value": 0.8126997608653554
+ },
  "causes.spp.e24.hours": {
   "note": "spike hours at North Hub",
   "source": "ppf.causes_report.register",
@@ -34514,6 +35336,12 @@
   "text": "-0.3%",
   "value": -0.2841429880843238
  },
+ "causes.spp.e26.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "91%",
+  "value": 0.9068272300911535
+ },
  "causes.spp.e26.hours": {
   "note": "spike hours at North Hub",
   "source": "ppf.causes_report.register",
@@ -34756,6 +35584,12 @@
   "source": "ppf.causes_report.register",
   "text": "0.8%",
   "value": 0.7641485034445505
+ },
+ "causes.spp.e27.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "37%",
+  "value": 0.36663237262045345
  },
  "causes.spp.e27.hours": {
   "note": "spike hours at North Hub",
@@ -35122,6 +35956,12 @@
   "source": "ppf.causes_report.register",
   "text": "1.2%",
   "value": 1.1997512710779423
+ },
+ "causes.spp.e29.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "86%",
+  "value": 0.8620706514261212
  },
  "causes.spp.e29.hours": {
   "note": "spike hours at North Hub",
@@ -36047,6 +36887,12 @@
   "text": "2.8%",
   "value": 2.776556132172292
  },
+ "causes.spp.e34.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "92%",
+  "value": 0.9196486474044208
+ },
  "causes.spp.e34.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -36614,6 +37460,12 @@
   "text": "0.1%",
   "value": 0.05734258096226075
  },
+ "causes.spp.e38.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "100%",
+  "value": 0.9972410625929191
+ },
  "causes.spp.e38.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -36827,6 +37679,12 @@
   "text": "0.6%",
   "value": 0.6182128767234785
  },
+ "causes.spp.e39.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "28%",
+  "value": 0.27838656691542374
+ },
  "causes.spp.e39.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -36952,6 +37810,12 @@
   "source": "ppf.causes_report.register",
   "text": "-4.6%",
   "value": -4.6471858233043335
+ },
+ "causes.spp.e40.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it both without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "50%",
+  "value": 0.5022911322709633
  },
  "causes.spp.e40.hours": {
   "note": "spike hours at South Hub",
@@ -37435,6 +38299,12 @@
   "source": "ppf.causes_report.register",
   "text": "-2.0%",
   "value": -1.9938561409609923
+ },
+ "causes.spp.e43.gap": {
+  "note": "share of the rise that South Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "99%",
+  "value": 0.9872388304595776
  },
  "causes.spp.e43.hours": {
   "note": "spike hours at North Hub",
@@ -38036,6 +38906,12 @@
   "text": "-0.1%",
   "value": -0.09680095879044393
  },
+ "causes.spp.e46.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "118%",
+  "value": 1.184166573465755
+ },
  "causes.spp.e46.hours": {
   "note": "spike hours at South Hub",
   "source": "ppf.causes_report.register",
@@ -38357,7 +39233,7 @@
  "causes.spp.e47.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
-  "text": "75%",
+  "text": "75.2%",
   "value": 0.7519873524858951
  },
  "causes.spp.e47.locations": {
@@ -38629,6 +39505,12 @@
   "source": "ppf.causes_report.register",
   "text": "1.6%",
   "value": 1.6344314069019594
+ },
+ "causes.spp.e49.gap": {
+  "note": "share of the rise that North Hub was spared, which makes it local without the operator's reference point",
+  "source": "ppf.causes_report.register",
+  "text": "100%",
+  "value": 0.9960068879691708
  },
  "causes.spp.e49.hours": {
   "note": "spike hours at South Hub",
@@ -39727,6 +40609,78 @@
   "source": "ppf.causes_report.register",
   "text": "2",
   "value": 2
+ },
+ "causes.spp.ref.apart": {
+  "note": "median distance between the highest and the lowest price in those hours",
+  "source": "ppf.causes_report.register",
+  "text": "$79.85",
+  "value": 79.8491
+ },
+ "causes.spp.ref.miss": {
+  "note": "median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart",
+  "source": "ppf.causes_report.register",
+  "text": "$19.74",
+  "value": 19.743095795762557
+ },
+ "causes.spp.ref.north.alone": {
+  "note": "events of the window that hit the North Hub and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "100",
+  "value": 100
+ },
+ "causes.spp.ref.north.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "75",
+  "value": 75
+ },
+ "causes.spp.ref.north.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "1",
+  "value": 1
+ },
+ "causes.spp.ref.north.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "24",
+  "value": 24
+ },
+ "causes.spp.ref.north.weight": {
+  "note": "how much the price in the North Hub counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "47%",
+  "value": 0.46667177088875605
+ },
+ "causes.spp.ref.south.alone": {
+  "note": "events of the window that hit the South Hub and nowhere else",
+  "source": "ppf.causes_report.register",
+  "text": "110",
+  "value": 110
+ },
+ "causes.spp.ref.south.alone.both": {
+  "note": "of those, events that were both",
+  "source": "ppf.causes_report.register",
+  "text": "56",
+  "value": 56
+ },
+ "causes.spp.ref.south.alone.local": {
+  "note": "of those, events that were local",
+  "source": "ppf.causes_report.register",
+  "text": "14",
+  "value": 14
+ },
+ "causes.spp.ref.south.alone.market-wide": {
+  "note": "of those, events that were market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "40",
+  "value": 40
+ },
+ "causes.spp.ref.south.weight": {
+  "note": "how much the price in the South Hub counts in that average, fit on March 2021 through 2023",
+  "source": "ppf.causes_report.register",
+  "text": "53%",
+  "value": 0.533328229111244
  },
  "causes.spp.shortcut.all.n": {
   "note": "intervals with fitted congestion of at least $200",
@@ -56434,6 +57388,12 @@
   "source": "ppf.config",
   "text": "11",
   "value": 11
+ },
+ "rules.causes.apart": {
+  "note": "how far apart a market's prices have to be in an hour that tests the average its energy part behaves like",
+  "source": "docs/plan.md, section 10",
+  "text": "$50",
+  "value": 50.0
  },
  "rules.causes.before": {
   "note": "minutes before the highest 5-minute price in which a line has to go out",

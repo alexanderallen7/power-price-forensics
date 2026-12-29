@@ -96,7 +96,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e01.shared_above` | $7,826 | 7825.87 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e01.size` | $12,635 | 12635.3 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e01.ties` | 6 | 6 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
-| `causes.caiso.e01.typical_share` | 25% | 0.253515 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.caiso.e01.typical_share` | 25.4% | 0.253515 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e01.unexplained` | $275 | 275.231 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e01.usual` | $82.78 | 82.7836 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -138,6 +138,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e03.date` | February 17 to 18, 2021 | 2021-02-17/2021-02-18 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e03.demand.line` | 1.2% | 1.193 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e03.demand.value` | 0.0% | -0.0275099 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e03.gap` | 91% | 0.913036 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e03.held.line` | 8.4% | 8.42133 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e03.held.value` | 13.2% | 13.1967 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e03.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -207,6 +208,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e05.date` | January 15 to 16, 2024 | 2024-01-15/2024-01-16 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e05.demand.line` | 14.2% | 14.1573 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e05.demand.value` | 9.2% | 9.15814 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e05.gap` | 37% | 0.365825 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it both without the operator's reference point |
 | `causes.caiso.e05.held.line` | 7.5% | 7.49733 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e05.held.value` | 9.0% | 9.0425 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e05.hours` | 26 | 26 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -394,6 +396,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e11.date` | December 22, 2022 | 2022-12-22/2022-12-22 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e11.demand.line` | 17.0% | 17.017 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e11.demand.value` | 9.3% | 9.28573 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e11.gap` | 55% | 0.552722 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it both without the operator's reference point |
 | `causes.caiso.e11.held.line` | 7.2% | 7.178 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e11.held.value` | 8.9% | 8.90333 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e11.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -453,6 +456,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e13.date` | February 15, 2021 | 2021-02-15/2021-02-15 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e13.demand.line` | 0.7% | 0.739132 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e13.demand.value` | -1.2% | -1.18849 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e13.gap` | 86% | 0.861601 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e13.held.line` | 8.4% | 8.42992 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e13.held.value` | 10.5% | 10.4808 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e13.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -487,6 +491,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e14.date` | January 15, 2024 | 2024-01-15/2024-01-15 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e14.demand.line` | 14.2% | 14.1573 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e14.demand.value` | 11.6% | 11.6287 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e14.gap` | 89% | 0.88508 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e14.held.line` | 7.5% | 7.48958 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e14.held.value` | 9.8% | 9.81167 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e14.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -528,6 +533,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e15.date` | August 26, 2026 | 2026-08-26/2026-08-26 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e15.demand.line` | 3.3% | 3.33406 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e15.demand.value` | 4.1% | 4.11118 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e15.gap` | 106% | 1.06336 | `ppf.causes_report.register` | share of the rise that ZP-26 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e15.held.line` | 7.2% | 7.24483 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e15.held.value` | 7.8% | 7.79417 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e15.hours` | 4 | 4 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -566,6 +572,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e16.date` | February 16, 2021 | 2021-02-16/2021-02-16 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e16.demand.line` | 0.7% | 0.652535 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e16.demand.value` | -0.2% | -0.232485 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e16.gap` | 90% | 0.903867 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e16.held.line` | 8.4% | 8.42992 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e16.held.value` | 10.6% | 10.5675 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e16.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -601,6 +608,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e17.date` | September 1, 2022 | 2022-09-01/2022-09-01 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e17.demand.line` | 3.1% | 3.06967 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e17.demand.value` | -1.6% | -1.62625 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e17.gap` | 39% | 0.391638 | `ppf.causes_report.register` | share of the rise that ZP-26 was spared, which makes it both without the operator's reference point |
 | `causes.caiso.e17.held.line` | 7.2% | 7.17196 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e17.held.value` | 7.8% | 7.8125 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e17.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -689,6 +697,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e20.date` | August 31, 2022 | 2022-08-31/2022-08-31 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e20.demand.line` | 2.7% | 2.67457 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e20.demand.value` | 2.0% | 1.95893 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e20.gap` | 80% | 0.79655 | `ppf.causes_report.register` | share of the rise that ZP-26 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e20.held.line` | 7.2% | 7.17196 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e20.held.value` | 9.5% | 9.46167 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e20.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -734,6 +743,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e21.date` | February 17, 2021 | 2021-02-17/2021-02-17 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e21.demand.line` | 3.1% | 3.12982 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e21.demand.value` | 2.8% | 2.75129 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e21.gap` | 90% | 0.900115 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e21.held.line` | 8.4% | 8.42133 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e21.held.value` | 12.1% | 12.1208 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e21.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -810,6 +820,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e23.date` | October 7, 2024 | 2024-10-07/2024-10-07 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e23.demand.line` | 0.9% | 0.921151 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e23.demand.value` | 0.5% | 0.456742 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e23.gap` | 88% | 0.88308 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e23.held.line` | 7.3% | 7.274 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e23.held.value` | 7.5% | 7.45917 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e23.hours` | 4 | 4 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -962,6 +973,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e27.date` | July 24, 2026 | 2026-07-24/2026-07-24 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e27.demand.line` | 3.9% | 3.9112 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e27.demand.value` | -1.8% | -1.811 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e27.gap` | 94% | 0.938561 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e27.held.line` | 7.5% | 7.46183 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e27.held.value` | 9.3% | 9.25667 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e27.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -1063,6 +1075,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e30.date` | July 20, 2023 | 2023-07-20/2023-07-20 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e30.demand.line` | 2.3% | 2.30289 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e30.demand.value` | -0.9% | -0.875875 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e30.gap` | 30% | 0.304821 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it both without the operator's reference point |
 | `causes.caiso.e30.held.line` | 7.3% | 7.33292 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e30.held.value` | 6.2% | 6.24 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e30.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -1093,6 +1106,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e31.date` | June 15, 2021 | 2021-06-15/2021-06-15 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e31.demand.line` | 3.8% | 3.83484 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e31.demand.value` | -5.6% | -5.60133 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e31.gap` | 110% | 1.09652 | `ppf.causes_report.register` | share of the rise that ZP-26 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e31.held.line` | 7.7% | 7.70225 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e31.held.value` | 8.3% | 8.3225 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e31.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -1216,6 +1230,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e34.date` | June 5, 2022 | 2022-06-05/2022-06-05 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e34.demand.line` | 4.5% | 4.52014 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e34.demand.value` | 3.0% | 2.97091 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e34.gap` | 11% | 0.113225 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it market-wide without the operator's reference point |
 | `causes.caiso.e34.held.line` | 8.2% | 8.20883 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e34.held.value` | 9.0% | 8.96083 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e34.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -1311,6 +1326,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e37.date` | April 25, 2025 | 2025-04-25/2025-04-25 | `ppf.causes_report.register` | local days with a spike hour at ZP-26 |
 | `causes.caiso.e37.demand.line` | 41.3% | 41.2752 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e37.demand.value` | 25.2% | 25.23 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e37.gap` | 105% | 1.05206 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e37.held.line` | 8.9% | 8.87492 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e37.held.value` | 9.6% | 9.6375 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e37.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at ZP-26 |
@@ -1349,6 +1365,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e38.date` | January 13, 2024 | 2024-01-13/2024-01-13 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e38.demand.line` | 21.2% | 21.2205 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e38.demand.value` | 16.8% | 16.833 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e38.gap` | 110% | 1.10267 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e38.held.line` | 7.5% | 7.47308 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e38.held.value` | 8.9% | 8.8875 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e38.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -1381,6 +1398,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e39.date` | May 17, 2022 | 2022-05-17/2022-05-17 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e39.demand.line` | 3.6% | 3.6362 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e39.demand.value` | 0.2% | 0.212678 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e39.gap` | 16% | 0.164642 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it market-wide without the operator's reference point |
 | `causes.caiso.e39.held.line` | 7.7% | 7.74579 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e39.held.value` | 9.7% | 9.69583 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e39.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -1419,6 +1437,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e40.date` | August 20, 2026 | 2026-08-20/2026-08-20 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e40.demand.line` | 3.0% | 2.96569 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e40.demand.value` | 0.4% | 0.36513 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e40.gap` | 98% | 0.977599 | `ppf.causes_report.register` | share of the rise that ZP-26 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e40.held.line` | 7.2% | 7.24483 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e40.held.value` | 8.2% | 8.19167 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e40.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -1457,6 +1476,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e41.date` | July 8, 2021 | 2021-07-08/2021-07-08 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e41.demand.line` | 5.9% | 5.90957 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e41.demand.value` | 4.5% | 4.4962 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e41.gap` | 100% | 0.995915 | `ppf.causes_report.register` | share of the rise that ZP-26 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e41.held.line` | 7.1% | 7.08908 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e41.held.value` | 6.8% | 6.76583 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e41.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -1525,6 +1545,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e43.date` | July 30, 2022 | 2022-07-30/2022-07-30 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
 | `causes.caiso.e43.demand.line` | 4.3% | 4.2542 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e43.demand.value` | 4.0% | 3.95364 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e43.gap` | 81% | 0.812301 | `ppf.causes_report.register` | share of the rise that ZP-26 was spared, which makes it local without the operator's reference point |
 | `causes.caiso.e43.held.line` | 7.7% | 7.68746 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e43.held.value` | 8.6% | 8.62917 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e43.hours` | 2 | 2 | `ppf.causes_report.register` | spike hours at SP-15 |
@@ -1718,6 +1739,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e49.date` | May 13, 2023 | 2023-05-13/2023-05-13 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
 | `causes.caiso.e49.demand.line` | 2.4% | 2.43799 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e49.demand.value` | -2.2% | -2.22808 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e49.gap` | 18% | 0.178353 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it market-wide without the operator's reference point |
 | `causes.caiso.e49.held.line` | 7.4% | 7.41708 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e49.held.value` | 10.9% | 10.875 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
 | `causes.caiso.e49.hours` | 1 | 1 | `ppf.causes_report.register` | spike hours at NP-15 |
@@ -1982,6 +2004,28 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.caiso.places` | 3 | 3 | `ppf.causes_report.register` | hubs or zones of the market in this study |
+
+## causes.caiso.ref
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.caiso.ref.apart` | $65.56 | 65.5561 | `ppf.causes_report.register` | median distance between the highest and the lowest price in those hours |
+| `causes.caiso.ref.middle.alone` | 0 | 0 | `ppf.causes_report.register` | events of the window that hit ZP-26 and nowhere else |
+| `causes.caiso.ref.middle.alone.both` | 0 | 0 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.caiso.ref.middle.alone.local` | 0 | 0 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.caiso.ref.middle.alone.market-wide` | 0 | 0 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.caiso.ref.middle.weight` | 0% | 0.00140114 | `ppf.causes_report.register` | how much the price in ZP-26 counts in that average, fit on March 2021 through 2023 |
+| `causes.caiso.ref.miss` | $14.53 | 14.5345 | `ppf.causes_report.register` | median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart |
+| `causes.caiso.ref.north.alone` | 31 | 31 | `ppf.causes_report.register` | events of the window that hit NP-15 and nowhere else |
+| `causes.caiso.ref.north.alone.both` | 21 | 21 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.caiso.ref.north.alone.local` | 6 | 6 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.caiso.ref.north.alone.market-wide` | 4 | 4 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.caiso.ref.north.weight` | 36% | 0.362168 | `ppf.causes_report.register` | how much the price in NP-15 counts in that average, fit on March 2021 through 2023 |
+| `causes.caiso.ref.south.alone` | 37 | 37 | `ppf.causes_report.register` | events of the window that hit SP-15 and nowhere else |
+| `causes.caiso.ref.south.alone.both` | 34 | 34 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.caiso.ref.south.alone.local` | 0 | 0 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.caiso.ref.south.alone.market-wide` | 3 | 3 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.caiso.ref.south.weight` | 64% | 0.636431 | `ppf.causes_report.register` | how much the price in SP-15 counts in that average, fit on March 2021 through 2023 |
 
 ## causes.caiso.shortcut
 

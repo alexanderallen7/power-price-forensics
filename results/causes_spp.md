@@ -126,6 +126,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e01.date` | February 14 to 16, 2021 | 2021-02-14/2021-02-16 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e01.demand.line` | 6.2% | 6.17911 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e01.demand.value` | -4.2% | -4.24849 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e01.gap` | 38% | 0.3777 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e01.hours` | 49 | 49 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e01.imports.line` | -1,026 MW | -1026.26 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e01.imports.value` | 4,468 MW | 4468.33 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -152,6 +153,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e02.date` | February 16 to 17, 2021 | 2021-02-16/2021-02-17 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e02.demand.line` | 6.2% | 6.17911 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e02.demand.value` | -7.2% | -7.21783 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e02.gap` | 32% | 0.317697 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e02.hours` | 29 | 29 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e02.imports.line` | -996 MW | -995.929 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e02.imports.value` | 4,700 MW | 4700.26 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -178,6 +180,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e03.date` | February 18 to 19, 2021 | 2021-02-18/2021-02-19 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e03.demand.line` | 6.2% | 6.17911 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e03.demand.value` | -5.8% | -5.77973 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e03.gap` | 32% | 0.316472 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e03.hours` | 13 | 13 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e03.imports.line` | -996 MW | -995.929 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e03.imports.value` | 2,746 MW | 2746.12 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -205,6 +208,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e04.date` | January 23, 2026 | 2026-01-23/2026-01-23 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e04.demand.line` | 3.4% | 3.43517 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e04.demand.value` | 5.4% | 5.43784 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e04.gap` | 103% | 1.02848 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e04.hours` | 11 | 11 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e04.imports.line` | -2,102 MW | -2101.93 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e04.imports.value` | 758 MW | 757.671 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -295,6 +299,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e07.date` | February 24, 2023 | 2023-02-24/2023-02-24 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e07.demand.line` | 4.8% | 4.76466 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e07.demand.value` | 2.9% | 2.89828 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e07.gap` | 100% | 0.999842 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e07.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e07.imports.line` | -1,442 MW | -1441.61 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e07.imports.value` | 1,834 MW | 1833.89 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -335,6 +340,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e08.date` | July 27, 2026 | 2026-07-27/2026-07-27 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e08.demand.line` | 3.4% | 3.40416 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e08.demand.value` | -2.5% | -2.49885 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e08.gap` | 96% | 0.961661 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e08.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e08.imports.line` | -1,617 MW | -1617.11 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e08.imports.value` | 1,113 MW | 1113.14 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -403,6 +409,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e10.date` | September 19, 2024 | 2024-09-19/2024-09-19 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e10.demand.line` | 4.0% | 4.02572 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e10.demand.value` | 0.2% | 0.196014 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e10.gap` | 92% | 0.919147 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e10.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e10.imports.line` | -1,501 MW | -1500.66 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e10.imports.value` | 1,819 MW | 1819 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -449,6 +456,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e11.date` | September 20, 2024 | 2024-09-20/2024-09-20 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e11.demand.line` | 4.0% | 4.02572 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e11.demand.value` | -1.7% | -1.73409 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e11.gap` | 95% | 0.95053 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e11.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e11.imports.line` | -1,459 MW | -1459.34 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e11.imports.value` | -45 MW | -45.3593 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -491,6 +499,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e12.date` | September 21, 2024 | 2024-09-21/2024-09-21 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e12.demand.line` | 4.0% | 4.02572 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e12.demand.value` | -1.4% | -1.36825 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e12.gap` | 95% | 0.95124 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e12.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e12.imports.line` | -1,442 MW | -1441.53 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e12.imports.value` | 315 MW | 314.605 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -532,6 +541,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e13.date` | January 16, 2024 | 2024-01-16/2024-01-16 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e13.demand.line` | 5.5% | 5.45688 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e13.demand.value` | 0.3% | 0.310538 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e13.gap` | 82% | 0.819366 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e13.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e13.imports.line` | -1,438 MW | -1437.78 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e13.imports.value` | 4,784 MW | 4784.43 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -610,6 +620,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e16.date` | January 14 to 15, 2024 | 2024-01-14/2024-01-15 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e16.demand.line` | 5.5% | 5.45688 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e16.demand.value` | 2.7% | 2.71467 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e16.gap` | 37% | 0.36923 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e16.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e16.imports.line` | -1,478 MW | -1477.73 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e16.imports.value` | 4,218 MW | 4217.61 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -663,6 +674,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e18.date` | January 29, 2026 | 2026-01-29/2026-01-29 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e18.demand.line` | 3.4% | 3.39893 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e18.demand.value` | 1.4% | 1.43687 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e18.gap` | 92% | 0.918584 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e18.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e18.imports.line` | -2,104 MW | -2103.88 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e18.imports.value` | -1,636 MW | -1636.18 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -725,6 +737,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e20.date` | July 6, 2022 | 2022-07-06/2022-07-06 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e20.demand.line` | 3.5% | 3.53895 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e20.demand.value` | -3.2% | -3.20934 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e20.gap` | 76% | 0.76307 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e20.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e20.imports.line` | -2,142 MW | -2142.06 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e20.imports.value` | 801 MW | 800.951 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -761,6 +774,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e21.date` | June 24, 2025 | 2025-06-24/2025-06-24 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e21.demand.line` | 5.1% | 5.06213 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e21.demand.value` | 2.4% | 2.36919 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e21.gap` | 47% | 0.472337 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e21.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e21.imports.line` | -830 MW | -829.813 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e21.imports.value` | -2,035 MW | -2035.05 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -840,6 +854,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e24.date` | September 16, 2025 | 2025-09-16/2025-09-16 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e24.demand.line` | 2.9% | 2.89127 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e24.demand.value` | 2.0% | 1.96022 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e24.gap` | 81% | 0.8127 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e24.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e24.imports.line` | -1,421 MW | -1421.12 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e24.imports.value` | 1,645 MW | 1644.81 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -902,6 +917,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e26.date` | July 26, 2026 | 2026-07-26/2026-07-26 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e26.demand.line` | 3.4% | 3.40416 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e26.demand.value` | -0.3% | -0.284143 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e26.gap` | 91% | 0.906827 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e26.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e26.imports.line` | -1,617 MW | -1617.11 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e26.imports.value` | 199 MW | 198.966 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -945,6 +961,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e27.date` | January 24, 2026 | 2026-01-24/2026-01-24 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e27.demand.line` | 3.9% | 3.87062 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e27.demand.value` | 0.8% | 0.764149 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e27.gap` | 37% | 0.366632 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e27.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e27.imports.line` | -2,061 MW | -2061.45 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e27.imports.value` | -1,594 MW | -1594.03 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1014,6 +1031,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e29.date` | July 28, 2026 | 2026-07-28/2026-07-28 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e29.demand.line` | 3.4% | 3.40416 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e29.demand.value` | 1.2% | 1.19975 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e29.gap` | 86% | 0.862071 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e29.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e29.imports.line` | -1,617 MW | -1617.11 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e29.imports.value` | 1,502 MW | 1501.94 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1188,6 +1206,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e34.date` | October 23, 2024 | 2024-10-23/2024-10-23 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e34.demand.line` | 3.8% | 3.81838 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e34.demand.value` | 2.8% | 2.77656 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e34.gap` | 92% | 0.919649 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e34.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e34.imports.line` | -1,637 MW | -1637.17 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e34.imports.value` | 2,550 MW | 2550.23 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1302,6 +1321,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e38.date` | October 24, 2024 | 2024-10-24/2024-10-24 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e38.demand.line` | 3.8% | 3.81838 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e38.demand.value` | 0.1% | 0.0573426 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e38.gap` | 100% | 0.997241 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e38.hours` | 4 | 4 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e38.imports.line` | -1,637 MW | -1637.17 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e38.imports.value` | 2,238 MW | 2238.3 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1341,6 +1361,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e39.date` | September 17, 2026 | 2026-09-17/2026-09-17 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e39.demand.line` | 1.9% | 1.853 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e39.demand.value` | 0.6% | 0.618213 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e39.gap` | 28% | 0.278387 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e39.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e39.imports.line` | -2,274 MW | -2273.62 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e39.imports.value` | -2,682 MW | -2681.86 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1367,6 +1388,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e40.date` | January 15, 2024 | 2024-01-15/2024-01-15 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e40.demand.line` | 5.5% | 5.45688 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e40.demand.value` | -4.6% | -4.64719 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e40.gap` | 50% | 0.502291 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it both without the operator's reference point |
 | `causes.spp.e40.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e40.imports.line` | -1,478 MW | -1477.73 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e40.imports.value` | 3,859 MW | 3858.55 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1461,6 +1483,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e43.date` | July 26, 2023 | 2023-07-26/2023-07-26 | `ppf.causes_report.register` | local days with a spike hour at North Hub |
 | `causes.spp.e43.demand.line` | 4.1% | 4.11271 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e43.demand.value` | -2.0% | -1.99386 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e43.gap` | 99% | 0.987239 | `ppf.causes_report.register` | share of the rise that South Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e43.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e43.imports.line` | -1,673 MW | -1672.86 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e43.imports.value` | -458 MW | -457.801 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1572,6 +1595,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e46.date` | September 21, 2022 | 2022-09-21/2022-09-21 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e46.demand.line` | 2.4% | 2.42718 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e46.demand.value` | -0.1% | -0.096801 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e46.gap` | 118% | 1.18417 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e46.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e46.imports.line` | -2,075 MW | -2075.42 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e46.imports.value` | 931 MW | 930.667 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1626,7 +1650,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e47.l1.dollars` | $646 | 645.595 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: dollars of the congestion charge |
 | `causes.spp.e47.l1.range` | $610 to $714 | 610.459 to 714.248 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e47.least` | $15 | 14.8497 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.spp.e47.local_share` | 75% | 0.751987 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.spp.e47.local_share` | 75.2% | 0.751987 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e47.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e47.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e47.other_dollars` | $15 | 15.3465 | `ppf.causes_report.register` | what those lines add up to |
@@ -1682,6 +1706,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e49.date` | September 16, 2024 | 2024-09-16/2024-09-16 | `ppf.causes_report.register` | local days with a spike hour at South Hub |
 | `causes.spp.e49.demand.line` | 4.0% | 4.02572 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e49.demand.value` | 1.6% | 1.63443 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.spp.e49.gap` | 100% | 0.996007 | `ppf.causes_report.register` | share of the rise that North Hub was spared, which makes it local without the operator's reference point |
 | `causes.spp.e49.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e49.imports.line` | -1,596 MW | -1595.82 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e49.imports.value` | 656 MW | 656.269 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1899,6 +1924,23 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.spp.places` | 2 | 2 | `ppf.causes_report.register` | hubs or zones of the market in this study |
+
+## causes.spp.ref
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.spp.ref.apart` | $79.85 | 79.8491 | `ppf.causes_report.register` | median distance between the highest and the lowest price in those hours |
+| `causes.spp.ref.miss` | $19.74 | 19.7431 | `ppf.causes_report.register` | median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart |
+| `causes.spp.ref.north.alone` | 100 | 100 | `ppf.causes_report.register` | events of the window that hit the North Hub and nowhere else |
+| `causes.spp.ref.north.alone.both` | 75 | 75 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.spp.ref.north.alone.local` | 1 | 1 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.spp.ref.north.alone.market-wide` | 24 | 24 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.spp.ref.north.weight` | 47% | 0.466672 | `ppf.causes_report.register` | how much the price in the North Hub counts in that average, fit on March 2021 through 2023 |
+| `causes.spp.ref.south.alone` | 110 | 110 | `ppf.causes_report.register` | events of the window that hit the South Hub and nowhere else |
+| `causes.spp.ref.south.alone.both` | 56 | 56 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.spp.ref.south.alone.local` | 14 | 14 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.spp.ref.south.alone.market-wide` | 40 | 40 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.spp.ref.south.weight` | 53% | 0.533328 | `ppf.causes_report.register` | how much the price in the South Hub counts in that average, fit on March 2021 through 2023 |
 
 ## causes.spp.shortcut
 

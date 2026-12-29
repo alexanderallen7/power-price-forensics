@@ -182,6 +182,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e02.date` | January 23 to 26, 2026 | 2026-01-23/2026-01-26 | `ppf.causes_report.register` | local days with a spike hour at West |
 | `causes.nyiso.e02.demand.line` | 7.7% | 7.6737 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e02.demand.value` | 5.4% | 5.36884 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e02.gap` | 45% | 0.453227 | `ppf.causes_report.register` | share of the rise that Long Island was spared, which makes it both without the operator's reference point |
 | `causes.nyiso.e02.hours` | 68 | 68 | `ppf.causes_report.register` | spike hours at West |
 | `causes.nyiso.e02.imports.line` | 1,550 MW | 1550.49 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e02.imports.value` | 2,014 MW | 2014.27 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -277,7 +278,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e04.reserves.value` | $565.77 | 565.771 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e04.shared_above` | $485 | 485.155 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e04.size` | $13,361 | 13360.6 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
-| `causes.nyiso.e04.typical_share` | 75% | 0.753225 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.nyiso.e04.typical_share` | 75.3% | 0.753225 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e04.unexplained` | $1,727 | 1726.76 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e04.usual` | $63.29 | 63.29 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
@@ -331,6 +332,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e06.date` | July 1, 2025 | 2025-07-01/2025-07-01 | `ppf.causes_report.register` | local days with a spike hour at Dunwoodie |
 | `causes.nyiso.e06.demand.line` | 9.6% | 9.55406 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e06.demand.value` | 6.1% | 6.12817 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e06.gap` | 76% | 0.762029 | `ppf.causes_report.register` | share of the rise that Hudson Valley was spared, which makes it local without the operator's reference point |
 | `causes.nyiso.e06.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at Dunwoodie |
 | `causes.nyiso.e06.imports.line` | 983 MW | 982.978 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e06.imports.value` | 4,461 MW | 4461.27 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -403,6 +405,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e08.date` | July 1, 2026 | 2026-07-01/2026-07-01 | `ppf.causes_report.register` | local days with a spike hour at New York City |
 | `causes.nyiso.e08.demand.line` | 7.3% | 7.29102 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e08.demand.value` | 0.7% | 0.688918 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e08.gap` | 76% | 0.762866 | `ppf.causes_report.register` | share of the rise that North was spared, which makes it local without the operator's reference point |
 | `causes.nyiso.e08.hours` | 11 | 11 | `ppf.causes_report.register` | spike hours at New York City |
 | `causes.nyiso.e08.imports.line` | 1,105 MW | 1105.45 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e08.imports.value` | 3,492 MW | 3491.9 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -593,6 +596,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e13.date` | January 27, 2026 | 2026-01-27/2026-01-27 | `ppf.causes_report.register` | local days with a spike hour at New York City |
 | `causes.nyiso.e13.demand.line` | 6.5% | 6.47364 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e13.demand.value` | 3.5% | 3.54301 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e13.gap` | 49% | 0.486996 | `ppf.causes_report.register` | share of the rise that Long Island was spared, which makes it both without the operator's reference point |
 | `causes.nyiso.e13.hours` | 18 | 18 | `ppf.causes_report.register` | spike hours at New York City |
 | `causes.nyiso.e13.imports.line` | 1,530 MW | 1530.43 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e13.imports.value` | 2,464 MW | 2463.62 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -754,6 +758,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e18.date` | June 23, 2025 | 2025-06-23/2025-06-23 | `ppf.causes_report.register` | local days with a spike hour at Long Island |
 | `causes.nyiso.e18.demand.line` | 5.3% | 5.28556 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e18.demand.value` | -1.0% | -1.02982 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e18.gap` | 54% | 0.536935 | `ppf.causes_report.register` | share of the rise that North was spared, which makes it both without the operator's reference point |
 | `causes.nyiso.e18.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at Long Island |
 | `causes.nyiso.e18.imports.line` | 670 MW | 670.009 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e18.imports.value` | 3,161 MW | 3160.57 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1059,6 +1064,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e27.date` | January 31 to February 1, 2026 | 2026-01-31/2026-02-01 | `ppf.causes_report.register` | local days with a spike hour at West |
 | `causes.nyiso.e27.demand.line` | 6.1% | 6.14324 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e27.demand.value` | 4.3% | 4.31144 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e27.gap` | 51% | 0.514702 | `ppf.causes_report.register` | share of the rise that Long Island was spared, which makes it both without the operator's reference point |
 | `causes.nyiso.e27.hours` | 18 | 18 | `ppf.causes_report.register` | spike hours at West |
 | `causes.nyiso.e27.imports.line` | 1,500 MW | 1499.61 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e27.imports.value` | 3,060 MW | 3059.78 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1228,7 +1234,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e32.l1.dollars` | $1,958 | 1957.71 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e32.l1.range` | $1,761 to $2,139 | 1761.44 to 2139.28 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e32.least` | $1,748 | 1747.84 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.nyiso.e32.local_share` | 25% | 0.252061 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.nyiso.e32.local_share` | 25.2% | 0.252061 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e32.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e32.matched` | 94% | 0.944444 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e32.matched_charge` | $735 | 734.68 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1325,6 +1331,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e35.date` | January 30 to 31, 2026 | 2026-01-30/2026-01-31 | `ppf.causes_report.register` | local days with a spike hour at West |
 | `causes.nyiso.e35.demand.line` | 6.2% | 6.21893 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e35.demand.value` | 3.5% | 3.50229 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e35.gap` | 59% | 0.590176 | `ppf.causes_report.register` | share of the rise that Long Island was spared, which makes it both without the operator's reference point |
 | `causes.nyiso.e35.hours` | 15 | 15 | `ppf.causes_report.register` | spike hours at West |
 | `causes.nyiso.e35.imports.line` | 1,500 MW | 1499.61 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e35.imports.value` | 2,836 MW | 2835.66 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1469,6 +1476,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e39.date` | May 31, 2022 | 2022-05-31/2022-05-31 | `ppf.causes_report.register` | local days with a spike hour at Long Island |
 | `causes.nyiso.e39.demand.line` | 5.7% | 5.65682 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e39.demand.value` | 4.6% | 4.59584 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e39.gap` | 80% | 0.801239 | `ppf.causes_report.register` | share of the rise that Capital was spared, which makes it local without the operator's reference point |
 | `causes.nyiso.e39.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Long Island |
 | `causes.nyiso.e39.imports.line` | 356 MW | 355.986 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e39.imports.value` | 3,966 MW | 3965.8 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1532,6 +1540,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e41.date` | June 13, 2022 | 2022-06-13/2022-06-13 | `ppf.causes_report.register` | local days with a spike hour at Long Island |
 | `causes.nyiso.e41.demand.line` | 6.0% | 6.02984 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e41.demand.value` | 7.0% | 7.02301 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e41.gap` | 98% | 0.981256 | `ppf.causes_report.register` | share of the rise that North was spared, which makes it local without the operator's reference point |
 | `causes.nyiso.e41.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Long Island |
 | `causes.nyiso.e41.imports.line` | 754 MW | 753.917 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e41.imports.value` | 2,912 MW | 2912.43 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -1855,6 +1864,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e50.date` | September 6, 2023 | 2023-09-06/2023-09-06 | `ppf.causes_report.register` | local days with a spike hour at Long Island |
 | `causes.nyiso.e50.demand.line` | 6.9% | 6.86522 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e50.demand.value` | 5.9% | 5.90456 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
+| `causes.nyiso.e50.gap` | 32% | 0.316107 | `ppf.causes_report.register` | share of the rise that North was spared, which makes it both without the operator's reference point |
 | `causes.nyiso.e50.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Long Island |
 | `causes.nyiso.e50.imports.line` | 1,812 MW | 1811.78 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e50.imports.value` | 4,130 MW | 4129.97 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
@@ -2172,6 +2182,23 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.nyiso.places` | 11 | 11 | `ppf.causes_report.register` | hubs or zones of the market in this study |
+
+## causes.nyiso.ref
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.nyiso.ref.apart` | $84.91 | 84.91 | `ppf.causes_report.register` | median distance between the highest and the lowest price in those hours |
+| `causes.nyiso.ref.long_island.alone` | 190 | 190 | `ppf.causes_report.register` | events of the window that hit Long Island and nowhere else |
+| `causes.nyiso.ref.long_island.alone.both` | 26 | 26 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.nyiso.ref.long_island.alone.local` | 158 | 158 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.nyiso.ref.long_island.alone.market-wide` | 6 | 6 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.nyiso.ref.long_island.weight` | 0% | 0.000922989 | `ppf.causes_report.register` | how much the price in Long Island counts in that average, fit on March 2021 through 2023 |
+| `causes.nyiso.ref.miss` | $4.14 | 4.1433 | `ppf.causes_report.register` | median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart |
+| `causes.nyiso.ref.new_york_city.alone` | 24 | 24 | `ppf.causes_report.register` | events of the window that hit New York City and nowhere else |
+| `causes.nyiso.ref.new_york_city.alone.both` | 7 | 7 | `ppf.causes_report.register` | of those, events that were both |
+| `causes.nyiso.ref.new_york_city.alone.local` | 16 | 16 | `ppf.causes_report.register` | of those, events that were local |
+| `causes.nyiso.ref.new_york_city.alone.market-wide` | 1 | 1 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.nyiso.ref.new_york_city.weight` | 0% | -2.50458e-05 | `ppf.causes_report.register` | how much the price in New York City counts in that average, fit on March 2021 through 2023 |
 
 ## causes.nyiso.shortcut
 

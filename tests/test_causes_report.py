@@ -113,9 +113,23 @@ def test_the_typical_locations_share_is_registered_next_to_the_headlines():
 @pytest.mark.parametrize("rise,text,side", [(1429.3, "$1,429", "above"), (-163.0, "$163", "below")])
 def test_the_least_affected_location_is_given_with_the_side_of_usual_it_was_on(rise, text, side):
     """A market-wide event says every location paid more only when the least affected one did."""
-    numbers, words = cr.card("nyiso", event(kind="market-wide", verdict="no line needed"), lines(), seen(), least=("NORTH", rise))
+    numbers, words = cr.card("nyiso", event(kind="market-wide", verdict="no line needed"), lines(), seen(), least=("NORTH", rise, 0.2, "market-wide"))
     assert {name: said for name, _, said, _ in numbers}["least"] == text
     assert words["least"] == {"place": "North", "side": side} and words["everywhere"] == (side == "above")
+
+
+def test_a_card_says_when_the_least_affected_location_gives_another_answer():
+    """The operator's split leaves out how it was measured, so an event that reads differently without it says so."""
+    numbers, words = cr.card("ercot", event(zone="LZ_HOUSTON", kind="both", verdict="lines not checked"), lines(), seen(), least=("HB_WEST", -205.0, 1.021, "local"))
+    assert words["against_least"] == "local" and {n[0]: n[2] for n in numbers}["gap"] == "102%"
+    numbers, words = cr.card("ercot", event(zone="LZ_HOUSTON", kind="both", verdict="lines not checked"), lines(), seen(), least=("HB_WEST", 900.0, 0.55, "both"))
+    assert words["against_least"] is None and "gap" not in {n[0] for n in numbers}
+
+
+@pytest.mark.parametrize("share, said", [(0.5, "50%"), (0.2516, "25.2%"), (0.25, "25%"), (0.2501, "25.01%"), (0.7466, "74.7%"), (0.752, "75.2%"), (0.76, "76%"), (-0.03, "-3%")])
+def test_a_share_that_would_round_to_a_cutoff_gets_another_digit(share, said):
+    """25.2% is over the line for market-wide, and "25%" would read as if it were on it."""
+    assert cr.share_text(share) == said
 
 
 def test_the_cable_goes_by_its_short_name_on_pages_that_introduce_it():
@@ -143,11 +157,17 @@ def california(checks=(), ties=(), account=None, **change):
 
 
 def test_a_check_the_files_do_not_reach_says_so_and_registers_nothing():
-    text, words = california([("held", True, 6.14, 8.02, None), ("renewables", None, np.nan, np.nan, None), ("plants", None, 4000.0, np.nan, None)])
+    text, words = california([("held", True, 6.14, 8.02, None), ("renewables", None, np.nan, np.nan, None)])
     assert text["held.value"] == "6.1%" and text["held.line"] == "8.0%"
-    assert words["checks"][0] == {"check": "held", "seen": True, "level": True}
-    assert [c for c in words["checks"] if c.get("missing")] == [{"check": k, "seen": None, "level": False, "missing": True} for k in ("renewables", "plants")]
-    assert not [k for k in text if k.startswith(("renewables", "plants"))]
+    assert words["checks"] == [{"check": "held", "seen": True, "level": True}, {"check": "renewables", "seen": None, "level": False, "missing": True}]
+    assert not [k for k in text if k.startswith("renewables")]
+
+
+def test_a_check_with_too_few_earlier_days_gives_its_level_and_nothing_to_compare_it_with():
+    """The first two weeks of a file have a figure for the hour and not enough days before it. That is not a missing file."""
+    text, words = california([("plants", None, 4000.0, np.nan, None)])
+    assert words["checks"] == [{"check": "plants", "seen": None, "level": False, "few": True}]
+    assert "plants.value" in text and "plants.line" not in text
 
 
 def test_a_check_set_against_the_same_clock_hour_says_so_in_the_registry():

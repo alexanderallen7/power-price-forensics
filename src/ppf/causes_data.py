@@ -655,7 +655,7 @@ def misdated(prices: pd.DataFrame, hours: pd.DataFrame) -> pd.DataFrame:
 
 
 def ercot_shared(system: pd.DataFrame, adders: pd.DataFrame) -> pd.DataFrame:
-    """Rows of (ts_utc, shared): what every location pays in each 15 minutes, which is the system price and what ERCOT
+    """Rows of (ts_utc, shared): the shared part of the price in each 15 minutes, which is the system price and what ERCOT
     adds to it. Through December 4, 2025 that was the price of reserves and the reliability adder, and since then it is
     the reliability adder alone."""
     both = ercot_years.quarter_hours(system[["run_utc", "energy"]]).merge(adders, on="ts_utc").dropna()

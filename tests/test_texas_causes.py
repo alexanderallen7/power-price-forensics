@@ -176,6 +176,42 @@ def test_only_markets_with_a_fit_get_a_table_of_scores(monkeypatch, tmp_path):
     assert asked == ["nyiso"] and (tmp_path / "causes" / "ercot.json").exists()
 
 
+# --- the monitor on a whole month, and the February 2021 storm ----------------------------------
+
+def test_a_passage_about_a_month_goes_to_the_events_in_its_area_and_month():
+    table = pd.DataFrame([{"report": "TX-2022-annual", "page": "85", "first_day": pd.Timestamp("2024-07-01"), "last_day": pd.Timestamp("2024-07-31"),
+                           "zones": ("HB_WEST", "LZ_WEST"), "note": "Outages in the west."}])
+    reports = pd.DataFrame({"report": ["TX-2022-annual"], "monitor": ["Potomac Economics"], "title": ["2022 State of the Market Report"], "link": ["https://x/y.pdf"]}).set_index("report")
+    hours = lambda day, zone: pd.DataFrame({"zone": [zone], "ts_utc": [utc(day)]})        # noqa: E731
+    got = cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports)
+    assert got == [{"note": "Outages in the west.", "source": "Potomac Economics, 2022 State of the Market Report", "page": 85, "link": "https://x/y.pdf#page=85"}]
+    assert not cr.passages("ercot", hours("2024-07-15 22:00", "LZ_HOUSTON"), table, reports)
+    assert cr.passages("ercot", hours("2024-08-01 04:00", "LZ_WEST"), table, reports) == got           # still July in Texas
+    assert not cr.passages("ercot", hours("2024-08-01 05:00", "LZ_WEST"), table, reports)
+
+
+def test_the_reserve_charge_is_read_where_the_price_of_power_is_at_its_cap():
+    """$9,000 through 2021 and $5,000 since. The charge itself ended on December 5, 2025."""
+    quarters = pd.DataFrame([("2021-02-16 12:00", 8999.5, 0.4), ("2021-06-01 20:00", 5000.0, 300.0), ("2022-07-13 20:00", 4999.2, 0.97),
+                             ("2022-07-13 20:15", 4990.0, 12.0), ("2026-01-05 12:00", 5000.0, 0.0)], columns=["ts_utc", "energy", "reserve"])
+    quarters["ts_utc"] = [utc(t) for t in quarters["ts_utc"]]
+    got = {}
+    cr.cap_numbers(lambda name, value, note, text=None: got.setdefault(name, value), quarters)
+    assert got == {"charge.cap.n": 2, "charge.cap.most": 0.97}
+
+
+def test_the_storm_is_split_where_the_last_cuts_to_customers_were_called_off():
+    """The cuts ended just before midnight on February 17. The price stayed at the cap for a day and a half after that."""
+    ts = pd.date_range("2021-02-17 22:00", "2021-02-18 03:00", freq="h", tz="America/Chicago").tz_convert("UTC")
+    head = pd.DataFrame({"ts_utc": ts, "above": [100.0, 200.0, 300.0, 400.0, 500.0, 600.0]})
+    added = pd.DataFrame({"ts_utc": ts, "reserve": 0.0, "reliability": [10.0, 20.0, 30.0, 40.0, 50.0, 60.0]})
+    got = {}
+    cr.storm_numbers(lambda name, value, note, text=None: got.setdefault(name, value), head, added, "2021-02-15T22:15:00-06:00", "2021-02-19T09:00:00-06:00")
+    assert (got["storm.after.hours"], got["storm.after.size"], got["storm.after.reliability"]) == (4, 1800.0, 180.0)
+    assert got["storm.after.share"] == pytest.approx(180 / 210)
+    assert (got["storm.cap.during"], got["storm.cap.after"]) == (49.75, 33.0)
+
+
 # --- hours the study holds at the wrong time ----------------------------------------------------
 
 def test_putting_hours_right_is_the_same_as_having_read_them_right():

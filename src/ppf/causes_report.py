@@ -14,7 +14,7 @@ import pandas as pd
 
 from . import (cases, causes, causes_study, checks, clean, compare, config, line_names, markets, monitors, pairing, root_causes, sitedata,
                store, weights)
-from .ingest import caiso_causes
+from .ingest import caiso_causes, ercot_years
 from .ingest.caiso_causes import set_for_outage
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_usd
 
@@ -48,7 +48,7 @@ MEANS = {"reserves": "highest price of any reserve or regulation product, mean o
 OWN_MEANS = {"caiso": {"demand": "demand above the forecast made the day before", "imports": "power in less power out over every tie"},
              "ercot": {"reserves": "price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since",
                        "demand": "demand above the forecast made the day before", "imports": "power in less power out over ERCOT's ties"}}
-SHARED_IS = {"ercot": "the system price and what ERCOT adds to it"}          # the part every location pays. Elsewhere it is energy and losses
+SHARED_IS = {"ercot": "the system price and what ERCOT adds to it"}          # the shared part of the price. Elsewhere it is energy and losses
 # California's alerts from the mildest to the most serious. Notices use one set of names through 2021 and another from 2022 on.
 ALERTS = {"Flex Alert": "Flex Alert", "transmission emergency": "transmission emergency", "Alert": "grid alert", "EEA Watch": "energy emergency watch",
           "Warning": "grid warning", "EEA 1": "energy emergency alert 1", "EEA 2": "energy emergency alert 2",
@@ -58,6 +58,10 @@ AREAS = {"SP-15": "Southern California", "NP-15": "Northern California", "ZP-26"
 UTILITIES = {"LZ_AEN": ("Austin Energy", None), "LZ_CPS": ("CPS Energy", "San Antonio"), "LZ_LCRA": ("LCRA", "central Texas"), "LZ_RAYBN": ("Rayburn", "northeast Texas")}
 CLOSE = 0.02                # dollars the split of a Texas price may leave where nothing is local: the cents of the prices, rounded
 SMALL = 0.05                # a price of reserves below this share of the price of power is counted as small
+# When the last order to cut customers off in the February 2021 storm had been called back. That was just before midnight (2021 report, page 11).
+CUTS_END = pd.Timestamp("2021-02-18", tz="America/Chicago")
+# ERCOT's highest price cap, $9,000 through 2021 and $5,000 from January 1, 2022 (2022 report, page 51)
+CAP, CAP_CUT = (9000.0, 5000.0), pd.Timestamp("2022-01-01", tz="America/Chicago")
 # The periods ERCOT's charge for scarce reserves is summed over, apart from the February 2021 storm. "new" is the months for which
 # the monitor puts a cost on ERCOT's new reserve product (2023 report, page 57). On January 1, 2022 the charge was reset to start
 # while more power is in reserve (2022 report, page 51), and it ended when December 5, 2025 began.
@@ -98,6 +102,16 @@ def whereabouts(market: str, zone: str) -> dict:
     return {"place": name, "where": f"in the {name} zone", "city": city}
 
 
+def share_text(share: float) -> str:
+    """A share of the rise in whole percent. One that would round to a cutoff between the kinds gets another digit, since
+    "25%" reads as market-wide and 25.2% is not."""
+    cutoffs = (causes.SHARED_MAX, causes.LOCAL_MIN)
+    digits = 0
+    while digits < 2 and share not in cutoffs and round(share, digits + 2) in cutoffs:
+        digits += 1
+    return fmt_pct(share, digits)
+
+
 def slug(line: str) -> str:
     return re.sub(r"[^A-Za-z0-9]+", "_", line_names.bare(line)).strip("_")
 
@@ -128,10 +142,22 @@ def mentions(market: str, hours: pd.DataFrame, settled: pd.DataFrame, reports: p
         inside = np.isin(zones, causes_study.zone_codes(market, m.zones)) & (days >= m.first_day) & (days <= m.last_day)
         if not inside.any() or m.note.startswith("The annual report repeats"):
             continue
-        report = reports.loc[m.report]
-        out.append({"note": m.note, "source": f"{report['monitor']}, {report_title(report['title'])}", "page": int(m.page), "link": f"{report['link']}#page={m.page}",
-                    "day_ahead": m.run == "da", "kind": m.kind})
+        out.append({**cited(m, reports), "day_ahead": m.run == "da", "kind": m.kind})
     return out
+
+
+def cited(m, reports: pd.DataFrame) -> dict:
+    """What a report says, with its name, its page and a link to that page."""
+    report = reports.loc[m.report]
+    return {"note": m.note, "source": f"{report['monitor']}, {report_title(report['title'])}", "page": int(m.page), "link": f"{report['link']}#page={m.page}"}
+
+
+def passages(market: str, hours: pd.DataFrame, table: pd.DataFrame, reports: pd.DataFrame) -> list[dict]:
+    """The passages of monitors.context whose dates and area hold one of these spike hours."""
+    days = clean.local_parts(hours["ts_utc"], markets.MARKETS[market].tz)["local_date"].to_numpy()
+    zones = hours["zone"].to_numpy()
+    return [cited(m, reports) for m in table.itertuples()
+            if (np.isin(zones, causes_study.zone_codes(market, m.zones)) & (days >= m.first_day) & (days <= m.last_day)).any()]
 
 
 def said_by_iso(account: dict | None, lines: pd.DataFrame | None, hours: int) -> dict | None:
@@ -145,11 +171,11 @@ def said_by_iso(account: dict | None, lines: pd.DataFrame | None, hours: int) ->
             "reasons": root_causes.sentence(account["reasons"]), "limits": named, "same": same}
 
 
-def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple[float, str] | None = None, least: tuple[str, float] | None = None,
+def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple[float, str] | None = None, least: tuple[str, float, float, str] | None = None,
          account: dict | None = None, added: tuple[float, float] | None = None) -> tuple[list[tuple], dict]:
     """One event as (numbers, words). A number is (name, value, text, note). `typical` is the local share and the kind
     at the event's typical location, in a market that has the second count. `least` is the location that rose the
-    least over the same hours, and by how much. `account` is what California ISO's own table says, and `added` is what
+    least over the same hours, by how much, the share of the rise it was spared and the kind that share gives. `account` is what California ISO's own table says, and `added` is what
     ERCOT added to every price for scarce reserves and for reliability. The pages these words go to say which cable from
     Westchester is meant in their first lines, so a line gets its shorter name here."""
     m = markets.MARKETS[market]
@@ -164,7 +190,7 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
         ("peak_at", str(e.peak_utc), cases.when(e.peak_utc, m.tz), f"hour beginning, {clock}"),
         ("usual", e.usual, fmt_usd(e.usual), f"median price of the 30 days before the peak's day, {per}"),
         ("locations", int(e.locations), fmt_int(e.locations), "locations of the market that spiked during the event"),
-        ("local_share", e.local_share, fmt_pct(e.local_share, 0), "congestion above usual as a share of both parts above usual"),
+        ("local_share", e.local_share, share_text(e.local_share), "congestion above usual as a share of both parts above usual"),
         ("shared_above", e.shared_above, usd(e.shared_above), f"{SHARED_IS.get(market, 'energy and losses')} above their usual level, added up over the spike hours"),
         ("congestion_above", e.congestion_above, usd(e.congestion_above), "congestion above its usual level, added up over the spike hours"),
     ]
@@ -178,12 +204,15 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
         numbers += [("ties", len(e.ties), fmt_int(len(e.ties)), "limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price")] if len(e.ties) else []
         words["ties"] = [line_names.label(market, x) for x in e.ties[:RARE_NAMED]]
     if typical is not None:
-        numbers.append(("typical_share", typical[0], fmt_pct(typical[0], 0), "the same share at the typical location: the median across the locations that spiked, each over its own spike hours"))
+        numbers.append(("typical_share", typical[0], share_text(typical[0]), "the same share at the typical location: the median across the locations that spiked, each over its own spike hours"))
         words["typical"] = typical[1]
     if least is not None:
-        side = "above" if least[1] > 0 else "below"
-        numbers.append(("least", least[1], usd(abs(least[1])), f"how far the price at {place(market, least[0])}, the location that rose the least, stood {side} its usual price over the same hours, added up"))
-        words |= {"least": {"place": place(market, least[0]), "side": side}, "everywhere": side == "above"}
+        at, rise, gap, other = place(market, least[0]), *least[1:]
+        side = "above" if rise > 0 else "below"
+        numbers.append(("least", rise, usd(abs(rise)), f"how far the price at {at}, the location that rose the least, stood {side} its usual price over the same hours, added up"))
+        words |= {"least": {"place": at, "side": side}, "everywhere": side == "above", "against_least": other if other != e.kind else None}
+        if words["against_least"]:
+            numbers.append(("gap", gap, share_text(gap), f"share of the rise that {at} was spared, which makes it {other} without the operator's reference point"))
     if added is not None:
         for name, dollars, what in (("reserve_charge", added[0], "for scarce reserves"), ("reliability_charge", added[1], "as its reliability adder")):
             if not pd.isna(dollars):
@@ -230,13 +259,16 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
             words["rare"] = list(dict.fromkeys(top))[:RARE_NAMED]
     for c in seen.itertuples():
         row = {"check": c.check, "seen": None if c.seen is None else bool(c.seen), "level": c.check in UNITS}
-        if c.check in UNITS and (pd.isna(c.value) or pd.isna(c.line)):
+        if c.check in UNITS and pd.isna(c.value):
             row |= {"level": False, "missing": True}            # the operator's files do not reach that date
         elif c.check in UNITS:
             text = UNITS[c.check]
-            numbers += [(f"{c.check}.value", c.value, text(c.value), f"{OWN_MEANS.get(market, MEANS).get(c.check, MEANS[c.check])}, in the peak hour"),
-                        (f"{c.check}.line", c.line, text(c.line), f"{'5th' if checks.CHECKS[c.check].side == 'low' else '95th'} percentile of "
-                                                                  f"{'the same clock hour on ' if c.check in checks.SAME_HOUR.get(market, ()) else ''}the 30 days before")]
+            numbers.append((f"{c.check}.value", c.value, text(c.value), f"{OWN_MEANS.get(market, MEANS).get(c.check, MEANS[c.check])}, in the peak hour"))
+            if pd.isna(c.line):
+                row |= {"level": False, "few": True}            # they do, and too few days come before it to say what was usual
+            else:
+                numbers.append((f"{c.check}.line", c.line, text(c.line), f"{'5th' if checks.CHECKS[c.check].side == 'low' else '95th'} percentile of "
+                                                                         f"{'the same clock hour on ' if c.check in checks.SAME_HOUR.get(market, ()) else ''}the 30 days before"))
         elif c.check == "log":
             kinds = dict.fromkeys(d.split(" ", 1)[1] for d in c.detail)
             words["log"] = [ALERTS.get(k, k) for k in sorted(kinds, key=lambda k: list(ALERTS).index(k) if k in ALERTS else 0)]
@@ -319,18 +351,40 @@ def overall(add, market: str, typical: pd.DataFrame | None, least: pd.DataFrame)
 
 
 def charge_numbers(add, events: pd.DataFrame, charges: pd.DataFrame) -> None:
-    """How much of the rise in what every location pays was ERCOT's charge for scarce reserves, period by period. Added
-    after the results, because the monitor says most spikes in the first months of a new reserve product were not real
-    shortages."""
+    """How much of the rise in the shared part of the price was ERCOT's charge for scarce reserves, period by period.
+    Added after the results, because the monitor says most spikes in the first months of a new reserve product were not
+    real shortages."""
     rows = events.merge(charges, on="event")
     day = pd.to_datetime(rows["event"].str.split("-").str[1])
     for name, period in CHARGE_PERIODS.items():
         first, last = (pd.Timestamp(d) for d in period)
         group = rows[(day >= first) & (day <= last)]
         add(f"charge.{name}.n", len(group), f"events on the list that began from {first:%B} {first.day}, {first.year} to {last:%B} {last.day}, {last.year}")
-        add(f"charge.{name}.share", group["reserve"].sum() / group["shared_above"].sum(), "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+        add(f"charge.{name}.share", group["reserve"].sum() / group["shared_above"].sum(), "ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together",
             lambda v: fmt_pct(v, 0))
         add(f"charge.{name}.most", float((group["reserve"] / group["shared_above"]).max()), "the largest such share in any one of them", lambda v: fmt_pct(v, 0))
+
+
+def cap_numbers(add, quarters: pd.DataFrame) -> None:
+    """ERCOT's charge for scarce reserves in the quarter hours when the price of power itself was at its cap."""
+    at, end = quarters["ts_utc"], ercot_years.TOGETHER.tz_localize("America/Chicago")
+    full = quarters[(at < end) & (quarters["energy"] >= np.where(at < CAP_CUT, *CAP) - 1)]
+    add("charge.cap.n", len(full), "quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its highest cap")
+    add("charge.cap.most", float(full["reserve"].max()), "the largest charge for scarce reserves in any of them, dollars per megawatt-hour", fmt_usd)
+
+
+def storm_numbers(add, head: pd.DataFrame, added: pd.DataFrame, cap_from, cap_to) -> None:
+    """How much of the February 2021 storm came after ERCOT had stopped cutting customers off. `head` is the event's spike
+    hours at its main location, and `cap_from` and `cap_to` are when North Hub's price reached the cap and left it."""
+    rows = head.merge(added, on="ts_utc")
+    after, hour = rows[rows["ts_utc"] >= CUTS_END], pd.Timedelta(hours=1)
+    late = "after the last order to cut customers off was called back"
+    add("storm.after.hours", len(after), f"spike hours of the February 2021 storm {late}")
+    add("storm.after.size", after["above"].sum(), "dollars above the usual price in those hours", usd)
+    add("storm.after.reliability", after["reliability"].sum(), "ERCOT's reliability adder in those hours", usd)
+    add("storm.after.share", after["reliability"].sum() / rows["reliability"].sum(), "the same as a share of the adder over the whole event", lambda v: fmt_pct(v, 0))
+    add("storm.cap.during", (CUTS_END - pd.Timestamp(cap_from)) / hour, "hours North Hub's price held at the cap without a break before that order")
+    add("storm.cap.after", (pd.Timestamp(cap_to) - CUTS_END) / hour, f"hours it stayed there {late}")
 
 
 def misdated_numbers(add, moved: pd.DataFrame, hours: pd.DataFrame) -> None:
@@ -444,7 +498,7 @@ def split_numbers(add, market: str) -> None:
     tz = markets.MARKETS[market].tz
     parts, level = (store.read_table(f"causes_{market}_{name}") for name in ("parts", "level"))
     left = level.loc[causes_study.in_window(level["ts_utc"], tz), "left"]
-    add("split.hours", int(causes_study.in_window(parts["ts_utc"], tz).sum()), "hours at one location split into the part every location pays and the rest")
+    add("split.hours", int(causes_study.in_window(parts["ts_utc"], tz).sum()), "hours at one location split into the shared part of the price and the rest")
     add("split.level", len(left), "quarter hours in which every location paid the same price")
     add("split.level_close", float((left <= CLOSE).mean()), "share of those in which the split leaves at most two cents at every location", fmt_pct)
     add("split.level_over", int((left > 1).sum()), "of those, quarter hours in which it leaves more than a dollar somewhere")
@@ -460,6 +514,24 @@ def split_numbers(add, market: str) -> None:
     add("daily.compared", len(saved), f"location-hours from {first} to {last}, 2026 with a local part from both the saved dispatch runs and ERCOT's settled prices")
     add("daily.close", float((gap <= CLOSE).mean()), "share of those in which the two are within two cents", fmt_pct)
     add("daily.most", float(gap.max()), "the most they differ in any of them", fmt_usd)
+
+
+def reference_numbers(add, market: str, found: causes.Events) -> None:
+    """Where the operator measures congestion from, as its prices show it: how much each part of the market counts in the
+    energy part of every price, and what the split calls the events that hit one part of it and nowhere else."""
+    places = markets.MARKETS[market].locations
+    parts = store.read_table(f"causes_{market}_parts").astype({"zone": str})
+    zones = [x.key for x in places if x.kind == "zone"] or [x.key for x in places]           # Texas's hubs are averages over the same areas as its zones
+    ref, everything = causes.reference(parts[parts["zone"].isin(zones)]), store.read_table(f"causes_{market}_all")
+    add("ref.miss", ref.miss, "median distance between the energy part of the price and a weighted average of the locations' prices, in hours from 2024 on with prices more than $50 apart", fmt_usd)
+    add("ref.apart", ref.apart, "median distance between the highest and the lowest price in those hours", fmt_usd)
+    for name, (label, inside) in causes_study.AREAS[market].items():
+        add(f"ref.{name}.weight", float(ref.weights.reindex(inside).sum()), f"how much the price in {label} counts in that average, fit on March 2021 through 2023",
+            lambda v: fmt_pct(round(v, 2) + 0.0, 0))
+        kinds = causes.alone(found, everything, inside)
+        add(f"ref.{name}.alone", sum(kinds.values()), f"events of the window that hit {label} and nowhere else")
+        for kind, n in kinds.items():
+            add(f"ref.{name}.alone.{kind}", n, f"of those, events that were {kind}")
 
 
 def comparison(add, market: str, typical: pd.DataFrame | None) -> list[dict]:
@@ -547,7 +619,8 @@ def report(res: Results, market: str) -> dict:
     events, seen = (store.read_table(f"causes_{market}_{n}") for n in ("events", "checks"))
     lines = store.read_table(f"causes_{market}_lines") if market in causes_study.LINED else pd.DataFrame(columns=["event", "lines"])
     second = {} if typical is None else {t.event: (t.local_share, t.kind) for t in typical.itertuples()}
-    low = {x.event: (x.least, x.least_rise) for x in least.itertuples() if x.least is not None}
+    low = {x.event: (x.least, x.least_rise, x.gap, x.gap_kind) for x in least.itertuples() if x.least is not None}
+    reference_numbers(add, market, found)
     accounts = iso_accounts(events, hours) if market == "caiso" else {}
     if accounts:
         iso_numbers(add, events, lines, accounts)
@@ -555,14 +628,17 @@ def report(res: Results, market: str) -> dict:
     if market == "ercot":
         charges = causes.charges(found, store.read_table("causes_ercot_added"))
         charge_numbers(add, events, charges)
+        cap_numbers(add, ercot_years.quarter_hours(store.read("ercot", "system", "run_utc, energy")).merge(store.read("ercot", "adders"), on="ts_utc"))
         add("cited.new_reserve", 12e9, "what the monitor says ERCOT's new reserve product added to the cost of real-time power from June 10 through November 2023 (its 2023 report, page 57)",
             lambda v: f"${v / 1e9:.0f} billion")
         extra = {x.event: (x.reserve, x.reliability) for x in charges.itertuples()}
+        storm = hours[hours["headline"] & (hours["event"] == events.loc[events["rank"] == 1, "event"].item())]
+        storm_numbers(add, storm, store.read_table("causes_ercot_added"), *(res.value(f"cases.uri.ercot.ref.cap_run_{x}") for x in ("start", "end")))
         misdated_numbers(add, store.read_table("causes_ercot_misdated"), hourly)
     if "reserves" in set(seen["check"]):
         high = seen[(seen["check"] == "reserves") & (seen["seen"] == True)].merge(events[["event", "peak"]], on="event")        # noqa: E712
         add("checks.reserves.small", int((high["value"] < SMALL * high["peak"]).sum()), "of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak")
-    settled, reports = monitors.settled(market), monitors.reports().set_index("report")
+    settled, context, reports = monitors.settled(market), monitors.context(market), monitors.reports().set_index("report")
     words["events"] = []
     for e in events.itertuples():
         key = f"e{e.rank:02d}"
@@ -572,6 +648,11 @@ def report(res: Results, market: str) -> dict:
             res.add(f"causes.{market}.{key}.{name}", value, text, SRC, note)
         said = mentions(market, hours[hours["event"] == e.event], settled, reports)
         words["events"].append({"id": key, **card_words, "monitor": said})
+        month = passages(market, hours[hours["headline"] & (hours["event"] == e.event)], context, reports) if e.kind != "market-wide" else []
+        if month:
+            words["events"][-1]["context"] = month
+    if len(context):
+        add("context.events", sum("context" in e for e in words["events"]), "events with a local part for which the monitor's reports have a passage about the month or the day, and which are not in the key for it")
     return words
 
 
@@ -594,7 +675,8 @@ def rules(res: Results) -> None:
             ("kv", checks.MIN_KV, fmt_int, "lowest voltage, in kilovolts, at which a line going out is counted"),
             ("before", checks.BEFORE / pd.Timedelta(minutes=1), fmt_int, "minutes before the highest 5-minute price in which a line has to go out"),
             ("small", SMALL, whole, "share of the price of power below which a price of reserves is counted as small"),
-            ("quick_floor", causes.SHORTCUT_FROM, usd, "congestion at a location before the costliest line is compared with the one that moved the price most")):
+            ("quick_floor", causes.SHORTCUT_FROM, usd, "congestion at a location before the costliest line is compared with the one that moved the price most"),
+            ("apart", causes.FAR_APART, usd, "how far apart a market's prices have to be in an hour that tests the average its energy part behaves like")):
         res.add(f"rules.causes.{name}", value, text(value), "docs/plan.md, section 10", note)
 
 

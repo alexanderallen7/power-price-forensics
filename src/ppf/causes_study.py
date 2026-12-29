@@ -19,6 +19,13 @@ MARKETS = ("nyiso", "spp", "caiso", "ercot")
 LINED = ("nyiso", "spp", "caiso")           # markets whose line costs the study has read
 TYPICAL = ("nyiso", "caiso", "ercot")       # markets with a second count at the typical location. SPP has two hubs
 NOT_CHECKED = "lines not checked"           # the verdict on a local part in a market without line costs
+# Parts of each market that can spike on their own, for showing where its operator measures congestion from. Texas's are
+# the four areas its monitor writes about, as in monitors/README.md.
+AREAS = {"nyiso": {"long_island": ("Long Island", ("LONGIL",)), "new_york_city": ("New York City", ("N.Y.C.",))},
+         "spp": {"south": ("the South Hub", ("South Hub",)), "north": ("the North Hub", ("North Hub",))},
+         "caiso": {"south": ("SP-15", ("SP-15",)), "north": ("NP-15", ("NP-15",)), "middle": ("ZP-26", ("ZP-26",))},
+         "ercot": {"houston": ("Houston", ("HB_HOUSTON", "LZ_HOUSTON")), "west": ("the west and the Panhandle", ("HB_WEST", "LZ_WEST", "HB_PAN")),
+                   "north": ("the north", ("HB_NORTH", "LZ_NORTH", "LZ_RAYBN")), "south": ("the south", ("HB_SOUTH", "LZ_SOUTH", "LZ_AEN", "LZ_CPS", "LZ_LCRA"))}}
 PER_HOUR = {"nyiso": 12, "spp": 1, "caiso": 12}      # intervals in an hour of each market's line costs
 FITS = {"main": ("main", 45), "week": ("week", 45), "forward": ("forward", 45),
         "main30": ("main", 30), "main90": ("main", 90)}
