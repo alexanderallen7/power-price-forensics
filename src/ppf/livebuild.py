@@ -36,7 +36,9 @@ NYISO_FILL_SPAN = (date(2026, 1, 1), extend.LAST_DAY)       # the span the built
 KEEP_AS_DAY_FILES = live.LOOK_BACK + 1      # the newest days stay as day files, where a final price can still replace one
 # What the study's tables hold of the days the daily explanation reads, for the markets it reads from the store.
 CAUSES_SEED = {"spp": (date(2026, 6, 1), date(2026, 12, 22)), "caiso": (date(2026, 6, 1), date(2026, 12, 27))}
-TEXAS_SEED = (date(2026, 11, 1), date(2026, 12, 22))        # up to the day before the first one whose runs were saved
+# The study's Texas prices end on the second day, and ERCOT's page still had the runs of December 23 when they were first
+# saved. So December 22 is in neither, and the usual level of the 30 days after it is read from 29.
+TEXAS_SEED = (date(2026, 11, 1), date(2026, 12, 21))
 
 
 def agreement(mine: pd.DataFrame, theirs: pd.DataFrame, tolerance: float = TOLERANCE) -> dict:

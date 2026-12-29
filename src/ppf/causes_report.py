@@ -390,12 +390,7 @@ def fit_numbers(add, market: str) -> None:
     ahead, total = causes_study.audit(scores)
     add("fit.audit.ahead", ahead, "location-years in which the forward fit beat the main one")
     add("fit.audit.total", total, "location-years compared")
-    replayed, (_, through) = table("daily"), causes_study.REPLAYED[market]
-    wide = int((replayed["kind"] == "market-wide").sum())
-    add("daily.through", f"{through:%Y-%m-%d}", "last day the daily page's rule was replayed on", lambda _: f"{through:%B} {through.day}, {through.year}")
-    add("daily.days", len(replayed), "days with a spike from January 1, 2026 through that day")
-    add("daily.wide", wide, "of those, days whose highest hour was market-wide")
-    add("daily.needs", len(replayed) - wide, "the other days, which need a line")
+    replayed = replay_numbers(add, market)
     add("daily.named", int(replayed["named"].sum()), "of those, days on which the rule could name one")
     both = replayed.dropna(subset=["predicted", "study"])
     add("daily.compared", len(both), "of the days that need a line, those with a stored forward prediction for the hour")
@@ -415,6 +410,17 @@ def fit_numbers(add, market: str) -> None:
     add("data.used_share", float(used.mean()), "the same as a share", fmt_pct)
 
 
+def replay_numbers(add, market: str) -> pd.DataFrame:
+    """The daily page's rule on every spike day of 2026: how often the highest hour was market-wide."""
+    replayed, (_, through) = store.read_table(f"causes_{market}_daily"), causes_study.REPLAYED[market]
+    wide = int((replayed["kind"] == "market-wide").sum())
+    add("daily.through", f"{through:%Y-%m-%d}", "last day the daily page's rule was replayed on", lambda _: f"{through:%B} {through.day}, {through.year}")
+    add("daily.days", len(replayed), "days with a spike from January 1, 2026 through that day")
+    add("daily.wide", wide, "of those, days whose highest hour was market-wide")
+    add("daily.needs", len(replayed) - wide, "the other days, which need a line")
+    return replayed
+
+
 def split_numbers(add, market: str) -> None:
     """How good the split of a Texas price is, read where every location paid the same and so nothing was local."""
     tz = markets.MARKETS[market].tz
@@ -425,6 +431,13 @@ def split_numbers(add, market: str) -> None:
     add("split.level_close", float((left <= CLOSE).mean()), "share of those in which the split leaves at most two cents at every location", fmt_pct)
     add("split.level_over", int((left > 1).sum()), "of those, quarter hours in which it leaves more than a dollar somewhere")
     add("split.level_most", float(left.max()), "the most it leaves in any of them, dollars per megawatt-hour", fmt_usd)
+    replay_numbers(add, market)
+    saved = store.read_table(f"causes_{market}_saved")
+    gap = (saved["congestion"] - saved["settled"]).abs()
+    first, last = (f"{d:%B} {d.day}" for d in causes_study.SAVED)
+    add("daily.compared", len(saved), f"location-hours from {first} to {last}, 2026 with a local part from both the saved dispatch runs and ERCOT's settled prices")
+    add("daily.close", float((gap <= CLOSE).mean()), "share of those in which the two are within two cents", fmt_pct)
+    add("daily.most", float(gap.max()), "the most they differ in any of them", fmt_usd)
 
 
 def comparison(add, market: str, typical: pd.DataFrame | None) -> list[dict]:

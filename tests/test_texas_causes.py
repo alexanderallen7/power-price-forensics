@@ -51,13 +51,17 @@ def test_the_monitors_line_is_listed_and_not_scored(monkeypatch):
 
 
 def test_explaining_texas_writes_no_fit(monkeypatch):
-    wrote = {}
+    wrote, replayed = {}, []
     monkeypatch.setattr(cs.store, "write_table", lambda name, table: wrote.setdefault(name, len(table)))
+    monkeypatch.setattr(cs, "daily", lambda market, *a: replayed.append(market))
+    monkeypatch.setattr(cs, "saved_inputs", lambda: ("the saved days",))
+    monkeypatch.setattr(cs, "saved_runs", lambda *a: a)
     monkeypatch.setattr(cs, "load", lambda market: study(ROWS))
     monkeypatch.setattr(cs, "load_fits", lambda *a: pytest.fail("there are no line costs to fit"))
     monkeypatch.setattr(cs, "against_monitor", lambda *a, **k: pd.DataFrame({"entry": []}))
     cs.explain("ercot", log=lambda *_: None)
-    assert set(wrote) == {f"causes_ercot_{n}" for n in ("events", "checks", "all", "rates", "monitor")} and wrote["causes_ercot_events"] == 2
+    assert set(wrote) == {f"causes_ercot_{n}" for n in ("events", "checks", "all", "rates", "monitor", "saved")} and wrote["causes_ercot_events"] == 2
+    assert replayed == ["ercot"]
 
 
 # --- what the pages are given -----------------------------------------------------------------
@@ -124,6 +128,16 @@ def test_the_months_of_the_new_reserve_product_are_set_against_the_ones_before_w
     assert got["charge.new.share"] == 0.02 and got["charge.new.most"] == 0.05
 
 
+def test_the_saved_runs_are_set_against_the_settled_price_and_the_yearly_files():
+    ts = [utc("2026-12-23 06:00"), utc("2026-12-23 07:00")]
+    runs = pd.DataFrame({"zone": "LZ_WEST", "ts_utc": ts, "energy": 20.0, "congestion": [5.0, 7.0]})
+    settled = pd.DataFrame({"zone": "LZ_WEST", "ts_utc": ts, "rt": [25.01, 40.0], "da": 1.0})
+    shared = pd.DataFrame({"ts_utc": pd.date_range(ts[0], periods=7, freq="15min"), "shared": [20.0, 20.0, 20.0, 20.0, 33.0, 33.0, 33.0]})
+    got = cs.saved_runs(runs, settled, shared)
+    assert got["ts_utc"].tolist() == ts[:1]                              # the second hour is short a quarter
+    assert got["congestion"].tolist() == [5.0] and got["settled"].round(6).tolist() == [5.01]
+
+
 def stored(monkeypatch):
     """The tables that explaining Texas writes, made up, and nothing else: asking for a fit or a table of lines fails."""
     events = pd.DataFrame([event(), event(event="ercot-20240716-17", rank=5, kind="market-wide", kind_thirds="market-wide", verdict="no line needed", size=900.0)])
@@ -131,7 +145,9 @@ def stored(monkeypatch):
     rates = pd.DataFrame([{"key": "log", "event_seen": 1, "event_n": 2, "ordinary_seen": 3, "ordinary_n": 100}])
     level = pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01", "2021-06-02", "2021-06-03", "2026-12-20"], utc=True), "left": [0.0, 0.01, 3.0, 9.0]})
     parts = pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01", "2020-11-01"], utc=True)})
-    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts}
+    replayed = pd.DataFrame({"kind": ["market-wide", "local", "market-wide"]})
+    saved = pd.DataFrame({"congestion": [5.0, 6.0, 7.0, 8.0], "settled": [5.01, 6.0, 7.5, 8.0]})
+    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "daily": replayed, "saved": saved}
     monkeypatch.setattr(cr.store, "read_table", lambda name: tables[name.removeprefix("causes_ercot_")])
 
 
@@ -142,7 +158,9 @@ def test_the_market_registers_no_line_and_no_fit(monkeypatch):
     words = cr.overall(lambda name, value, note, text=None: got.setdefault(name, value), "ercot", None, least)
     assert got["list.gap.local"] == 1 and got["list.gap.both"] == 0
     assert got["list.needs"] == 1 and got["list.local"] == 1 and got["events.market-wide"] == 2 and got["checks.log.event_share"] == 0.5
-    assert not [k for k in got if k.startswith(("fit.", "line.", "daily.", "shortcut.", "list.why.", "list.named", "list.firm", "list.unexplained"))]
+    assert not [k for k in got if k.startswith(("fit.", "line.", "daily.named", "shortcut.", "list.why.", "list.named", "list.firm", "list.unexplained"))]
+    assert (got["daily.days"], got["daily.wide"], got["daily.needs"]) == (3, 2, 1)
+    assert (got["daily.compared"], got["daily.close"], got["daily.most"]) == (4, 0.75, 0.5)
     assert got["split.hours"] == 1 and got["split.level"] == 3 and got["split.level_close"] == 2 / 3 and got["split.level_over"] == 1 and got["split.level_most"] == 3.0
     assert words["lines"] == [] and words["checks"] == ["reserves", "demand", "imports", "log"]
 

@@ -8,7 +8,7 @@ older line costs need an account at ERCOT, so its events get everything but the 
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, timedelta
 
 import numpy as np
 import pandas as pd
@@ -24,7 +24,8 @@ FITS = {"main": ("main", 45), "week": ("week", 45), "forward": ("forward", 45),
         "main30": ("main", 30), "main90": ("main", 90)}
 # The days the daily page's rule is replayed on: this year, as far as each market's files went when they were read.
 REPLAYED = {"nyiso": (date(2026, 1, 1), date(2026, 12, 27)), "spp": (date(2026, 1, 1), date(2026, 12, 22)),
-            "caiso": (date(2026, 1, 1), date(2026, 12, 27))}
+            "caiso": (date(2026, 1, 1), date(2026, 12, 27)), "ercot": (date(2026, 1, 1), date(2026, 12, 21))}
+SAVED = (date(2026, 12, 23), date(2026, 12, 26))        # days of Texas's saved dispatch runs that ERCOT's yearly files covered when they were read
 DRIVERS = {"reserves_short": "reserves", "ramp_short": "reserves", "local_shortage": "reserves",
            "demand_over_forecast": "demand", "low_imports": "imports", "plant_outages": "plants",
            "low_wind": "renewables", "line_outages": "lines_out", "operator_action": "log",
@@ -390,8 +391,9 @@ def explain(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
     made = {"events": events, "checks": seen, "all": everything, "rates": rates, "monitor": against_monitor(study, fits, resamples)}
     for name, t in (made if fits is None else {**made, "lines": lines}).items():
         store.write_table(f"causes_{market}_{name}", t)
-    if fits is not None:
-        daily(market, resamples, log)
+    daily(market, resamples, log)
+    if market == "ercot":
+        store.write_table("causes_ercot_saved", saved_runs(*saved_inputs()))
 
 
 def fitted(market: str, log=print) -> causes.Fits:
@@ -416,11 +418,34 @@ def stored_prediction(days: pd.DataFrame, forward: pd.DataFrame, per_hour: int) 
     return pd.Series(hours.reindex(pd.MultiIndex.from_frame(days[["zone", "ts_utc"]])).to_numpy(), index=days.index)
 
 
+def saved_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """For the days of SAVED: price parts from the dispatch runs the daily job saves, the settled prices it stores, and
+    the shared price of each quarter hour from ERCOT's yearly files."""
+    from . import causes_live, live
+    from .ingest import daily as operator
+    first, last = (operator.day_start("ercot", d) for d in (SAVED[0], SAVED[1] + timedelta(days=1)))
+    inside = lambda t: t[(t["ts_utc"] >= first) & (t["ts_utc"] < last)]        # noqa: E731
+    runs = causes_live.read_ercot(None, ("runs",))["runs"]
+    return (inside(causes_data.ercot_run_hours(runs)[0]), inside(live.read("prices", "ercot")),
+            inside(causes_data.ercot_shared(store.read("ercot", "system"), store.read("ercot", "adders"))))
+
+
+def saved_runs(parts: pd.DataFrame, prices: pd.DataFrame, shared: pd.DataFrame) -> pd.DataFrame:
+    """The local part of each location-hour as the daily page works it out, from the saved dispatch runs, next to the same
+    thing from the settled price and the yearly files (`settled`). An hour needs all four of its quarters."""
+    by_hour = shared.groupby(shared["ts_utc"].dt.floor("h"))["shared"].agg(["mean", "size"])
+    whole = by_hour.loc[by_hour["size"] == 4, "mean"]
+    both = parts[["zone", "ts_utc", "congestion"]].merge(prices[["zone", "ts_utc", "rt"]], on=["zone", "ts_utc"])
+    both["settled"] = both["rt"] - both["ts_utc"].map(whole)
+    return both.dropna(subset=["congestion", "settled"]).reset_index(drop=True)
+
+
 def daily(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
     """The daily page's rule on every spike day of this year. It scores nothing and sets nothing: it shows a
     reader how often the page finds an answer, and that the daily code and the study's agree."""
     from . import causes_live
-    table = causes_live.replay(market, *REPLAYED[market], penalty_of(market), resamples=resamples)
-    table["study"] = stored_prediction(table, store.read_table(f"causes_{market}_fit_forward"), PER_HOUR[market])
+    table = causes_live.replay(market, *REPLAYED[market], penalty_of(market) if market in LINED else None, resamples=resamples)
+    if market in LINED:
+        table["study"] = stored_prediction(table, store.read_table(f"causes_{market}_fit_forward"), PER_HOUR[market])
     log(f"{market}: {len(table)} spike days this year, {int((table['kind'] == 'market-wide').sum())} market-wide, {int(table['named'].sum())} with a line named")
     store.write_table(f"causes_{market}_daily", table)

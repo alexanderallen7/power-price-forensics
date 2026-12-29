@@ -597,6 +597,18 @@ def test_a_market_wide_hour_in_texas_says_whether_reserves_were_dear(tmp_path):
     assert got["kind"] == "market-wide" and got["fails"] == [] and got["reserves"] is True and got["reserve"] == 250.0
 
 
+def test_a_quiet_day_that_stayed_below_its_usual_price_is_no_error(tmp_path):
+    """The highest hour of a mild day can be cheaper than usual, which leaves no rise to split."""
+    runs = texas_runs(date(2026, 12, 18), 3)
+    last = runs["run_utc"] >= daily.day_start("ercot", date(2026, 12, 20))
+    runs.loc[last, ["energy", *daily.LOCATIONS["ercot"]]] = 11.0
+    store_texas(tmp_path, runs)
+    assert texas_run(tmp_path, collecting=False) == {"day": "2026-12-20", "status": "quiet"}
+    assert live.read_status(tmp_path)["ercot"]["why_error"] is None
+    with pytest.raises(daily.NotPosted, match="no price parts"):         # parts that are not there are still one
+        cl.explain("ercot", cl.texas_tables(tmp_path).between(None, TX_AT), {"top_utc": TX_AT, "top_zone": WEST, "top_price": 900.0, "top_usual": 27.0}, None)
+
+
 def test_the_day_is_collected_before_it_is_explained(tmp_path):
     runs = texas_hour(texas_runs(date(2026, 12, 18), 3), west=900.0)
     last = runs["run_utc"].dt.tz_convert(TZ).dt.date == date(2026, 12, 20)
@@ -633,3 +645,18 @@ def test_texas_is_told_without_a_line_or_a_verdict_on_one(tmp_path):
     words, texts = told(tmp_path, {"kind": "both", "shared_above": 300.0, "congestion_above": 280.0, "congestion": 281.0, "reserves": False,
                                    "named": False, "lines": [], "fails": ["files"], "top_fail": None}, "ercot")
     assert words["reason"] == "files" and words["named"] is False and set(texts) == {"shared", "congestion"}
+
+
+def test_a_high_price_of_reserves_in_texas_is_given_in_dollars(tmp_path):
+    """High for the month can be a few cents there, so the reader gets the figure."""
+    wide = {"kind": "market-wide", "shared_above": 912.0, "congestion_above": 18.0, "congestion": 18.4, "reserve": 0.544, "named": False, "lines": [], "fails": [], "top_fail": None}
+    assert told(tmp_path, {**wide, "reserves": True}, "ercot")[1]["reserve"] == "$0.54"
+    assert "reserve" not in told(tmp_path / "b", {**wide, "reserves": False}, "ercot")[1]
+    assert "reserve" not in told(tmp_path / "c", {**wide, "reserves": True}, "spp")[1]
+
+
+def test_the_rule_is_replayed_in_texas_without_line_costs(tmp_path):
+    runs = texas_hour(texas_runs(date(2026, 12, 18), 3), energy=900.0, reserve=250.0)
+    store_texas(tmp_path, runs)
+    got = cl.replay("ercot", date(2026, 12, 18), date(2026, 12, 20), None, tmp_path, tables=cl.texas_tables(tmp_path))
+    assert got["day"].tolist() == [pd.Timestamp("2026-12-20")] and got["kind"].tolist() == ["market-wide"] and not got["named"].any()

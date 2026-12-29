@@ -11762,6 +11762,48 @@
   "text": "17",
   "value": 17
  },
+ "causes.ercot.daily.close": {
+  "note": "share of those in which the two are within two cents",
+  "source": "ppf.causes_report.register",
+  "text": "99.0%",
+  "value": 0.9902834008097166
+ },
+ "causes.ercot.daily.compared": {
+  "note": "location-hours from December 23 to December 26, 2026 with a local part from both the saved dispatch runs and ERCOT's settled prices",
+  "source": "ppf.causes_report.register",
+  "text": "1,235",
+  "value": 1235
+ },
+ "causes.ercot.daily.days": {
+  "note": "days with a spike from January 1, 2026 through that day",
+  "source": "ppf.causes_report.register",
+  "text": "44",
+  "value": 44
+ },
+ "causes.ercot.daily.most": {
+  "note": "the most they differ in any of them",
+  "source": "ppf.causes_report.register",
+  "text": "$0.56",
+  "value": 0.5610775740740754
+ },
+ "causes.ercot.daily.needs": {
+  "note": "the other days, which need a line",
+  "source": "ppf.causes_report.register",
+  "text": "33",
+  "value": 33
+ },
+ "causes.ercot.daily.through": {
+  "note": "last day the daily page's rule was replayed on",
+  "source": "ppf.causes_report.register",
+  "text": "December 21, 2026",
+  "value": "2026-12-21"
+ },
+ "causes.ercot.daily.wide": {
+  "note": "of those, days whose highest hour was market-wide",
+  "source": "ppf.causes_report.register",
+  "text": "11",
+  "value": 11
+ },
  "causes.ercot.e01.congestion_above": {
   "note": "congestion above its usual level, added up over the spike hours",
   "source": "ppf.causes_report.register",

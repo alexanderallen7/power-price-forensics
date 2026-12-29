@@ -25,7 +25,7 @@ import pandas as pd
 
 from . import causes, causes_data, causes_study, checks, clean, drivers, line_names, live, markets, store, weights, yesterday
 from .ingest import caiso_causes, daily, ercot_causes, nyiso_causes, spp_causes
-from .results import Results, fmt_num, fmt_pct
+from .results import Results, fmt_num, fmt_pct, fmt_usd
 
 EXPLAINED = ("nyiso", "spp", "caiso", "ercot")
 PER_HOUR = {"nyiso": 12, "spp": 1, "caiso": 12}                             # intervals in an hour of each market's line costs
@@ -41,6 +41,10 @@ SPP_KEYS = ["name", "facility", "contingency"]
 STORED = {"spp": {"parts": ["zone", "ts_utc"], "lines": ["name", "ts_utc"], "hours": ["ts_utc"]},
           "caiso": {"parts": ["zone", "ts_utc"], "lines": ["constraint", "ts_utc"], "congestion": ["ts_utc"], "hours": ["ts_utc"]}}
 ENOUGH = 0.95                               # share of a day's intervals California's line costs must account for before it is stored
+
+
+class NoRise(daily.NotPosted):
+    """The price was no higher than usual, so there is no rise to split. It happens on mild days with no spike."""
 
 
 @dataclass
@@ -262,6 +266,8 @@ def study_tables(market: str) -> Tables:
     as one SPP priced again afterwards, is marked as having no line costs."""
     parts = store.read_table(f"causes_{market}_parts")[["zone", "ts_utc", "energy", "losses", "congestion"]]
     hours = store.read_table(f"causes_{market}_conditions")[["ts_utc", checks.CHECKS[RESERVES[market]].column]]
+    if market not in causes_study.LINED:
+        return Tables(parts, None, hours)
     if market != "spp":
         return Tables(parts, store.read_table(f"causes_{market}_costs"), hours, store.read_table(f"causes_{market}_congestion").set_index("ts_utc"))
     lines = store.read("spp", "lines_hourly")
@@ -339,6 +345,9 @@ def explain_hours(market: str, t: Tables, zone: str, hours: pd.DataFrame, penalt
     parts = causes.usual_parts(t.parts.assign(shared=t.parts["energy"] + t.parts["losses"]), tz)
     split = causes.split(hours.assign(event="these", zone=zone)[["event", "zone", "ts_utc", "rt", "baseline"]], parts).iloc[0]
     if split["kind"] == "unknown":
+        held = parts[(parts["zone"] == zone) & parts["ts_utc"].isin(hours["ts_utc"])].dropna(subset=["usual_shared", "usual_congestion", "shared", "congestion"])
+        if len(held) == len(hours):
+            raise NoRise(f"{market}'s highest price on {day:%Y-%m-%d} was no higher than usual")
         raise daily.NotPosted(f"{market} has no price parts for the spike hours of {day:%Y-%m-%d}")
     check = checks.CHECKS[RESERVES[market]]
     conditions = checks.Conditions(market, t.hours[["ts_utc", check.column]])
@@ -401,6 +410,8 @@ def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print
             else:
                 tables = nyiso_tables(files, day, now)
             answer = explain(market, tables, top, *fit_rules(market, study), resamples)
+        except NoRise:
+            pass
         except Exception as exc:            # one market's files must never take the page down
             error = f"{type(exc).__name__}: {exc}"[:300]
             log(f"  {market}: no explanation. {error}")
@@ -447,6 +458,8 @@ def register(res: Results, market: str, answer: dict | None, zone: str, is_spike
     for key, what in (("shared", SHARED_IS.get(market, "energy and losses")), ("congestion", "congestion")):
         gap = a[f"{key}_above"]
         add(key, abs(gap), usd(abs(gap)), f"how far {what} stood {'above' if gap >= 0 else 'below'} the usual level")
+    if market == "ercot" and a["reserves"]:     # high for the month can still be a few cents there, so the page gives the figure
+        add("reserve", a["reserve"], fmt_usd(a["reserve"]), "the price of reserves in that hour, above the 95th percentile of the month before")
     if a["named"]:
         add("charge", a["congestion"], usd(a["congestion"]), "the congestion charge")
         for n, line in enumerate(a["lines"][:NAMED_AT_MOST], start=1):
@@ -465,7 +478,7 @@ def register(res: Results, market: str, answer: dict | None, zone: str, is_spike
     return words
 
 
-def replay(market: str, first: date, last: date, penalty: float, root=None, resamples: int = weights.RESAMPLES,
+def replay(market: str, first: date, last: date, penalty: float | None, root=None, resamples: int = weights.RESAMPLES,
            tables: Tables | None = None) -> pd.DataFrame:
     """What this page would have said about every day with a spike from `first` to `last`, worked out from the study's
     tables with the same function the daily job calls."""
