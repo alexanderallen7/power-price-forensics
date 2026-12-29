@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from . import clean, config, pairing, store
-from .ingest import caiso_causes, nyiso_causes, spp_causes
+from .ingest import caiso_causes, eia930, ercot, ercot_years, nyiso_causes, spp_causes
 
 FIRST_MONTH = (2020, 10)            # 90 days before the first day explained
 LAST_DATA_DAY = date(2026, 12, 27)  # the last day read, so the study does not move as files grow
@@ -74,7 +74,8 @@ def _parse_nyiso(job: tuple[str, int, int]) -> tuple[tuple[str, int, int], int]:
 
 STORE_NAME = {"lines": "lines", "line_outages": "line_outages", "events_log": "events_log", "messages": "messages",
               "reserve_prices": "reserve_prices", "flows": "flows", "prices": "rt5m_more"}
-STORED = {"nyiso": tuple(STORE_NAME.values()), "spp": ("lines_hourly", "lines_hourly_day"), "caiso": ("lines",)}     # what this module writes to the store
+STORED = {"nyiso": tuple(STORE_NAME.values()), "spp": ("lines_hourly", "lines_hourly_day"), "caiso": ("lines",),
+          "ercot": ("rt15_more", *ercot_years.SERIES)}          # what this module writes to the store
 
 
 def parse_nyiso(workers: int = 6, log=print) -> None:
@@ -562,10 +563,146 @@ def build_caiso(log=print) -> None:
     log(paired["how"].value_counts().to_string())
 
 
+# ---------------------------------------------------------------------------------------------
+# Texas
+# ---------------------------------------------------------------------------------------------
+
+ERCOT_LAST = date(2026, 12, 26)     # the last whole day in the yearly files when they were read
+CALLED_MW = 100                     # megawatts called on in one run before it counts as a step. The file holds many tiny figures
+
+
+def ingest_ercot(cache, log=print) -> None:
+    ercot_years.ingest(cache, log)
+
+
+def ercot_jobs() -> list[tuple[str, tuple[str, ...]]]:
+    """(dataset, its files). A series is parsed as a whole, because December 2025 is in a file of each form."""
+    jobs = [(s, tuple(ercot_years.raw_path(s, n) for n in ercot_years.names(s))) for s in ercot_years.SERIES]
+    return jobs + [("rt15_more", (f"ercot/rt15/{FIRST_MONTH[0]}.zip",))]
+
+
+def _read_ercot(job: tuple[str, str]) -> pd.DataFrame:
+    dataset, rel = job
+    content = (config.RAW / rel).read_bytes()
+    if dataset == "rt15_more":                              # the two months before the study's own prices begin
+        return pd.concat(ercot.parse_year(content, "rt15", months=[10, 11]).values(), ignore_index=True)
+    return ercot_years.PARSE[dataset](content)
+
+
+def parse_ercot(workers: int = 8, log=print) -> None:
+    """Parse the yearly files whose contents changed since the store was written, a file to a process."""
+    marks = config.LAKE / "causes_manifest.json"
+    held = json.loads(marks.read_text()) if marks.exists() else {}
+    now = {f"ercot/{d}": hashlib.sha256(b"".join((config.RAW / rel).read_bytes() for rel in files)).hexdigest() for d, files in ercot_jobs()}
+    todo = [(d, files) for d, files in ercot_jobs()
+            if held.get(f"ercot/{d}") != now[f"ercot/{d}"] or not list((config.LAKE / "ercot" / d).glob("*.parquet"))]
+    log(f"ercot: {sum(len(f) for _, f in todo)} yearly files to parse")
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        read = {d: [pool.submit(_read_ercot, (d, rel)) for rel in files] for d, files in todo}
+        for dataset, parts in read.items():
+            rows = pd.concat([p.result() for p in parts], ignore_index=True)
+            stamp = rows.columns[0]
+            day = clean.local_parts(rows[stamp], ercot.TZ)["local_date"]
+            keep = ((day >= pd.Timestamp(*FIRST_MONTH, 1)) & (day <= pd.Timestamp(ERCOT_LAST))).to_numpy()
+            for month, part in rows[keep].groupby(day[keep].dt.strftime("%Y%m").to_numpy()):
+                store.write_partition("ercot", dataset, int(month[:4]), int(month[4:]), part.sort_values(stamp, kind="stable").reset_index(drop=True))
+            held[f"ercot/{dataset}"] = now[f"ercot/{dataset}"]
+            marks.write_text(json.dumps(held, indent=1, sort_keys=True))
+
+
+def _ercot_page(path) -> pd.DataFrame:
+    from .ingest import daily
+    day = date(int(path.name[:4]), int(path.name[4:6]), int(path.name[6:8]))
+    return daily.parse_ercot(path.read_bytes().decode("utf-8", errors="replace"), day, "rt15")[["zone", "ts_utc", "price"]]
+
+
+def ercot_prices(workers: int = 8) -> pd.DataFrame:
+    """Settled 15-minute prices at every hub and load zone: ERCOT's yearly files through 2025 and its daily pages since,
+    which are the files the study's own hourly prices were made from."""
+    places = "zone IN ({})".format(", ".join(f"'{z}'" for z, kind in ercot.POINTS.items() if kind != "average"))
+    stored = [store.read("ercot", d, "zone, ts_utc, lbmp AS price", where=places) for d in ("rt15_more", "rt15")]
+    pages = sorted((config.RAW / "live/ercot/rt/2026").glob("*.html"))
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        later = list(pool.map(_ercot_page, pages, chunksize=16))
+    rows = pd.concat([t.assign(zone=t["zone"].astype(str)) for t in stored + later], ignore_index=True)
+    return rows.drop_duplicates(["zone", "ts_utc"], keep="first").sort_values(["zone", "ts_utc"]).reset_index(drop=True)
+
+
+def ercot_shared(system: pd.DataFrame, adders: pd.DataFrame) -> pd.DataFrame:
+    """Rows of (ts_utc, shared): what every location pays in each 15 minutes, which is the system price and what ERCOT
+    adds to it. Through December 4, 2025 that was the price of reserves and the reliability adder, and since then it is
+    the reliability adder alone."""
+    both = ercot_years.quarter_hours(system).merge(adders, on="ts_utc").dropna()
+    return pd.DataFrame({"ts_utc": both["ts_utc"], "shared": both["energy"] + both["reserve"] + both["reliability"]})
+
+
+def ercot_hours(prices: pd.DataFrame, shared: pd.DataFrame) -> pd.DataFrame:
+    """Hourly price parts, each the mean of the hour's 15-minute values. An hour needs two of its four, as in the study's
+    own hourly price. What a location pays beyond the shared price is its local part. Texas charges nothing for losses."""
+    rows = prices.dropna(subset=["price"]).merge(shared, on="ts_utc")
+    g = rows.groupby(["zone", rows["ts_utc"].dt.floor("h")])
+    out = g[["price", "shared"]].mean()[g.size() >= 2].reset_index()
+    out["congestion"] = out["price"] - out["shared"]
+    return out.assign(energy=out["shared"], losses=0.0)[["zone", "ts_utc", "price", "energy", "losses", "shared", "congestion"]]
+
+
+def level_quarters(prices: pd.DataFrame, shared: pd.DataFrame, places: int = 13) -> pd.DataFrame:
+    """Rows of (ts_utc, left): the quarter hours in which every location paid the same price to the cent, and the most that
+    the split leaves at any of them. Nothing local is in such a price, so what is left is the split's own error."""
+    rows = prices.dropna(subset=["price"]).merge(shared, on="ts_utc")
+    at = rows.groupby("ts_utc").agg(low=("price", "min"), high=("price", "max"), n=("price", "size"), shared=("shared", "first")).reset_index()
+    at = at[(at["n"] == places) & (at["high"] - at["low"] <= 0.011)]
+    left = np.maximum((at["high"] - at["shared"]).abs(), (at["low"] - at["shared"]).abs())
+    return pd.DataFrame({"ts_utc": at["ts_utc"], "left": left}).reset_index(drop=True)
+
+
+def ercot_steps(system: pd.DataFrame) -> pd.DataFrame:
+    """Dispatch runs in which ERCOT had called on customers to cut their use, in the shape of an operator's log."""
+    on = system[system["called_mw"] >= CALLED_MW]
+    return pd.DataFrame({"ts_utc": on["run_utc"], "kind": "demand response",
+                         "message": on["called_mw"].map("{:,.0f} MW".format)}).reset_index(drop=True)
+
+
+def ercot_reserve(adders: pd.DataFrame, bought: pd.DataFrame) -> pd.Series:
+    """The price of reserves by hour: ERCOT's adder for them through December 4, 2025, and from the next day the highest
+    price of any reserve or regulation product."""
+    turn = ercot_years.TOGETHER.tz_localize(ercot.TZ).tz_convert("UTC")
+    rows = pd.concat([adders.loc[adders["ts_utc"] < turn, ["ts_utc", "reserve"]],
+                      bought.loc[bought["ts_utc"] >= turn].rename(columns={"price": "reserve"})])
+    return rows["reserve"].groupby(rows["ts_utc"].dt.floor("h")).mean()
+
+
+def _ercot_imports(path) -> pd.Series:
+    return eia930.parse_imports(path.read_text(encoding="utf-8-sig"), eia930.AUTHORITY["ercot"])
+
+
+def ercot_conditions(workers: int = 6) -> pd.DataFrame:
+    """Hourly inputs of the checks in Q15 for Texas."""
+    out = ercot_reserve(store.read("ercot", "adders"), store.read("ercot", "reserve_prices")).rename("reserve").to_frame()
+    load = store.read("us", "eia930", "ts_utc, demand_mw, forecast_mw", where="ba = 'ERCO'").set_index("ts_utc")
+    out = out.join(load.rename(columns={"demand_mw": "load", "forecast_mw": "load_forecast"}), how="outer")
+    out["demand_miss"] = 100 * (out["load"] / out["load_forecast"] - 1)
+    halves = [p for p in sorted((config.RAW / "eia930").glob("EIA930_BALANCE_*.csv")) if int(p.stem.split("_")[2]) >= FIRST_MONTH[0]]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        flows = pd.concat(list(pool.map(_ercot_imports, halves)))
+    out = out.join(flows[~flows.index.duplicated(keep="last")], how="outer")
+    return out.rename_axis("ts_utc").reset_index()
+
+
+def build_ercot(log=print) -> None:
+    """The split of every hour's price and the inputs of the checks. There are no line costs to read here."""
+    store.write_table("causes_ercot_conditions", ercot_conditions())
+    prices, shared = ercot_prices(), ercot_shared(store.read("ercot", "system"), store.read("ercot", "adders"))
+    parts = ercot_hours(prices, shared)
+    store.write_table("causes_ercot_parts", parts)
+    store.write_table("causes_ercot_level", level_quarters(prices, shared))
+    log(f"ercot: {len(parts):,} location-hours of price parts")
+
+
 def run(market: str, cache, log=print) -> None:
     """Download what is missing for one market, parse it and build its tables."""
     ingest, parse, build = {"nyiso": (ingest_nyiso, parse_nyiso, build_nyiso), "spp": (ingest_spp, parse_spp, build_spp),
-                            "caiso": (ingest_caiso, parse_caiso, build_caiso)}[market]
+                            "caiso": (ingest_caiso, parse_caiso, build_caiso), "ercot": (ingest_ercot, parse_ercot, build_ercot)}[market]
     for name in ingest(cache) or []:
         log(f"  {market}: not on the operator's site: {name}")
     parse()
@@ -578,6 +715,8 @@ def conditions(market: str):
     hourly = store.read_table(f"causes_{market}_conditions")
     if market == "caiso":
         return checks.Conditions(market, hourly, caiso_causes.notices())
+    if market == "ercot":
+        return checks.Conditions(market, hourly, ercot_steps(store.read("ercot", "system")), changed={"reserve": ercot_years.TOGETHER})
     if market != "nyiso":
         return checks.Conditions(market, hourly)
     entries = checks.log_entries(store.read("nyiso", "events_log"), store.read("nyiso", "messages"))

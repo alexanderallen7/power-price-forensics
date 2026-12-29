@@ -61,6 +61,18 @@ def parse(text: str) -> pd.DataFrame:
     return out.sort_values(["ba", "ts_utc"], kind="stable").reset_index(drop=True)[COLUMNS]
 
 
+def parse_imports(text: str, authority: str) -> pd.Series:
+    """Power into one authority less power out of it, in megawatts, by the start of the hour. The files count power
+    out as positive. Zero is kept, because a day with no trade over a small tie is a real one."""
+    names = ["Balancing Authority", "UTC Time at End of Hour", "Total Interchange (MW)"]
+    raw = pd.read_csv(io.StringIO(text), usecols=names, dtype=str)
+    raw = raw[raw[names[0]] == authority]
+    end = pd.to_datetime(raw[names[1]], format="%m/%d/%Y %I:%M:%S %p", utc=True)
+    out = pd.to_numeric(raw[names[2]].str.replace(",", "", regex=False), errors="coerce")
+    rows = pd.DataFrame({"ts_utc": (end - pd.Timedelta(hours=1)).astype("datetime64[ns, UTC]"), "imports": 0.0 - out.astype(np.float64)})
+    return rows.dropna().drop_duplicates("ts_utc", keep="last").set_index("ts_utc")["imports"].sort_index()
+
+
 def _source(year: int, half: int) -> sync.Source:
     def read(content: bytes) -> sync.Parts:
         return {("eia930", year, 1 if half == 1 else 7): parse(content.decode("utf-8-sig"))}

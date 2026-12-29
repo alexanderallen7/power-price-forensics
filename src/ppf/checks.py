@@ -42,7 +42,8 @@ CHECKS = {c.key: c for c in (
 )}
 PUBLISHED = {"nyiso": ("reserves", "demand", "imports", "log", "lines_out"),
              "spp": ("reserves", "demand", "renewables", "plants", "imports"),
-             "caiso": ("held", "demand", "renewables", "plants", "imports", "log")}
+             "caiso": ("held", "demand", "renewables", "plants", "imports", "log"),
+             "ercot": ("reserves", "demand", "imports", "log")}
 
 # New York's log. What each kind of entry looks like in the two files.
 LOG = {
@@ -67,10 +68,12 @@ def log_entries(*logs: pd.DataFrame) -> pd.DataFrame:
 
 class Conditions:
     """One market's hourly table, log and outages, with the days they fall on worked out once. A log whose
-    entries have an end and hold for part of the market carries `end_utc` and `zones`."""
+    entries have an end and hold for part of the market carries `end_utc` and `zones`. `changed` gives the day a
+    column began to mean something else, and no hour is set against days on the other side of it."""
 
     def __init__(self, market: str, hourly: pd.DataFrame, log: pd.DataFrame | None = None,
-                 outages: pd.DataFrame | None = None):
+                 outages: pd.DataFrame | None = None, changed: dict[str, pd.Timestamp] | None = None):
+        self.changed = changed or {}
         self.market, self.tz = market, markets.MARKETS[market].tz
         self.hourly = hourly.set_index("ts_utc").sort_index()
         self.dates = pd.DatetimeIndex(clean.local_parts(self.hourly.index.to_series(), self.tz)["local_date"])
@@ -89,6 +92,9 @@ class Conditions:
         value = self.hourly[check.column].get(ts.floor("h"), np.nan)
         day = self.day_of(ts)
         inside = (self.dates >= day - pd.Timedelta(days=DAYS)) & (self.dates < day)
+        since = self.changed.get(check.column)
+        if since is not None and day >= since:
+            inside &= self.dates >= since
         past = self.hourly.loc[inside, check.column].dropna()
         if len(past) < MIN_DAYS * 24:
             return float(value), np.nan

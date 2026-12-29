@@ -1,0 +1,13 @@
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+,,,,,,,,,
+Historical Real-Time Price Adders for 15-Minute Settlement Interval - December 2026,,,,,,,,,
+,,,,,,,,,
+DeliveryDate,DeliveryHour,DeliveryInterval,RepeatedHourFlag,RTRDPA,RTRDPRU,RTRDPRD,RTRDPRRS,RTRDPECRS,RTRDPNS
+2026-12-24 00:00:00,18,1,N,0,0.04,1.25,0.01,0.02,0.05
+2026-12-24 00:00:00,18,2,N,0,0.01,0.92,0.01,0.02,0.05
+2026-12-24 00:00:00,18,3,N,0,0.18,0.68,0.01,0.02,0.07
+2026-12-24 00:00:00,18,4,N,0,0.67,0.57,0.01,0.02,0.08
