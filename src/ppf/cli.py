@@ -158,28 +158,30 @@ def cmd_daily(args) -> None:
     causes_live.collect_ercot(ercot_reports.PublicPage())       # last, since no page depends on it yet
 
 
+def _causes_markets(args) -> list[str]:
+    """The markets a step of the study of causes runs for: the ones asked for, or all of them."""
+    from . import causes_study
+    only = getattr(args, "market", None)
+    return [m for m in causes_study.MARKETS if not only or m in only]
+
+
 def cmd_lines(args) -> None:
     from . import causes_data
     from .ingest import http
     cache = http.Cache(config.RAW)
-    causes_data.ingest_nyiso(cache)
-    causes_data.parse_nyiso()
-    causes_data.build_nyiso()
-    for name in causes_data.ingest_spp(cache):
-        print(f"  not on SPP's site: {name}")
-    causes_data.parse_spp()
-    causes_data.build_spp()
+    for market in _causes_markets(args):
+        causes_data.run(market, cache)
 
 
 def cmd_linefit(args) -> None:
     from . import causes_study
-    for market in causes_study.MARKETS:
+    for market in _causes_markets(args):
         causes_study.fit(market)
 
 
 def cmd_explain(args) -> None:
     from . import causes_study
-    for market in causes_study.MARKETS:
+    for market in _causes_markets(args):
         causes_study.explain(market)
 
 
@@ -310,6 +312,8 @@ def main(argv=None) -> int:
         if name in ("model", "fit"):
             cmd.add_argument("--market", action="append", help="fit only this market (may be repeated)")
             cmd.add_argument("--force", action="store_true", help="refit even if the stored forecasts are current")
+        if name in ("lines", "linefit", "explain", "phase6"):
+            cmd.add_argument("--market", action="append", help="run only this market and leave the others' tables as they are (may be repeated)")
         if name == "model":
             cmd.add_argument("--variant", choices=["prices", "full"], help="fit only this set of inputs")
     args = parser.parse_args(argv)

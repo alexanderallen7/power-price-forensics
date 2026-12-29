@@ -92,6 +92,11 @@ def test_the_worked_examples_are_set_aside():
     assert [(f"{r.first_day:%Y-%m-%d}", f"{r.last_day:%Y-%m-%d}") for r in aside.itertuples()] == [causes.WORKED["nyiso"]]
 
 
+def test_a_market_without_a_worked_example_sets_nothing_aside():
+    got = monitors.merge("caiso", pd.DataFrame([mention("2026-12-13", "2026-12-13", "sp15"), mention("2022-09-06", "2022-09-06", "np15;zp26;sp15", "high_demand")]))
+    assert got["use"].tolist() == ["scored", "scored"] and got["entry"].tolist() == ["caiso-20220906-all", "caiso-20261213-sp15"]
+
+
 def test_reports_are_linked_and_not_copied():
     table = monitors.reports()
     assert table["link"].str.startswith("https://").all() and table["report"].is_unique

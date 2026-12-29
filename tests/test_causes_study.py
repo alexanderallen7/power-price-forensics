@@ -6,6 +6,7 @@ import pandas as pd
 import pytest
 
 from ppf import causes, causes_study as cs, checks, weights
+from ppf.ingest import caiso_causes
 
 
 def utc(text, tz="America/New_York"):
@@ -109,6 +110,8 @@ def test_lines_are_compared_by_the_names_the_path_list_uses():
     assert cs.named_lines("nyiso", answer) == [["LEEDS 345 N.SCTLND 345 1"]]
     spp = {"passes": True, "entries": [{"lines": ["A - B 161"], "contingencies": ["RUSERUANOFTS: LOSS OF X"], "clear": True}]}
     assert cs.named_lines("spp", spp) == [["RUSERUANOFTS"]]
+    west = {"passes": True, "entries": [{"lines": ["24016_BARRE _230_24154_VILLA PK_230_BR_1 _1"], "contingencies": ["Base Case"], "clear": True}]}
+    assert cs.named_lines("caiso", west) == [["24016_BARRE _230_24154_VILLA PK_230_BR_1 _1"]]
     assert cs.named_lines("nyiso", {**answer, "passes": False}) == [] and cs.named_lines("nyiso", None) == []
 
 
@@ -161,7 +164,23 @@ def test_a_driver_in_the_log_needs_an_entry_of_its_own_kind(reason, seen):
 def test_every_reason_in_the_key_has_a_check_or_is_known_to_have_none():
     from ppf import monitors
     assert set(cs.DRIVERS) | {"high_demand", "fuel_cost", "line_limits"} == monitors.ON_THE_MARKET | monitors.ON_AN_AREA
-    assert set().union(*cs.LOGGED.values()) <= set(checks.LOG)
+    assert set().union(*cs.LOGGED["nyiso"].values()) <= set(checks.LOG)
+    assert set().union(*cs.LOGGED["caiso"].values()) <= set(caiso_causes.notices()["kind"])
+
+
+@pytest.mark.parametrize("zone,hour,seen", [("SP-15", 17, True), ("NP-15", 17, False), ("SP-15", 12, False)])
+def test_a_step_by_californias_operator_needs_a_notice_that_brings_one_in(zone, hour, seen):
+    """The Flex Alert covers the whole ISO and asks the public to save power, which is not a step by the operator."""
+    at = lambda h: utc(f"2022-09-06 {h}:00", "America/Los_Angeles")                  # noqa: E731
+    notices = pd.DataFrame({"ts_utc": [at(16), at(16)], "end_utc": [at(21), at(21)], "kind": ["EEA 2", "Flex Alert"],
+                            "zones": [("SP-15",), ("NP-15", "ZP-26", "SP-15")]})
+    stamps = pd.date_range("2022-08-01", "2022-09-10", freq="h", tz="UTC")
+    table = pd.DataFrame({"ts_utc": stamps, "held": 5.0, "demand_miss": 0.0, "renewable_miss": 0.0, "plants_out": 1.0, "imports": 2.0})
+    s = SimpleNamespace(market="caiso", conditions=checks.Conditions("caiso", table, notices))
+    a = {"zone": zone, "peak_utc": at(hour), "peak5_utc": None}
+    assert cs.driver_seen(s, "operator_action", a) is seen
+    assert cs.driver_seen(s, "reserves_short", a) is False                              # reserves held stand in for their price
+    assert [cs.driver_seen(s, r, a) for r in ("ramp_short", "local_shortage", "thunderstorm_alert", "line_outages")] == [None] * 4
 
 
 # --- days before the window -----------------------------------------------------------------
@@ -179,3 +198,15 @@ def test_spikes_before_the_window_are_found_with_the_studys_rule():
 def test_the_worked_examples_are_marked():
     assert cs.worked("nyiso", utc("2025-06-24 17:00")) and not cs.worked("nyiso", utc("2025-06-26 00:30"))
     assert cs.worked("spp", utc("2026-12-13 20:00", "America/Chicago"))
+    assert not cs.worked("caiso", utc("2026-12-13 20:00", "America/Los_Angeles"))       # California has none
+
+
+# --- limits at California's ties ------------------------------------------------------------
+
+def test_limits_at_the_ties_are_listed_for_the_events_own_hours_the_costliest_first():
+    five = lambda h, n: utc(f"2022-09-06 {h}:00", "America/Los_Angeles") + n * pd.Timedelta(minutes=5)       # noqa: E731
+    ties = pd.DataFrame([(five(17, 0), "MALIN500_ISL import", -5.0), (five(17, 1), "MALIN500_ISL import", -7.0), (five(17, 0), "PALOVRDE_ITC import", -40.0),
+                         (five(19, 0), "PARKER_ITC export", 900.0)], columns=["ts_utc", "line", "cost"])
+    got = cs.at_the_ties(ties, pd.DatetimeIndex([five(17, 0), five(18, 0)]))
+    assert got == ["PALOVRDE_ITC import", "MALIN500_ISL import"]
+    assert cs.at_the_ties(None, pd.DatetimeIndex([five(17, 0)])) == []

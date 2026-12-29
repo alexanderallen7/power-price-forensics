@@ -413,10 +413,21 @@ def _caiso_file(series: str, y: int, m: int):
     return config.RAW / caiso_causes.month_path(series, y, m, _through(y, m))
 
 
+def caiso_outage_days() -> list[date]:
+    """The days whose lists of plants on outage the checks look at: for each of the biggest events, the 30 days
+    before its peak are compared as ordinary days, and each of those looks back 30 days itself."""
+    from . import causes, causes_study, checks
+    events = causes.find("caiso", causes_study.hourly("caiso")).table.head(causes.LIST_SIZE)
+    peaks = clean.local_parts(events["peak_utc"], caiso_causes.TZ)["local_date"]
+    return sorted({(day - pd.Timedelta(days=n)).date() for day in peaks for n in range(2 * checks.DAYS + 1)})
+
+
 def ingest_caiso(cache, log=print) -> list[str]:
-    """Line costs and conditions for every month, and the hub prices of the days the study has not read yet."""
+    """Line costs and conditions for every month, the hub prices of the days the study has not read yet, and the
+    lists of plants on outage for the days the biggest events need."""
     missing = caiso_causes.ingest(cache, months(), LAST_DATA_DAY, tuple(s for s in caiso_causes.SERIES if s != "prices"), log)
-    return missing + caiso_causes.ingest(cache, months()[-1:], LAST_DATA_DAY, ("prices",), log)
+    missing += caiso_causes.ingest(cache, months()[-1:], LAST_DATA_DAY, ("prices",), log)
+    return missing + caiso_causes.ingest_plants(cache, caiso_outage_days(), log=log)
 
 
 def _parse_caiso(job: tuple[int, int]) -> tuple[int, int]:
@@ -502,10 +513,69 @@ def pair_caiso(prices: pd.DataFrame, lines: pd.DataFrame) -> tuple[pd.DataFrame,
     return whole.loc[usable], inside(costs), inside(lines[tie]), paired
 
 
+def _caiso_plants_of(path) -> pd.DataFrame:
+    return caiso_causes.parse_plants(path.read_bytes(), date(int(path.stem[:4]), int(path.stem[4:6]), int(path.stem[6:8])))
+
+
+def caiso_conditions(workers: int = 8) -> pd.DataFrame:
+    """Hourly inputs of the checks in Q15 for California. A column is empty where the ISO's files do not reach. The
+    lists of plants on outage are large, so only the days the biggest events look back over are here."""
+    def every(series: str, parse) -> pd.DataFrame:
+        files = [_caiso_file(series, y, m) for y, m in months() if (y, m) >= caiso_causes.KEPT_FROM.get(series, (y, m))]
+        return pd.concat([parse(f.read_bytes()) for f in files], ignore_index=True).drop_duplicates("ts_utc", keep="last").set_index("ts_utc")
+
+    mean = lambda rows, col: rows[col].groupby(rows.index.floor("h")).mean()                                # noqa: E731
+    whole = lambda rows: rows.loc[rows["parts"] == caiso_causes.PAIRS, "mw"]                                # noqa: E731
+    out = mean(every("reserves", caiso_causes.parse_reserves), "held").to_frame()
+    out = out.join(mean(every("flows", caiso_causes.parse_flows), "imports"), how="outer")
+    for name, series, take in (("load", "demand", lambda r: r["mw"]), ("load_forecast", "demand_ahead", lambda r: r["mw"]),
+                               ("renewables", "renewables", whole), ("renewables_forecast", "renewables_ahead", whole)):
+        parse = caiso_causes.parse_renewables if series.startswith("renewables") else caiso_causes.parse_demand
+        out = out.join(take(every(series, parse)).rename(name), how="outer")
+    out["demand_miss"] = 100 * (out["load"] / out["load_forecast"] - 1)
+    out["renewable_miss"] = out["renewables"] - out["renewables_forecast"]
+    lists = sorted((config.RAW / "caiso/plants").glob("*/*.xlsx"))
+    if workers == 1:
+        plants = [_caiso_plants_of(p) for p in lists]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            plants = list(pool.map(_caiso_plants_of, lists, chunksize=8))
+    out = out.join(pd.concat(plants).set_index("ts_utc")["out"].rename("plants_out"), how="outer")
+    return out.rename_axis("ts_utc").reset_index()
+
+
+def build_caiso(log=print) -> None:
+    store.write_table("causes_caiso_conditions", caiso_conditions())
+    eia, oasis = caiso_eia(), caiso_oasis()
+    parts = caiso_hours(eia, oasis)
+    store.write_table("causes_caiso_parts", parts)
+    log(f"caiso: {len(parts):,} hub-hours of price parts")
+    prices = pd.concat([eia, oasis]).drop_duplicates(["zone", "ts_utc"], keep="first")
+    congestion, costs, ties, paired = pair_caiso(prices, store.read("caiso", "lines"))
+    store.write_table("causes_caiso_congestion", congestion.rename_axis(columns=None).reset_index())
+    for name, table in (("costs", costs), ("ties", ties), ("paired", paired)):
+        store.write_table(f"causes_caiso_{name}", table)
+    log(f"caiso: {len(paired):,} intervals, {len(congestion):,} usable, {len(costs):,} line costs, {costs['constraint'].nunique():,} constraints, "
+        f"{len(ties):,} costs of limits at the ties")
+    log(paired["how"].value_counts().to_string())
+
+
+def run(market: str, cache, log=print) -> None:
+    """Download what is missing for one market, parse it and build its tables."""
+    ingest, parse, build = {"nyiso": (ingest_nyiso, parse_nyiso, build_nyiso), "spp": (ingest_spp, parse_spp, build_spp),
+                            "caiso": (ingest_caiso, parse_caiso, build_caiso)}[market]
+    for name in ingest(cache) or []:
+        log(f"  {market}: not on the operator's site: {name}")
+    parse()
+    build()
+
+
 def conditions(market: str):
     """The market's inputs for the checks in Q15."""
     from . import checks
     hourly = store.read_table(f"causes_{market}_conditions")
+    if market == "caiso":
+        return checks.Conditions(market, hourly, caiso_causes.notices())
     if market != "nyiso":
         return checks.Conditions(market, hourly)
     entries = checks.log_entries(store.read("nyiso", "events_log"), store.read("nyiso", "messages"))

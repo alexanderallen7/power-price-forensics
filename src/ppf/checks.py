@@ -101,7 +101,7 @@ class Conditions:
         if "end_utc" not in self.log:
             return self.log[(self.log["ts_utc"] >= start) & (self.log["ts_utc"] < stop)]
         on = self.log[(self.log["ts_utc"] < stop) & (self.log["end_utc"] > start)]
-        return on if zone is None else on[[zone in zones for zones in on["zones"]]]
+        return on if zone is None else on[on["zones"].map(lambda zones: zone in zones).astype(bool)]
 
     def went_out(self, peak: pd.Timestamp) -> pd.DataFrame:
         """Circuits of 138 kV or more that went out in the hour before a moment."""

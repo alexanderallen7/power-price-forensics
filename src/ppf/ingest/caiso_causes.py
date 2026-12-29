@@ -48,11 +48,13 @@ SERIES = {
 LINES = ("nomograms", "flowgates")
 KEPT_FROM = {"prices": (2023, 9), "renewables": (2023, 9), "renewables_ahead": (2023, 9)}     # the first month OASIS answered for in December 2026
 PLANTS_FROM = date(2021, 6, 18)
-PLANTS = "https://www.caiso.com/documents/curtailed-non-operational-generator-prior-trade-date-report-{day:%Y%m%d}.xlsx"
+PLANTS = "https://www.caiso.com/documents/curtailed-non-operational-generator-prior-trade-date-report-{day}.xlsx"
+PLANTS_NAMES = ("%Y%m%d", "%b-%d-%Y", "%Y-%m-%d")       # how the day is written in the name. The last two only in 2024
 NOTICES = "https://www.caiso.com/documents/grid-emergencies-history-report-1998-to-present.pdf"
 NOTICES_THROUGH = date(2026, 10, 9)     # the revision that was read
 AREAS = {"iso": ("NP-15", "ZP-26", "SP-15"), "north": ("NP-15", "ZP-26"), "south": ("SP-15",)}     # Path 26 divides north from south
 WHOLE_ISO = "CA ISO-TAC"            # the demand rows for everything California ISO runs
+PAIRS = 5                           # wind and solar at three hubs, less wind at ZP-26, which has none
 DIRECTION = {"I": "import", "E": "export"}
 TIE_ENDINGS = ("_ITC", "_ISL")      # limits on how much may be scheduled over a tie to a neighbor
 OUTAGE_LIMIT = "OMS"                # begins the name of a limit set for an outage, after the ISO's outage system
@@ -131,11 +133,13 @@ def ingest_plants(cache, days: list[date], workers: int = 3, log=print) -> list[
     log(f"  caiso: {len(set(days))} days of plant outages wanted, {len(todo)} to download")
 
     def one(day: date) -> str | None:
-        try:
-            cache.get(PLANTS.format(day=day), plants_path(day))
-        except (RuntimeError, OSError) as exc:
-            return f"{plants_path(day)}: {str(exc)[:60]}"
-        return None
+        for name in PLANTS_NAMES:
+            try:
+                cache.get(PLANTS.format(day=day.strftime(name).lower()), plants_path(day))
+                return None
+            except (RuntimeError, OSError) as exc:
+                problem = f"{plants_path(day)}: {str(exc)[:60]}"
+        return problem
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         return [p for p in pool.map(one, todo) if p]

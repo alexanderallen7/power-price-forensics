@@ -218,6 +218,22 @@ def test_plant_lists_are_asked_for_only_from_the_day_they_begin():
     assert cache.asked == ["caiso/plants/2021/20210618.xlsx"]
 
 
+def test_a_plant_list_posted_under_one_of_the_isos_other_names_is_found():
+    """For some weeks of 2024 the ISO wrote the day in the file's name another way."""
+    asked = []
+
+    class Site(Cache):
+        def get(self, url, rel, fetch=None):
+            asked.append(url.rsplit("report-", 1)[1])
+            if "mar" not in url:
+                raise RuntimeError(f"404 for {url}")
+            super().get(url, rel)
+    cache = Site()
+    missing = cc.ingest_plants(cache, [date(2024, 3, 5), date(2024, 4, 1)], workers=1, log=lambda *_: None)
+    assert cache.asked == ["caiso/plants/2024/20240305.xlsx"] and asked[:2] == ["20240305.xlsx", "mar-05-2024.xlsx"]
+    assert len(missing) == 1 and missing[0].startswith("caiso/plants/2024/20240401.xlsx: 404")
+
+
 def test_every_try_waits_first_and_a_dropped_connection_is_tried_again():
     waits, tries = [], []
 
@@ -282,3 +298,55 @@ def test_a_tie_limit_alone_does_not_account_for_congestion_at_a_hub():
     lines = pd.DataFrame({"ts_utc": t, "line": "MALIN500_ISL import", "contingency": "Base Case", "cost": -5.0})
     _, costs, _, paired = causes_data.pair_caiso(pd.concat([five(t[:1], 3.0), five(t[1:], 0.0)]), lines)
     assert paired["how"].tolist() == ["no costs listed", "nothing binding"] and costs.empty
+
+
+# --- what else was going on, hour by hour ---------------------------------------------------
+
+def zipped(text: str) -> bytes:
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("rows.csv", text)
+    return out.getvalue()
+
+
+def month_of_files(raw: Path) -> None:
+    """Two hours of September 5, 2023 in every file the checks read. The forecast of wind lacks a hub in the second."""
+    hours = ["2023-09-05T19:00:00-00:00", "2023-09-05T20:00:00-00:00"]
+    fives = [t.isoformat().replace("+00:00", "-00:00") for t in pd.date_range("2023-09-05 19:00", periods=24, freq="5min", tz="UTC")]
+    pairs = [("NP15", "Solar"), ("NP15", "Wind"), ("SP15", "Solar"), ("SP15", "Wind"), ("ZP26", "Solar")]
+    head = "INTERVALSTARTTIME_GMT,"
+    files = {
+        "reserves": head + "MW\n" + "".join(f"{t},{6 if n < 12 else 9}\n" for n, t in enumerate(fives)),
+        "flows": head + "XML_DATA_ITEM,MW\n" + "".join(f"{t},ISO_TOT_IMP_MW,5000\n{t},ISO_TOT_EXP_MW,{1000 + n}\n" for n, t in enumerate(fives)),
+        "demand": head + "TAC_AREA_NAME,MW\n" + "".join(f"{t},CA ISO-TAC,42000\n{t},AZPS,5000\n" for t in hours),
+        "demand_ahead": head + "TAC_AREA_NAME,MW\n" + "".join(f"{t},CA ISO-TAC,40000\n" for t in hours),
+        "renewables": head + "TRADING_HUB,RENEWABLE_TYPE,MW\n" + "".join(f"{t},{h},{f},1000\n" for t in hours for h, f in pairs),
+        "renewables_ahead": head + "TRADING_HUB,RENEWABLE_TYPE,MW\n" + "".join(f"{t},{h},{f},1200\n" for t in hours for h, f in pairs if (t, h) != (hours[1], "ZP26")),
+    }
+    for series, text in files.items():
+        path = raw / cc.month_path(series, 2023, 9)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(zipped(text))
+    path = raw / cc.plants_path(date(2021, 7, 1))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(workbook("plants_2021"))
+
+
+def test_the_hourly_inputs_of_the_checks(tmp_path, monkeypatch):
+    monkeypatch.setattr(causes_data.config, "RAW", tmp_path)
+    monkeypatch.setattr(causes_data, "months", lambda: [(2023, 9)])
+    month_of_files(tmp_path)
+    out = causes_data.caiso_conditions(workers=1).set_index("ts_utc")
+    first, second = out.loc[utc("2023-09-05 19:00")], out.loc[utc("2023-09-05 20:00")]
+    assert (first["held"], second["held"]) == (6, 9) and first["imports"] == 4000 - 5.5
+    assert first["demand_miss"] == pytest.approx(5) and first["renewable_miss"] == -1000
+    assert pd.isna(second["renewables_forecast"]) and pd.isna(second["renewable_miss"]) and second["renewables"] == 5000
+    assert pd.isna(first["plants_out"]) and out.loc[utc("2021-07-02 01:00"), "plants_out"] > 0       # each file has its own days
+
+
+def test_a_month_that_should_be_there_and_is_not_stops_the_build(tmp_path, monkeypatch):
+    monkeypatch.setattr(causes_data.config, "RAW", tmp_path)
+    monkeypatch.setattr(causes_data, "months", lambda: [(2023, 9), (2023, 10)])
+    month_of_files(tmp_path)
+    with pytest.raises(FileNotFoundError):
+        causes_data.caiso_conditions(workers=1)

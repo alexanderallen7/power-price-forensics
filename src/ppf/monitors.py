@@ -17,7 +17,7 @@ ON_THE_MARKET = {"reserves_short", "ramp_short", "high_demand", "demand_over_for
                  "fuel_cost", "low_imports", "low_wind", "operator_action"}
 ON_AN_AREA = {"line_limits", "line_outages", "thunderstorm_alert", "local_shortage"}
 LOCATIONS = {"nyiso": {config.zone_letter(z): config.zone_label(z) for z in config.NYISO_ZONE_ORDER},
-             "spp": {"north": "North Hub", "south": "South Hub"}}
+             "spp": {"north": "North Hub", "south": "South Hub"}, "caiso": {"np15": "NP-15", "zp26": "ZP-26", "sp15": "SP-15"}}
 LISTS = ("zones", "effect", "reasons", "at_limit", "out", "lines")
 COLUMNS = ["entry", "first_day", "last_day", "zones", "effect", "run", "reasons", "kind", "at_limit", "out", "pages", "use"]
 
@@ -110,14 +110,12 @@ def merge(market: str, mentions: pd.DataFrame) -> pd.DataFrame:
         for column in ("effect", "reasons", "at_limit", "out"):
             here[column] += [x for x in getattr(m, column) if x not in here[column]]
     rows = []
-    first, last = (pd.Timestamp(d) for d in causes.WORKED[market])
     for g in groups:
         run = g["runs"][0] if len(set(g["runs"])) == 1 else "both" if {"da", "both"} & set(g["runs"]) else "rt"
-        worked = g["first_day"] <= last and g["last_day"] >= first
         rows.append({"entry": f"{market}-{g['first_day']:%Y%m%d}-{''.join(g['zones']) if len(g['zones']) < len(LOCATIONS[market]) else 'all'}",
                      **{c: g[c] for c in ("first_day", "last_day", "zones", "effect", "reasons", "at_limit", "out", "pages")},
                      "run": run, "kind": kind_of(g["reasons"]),
-                     "use": "worked example" if worked else "day-ahead only" if run == "da" else "scored"})
+                     "use": "worked example" if causes.worked(market, g["first_day"], g["last_day"]) else "day-ahead only" if run == "da" else "scored"})
     out = pd.DataFrame(rows)[COLUMNS].sort_values(["first_day", "entry"], kind="stable").reset_index(drop=True)
     if out["entry"].duplicated().any():
         raise ValueError("two events of the key share a name")

@@ -14,19 +14,24 @@ import pandas as pd
 
 from . import causes, causes_data, checks, clean, config, markets, monitors, spikes, store, weights
 
-MARKETS = ("nyiso", "spp")
-TYPICAL = ("nyiso",)                        # markets with a second count at the typical location. SPP has two hubs
-PER_HOUR = {"nyiso": 12, "spp": 1}          # intervals in an hour of each market's line costs
+MARKETS = ("nyiso", "spp", "caiso")
+TYPICAL = ("nyiso", "caiso")                # markets with a second count at the typical location. SPP has two hubs
+PER_HOUR = {"nyiso": 12, "spp": 1, "caiso": 12}      # intervals in an hour of each market's line costs
 FITS = {"main": ("main", 45), "week": ("week", 45), "forward": ("forward", 45),
         "main30": ("main", 30), "main90": ("main", 90)}
 # The days the daily page's rule is replayed on: this year, as far as each market's files went when they were read.
-REPLAYED = {"nyiso": (date(2026, 1, 1), date(2026, 12, 27)), "spp": (date(2026, 1, 1), date(2026, 12, 22))}
+REPLAYED = {"nyiso": (date(2026, 1, 1), date(2026, 12, 27)), "spp": (date(2026, 1, 1), date(2026, 12, 22)),
+            "caiso": (date(2026, 1, 1), date(2026, 12, 27))}
 DRIVERS = {"reserves_short": "reserves", "ramp_short": "reserves", "local_shortage": "reserves",
            "demand_over_forecast": "demand", "low_imports": "imports", "plant_outages": "plants",
            "low_wind": "renewables", "line_outages": "lines_out", "operator_action": "log",
            "thunderstorm_alert": "log"}
-LOGGED = {"operator_action": {"demand response", "emergency purchase", "reserve pickup"},
-          "thunderstorm_alert": {"thunderstorm alert"}}
+# California publishes the reserves it held and not, for these years, their price. Nothing it publishes shows short ramping
+# or a shortage in one area.
+INSTEAD = {"caiso": {"reserves_short": "held", "ramp_short": None, "local_shortage": None, "thunderstorm_alert": None}}
+# the entries of each market's log that answer a reason
+LOGGED = {"nyiso": {"operator_action": {"demand response", "emergency purchase", "reserve pickup"}, "thunderstorm_alert": {"thunderstorm alert"}},
+          "caiso": {"operator_action": {"Warning", "EEA 2", "EEA 3", "Stage 2 emergency"}}}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -95,6 +100,7 @@ class Study:
     spike_days: set                 # local days with a spike anywhere in the market
     conditions: checks.Conditions
     five: pd.DataFrame | None       # 5-minute prices at every location, where the study has them
+    ties: pd.DataFrame | None = None        # costs of the limits on schedules over California's ties
 
     @property
     def tz(self) -> str:
@@ -141,7 +147,8 @@ def load(market: str) -> Study:
         rows = causes_data.nyiso_prices()
         five = rows.loc[~rows["off_grid"].astype(bool), ["zone", "ts_utc", "lbmp"]].assign(zone=lambda d: d["zone"].astype(str))
     return Study(market, events, parts, causes.split(events.hours, parts, "run").set_index("run"),
-                 set(days) | early_spike_days(parts, causes.FIRST_DAY), causes_data.conditions(market), five)
+                 set(days) | early_spike_days(parts, causes.FIRST_DAY), causes_data.conditions(market), five,
+                 store.read_table("causes_caiso_ties") if market == "caiso" else None)
 
 
 def highest_five(study: Study, zone: str, hours: pd.DatetimeIndex) -> tuple[float, pd.Timestamp] | tuple[None, None]:
@@ -171,6 +178,15 @@ def explain_run(study: Study, fits: causes.Fits, zone: str, run: int, resamples:
     return out
 
 
+def at_the_ties(ties: pd.DataFrame | None, hours: pd.DatetimeIndex) -> list[str]:
+    """Limits on schedules over a tie that had a cost in these hours, the costliest first. California's tariff puts that
+    cost in the price at the tie, so none of it is in a hub's price."""
+    if ties is None:
+        return []
+    inside = ties[ties["ts_utc"].dt.floor("h").isin(hours)]
+    return inside["cost"].abs().groupby(inside["line"]).sum().sort_values(ascending=False, kind="stable").index.tolist()
+
+
 def listed(study: Study, fits: causes.Fits, resamples: int = weights.RESAMPLES, log=print) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """The 50 biggest events: one table of events, one of lines and one of checks."""
     heads = study.events.hours[study.events.hours["headline"]].drop_duplicates("event").set_index("event")["run"]
@@ -184,6 +200,8 @@ def listed(study: Study, fits: causes.Fits, resamples: int = weights.RESAMPLES, 
                "q2_class": s["q2_class"], "local_share": s["local_share"], "shared_above": s["shared_above"],
                "congestion_above": s["congestion_above"], "congestion": s["congestion"], "verdict": a["verdict"],
                "worked": worked(study.market, e.peak_utc)}
+        if study.ties is not None:
+            row["ties"] = at_the_ties(study.ties, a["hours"])
         for name, got in (("", main), ("week_", week)):
             for k in ("r2", "predicted", "actual_paired", "unexplained", "share_paired"):
                 row[name + k] = np.nan if got is None else got[k]
@@ -195,17 +213,17 @@ def listed(study: Study, fits: causes.Fits, resamples: int = weights.RESAMPLES, 
         for n, (name, contingency, cost) in enumerate(main["rare"] if main else [], start=1):
             lines.append({"event": e.event, "order": n, "lines": [name], "contingencies": [contingency],
                           "dollars": np.nan, "low": np.nan, "high": np.nan, "clear": False, "rare": True, "cost": cost})
-        seen += checked(study.conditions, e.event, a["peak_utc"], a["peak5_utc"])
+        seen += checked(study.conditions, e.event, a["peak_utc"], a["peak5_utc"], e.zone)
         log(f"  {e.rank:2d} {e.event} {e.zone:7s} ${e.size:9,.0f} {s['kind']:11s} {a['verdict']}")
     return pd.DataFrame(table), pd.DataFrame(lines), pd.DataFrame(seen)
 
 
 def worked(market: str, ts: pd.Timestamp) -> bool:
-    first, last = (pd.Timestamp(d) for d in causes.WORKED[market])
-    return bool(first <= ts.tz_convert(markets.MARKETS[market].tz).tz_localize(None).normalize() <= last)
+    day = ts.tz_convert(markets.MARKETS[market].tz).tz_localize(None).normalize()
+    return causes.worked(market, day, day)
 
 
-def checked(conditions: checks.Conditions, event: str, peak: pd.Timestamp, peak5: pd.Timestamp | None) -> list[dict]:
+def checked(conditions: checks.Conditions, event: str, peak: pd.Timestamp, peak5: pd.Timestamp | None, zone: str | None = None) -> list[dict]:
     """Each check of Q15 for one event, with the figures or entries behind it."""
     out = []
     for key in checks.PUBLISHED[conditions.market]:
@@ -214,11 +232,11 @@ def checked(conditions: checks.Conditions, event: str, peak: pd.Timestamp, peak5
         if check.column is not None:
             value, line = conditions.level(check, peak)
         elif key == "log":
-            detail = [f"{r.ts_utc:%Y-%m-%dT%H:%M:%SZ} {r.kind}" for r in conditions.logged(peak).itertuples()]
+            detail = [f"{r.ts_utc:%Y-%m-%dT%H:%M:%SZ} {r.kind}" for r in conditions.logged(peak, zone).itertuples()]
         else:
             detail = [f"{r.out_utc:%Y-%m-%dT%H:%M:%SZ} {r.equipment}" for r in conditions.went_out(peak5 if peak5 is not None else peak).itertuples()]
             value, line = conditions.outage_hours(peak), checks.RARE
-        out.append({"event": event, "check": key, "seen": conditions.seen(key, peak, peak5), "value": value, "line": line, "detail": detail})
+        out.append({"event": event, "check": key, "seen": conditions.seen(key, peak, peak5, zone), "value": value, "line": line, "detail": detail})
     return out
 
 
@@ -252,9 +270,9 @@ def match(study: Study, entry) -> dict | None:
 
 def _path_names(market: str, line: dict) -> list[str]:
     """What a line is called in the monitors' list of paths."""
-    if market == "nyiso":
-        return [name.rsplit(" | ", 1)[0] for name in line["lines"]]
-    return [c.split(":", 1)[0] for c in line["contingencies"]]
+    if market == "spp":
+        return [c.split(":", 1)[0] for c in line["contingencies"]]
+    return [name.rsplit(" | ", 1)[0] for name in line["lines"]]
 
 
 def named_lines(market: str, answer: dict | None) -> list[list[str]]:
@@ -270,11 +288,11 @@ def largest_line(market: str, answer: dict | None) -> list[str]:
 
 
 def driver_seen(study: Study, reason: str, a: dict) -> bool | None:
-    check = DRIVERS.get(reason)
+    check = {**DRIVERS, **INSTEAD.get(study.market, {})}.get(reason)
     if check is None or check not in checks.PUBLISHED[study.market]:
         return None
     if check == "log":
-        return bool(study.conditions.logged(a["peak_utc"])["kind"].isin(LOGGED[reason]).any())
+        return bool(study.conditions.logged(a["peak_utc"], a.get("zone"))["kind"].isin(LOGGED[study.market][reason]).any())
     return study.conditions.seen(check, a["peak_utc"], a["peak5_utc"])
 
 
@@ -360,7 +378,7 @@ def explain(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
     log(f"{market}: {len(study.events.table):,} events")
     events, lines, seen = listed(study, fits, resamples, log)
     everything = study.events.table.merge(causes.kinds(study.events, study.parts), on="event")
-    rates = checks.base_rate(study.conditions, events[["peak_utc", "peak5_utc"]], study.spike_days)
+    rates = checks.base_rate(study.conditions, events[["peak_utc", "peak5_utc", "zone"]], study.spike_days)
     for name, t in (("events", events), ("lines", lines), ("checks", seen), ("all", everything), ("rates", rates),
                     ("monitor", against_monitor(study, fits, resamples))):
         store.write_table(f"causes_{market}_{name}", t)

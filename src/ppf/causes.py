@@ -18,7 +18,7 @@ FIRST_DAY, LAST_DAY = pd.Timestamp("2021-01-01"), pd.Timestamp("2026-11-30")
 PENALTY_YEAR = 2021                 # the penalty is picked on this year alone
 LIST_SIZE = 50                      # events explained in each market
 GAP_HOURS = 1                       # hours between spike hours that still make one event
-WORKED = {"nyiso": ("2025-06-23", "2025-06-25"), "spp": ("2026-12-13", "2026-12-13")}  # never scored
+WORKED = {"nyiso": ("2025-06-23", "2025-06-25"), "spp": ("2026-12-13", "2026-12-13")}  # never scored. California has none
 HOUR = pd.Timedelta(hours=1)
 
 # Q13
@@ -68,6 +68,14 @@ def _join(groups: pd.Series, links: pd.Series) -> dict:
         else:
             first[link] = g
     return {g: root(g) for g in parent}
+
+
+def worked(market: str, first: pd.Timestamp, last: pd.Timestamp) -> bool:
+    """Whether a run of the market's own days touches the example that was worked out before the rules were set."""
+    if market not in WORKED:
+        return False
+    begins, ends = (pd.Timestamp(d) for d in WORKED[market])
+    return bool(first <= ends and last >= begins)
 
 
 @dataclass

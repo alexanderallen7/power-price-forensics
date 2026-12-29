@@ -50,6 +50,21 @@ def test_the_daily_job_needs_no_key():
     assert "secrets." not in text and "ERCOT_" not in text
 
 
+def test_the_study_of_causes_can_be_run_for_one_market(monkeypatch):
+    from ppf import causes_data, causes_study
+    ran = []
+    monkeypatch.setattr(causes_data, "run", lambda market, cache: ran.append(("lines", market)))
+    monkeypatch.setattr(causes_study, "fit", lambda market: ran.append(("fit", market)))
+    monkeypatch.setattr(causes_study, "explain", lambda market: ran.append(("explain", market)))
+    for step in ("causes", *cli.OUTPUTS):
+        monkeypatch.setitem(cli.COMMANDS, step, (lambda args: None, "stub"))
+    cli.main(["phase6", "--market", "caiso"])
+    assert ran == [("lines", "caiso"), ("fit", "caiso"), ("explain", "caiso")]
+    ran.clear()
+    cli.main(["linefit"])
+    assert ran == [("fit", m) for m in causes_study.MARKETS]
+
+
 def test_rebuilding_the_study_does_not_touch_the_live_store():
     assert not set(cli.expand("all")) & {"livebuild", "livecheck", "linestore", "collect", "daily"}
 
