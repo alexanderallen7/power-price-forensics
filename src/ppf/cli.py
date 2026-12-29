@@ -132,7 +132,7 @@ def cmd_livecheck(args) -> None:
 
 def cmd_linestore(args) -> None:
     from . import livebuild
-    livebuild.build_causes()
+    livebuild.build_causes(only=getattr(args, "market", None))
 
 
 def cmd_collect(args) -> None:
@@ -261,7 +261,7 @@ COMMANDS = {
     "causes": (cmd_causes, "register the numbers on causes and write the words that go with them"),
     "livebuild": (cmd_livebuild, "build the live store: the study's prices, then every operator day and forecast since"),
     "livecheck": (cmd_livecheck, "check the operators' daily files against the study's copy and register the numbers"),
-    "linestore": (cmd_linestore, "build what the daily explanations read: SPP's line costs since June 2026 and the Texas days saved here"),
+    "linestore": (cmd_linestore, "build what the daily explanations read: SPP's and California's line costs since June 2026 and the Texas days saved here"),
     "collect": (cmd_collect, "save ERCOT's reports on each dispatch run before its public page drops them"),
     "daily": (cmd_daily, "fetch the newest days, explain the highest hour, store today's forecast and recompute the live numbers"),
     "facts": (cmd_facts, "count the rows, files, tests and plan amendments the home page reports, and register them"),
@@ -312,7 +312,7 @@ def main(argv=None) -> int:
         if name in ("model", "fit"):
             cmd.add_argument("--market", action="append", help="fit only this market (may be repeated)")
             cmd.add_argument("--force", action="store_true", help="refit even if the stored forecasts are current")
-        if name in ("lines", "linefit", "explain", "phase6"):
+        if name in ("lines", "linefit", "explain", "phase6", "linestore"):
             cmd.add_argument("--market", action="append", help="run only this market and leave the others' tables as they are (may be repeated)")
         if name == "model":
             cmd.add_argument("--variant", choices=["prices", "full"], help="fit only this set of inputs")

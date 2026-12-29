@@ -1,9 +1,9 @@
 name: Daily refresh
 
 # Once a day: fetch the newest prices from each grid operator, work out what
-# was behind yesterday's highest hour in New York and SPP, store today's
-# forecast, recompute the "Yesterday on the grid" numbers, commit what was
-# stored and publish the site. It also saves ERCOT's reports on each dispatch
+# was behind yesterday's highest hour in New York, SPP and California, store
+# today's forecast, recompute the "Yesterday on the grid" numbers, commit what
+# was stored and publish the site. It also saves ERCOT's reports on each dispatch
 # run, which ERCOT's page drops after a few days. Nothing here needs a key or
 # a paid service.
 

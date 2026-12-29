@@ -65,6 +65,21 @@ def test_the_study_of_causes_can_be_run_for_one_market(monkeypatch):
     assert ran == [("fit", m) for m in causes_study.MARKETS]
 
 
+def test_one_markets_store_can_be_seeded_without_the_others(monkeypatch):
+    from ppf import causes_live, livebuild
+    from ppf.ingest import ercot_reports
+    did = []
+    monkeypatch.setattr(livebuild, "seed_causes", lambda market, first, last, root=None: did.append(market) or 1)
+    monkeypatch.setattr(causes_live, "collect", lambda market, *a, **k: [])
+    monkeypatch.setattr(causes_live, "collect_ercot", lambda *a, **k: did.append("ercot"))
+    monkeypatch.setattr(ercot_reports, "SavedFiles", lambda: None)
+    cli.main(["linestore", "--market", "caiso"])
+    assert did == ["caiso"]
+    did.clear()
+    cli.main(["linestore"])
+    assert did == ["spp", "caiso", "ercot"]
+
+
 def test_rebuilding_the_study_does_not_touch_the_live_store():
     assert not set(cli.expand("all")) & {"livebuild", "livecheck", "linestore", "collect", "daily"}
 

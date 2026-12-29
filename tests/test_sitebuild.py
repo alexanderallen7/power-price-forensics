@@ -592,6 +592,20 @@ def test_a_market_wide_spike_talks_of_a_shortage_only_when_reserve_prices_were_h
     assert "short of spare power" not in unknown and "reserve price" in unknown.lower()
 
 
+@pytest.mark.parametrize("low, said", [(True, "Operating reserves, the spare power held ready, were unusually low for the demand in the same hour."),
+                                       (False, "Operating reserves were not unusually low."), (None, "There were no reserve figures to check for that hour.")])
+def test_california_is_told_by_the_reserves_it_held_and_never_called_short(tmp_path, low, said):
+    text = why_text(tmp_path, "caiso", {**WIDE, "reserves": low}, "SP-15")
+    assert said in text and "Reserve prices" not in text and "short of spare power" not in text
+    assert "congestion at SP-15 was $18 above its usual level" in text
+
+
+def test_a_limit_set_for_an_outage_is_named_as_one_on_the_daily_page(tmp_path):
+    outage = {"line": "OMS_19695948_DEV_RDB_ALIS | Base Case", "together": [], "dollars": 389.4, "low": 341.8, "high": 431.2}
+    text = why_text(tmp_path, "caiso", {**CABLE, "lines": [outage]}, "SP-15")
+    assert "A limit set for an outage (OMS_19695948_DEV_RDB_ALIS) accounted for $389 of the $509 congestion charge" in text
+
+
 @pytest.mark.parametrize("fails, top_fail, said", [
     (["close"], None, "the lines at their limit add up to $81 against a congestion charge of $509"),
     (["paired"], None, "usable line costs cover only 50% of that hour"),
