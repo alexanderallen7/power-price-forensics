@@ -22,7 +22,7 @@ The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made th
 
 One suggestion was not taken: leaving a limit on a line from Utah out of the fit. Hub prices moved with its cost on days when nothing else was at its limit.
 
-**Texas**, from ERCOT's open files. No line is named, because its page keeps what each line's limit cost for seven days and older files need an account. ERCOT's yearly files of system prices, adders and reserve prices need none, and with them the settled price splits into the shared part and the local part back to January 2021.
+**Texas.** ERCOT's yearly files of system prices, adders and reserve prices are open to anyone, and with them the settled price splits into the shared part and the local part back to January 2021. Its page keeps what each line's limit cost for seven days. Older files come from the archive behind its free account, which was set up on December 29. The rules for fitting Texas's lines went into the plan's log before any were fit.
 
 - 28 of the 50 biggest events were market-wide where prices rose the most, 15 were both and 7 were local. At the typical location, a count set in advance, it is 40, 9 and 1.
 - Winter Storm Uri is the biggest: $1,028,606 more than usual for one megawatt in LCRA's zone over 168 spike hours. ERCOT's reliability adder was $560,705 of that, and $273,714 of the adder came after the last order to cut customers off had been called back.
@@ -30,6 +30,13 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 - From June 10 to November 30, 2023, ERCOT's charge for scarce reserves was 3% of the rise in the shared part over 17 events. The monitor's own account is that most of the price spikes of June, August and September 2023 did not reflect true shortages. The small charge fits that and is thin support for it: it was 7% in 2021 after the storm, 2% in early 2023 and 4% from December 2023 on. Only 2022 stands out, at 23%, after the charge was reset that January to start earlier.
 - The monitor gives a cause for 12 events and 8 are scored. The kind agrees in 4, or 6 at the typical location, and calling every event market-wide would get 6.
 - The table that splits the prices was built before the answer key was settled. No event had been looked up in it. The plan's log and the methods page both say so.
+- 13 of the 22 events with a local part have a named line, 9 of them firm. In 5 of the 13 it carries power toward Houston and in 3 it's on the edge of Austin. The second reading, set in advance for Texas, settles on a line in 4 of the other 9.
+- From 2022 on, line costs account for 82% of Texas's congestion dollars, and for 74% with only the 90 days before each day. The forward fit beats the main one in 10 of 78 location-years, under the third at which the plan calls for an audit.
+- The line whose limit cost the most is the wrong one to blame 40% of the time. ERCOT caps what a limit can cost, and costs at a cap hold 31% of its line-cost dollars.
+- Where a line's dollars can be read directly, 17 of 28 fall inside the printed range. The misses are small. None is more than 1% of the event's congestion charge past the end of its range.
+- ERCOT's own reports on the month name the same line in 9 of the 13. They were looked up after the results and are worked out from the same line costs, so they score nothing. They are in `monitors/months_ercot.csv`.
+- A line the monitor names for February 2021, near the Decordova plant, had been matched to the wrong one of two circuits. It is put right, and no score changed.
+- On December 18, 2026, 5 to 10 p.m. Central, the South load zone ran $101 to $120 while most of Texas ran $39 to $56. No hour reached the $200 a spike needs, so it is on no page. Run through the daily code, one line near Mission in the Rio Grande Valley (Frontera to South Mission, 138 kV) comes to $240 of the $250 of congestion over those five hours, and its cost sat at or near ERCOT's $3,500 cap. The fit at that zone is just under the bar, 0.48 against 0.50.
 
 **A separate review of Texas** by a reader who had not seen the work rebuilt all 50 events from the raw files. The counts, the split, the answer key and the citations held, and it found no use of later information. These were fixed:
 
@@ -61,17 +68,17 @@ Four suggestions were not taken:
 
 **Some ERCOT hours in the published study are misdated.** ERCOT's real-time page skips a quarter hour now and then, and the study took its rows in order. So 1,117 location-hours on 9 days of 2026 are stored 15 or 30 minutes early, and are off by up to $37.73. With them put right, 5 of the 195 numbers in the four-market comparison would print differently, each by one in the last digit. ERCOT would have 10,919 spike hours in place of 10,918, and its 2026 rate would be 9.3 in place of 9.2. The 16.2 per 1,000 hours and the $1.86 average gap hold. The model's scores used the same hours and can't be restated without fitting it again. Nothing was rerun, and `live/history/ercot_prices.parquet` still holds those hours as they were. The methods page says all of this. Rerunning would change published numbers, so it is left as a decision.
 
-**The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. For Texas it says whether the highest hour was local or market-wide, from the dispatch runs it already saves. Neither part has run on GitHub.
+**The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. For Texas it reads the prices and line costs of each dispatch run from the copies it already saves, and names a line by the same rules as the others. The days from June 1 to December 22, 2026 came from the archive once, 4.2 MB of files. Run on every spike day of 2026 through December 21, it would have called 11 of 44 market-wide and named a line on 6 of the other 33. Neither part has run on GitHub.
 
-**A weekly fact sheet.** `python -m ppf brief --week 2026-12-28` writes one page on the week's three biggest events to `notes/facts`. For SPP and California it needs the 90 days of line costs before the event. Those are stored from June 2026 on, so it can't explain weeks before September 2026. Texas's price parts are stored from November 1, 2026 on, and it needs the 30 days before the event to know the usual level.
+**A weekly fact sheet.** `python -m ppf brief --week 2026-12-28` writes one page on the week's three biggest events to `notes/facts`. Outside New York it needs the 90 days of line costs before the event. Those are stored from June 2026 on, so it can't explain weeks before September 2026. Texas's price parts are stored from November 1, 2026 on, and it needs the 30 days before the event to know the usual level, so Texas starts in December 2026.
 
 **A clash in the stylesheet.** The tables of lines on the causes and Long Island pages shared a class name with the home page's "Stack" paragraph, which made them grey and narrow. The table class is now `stacked`.
 
 **Notes.** A Markdown file in `notes/` becomes a note on the site. The page and its place in the menu stay hidden until there is one. `notes/README.md` has the steps.
 
-**Counts.** 40,200,664 rows, 1,484 tests, 10,315 numbers and 80 plan changes, 54 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No number from before the study of causes changed. New York's part of that study did, for the reasons above.
+**Counts.** 51,208,946 rows, 1,572 tests, 10,992 numbers and 86 plan changes, 57 of them after a result. Before Texas's lines it was 40,200,664 rows, 1,484 tests, 10,315 numbers and 80 changes, 54 after. No number from before the study of causes changed. New York's part of that study did, for the reasons above.
 
-**If the ERCOT account is set up.** `.env` has three empty lines for it, and git ignores that file. `python -m ppf archive` then signs in and says how far back the monthly files of each report go. ERCOT's release notes say it has offered monthly files since December 2024, so what each line's limit cost since 2021 should be about 71 files for each report. Then the lines behind the 22 Texas events with a local part can be looked for, by the rules at the end of the Texas part of section 10. That still needs the monthly files to be read and a run of Q14 for Texas. The sign-in is tested against made-up replies only. Use it only from the laptop. Nothing that runs every day reads the account, and a test checks that.
+**ERCOT's account.** Its three values are in `.env`, which git ignores. `python -m ppf archive` signs in and prints how far back each report goes. Everything the study needs is downloaded: 375 monthly files in `data/raw/ercot_archive`. Keep them, because ERCOT allows three downloads of a report in twelve months and wants them stored. Use the account only from the laptop. Nothing that runs every day reads it, and a test checks that. A run that needs it and can't find it stops at the start and says so.
 
 ## What changed on 2026-12-28
 
@@ -163,7 +170,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 13. **A file layout change stops one market.** The parsers refuse a file whose columns they do not know. The market keeps its last day and the run's log names the file. The fix is a new fixture in `tests/fixtures/daily/` and a parser change.
 14. **Page length.** With the toggles closed, the main pages run 600 to 850 words of text and captions. That is closer to three minutes than two at an ordinary reading pace.
 15. **CAISO's evening hours** are the one place the first model's forecast tracked the gap. That was seen after the results and is written up as unconfirmed.
-16. **No line is named in Texas.** Its line costs are stored only from December 23, 2026 on, unless older ones are fetched with a free ERCOT account.
+16. **Some Texas stations print as ERCOT's codes.** A name goes into words only when one of ERCOT's reports spells it out. HWRDTP to WELLBR, which the daily page would have named for August 23, 2026, is one that isn't settled.
 17. **The fit's one setting sits at an end of its list.** In New York and SPP the largest penalty tried, 5,000, had the lowest error on 2021. In New York the error was 1.048 against 1.058 at 1,000, so a larger one might gain a little. In California the smallest, 1, had the lowest. The list was fixed first and was not extended.
 18. **The outage at Astoria before Long Island's record price is not called likely.** Two circuits went out four minutes before it. The plan allows "likely" only when a new outage turns up in at most 20% of ordinary hours, and here it was 21.7%. The page gives both numbers.
 19. **ERCOT's misdated hours of 2026** stay in the four-market window until someone decides to run it again. See December 29 above.
@@ -176,7 +183,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - **Phase 3.** Model inputs that carry the time they became public, walk-forward LightGBM models, the scoring (Q9) and the paper trading test (Q10). `python -m ppf phase3`. The first run fits every model and takes more than an hour on a 20-thread desktop.
 - **Phase 4.** The daily job, the committed live store in `live/`, the Yesterday page and `.github/workflows/daily-refresh.yml`, which is set to run `python -m ppf refresh` at 15:30 UTC and usually starts some hours later. `python -m ppf phase4`.
 - **Phase 5.** Everything under "What changed on 2026-12-22". `python -m ppf phase5`.
-- **Phase 6.** Why prices spiked (Q13 to Q16), for all four markets, though Q14 is not run for Texas. `python -m ppf phase6`, or `python -m ppf phase6 --market caiso` for one market.
+- **Phase 6.** Why prices spiked (Q13 to Q16), for all four markets. `python -m ppf phase6`, or `python -m ppf phase6 --market caiso` for one market.
 
 `python -m ppf all` runs the study end to end and downloads anything missing first.
 
@@ -185,7 +192,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - LightGBM is pinned to 4.6.0. Version 4.7.0 crashes with an access violation on this Windows machine.
 - `PPF_THREADS` sets how many threads a model fit uses.
 - `python -m ppf score` takes about a minute and a half, `python -m ppf backtest` a few minutes, most of it the shuffled runs. `python -m ppf livebuild` took about three minutes with the downloads cached, and `python -m ppf livecheck` about five.
-- `live/` is 24 MB and `site/data/` is 29 MB. Both are committed. Every daily run adds or rewrites a few small files per market and makes one commit. The files behind the explanations add about 2.6 MB a year for SPP, 5.2 MB for California and 7 MB for Texas. New York's are read again from its monthly archives on every run and nothing is stored.
+- `live/` is 28 MB and `site/data/` is 28 MB. Both are committed. Every daily run adds or rewrites a few small files per market and makes one commit. The files behind the explanations add about 2.6 MB a year for SPP, 5.2 MB for California and 7 MB for Texas. New York's are read again from its monthly archives on every run and nothing is stored.
 - `screenshots/` is not committed. It holds the last set of page pictures at desktop and phone width.
 - Chrome will not open a headless window narrower than about 500 px, so a phone-width picture has to be taken through a 390 px frame.
 - NYISO's load forecast file dated day D is posted on the morning of D-1, after the 5 a.m. day-ahead deadline. The model has to use the file dated D-1 to stay clear of look-ahead.
@@ -205,7 +212,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - Load forecast error is measured against the usual gap between NYISO's published actual load and its forecast. The reason for that gap could not be confirmed from NYISO documents.
 - NYISO stamps line costs by the minute of the dispatch run and prices by the interval. When it runs extra dispatches the two drift apart, and matching by nearest time picks the wrong lines. `pairing.py` matches them run by run.
 - SPP's file server has no reserve prices for July 25 and December 10, 2026, and no load or wind for September 6, 2026.
-- ERCOT has published notices of stale line-limit data (August 30, 2026) and of corrected prices (March 18, 2026). Neither day is in the store.
+- ERCOT has published notices of stale line-limit data (August 30, 2026) and of corrected prices (March 18, 2026). On both days its prices by dispatch run match the settled ones to the cent at every location and hour, and none of the 50 events is within 45 days of either.
 - A script that starts worker processes needs an `if __name__ == "__main__":` guard on Windows.
-- A test keeps every printed list of numbers under 512 KB so GitHub will show it. RESULTS.md is close to that, which is why the numbers on causes are in `results/causes_nyiso.md`, `results/causes_spp.md` and `results/causes_caiso.md`.
+- A test keeps every printed list of numbers under 512 KB so GitHub will show it. RESULTS.md is close to that, which is why the numbers on causes are in one file for each market, `results/causes_<market>.md`.
 - Figures use a font that ships with matplotlib so they come out the same on every machine. The GIF uses one fixed palette for every frame.
