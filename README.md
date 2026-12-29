@@ -34,7 +34,7 @@ The main window was added after the seven-market results were known. It uses the
 - **1,389 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
 - **A registry of 9,824 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
 - **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 65 changes since, and the 39 made after seeing a result are labeled that way.
-- **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind each one's highest hour of the day, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
+- **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind each one's highest hour of the day (in Texas, only whether it was local or market-wide), stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.
 
 ## Findings: four markets, January 2021 to November 2026
@@ -93,7 +93,7 @@ The months from June 10 to November 30, 2023 hold 17 of Texas's 50. ERCOT's moni
 
 ### The official monitors often put it differently
 
-Each market has an independent monitor that explains some of the same events in its reports. Their answers were written down before the method was run on the events they cover, apart from the June 2025 heat wave, which is not scored. In New York the two give the same kind of cause for 6 of 23 events, or 26%, with a 95% interval of 13% to 46%. Calling every event market-wide would have matched 11, so this is a weak result.
+Each market has an independent monitor that explains some of the same events in its reports. Their answers were written down before any of the events they cover was explained here, apart from the June 2025 heat wave, which is not scored. In New York the two give the same kind of cause for 6 of 23 events, or 26%, with a 95% interval of 13% to 46%. Calling every event market-wide would have matched 11, so this is a weak result.
 
 A second comparison was added after seeing that. In 10 of the 23 New York's monitor is writing about the whole state, so those are taken at the typical zone. Then 7 of the 10 agree, up from 2, and the total is 11 of 23. That is what calling every event market-wide gets, so the match is still weak.
 
