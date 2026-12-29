@@ -672,9 +672,9 @@ def test_an_error_on_ercots_page_stays_in_the_status_when_the_day_was_already_he
     assert texas_run(tmp_path, collecting=False)["status"] == "explained"
 
 
-def test_a_line_in_texas_is_told_by_its_two_ends(tmp_path):
+def test_a_line_in_texas_is_told_in_words_and_by_its_two_ends(tmp_path):
     words, texts = told(tmp_path, {**LOCAL, "lines": [{"line": f"{TX_LINE} | DELMSAN5", "together": [], "dollars": 389.4, "low": 341.8, "high": 431.2}]}, "ercot")
-    assert words["lines"] == [{"id": "l1", "plain": "", "label": "Pawnee to Calaveras, 345 kV"}] and texts["l1.dollars"] == "$389"
+    assert words["lines"] == [{"id": "l1", "plain": "a line into San Antonio from the southeast", "label": "Pawnee to Calaveras, 345 kV"}] and texts["l1.dollars"] == "$389"
 
 
 def test_a_high_price_of_reserves_in_texas_is_given_in_dollars(tmp_path):

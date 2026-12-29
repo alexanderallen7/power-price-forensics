@@ -94,7 +94,7 @@ def test_a_texas_event_gets_its_kind_and_its_line(tmp_path):
     store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 14), 7), energy=600.0, west=900.0))
     text = sheet(tmp_path)
     assert "ERCOT, West zone, December 20, 2026" in text and "Both local and market-wide." in text
-    assert "- Pawnee to Calaveras, 345 kV: $90" in text and "not checked" not in text
+    assert "- A line into San Antonio from the southeast (Pawnee to Calaveras, 345 kV): $902 of the congestion charge" in text and "not checked" not in text
 
 
 def test_a_texas_event_in_the_hours_kept_from_before_its_runs_is_split_too(tmp_path):
