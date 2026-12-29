@@ -145,6 +145,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.spp.data.intervals` | 51,840 | 51840 | `ppf.causes_report.register` | intervals of the window |
+| `causes.spp.data.unused` | 1,511 | 1511 | `ppf.causes_report.register` | the other intervals |
 | `causes.spp.data.used` | 50,329 | 50329 | `ppf.causes_report.register` | of those, intervals with a price and usable line costs |
 | `causes.spp.data.used_share` | 97.1% | 0.970853 | `ppf.causes_report.register` | the same as a share |
 
@@ -260,7 +261,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e04.plants.value` | 12,072 MW | 12072.3 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e04.predicted` | $2,601 | 2601.34 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e04.r2` | 0.94 | 0.93798 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e04.rare` | 5 | 5 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e04.rare` | 5 | 5 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e04.renewables.line` | -4,965 MW | -4965.21 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e04.renewables.value` | -1,703 MW | -1703.15 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e04.reserves.line` | $31.83 | 31.8297 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -363,7 +364,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e07.plants.value` | 7,145 MW | 7145.19 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e07.predicted` | $1,552 | 1551.73 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e07.r2` | 0.88 | 0.876877 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e07.rare` | 7 | 7 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e07.rare` | 7 | 7 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e07.renewables.line` | -4,835 MW | -4835.08 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e07.renewables.value` | -611 MW | -610.887 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e07.reserves.line` | $38.24 | 38.2412 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -407,7 +408,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e08.plants.value` | 5,770 MW | 5770.4 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e08.predicted` | $1,397 | 1397.15 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e08.r2` | 0.98 | 0.978952 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e08.rare` | 5 | 5 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e08.rare` | 5 | 5 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e08.renewables.line` | -5,625 MW | -5624.87 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e08.renewables.value` | 1,533 MW | 1533.26 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e08.reserves.line` | $29.62 | 29.6202 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -483,7 +484,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e10.plants.value` | 17,685 MW | 17685.3 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e10.predicted` | $1,502 | 1501.68 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e10.r2` | 0.97 | 0.968847 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e10.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e10.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e10.renewables.line` | -4,220 MW | -4219.66 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e10.renewables.value` | -1,216 MW | -1215.97 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e10.reserves.line` | $27.37 | 27.3701 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -534,7 +535,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e11.plants.value` | 17,055 MW | 17054.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e11.predicted` | $1,478 | 1478.3 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e11.r2` | 0.97 | 0.967668 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e11.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e11.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e11.renewables.line` | -4,225 MW | -4225.11 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e11.renewables.value` | -15 MW | -14.795 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e11.reserves.line` | $27.84 | 27.8361 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -580,7 +581,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e12.plants.value` | 17,609 MW | 17608.9 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e12.predicted` | $1,510 | 1510.34 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e12.r2` | 0.97 | 0.970274 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e12.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e12.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e12.renewables.line` | -4,221 MW | -4220.72 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e12.renewables.value` | 233 MW | 233.387 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e12.reserves.line` | $28.99 | 28.9889 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -753,7 +754,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e18.plants.value` | 12,287 MW | 12286.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e18.predicted` | $998 | 998.232 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e18.r2` | 0.95 | 0.946352 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e18.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e18.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e18.renewables.line` | -4,073 MW | -4073.24 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e18.renewables.value` | -918 MW | -917.613 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e18.reserves.line` | $42.24 | 42.2432 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -941,7 +942,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e24.plants.value` | 11,045 MW | 11045.4 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e24.predicted` | $906 | 905.56 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e24.r2` | 0.92 | 0.924708 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e24.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e24.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e24.renewables.line` | -4,154 MW | -4153.6 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e24.renewables.value` | -1,255 MW | -1255.47 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e24.reserves.line` | $31.49 | 31.4873 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1015,7 +1016,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e26.plants.value` | 8,143 MW | 8142.9 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e26.predicted` | $783 | 783.32 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e26.r2` | 0.98 | 0.98324 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e26.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e26.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e26.renewables.line` | -5,625 MW | -5624.87 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e26.renewables.value` | 1,460 MW | 1459.82 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e26.reserves.line` | $30.01 | 30.0098 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1087,7 +1088,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e28.plants.value` | 13,720 MW | 13719.9 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e28.predicted` | $356 | 355.913 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e28.r2` | 0.93 | 0.930707 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e28.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e28.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e28.renewables.line` | -4,014 MW | -4013.59 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e28.renewables.value` | -4,865 MW | -4864.59 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e28.reserves.line` | $36.57 | 36.5741 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1131,7 +1132,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e29.plants.value` | 6,896 MW | 6895.51 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e29.predicted` | $768 | 767.553 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e29.r2` | 0.98 | 0.981596 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e29.rare` | 6 | 6 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e29.rare` | 6 | 6 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e29.renewables.line` | -5,530 MW | -5530.24 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e29.renewables.value` | -2,380 MW | -2380.26 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e29.reserves.line` | $29.62 | 29.6202 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1271,7 +1272,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e33.plants.value` | 9,508 MW | 9507.57 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e33.predicted` | $258 | 257.769 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e33.r2` | 0.84 | 0.844438 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e33.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e33.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e33.renewables.line` | -6,489 MW | -6488.95 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e33.renewables.value` | -35 MW | -34.8017 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e33.reserves.line` | $28.67 | 28.6707 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1309,7 +1310,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e34.plants.value` | 29,840 MW | 29839.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e34.predicted` | $892 | 892.19 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e34.r2` | 0.98 | 0.983593 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e34.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e34.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e34.renewables.line` | -6,527 MW | -6527.35 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e34.renewables.value` | 1,068 MW | 1068.4 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e34.reserves.line` | $35.13 | 35.1346 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1429,7 +1430,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e38.plants.value` | 28,826 MW | 28825.7 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e38.predicted` | $864 | 864.255 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e38.r2` | 0.98 | 0.983679 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e38.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e38.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e38.renewables.line` | -6,527 MW | -6527.35 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e38.renewables.value` | -7,538 MW | -7537.79 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e38.reserves.line` | $35.18 | 35.1781 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1526,7 +1527,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e41.plants.value` | 11,867 MW | 11866.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e41.predicted` | $279 | 278.976 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e41.r2` | 0.99 | 0.986274 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e41.rare` | 6 | 6 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e41.rare` | 6 | 6 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e41.renewables.line` | -3,922 MW | -3922.08 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e41.renewables.value` | -1,649 MW | -1649.02 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e41.reserves.line` | $26.07 | 26.0717 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1598,7 +1599,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e43.plants.value` | 8,616 MW | 8616.03 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e43.predicted` | $427 | 426.644 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e43.r2` | 0.76 | 0.75657 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e43.rare` | 6 | 6 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e43.rare` | 6 | 6 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e43.renewables.line` | -3,989 MW | -3988.64 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e43.renewables.value` | -1,697 MW | -1696.87 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e43.reserves.line` | $32.22 | 32.2238 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1668,7 +1669,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e45.plants.value` | 7,460 MW | 7459.68 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e45.predicted` | $617 | 616.596 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e45.r2` | 0.93 | 0.930449 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e45.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e45.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e45.renewables.line` | -3,684 MW | -3683.69 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e45.renewables.value` | -2,018 MW | -2017.83 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e45.reserves.line` | $47.59 | 47.5876 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1723,7 +1724,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e46.plants.value` | 18,510 MW | 18509.6 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e46.predicted` | $409 | 408.702 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e46.r2` | 0.94 | 0.936241 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e46.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e46.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e46.renewables.line` | -3,344 MW | -3344.27 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e46.renewables.value` | 23 MW | 22.61 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e46.reserves.line` | $69.10 | 69.0968 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1761,7 +1762,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e47.plants.value` | 8,100 MW | 8100.32 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e47.predicted` | $661 | 660.941 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e47.r2` | 0.94 | 0.942495 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e47.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e47.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e47.renewables.line` | -4,035 MW | -4035.25 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e47.renewables.value` | -1,458 MW | -1457.53 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e47.reserves.line` | $31.66 | 31.6621 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1829,7 +1830,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e49.plants.value` | 16,637 MW | 16637.4 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e49.predicted` | $566 | 565.997 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.spp.e49.r2` | 0.97 | 0.970052 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.spp.e49.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.spp.e49.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.spp.e49.renewables.line` | -3,917 MW | -3917.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e49.renewables.value` | -2,452 MW | -2451.53 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.spp.e49.reserves.line` | $28.83 | 28.8345 | `ppf.causes_report.register` | 95th percentile of the 30 days before |

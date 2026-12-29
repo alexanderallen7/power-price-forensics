@@ -62,6 +62,16 @@ def made(e, checks=(), listed=None, again=None):
     return {name: value for name, value, _, _ in numbers}, {name: text for name, _, text, _ in numbers}, words
 
 
+def test_a_line_weighed_for_one_failure_and_too_rare_for_another_is_marked():
+    """The fit has a weight for each failure a line is guarded against. One of them can have a cost on too few days when the
+    others don't, and then the line is in the table and among the rest."""
+    assert "rare_again" not in made(event())[2]
+    t = lines()
+    t.at[4, "lines"] = [CABLE]
+    value, _, words = made(event(), listed=t)
+    assert words["rare_again"] is True and words["rare"] == ["Dunwoodie to Shore Road, 345 kV"] and value["rare"] == 1
+
+
 def test_a_line_needs_a_real_share_to_be_listed_and_a_larger_one_when_its_range_reaches_zero():
     """The wide one has 15% of the charge. Leaving it out hid the line a card's own words were about."""
     assert [x[0] for x in cr.shown(lines(), 1000.0)["lines"]] == [CABLE, SECOND, WIDE]

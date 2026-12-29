@@ -36,8 +36,8 @@ SOURCES = [
     Source("ERCOT", "Its own settlement point price and load files, for every date. Its yearly files of system prices, price adders and reserve "
            "prices. Line costs, prices by dispatch run, wind and solar with their forecasts, and plants out: since 2021 from the archive behind its "
            "free account, and from its open page for the newest days.",
-           "Public data may be used, reproduced and redistributed in compilations, charts and analyses. A report may be downloaded from the archive "
-           "three times a year.",
+           "Public data may be used, reproduced and redistributed in compilations, charts and analyses. The archive's own terms, read on "
+           "December 29, 2026, allow three downloads of a report in twelve months.",
            "https://www.ercot.com/help/terms"),
     Source("SPP", "Its own price files after June 22, 2025, repriced intervals, and hours EIA's copy lacks before then. Its line cost, reserve price, "
            "forecast, outage and flow files, and its market monitor's reports.",

@@ -328,9 +328,11 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
                         ("other_dollars", left, usd(left), "what those lines add up to")]
             words["others"] = True
         if len(rare):
-            numbers.append(("rare", len(rare), fmt_int(len(rare)), "lines at their limit on too few days to weigh"))
+            numbers.append(("rare", len(rare), fmt_int(len(rare)), "limits, each a line and the failure it is guarded against, with a cost on too few days to weigh"))
             top = rare.sort_values("cost", ascending=False, kind="stable")["lines"].map(lambda x: line_names.label(market, x[0]))
             words["rare"] = list(dict.fromkeys(top))[:RARE_NAMED]
+            if set(words["rare"]) & {line_names.label(market, x) for names in weighed["lines"] for x in names}:
+                words["rare_again"] = True          # weighed for another failure, so the line is in the table as well
     for c in seen.itertuples():
         row = {"check": c.check, "seen": None if c.seen is None else bool(c.seen), "level": c.check in UNITS}
         if c.check in UNITS and pd.isna(c.value):

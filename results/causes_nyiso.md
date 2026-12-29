@@ -160,6 +160,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.nyiso.data.intervals` | 621,818 | 621818 | `ppf.causes_report.register` | intervals of the window |
+| `causes.nyiso.data.unused` | 10,315 | 10315 | `ppf.causes_report.register` | the other intervals |
 | `causes.nyiso.data.used` | 611,503 | 611503 | `ppf.causes_report.register` | of those, intervals with a price and usable line costs |
 | `causes.nyiso.data.used_share` | 98.3% | 0.983412 | `ppf.causes_report.register` | the same as a share |
 
@@ -194,7 +195,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e01.peak_share` | 0% | -9.77459e-05 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e01.predicted` | $15,625 | 15625.4 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e01.r2` | 0.99 | 0.991914 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e01.rare` | 10 | 10 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e01.rare` | 10 | 10 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e01.reserves.line` | $58.89 | 58.8883 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e01.reserves.value` | $2,482.86 | 2482.86 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e01.second.charge` | $15,976 | 15976.4 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -266,7 +267,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e03.peak_at` | June 24 at 6:00 p.m. | 2025-06-24 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e03.predicted` | $8,424 | 8423.8 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e03.r2` | 0.77 | 0.773317 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e03.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e03.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e03.reserves.line` | $21.99 | 21.987 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e03.reserves.value` | $2,047.38 | 2047.38 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e03.shared_above` | $7,349 | 7348.85 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -306,7 +307,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e04.peak_at` | July 20 at 7:00 p.m. | 2022-07-20 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e04.predicted` | $11,240 | 11240.5 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e04.r2` | 0.89 | 0.893025 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e04.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e04.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e04.reserves.line` | $19.07 | 19.066 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e04.reserves.value` | $490.09 | 490.09 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e04.second.charge` | $12,266 | 12265.5 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -350,7 +351,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e05.peak_at` | December 25 at 9:00 p.m. | 2022-12-26 02:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e05.predicted` | $5,817 | 5817.4 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e05.r2` | 0.96 | 0.958666 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e05.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e05.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e05.reserves.line` | $92.93 | 92.9333 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e05.reserves.value` | $17.17 | 17.1669 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e05.shared_above` | $872 | 872.258 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -388,7 +389,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e06.peak_share` | 96% | 0.95822 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e06.predicted` | $2,465 | 2464.7 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e06.r2` | 0.84 | 0.840437 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e06.rare` | 5 | 5 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e06.rare` | 5 | 5 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e06.reserves.line` | $55.66 | 55.6646 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e06.reserves.value` | $153.36 | 153.363 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e06.shared_above` | $2,087 | 2087.26 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -431,7 +432,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e07.peak_share` | 99% | 0.989464 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e07.predicted` | $1,838 | 1837.89 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e07.r2` | 0.70 | 0.702138 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e07.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e07.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e07.reserves.line` | $49.46 | 49.4595 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e07.reserves.value` | $541.33 | 541.331 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e07.second.charge` | $2,994 | 2994.22 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -478,7 +479,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e08.peak_share` | 86% | 0.856496 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e08.predicted` | $3,068 | 3067.57 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e08.r2` | 0.70 | 0.701705 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e08.rare` | 6 | 6 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e08.rare` | 6 | 6 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e08.reserves.line` | $37.06 | 37.0624 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e08.reserves.value` | $666.60 | 666.595 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e08.shared_above` | $1,790 | 1790.03 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -523,7 +524,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e09.peak_named` | $354 | 353.791 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of that hour's charge |
 | `causes.nyiso.e09.predicted` | $3,253 | 3252.64 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e09.r2` | 0.70 | 0.69807 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e09.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e09.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e09.reserves.line` | $76.91 | 76.9148 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e09.reserves.value` | $1,029.40 | 1029.4 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e09.second.charge` | $3,458 | 3458.31 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -573,7 +574,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e10.peak_at` | June 25 at 5:00 p.m. | 2025-06-25 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e10.predicted` | $1,209 | 1209.28 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e10.r2` | 0.88 | 0.877671 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e10.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e10.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e10.reserves.line` | $28.53 | 28.533 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e10.reserves.value` | $897.10 | 897.102 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e10.shared_above` | $2,566 | 2566.45 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -609,7 +610,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e11.peak_at` | August 13 at 4:00 p.m. | 2021-08-13 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e11.predicted` | $5,348 | 5347.5 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e11.r2` | 0.92 | 0.923277 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e11.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e11.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e11.reserves.line` | $9.19 | 9.19392 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e11.reserves.value` | $5.00 | 5 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e11.second.charge` | $5,313 | 5313.38 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -719,7 +720,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e14.peak_share` | -2% | -0.0213957 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e14.predicted` | $3,810 | 3809.61 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e14.r2` | 0.86 | 0.857615 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e14.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e14.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e14.reserves.line` | $33.28 | 33.2761 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e14.reserves.value` | $633.24 | 633.244 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e14.second.charge` | $3,972 | 3972.39 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -757,7 +758,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e15.peak_at` | August 12 at 5:00 p.m. | 2021-08-12 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e15.predicted` | $4,064 | 4063.56 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e15.r2` | 0.93 | 0.925483 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e15.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e15.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e15.reserves.line` | $9.19 | 9.19392 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e15.reserves.value` | $5.42 | 5.41667 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e15.second.charge` | $4,008 | 4007.63 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -826,7 +827,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e17.peak_named` | $357 | 356.558 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: dollars of that hour's charge |
 | `causes.nyiso.e17.predicted` | $2,192 | 2191.63 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e17.r2` | 0.91 | 0.906829 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e17.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e17.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e17.reserves.line` | $73.66 | 73.6572 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e17.reserves.value` | $1,015.82 | 1015.82 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e17.second.charge` | $2,183 | 2183.12 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -895,7 +896,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e19.peak_at` | July 30 at 5:00 p.m. | 2025-07-30 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e19.predicted` | $3,171 | 3170.51 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e19.r2` | 0.84 | 0.837113 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e19.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e19.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e19.reserves.line` | $73.70 | 73.7017 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e19.reserves.value` | $490.86 | 490.859 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e19.shared_above` | $504 | 504.304 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -984,7 +985,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e21.peak_at` | July 25 at 3:00 p.m. | 2025-07-25 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e21.predicted` | $3,405 | 3405.17 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e21.r2` | 0.79 | 0.794208 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e21.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e21.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e21.reserves.line` | $57.00 | 56.9974 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e21.reserves.value` | $51.82 | 51.8231 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e21.shared_above` | $333 | 333.442 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -1024,7 +1025,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e22.peak_at` | May 10 at 6:00 p.m. | 2022-05-10 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e22.predicted` | $1,049 | 1048.66 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e22.r2` | 0.92 | 0.915435 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e22.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e22.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e22.reserves.line` | $23.85 | 23.8504 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e22.reserves.value` | $25.43 | 25.4333 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e22.second.charge` | $3,240 | 3240.35 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1140,7 +1141,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e25.peak_at` | August 9 at 1:00 p.m. | 2022-08-09 17:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e25.predicted` | $2,452 | 2452.25 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e25.r2` | 0.96 | 0.964545 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e25.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e25.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e25.reserves.line` | $91.60 | 91.5962 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e25.reserves.value` | $702.06 | 702.064 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e25.shared_above` | $398 | 398.244 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -1242,7 +1243,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e28.peak_share` | 11% | 0.11472 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e28.predicted` | $1,241 | 1241.31 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e28.r2` | 0.99 | 0.985288 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e28.rare` | 6 | 6 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e28.rare` | 6 | 6 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e28.reserves.line` | $90.14 | 90.1398 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e28.reserves.value` | $324.27 | 324.273 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e28.second.charge` | $1,185 | 1184.61 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1285,7 +1286,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e29.peak_at` | May 22 at 6:00 p.m. | 2022-05-22 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e29.predicted` | $3,007 | 3007.38 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e29.r2` | 0.81 | 0.808538 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e29.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e29.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e29.reserves.line` | $23.26 | 23.2625 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e29.reserves.value` | $31.89 | 31.8873 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e29.second.charge` | $3,036 | 3036.49 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1348,7 +1349,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e31.peak_at` | August 6 at 7:00 p.m. | 2026-08-06 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e31.predicted` | $19 | 19.2597 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e31.r2` | 0.69 | 0.685828 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e31.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e31.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e31.reserves.line` | $38.36 | 38.3563 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e31.reserves.value` | $323.43 | 323.425 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e31.second.charge` | $866 | 865.882 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1394,7 +1395,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e32.peak_at` | July 28 at 5:00 p.m. | 2025-07-28 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e32.predicted` | $2,260 | 2259.71 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e32.r2` | 0.89 | 0.886111 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e32.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e32.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e32.reserves.line` | $48.63 | 48.6323 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e32.reserves.value` | $569.56 | 569.562 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e32.second.charge` | $735 | 734.68 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1577,7 +1578,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e37.peak_at` | January 17 at 2:00 p.m. | 2024-01-17 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e37.predicted` | $2,432 | 2432.16 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e37.r2` | 0.99 | 0.989673 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e37.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e37.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e37.reserves.line` | $11.41 | 11.4125 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e37.reserves.value` | $5.21 | 5.20833 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e37.second.charge` | $2,426 | 2425.81 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1626,7 +1627,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e38.peak_at` | July 7 at 6:00 p.m. | 2021-07-07 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e38.predicted` | $1,470 | 1469.66 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e38.r2` | 0.89 | 0.887891 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e38.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e38.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e38.reserves.line` | $21.28 | 21.2798 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e38.reserves.value` | $569.09 | 569.087 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e38.shared_above` | $297 | 297.25 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -1666,7 +1667,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e39.peak_share` | 80% | 0.797813 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e39.predicted` | $748 | 747.848 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e39.r2` | 0.84 | 0.844148 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e39.rare` | 8 | 8 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e39.rare` | 8 | 8 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e39.reserves.line` | $23.41 | 23.4146 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e39.reserves.value` | $55.00 | 54.9965 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e39.shared_above` | $841 | 841.361 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -1734,7 +1735,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e41.peak_share` | 13% | 0.12799 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e41.predicted` | $860 | 859.6 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e41.r2` | 0.85 | 0.847936 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e41.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e41.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e41.reserves.line` | $31.91 | 31.9069 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e41.reserves.value` | $540.81 | 540.81 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e41.second.charge` | $837 | 836.704 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1814,7 +1815,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e43.peak_at` | December 13 at 6:00 p.m. | 2022-12-13 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e43.predicted` | $2,410 | 2410.01 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e43.r2` | 0.99 | 0.991225 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e43.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e43.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e43.reserves.line` | $55.40 | 55.4007 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e43.reserves.value` | $37.56 | 37.5558 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e43.second.charge` | $2,604 | 2603.94 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1898,7 +1899,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e45.peak_share` | 0% | -0.00226982 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e45.predicted` | $594 | 593.554 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e45.r2` | 0.99 | 0.99007 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e45.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e45.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e45.reserves.line` | $18.80 | 18.7984 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e45.reserves.value` | $254.69 | 254.689 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e45.second.charge` | $595 | 595.417 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1937,7 +1938,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e46.peak_at` | June 8 at 9:00 p.m. | 2022-06-09 01:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e46.predicted` | $1,937 | 1936.94 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e46.r2` | 0.84 | 0.841665 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e46.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e46.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e46.reserves.line` | $29.75 | 29.7497 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e46.reserves.value` | $19.03 | 19.0275 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e46.second.charge` | $1,938 | 1938.15 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -1982,7 +1983,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e47.peak_named` | $22 | 22.0694 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of that hour's charge |
 | `causes.nyiso.e47.predicted` | $1,956 | 1956.02 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e47.r2` | 0.79 | 0.789835 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e47.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e47.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e47.reserves.line` | $40.59 | 40.5949 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e47.reserves.value` | $42.64 | 42.6358 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e47.second.charge` | $1,936 | 1936.46 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -2024,7 +2025,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e48.peak_share` | 5% | 0.0496534 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e48.predicted` | $711 | 711.464 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e48.r2` | 0.99 | 0.991002 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e48.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.nyiso.e48.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.nyiso.e48.reserves.line` | $92.93 | 92.9333 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e48.reserves.value` | $210.09 | 210.087 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e48.second.charge` | $703 | 702.916 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -2298,6 +2299,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.list.second.both` | 25 | 25 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
 | `causes.nyiso.list.second.inside` | 41 | 41 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
 | `causes.nyiso.list.second.open` | 5 | 5 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
+| `causes.nyiso.list.second.past` | 3% | 0.0316435 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
 | `causes.nyiso.list.second.ranges` | 51 | 51 | `ppf.causes_report.register` | listed lines, over all events, whose weight could be read directly on other days |
 | `causes.nyiso.list.second.same` | 25 | 25 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.nyiso.list.several` | 42 | 42 | `ppf.causes_report.register` | events on the list in which more than one location spiked |

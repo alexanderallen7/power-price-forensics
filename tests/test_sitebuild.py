@@ -551,6 +551,42 @@ def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages)
             assert "What the market monitor said" in card and "How sure this is" in card
 
 
+def test_a_texas_card_with_a_local_part_gives_the_limits_ercots_report_on_the_month_names(causes_pages):
+    told = {True: 0, False: 0}
+    for e, card in cards(causes_pages["causes.html"], "ercot"):
+        assert ("What ERCOT's report on that month said" in card) == ("month" in e) == (e["kind"] != "market-wide"), e["id"]
+        if "month" not in e:
+            continue
+        assert "; ".join(x["label"] for x in e["month"]["limits"]) + ". " in card and f"Its report, page {e['month']['page']}" in card, e["id"]
+        assert ("The line with the most dollars here is a different one." in card) == (not e["month"]["same"]), e["id"]
+        told[e["month"]["same"]] += 1
+    assert told == {True: 12, False: 10}
+    for market in ("nyiso", "spp", "caiso"):
+        assert not any("What ERCOT's report" in card for _, card in cards(causes_pages["causes.html"], market))
+
+
+def test_limits_with_too_few_days_are_not_called_more_lines(causes_pages):
+    """A limit is a line and the failure it's guarded against, so the same line can be weighed for one and too rare for another."""
+    told = {True: 0, False: 0}
+    for market in causes_study.MARKETS:
+        for e, card in cards(causes_pages["causes.html"], market):
+            assert ("too few days to weigh" in card) == bool(e["rare"]) and "more lines were at their limit" not in card, (market, e["id"])
+            assert ("counts as a separate limit for each failure it's guarded against" in card) == bool(e.get("rare_again")), (market, e["id"])
+            told[bool(e.get("rare_again"))] += bool(e["rare"])
+    assert all(told.values())
+
+
+def test_two_limits_that_cant_be_told_apart_are_said_to_share_a_figure(causes_pages):
+    told = 0
+    for market in causes_study.MARKETS:
+        for e, card in cards(causes_pages["causes.html"], market):
+            pairs = [x for x in e["lines"] if x.get("pair")]
+            assert ("Two limits in one row had their costs together so often" in card) == bool(pairs), (market, e["id"])
+            assert all(" and " in x["label"] for x in pairs)
+            told += bool(pairs)
+    assert told
+
+
 def test_a_texas_card_gives_what_ercot_added_in_dollars(causes_pages):
     import re
     from ppf import results
@@ -618,7 +654,8 @@ def test_a_named_line_comes_with_how_sure_the_fit_is_and_who_led_the_highest_hou
     for market in causes_study.MARKETS:
         for e, card in cards(causes_pages["causes.html"], market):
             named, k = e["verdict"] in ("firm", "leans on nearby days"), f"causes.{market}.{e['id']}."
-            assert (f"It had the most dollars in {res.text(k + 'lead')} of them." in card if named else "It had the most dollars in" not in card), (market, e["id"])
+            what = "pair" if named and e["lines"][0].get("pair") else "line"
+            assert (f"and the named {what} had the most dollars in {res.text(k + 'lead')} of them." in card if named else "had the most dollars in" not in card), (market, e["id"])
             assert ("In the highest hour itself another line led." in card) == bool(e["peak_line"]), (market, e["id"])
             others += bool(e["peak_line"])
             if e["peak_line"]:
@@ -645,8 +682,10 @@ def test_the_second_reading_is_told_apart_from_the_planned_answer(causes_pages):
                 said = f"It puts {res.text(k + 'second.dollars')} on that line, against a charge of {res.text(k + 'second.charge')}."
             else:
                 assert second["same"], (market, e["id"])
-                said = f"puts the same line first, at {res.text(k + 'second.dollars')} against a charge of {res.text(k + 'second.charge')}."
-            assert said in card and "added after the results" in card, (market, e["id"])
+                first = f"one of the two limits in the first row on top: {second['plain'] or second['label']}" if e["lines"][0].get("pair") else "the same line first"
+                said = f"puts {first}, at {res.text(k + 'second.dollars')} against a charge of {res.text(k + 'second.charge')}."
+            when = "set before Texas's results" if market == "ercot" else "added after the results"
+            assert said in card and f"A second reading of the same files, {when}," in card, (market, e["id"])
             told.add((second["settled"], e["verdict"] == "not explained"))
     assert len(told) == 4                                    # every way of putting it is on the page somewhere
 
@@ -819,11 +858,14 @@ def test_quiet_days_missing_files_and_markets_not_covered_each_get_their_own_lin
     assert "There was no price spike" in why_text(tmp_path, "ercot", None, "HB_NORTH", spike=False)
 
 
-def test_a_texas_spike_is_split_and_no_line_is_looked_for(tmp_path):
-    local = {**WIDE, "kind": "local", "shared_above": 5.0, "congestion_above": 900.0, "congestion": 902.0, "reserves": False, "fails": ["files"]}
+def test_a_texas_spike_names_its_line_by_the_rule_the_other_markets_have(tmp_path):
+    line = {"line": "50__A JEWET 345 BBSES 345", "together": [], "dollars": 610.0, "low": 540.0, "high": 700.0}
+    local = {**CABLE, "congestion_above": 900.0, "congestion": 902.0, "matched_charge": 902.0, "lines": [line]}
     text = why_text(tmp_path, "ercot", local, "LZ_WEST")
     assert "This was a local spike. Congestion in the West zone was $900 above its usual level" in text
-    assert "This study doesn't name lines in Texas" in text and "not explained by public data" not in text
+    assert "A line between Dallas and Houston (Jewett to Big Brown, 345 kV) accounted for $610 of the $902 congestion charge, with a range of $540 to $700." in text
+    missed = why_text(tmp_path, "ercot", {**local, "named": False, "lines": [], "fails": ["top"], "top_fail": "share"}, "LZ_WEST")
+    assert "not explained by public data: no single line carried a third of the charge" in missed
 
 
 def test_a_high_reserve_price_in_texas_is_given_in_dollars_and_not_read_as_a_shortage(tmp_path):

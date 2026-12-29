@@ -7,6 +7,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 `m` are the entries of the market monitor's key.
 
 
+## causes.ercot.capped
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.capped.dollars` | 31% | 0.313555 | `ppf.causes_report.register` | share of its line-cost dollars those hold |
+| `causes.ercot.capped.most` | $15,341 | 15340.9 | `ppf.causes_report.register` | the highest cost of any limit in one dispatch run, dollars |
+| `causes.ercot.capped.rows` | 3% | 0.0286276 | `ppf.causes_report.register` | share of ERCOT's line costs that are exactly the most the limit may cost |
+
 ## causes.ercot.charge
 
 | Key | Shown as | Exact value | Produced by | Note |
@@ -47,6 +55,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.checks.log.event_share` | 10% | 0.1 | `ppf.causes_report.register` | the same as a share |
 | `causes.ercot.checks.log.ordinary_n` | 988 | 988 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.ercot.checks.log.ordinary_share` | 0% | 0 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.ercot.checks.plants.event` | 7 | 7 | `ppf.causes_report.register` | events on the list in which it was seen |
+| `causes.ercot.checks.plants.event_share` | 14% | 0.14 | `ppf.causes_report.register` | the same as a share |
+| `causes.ercot.checks.plants.ordinary_n` | 987 | 987 | `ppf.causes_report.register` | ordinary days checked |
+| `causes.ercot.checks.plants.ordinary_share` | 7% | 0.0688956 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.ercot.checks.renewables.event` | 2 | 2 | `ppf.causes_report.register` | events on the list in which it was seen |
+| `causes.ercot.checks.renewables.event_n` | 5 | 5 | `ppf.causes_report.register` | events on the list the operator's files reach |
+| `causes.ercot.checks.renewables.event_share` | 40% | 0.4 | `ppf.causes_report.register` | the same as a share |
+| `causes.ercot.checks.renewables.ordinary_n` | 138 | 138 | `ppf.causes_report.register` | ordinary days checked |
+| `causes.ercot.checks.renewables.ordinary_share` | 10% | 0.101449 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
 | `causes.ercot.checks.reserves.event` | 31 | 31 | `ppf.causes_report.register` | events on the list in which it was seen |
 | `causes.ercot.checks.reserves.event_n` | 49 | 49 | `ppf.causes_report.register` | events on the list the operator's files reach |
 | `causes.ercot.checks.reserves.event_share` | 63% | 0.632653 | `ppf.causes_report.register` | the same as a share |
@@ -74,13 +91,23 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.daily.close` | 99.0% | 0.990283 | `ppf.causes_report.register` | share of those in which the two are within two cents |
-| `causes.ercot.daily.compared` | 1,235 | 1235 | `ppf.causes_report.register` | location-hours from December 23 to December 26, 2026 with a local part from both the saved dispatch runs and ERCOT's settled prices |
+| `causes.ercot.daily.compared` | 33 | 33 | `ppf.causes_report.register` | of the days that need a line, those with a stored forward prediction for the hour |
 | `causes.ercot.daily.days` | 44 | 44 | `ppf.causes_report.register` | days with a spike from January 1, 2026 through that day |
-| `causes.ercot.daily.most` | $0.56 | 0.561078 | `ppf.causes_report.register` | the most they differ in any of them |
+| `causes.ercot.daily.named` | 6 | 6 | `ppf.causes_report.register` | of those, days on which the rule could name one |
 | `causes.ercot.daily.needs` | 33 | 33 | `ppf.causes_report.register` | the other days, which need a line |
+| `causes.ercot.daily.same` | 33 | 33 | `ppf.causes_report.register` | of those, days on which the daily code predicts the same charge to the cent |
 | `causes.ercot.daily.through` | December 21, 2026 | 2026-12-21 | `ppf.causes_report.register` | last day the daily page's rule was replayed on |
 | `causes.ercot.daily.wide` | 11 | 11 | `ppf.causes_report.register` | of those, days whose highest hour was market-wide |
+
+## causes.ercot.data
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.data.intervals` | 631,800 | 631800 | `ppf.causes_report.register` | intervals of the window |
+| `causes.ercot.data.renewables_from` | September 25, 2024 | 2024-09-25 | `ppf.causes_report.register` | first day with what wind and solar could have produced |
+| `causes.ercot.data.unused` | 42 | 42 | `ppf.causes_report.register` | the other intervals |
+| `causes.ercot.data.used` | 631,758 | 631758 | `ppf.causes_report.register` | of those, intervals with a price and usable line costs |
+| `causes.ercot.data.used_share` | 100.0% | 0.999934 | `ppf.causes_report.register` | the same as a share |
 
 ## causes.ercot.e01
 
@@ -98,6 +125,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e01.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e01.peak` | $9,771.52 | 9771.52 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e01.peak_at` | February 15 at 1:00 a.m. | 2021-02-15 07:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e01.plants.line` | 14,482 MW | 14482.2 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e01.plants.value` | 14,987 MW | 14987 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e01.reliability_charge` | $560,705 | 560705 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e01.reserve_charge` | $58,488 | 58487.7 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e01.reserves.line` | $1.06 | 1.06075 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -124,6 +153,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e02.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e02.peak` | $5,912.13 | 5912.13 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e02.peak_at` | July 13 at 5:00 p.m. | 2022-07-13 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e02.plants.line` | 8,714 MW | 8713.7 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e02.plants.value` | 6,540 MW | 6540 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e02.reliability_charge` | $3,187 | 3186.92 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e02.reserve_charge` | $2,406 | 2405.66 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e02.reserves.line` | $33.67 | 33.6668 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -150,6 +181,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e03.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e03.peak` | $5,467.07 | 5467.07 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e03.peak_at` | June 20 at 7:00 p.m. | 2023-06-21 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e03.plants.line` | 18,167 MW | 18167.3 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e03.plants.value` | 7,138 MW | 7138 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e03.reliability_charge` | $35 | 35.085 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e03.reserve_charge` | $181 | 180.743 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e03.reserves.line` | $1.43 | 1.43137 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -175,6 +208,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e04.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e04.peak` | $5,347.54 | 5347.54 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e04.peak_at` | August 17 at 7:00 p.m. | 2023-08-18 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e04.plants.line` | 8,801 MW | 8800.95 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e04.plants.value` | 5,998 MW | 5998 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e04.reliability_charge` | $2,227 | 2227.16 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e04.reserve_charge` | $576 | 576.038 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e04.reserves.line` | $0.40 | 0.39925 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -200,6 +235,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e05.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e05.peak` | $5,392.80 | 5392.8 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e05.peak_at` | September 6 at 7:00 p.m. | 2023-09-07 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e05.plants.line` | 10,111 MW | 10110.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e05.plants.value` | 6,074 MW | 6074 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e05.reliability_charge` | $585 | 584.605 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e05.reserve_charge` | $710 | 710.21 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e05.reserves.line` | $11.68 | 11.6815 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -225,6 +262,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e06.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e06.peak` | $4,447.31 | 4447.31 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e06.peak_at` | August 25 at 7:00 p.m. | 2023-08-26 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e06.plants.line` | 9,101 MW | 9101.35 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e06.plants.value` | 5,213 MW | 5213 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e06.reliability_charge` | $58 | 58.0075 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e06.reserve_charge` | $980 | 980.087 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e06.reserves.line` | $0.89 | 0.89425 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -251,6 +290,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e07.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e07.peak` | $3,951.19 | 3951.19 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e07.peak_at` | August 10 at 3:00 p.m. | 2023-08-10 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e07.plants.line` | 9,422 MW | 9422.4 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e07.plants.value` | 6,850 MW | 6850 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e07.reliability_charge` | $63 | 62.7225 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e07.reserve_charge` | $7 | 6.8625 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e07.reserves.line` | $0.14 | 0.140375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -276,6 +317,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e08.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e08.peak` | $3,389.80 | 3389.8 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e08.peak_at` | February 24 at 9:00 a.m. | 2022-02-24 15:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e08.plants.line` | 11,140 MW | 11140 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e08.plants.value` | 8,299 MW | 8299 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e08.reliability_charge` | $5,488 | 5488.45 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e08.reserve_charge` | $6,841 | 6841.39 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e08.reserves.line` | $0.87 | 0.8745 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -289,7 +332,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e09.congestion` | $3,262 | 3261.98 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e09.congestion` | $3,262 | 3261.98 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e09.congestion_above` | $3,262 | 3262.03 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e09.date` | December 22 to 23, 2022 | 2022-12-22/2022-12-23 | `ppf.causes_report.register` | local days with a spike hour at Rayburn |
 | `causes.ercot.e09.demand.line` | 4.2% | 4.16231 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -297,20 +340,40 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e09.hours` | 20 | 20 | `ppf.causes_report.register` | spike hours at Rayburn |
 | `causes.ercot.e09.imports.line` | -597 MW | -597.35 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e09.imports.value` | 1,140 MW | 1140 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e09.l1.dollars` | $2,856 | 2855.68 | `ppf.causes_report.register` | Royse Switch transformer, 138 to 69 kV: dollars of the congestion charge |
+| `causes.ercot.e09.l1.range` | $1,929 to $2,930 | 1929.18 to 2929.68 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e09.l2.dollars` | $532 | 532.397 | `ppf.causes_report.register` | Pawnee to Calaveras, 345 kV and Stockdale to Sutherland Springs, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e09.l2.range` | $423 to $582 | 423.089 to 582.27 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e09.l3.dollars` | -$159 | -159.469 | `ppf.causes_report.register` | Whitepoint to Rincon, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e09.l3.range` | -$182 to -$148 | -181.71 to -147.892 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e09.lead` | 99% | 0.991 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e09.least` | $5,531 | 5530.79 | `ppf.causes_report.register` | how far the price at South zone, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e09.local_share` | 27% | 0.270668 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e09.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e09.matched` | 100% | 0.999611 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e09.other_dollars` | $37 | 36.5022 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e09.others` | 21 | 21 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e09.peak` | $3,389.43 | 3389.43 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e09.peak_at` | December 23 at 7:00 a.m. | 2022-12-23 13:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e09.peak_share` | 9% | 0.0872499 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
+| `causes.ercot.e09.plants.line` | 18,584 MW | 18584 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e09.plants.value` | 12,487 MW | 12487 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e09.predicted` | $3,265 | 3265.11 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e09.r2` | 0.89 | 0.885834 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e09.rare` | 27 | 27 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e09.reliability_charge` | $15 | 15.3675 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e09.reserve_charge` | $49 | 49.0175 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e09.reserves.line` | $1.44 | 1.44375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e09.reserves.value` | $38.84 | 38.8375 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e09.second.charge` | $3,261 | 3260.83 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e09.second.dollars` | $3,070 | 3070.28 | `ppf.causes_report.register` | Royse Switch transformer, 138 to 69 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e09.shared_above` | $8,790 | 8789.76 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e09.size` | $12,079 | 12078.9 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e09.typical_share` | 3% | 0.0324048 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e09.unexplained` | -$3 | -3.12298 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e09.usual` | $38.38 | 38.385 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e09.week_predicted` | $3,391 | 3391.22 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.ercot.e09.week_r2` | 0.72 | 0.717314 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.ercot.e10
 
@@ -329,6 +392,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e10.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e10.peak` | $4,993.90 | 4993.9 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e10.peak_at` | May 13 at 4:00 p.m. | 2022-05-13 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e10.plants.line` | 25,108 MW | 25108 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e10.plants.value` | 16,517 MW | 16517 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e10.reliability_charge` | $51 | 51.185 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e10.reserve_charge` | $4,701 | 4701.26 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e10.reserves.line` | $0.59 | 0.59075 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -355,6 +420,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e11.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e11.peak` | $2,561.42 | 2561.42 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e11.peak_at` | February 11 at 5:00 p.m. | 2021-02-11 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e11.plants.line` | 14,176 MW | 14175.7 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e11.plants.value` | 14,589 MW | 14589 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e11.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e11.reserve_charge` | $8 | 7.8525 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e11.reserves.line` | $0.08 | 0.075375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -380,6 +447,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e12.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e12.peak` | $4,842.95 | 4842.95 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e12.peak_at` | August 30 at 7:00 p.m. | 2023-08-31 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e12.plants.line` | 8,602 MW | 8602.45 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e12.plants.value` | 10,084 MW | 10084 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e12.reliability_charge` | $102 | 102.31 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e12.reserve_charge` | $263 | 263.332 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e12.reserves.line` | $8.66 | 8.65587 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -405,6 +474,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e13.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e13.peak` | $3,199.22 | 3199.22 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e13.peak_at` | August 24 at 7:00 p.m. | 2023-08-25 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e13.plants.line` | 9,101 MW | 9101.35 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e13.plants.value` | 5,238 MW | 5238 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e13.reliability_charge` | $61 | 61.05 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e13.reserve_charge` | $946 | 946.392 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e13.reserves.line` | $0.70 | 0.69625 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -430,6 +501,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e14.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e14.peak` | $3,663.85 | 3663.85 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e14.peak_at` | September 8 at 4:00 p.m. | 2023-09-08 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e14.plants.line` | 10,111 MW | 10110.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e14.plants.value` | 6,382 MW | 6382 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e14.reliability_charge` | $65 | 64.61 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e14.reserve_charge` | $327 | 326.88 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e14.reserves.line` | $18.87 | 18.8706 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -443,7 +516,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e15.congestion` | $6,233 | 6232.67 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e15.congestion` | $6,233 | 6232.67 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e15.congestion_above` | $6,231 | 6230.6 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e15.date` | April 29, 2021 | 2021-04-29/2021-04-29 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e15.demand.line` | 4.8% | 4.75755 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -452,25 +525,41 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e15.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e15.imports.line` | -157 MW | -157 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e15.imports.value` | 233 MW | 233 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e15.l1.dollars` | $5,375 | 5374.92 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines and South Texas Project to W.A. Parish, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e15.l1.range` | $2,768 to $5,676 | 2768.29 to 5675.97 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e15.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e15.least` | $205 | -205.485 | `ppf.causes_report.register` | how far the price at Panhandle Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.ercot.e15.local_share` | 65% | 0.645765 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e15.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e15.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e15.other_dollars` | $35 | 34.8492 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e15.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e15.peak` | $3,299.72 | 3299.72 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e15.peak_at` | April 29 at 2:00 p.m. | 2021-04-29 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e15.plants.line` | 33,276 MW | 33275.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e15.plants.value` | 28,387 MW | 28387 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e15.predicted` | $5,410 | 5409.77 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e15.r2` | 0.83 | 0.829681 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e15.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e15.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e15.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e15.reserves.line` | $0.53 | 0.534625 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e15.reserves.value` | $0.00 | 0 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e15.second.charge` | $6,233 | 6232.67 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e15.second.dollars` | $3,934 | 3933.6 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e15.shared_above` | $3,418 | 3417.8 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e15.size` | $9,646 | 9645.67 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e15.typical_share` | 64% | 0.637888 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e15.unexplained` | $823 | 822.903 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e15.usual` | $20.79 | 20.7888 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e15.week_predicted` | $5,411 | 5410.95 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.ercot.e15.week_r2` | 0.32 | 0.315335 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.ercot.e16
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e16.congestion` | $6,714 | 6714.12 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e16.congestion` | $6,714 | 6714.12 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e16.congestion_above` | $6,721 | 6721.44 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e16.date` | February 19, 2025 | 2025-02-19/2025-02-19 | `ppf.causes_report.register` | local days with a spike hour at LCRA |
 | `causes.ercot.e16.demand.line` | 4.7% | 4.71366 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -479,19 +568,41 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e16.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at LCRA |
 | `causes.ercot.e16.imports.line` | -281 MW | -281.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e16.imports.value` | 77 MW | 77 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e16.l1.dollars` | $1,013 | 1013.01 | `ppf.causes_report.register` | Bell County to Salado Switch, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e16.l1.range` | $0 to $1,142 | 0 to 1141.99 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e16.l2.dollars` | $728 | 728.249 | `ppf.causes_report.register` | Round Rock Westinghouse to Georgetown South, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e16.l2.range` | $0 to $1,009 | 0 to 1008.52 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e16.l3.dollars` | $375 | 375.49 | `ppf.causes_report.register` | Victoria to Magruder, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e16.l3.range` | $59 to $615 | 59.431 to 615.08 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e16.l4.dollars` | -$353 | -353.42 | `ppf.causes_report.register` | Roanoke Switch transformer, 138 kV side: dollars of the congestion charge |
+| `causes.ercot.e16.l4.range` | -$384 to -$155 | -384.068 to -155.207 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e16.least` | $49 | 48.7675 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e16.local_share` | 72% | 0.724197 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e16.locations` | 7 | 7 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e16.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e16.matched_charge` | $6,714 | 6714.12 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e16.other_dollars` | $1,087 | 1087.1 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e16.others` | 19 | 19 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e16.peak` | $1,945.76 | 1945.76 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e16.peak_at` | February 19 at 8:00 a.m. | 2025-02-19 14:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e16.plants.line` | 10,550 MW | 10550 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e16.plants.value` | 8,118 MW | 8118 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e16.predicted` | $2,850 | 2850.43 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e16.r2` | 0.87 | 0.865062 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e16.rare` | 25 | 25 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e16.reliability_charge` | $84 | 83.91 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
+| `causes.ercot.e16.renewables.line` | -5,243 MW | -5242.5 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
+| `causes.ercot.e16.renewables.value` | -6,041 MW | -6041.12 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.ercot.e16.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e16.reserves.line` | $0.00 | 0 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e16.reserves.value` | $0.00 | 0 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
 | `causes.ercot.e16.shared_above` | $2,560 | 2559.79 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e16.size` | $9,298 | 9297.96 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.ercot.e16.top_days` | 2 | 2 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.ercot.e16.typical_share` | 15% | 0.148399 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e16.unexplained` | $3,864 | 3863.69 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e16.usual` | $24.87 | 24.8712 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e16.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.ercot.e17
 
@@ -510,6 +621,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e17.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e17.peak` | $2,465.67 | 2465.67 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e17.peak_at` | August 4 at 4:00 p.m. | 2023-08-04 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e17.plants.line` | 10,045 MW | 10045 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e17.plants.value` | 5,974 MW | 5974 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e17.reliability_charge` | $93 | 92.9875 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e17.reserve_charge` | $4 | 4.355 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e17.reserves.line` | $0.03 | 0.03275 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -523,7 +636,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e18.congestion` | $2,103 | 2103.07 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e18.congestion` | $2,103 | 2103.07 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e18.congestion_above` | $2,116 | 2116.26 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e18.date` | January 25 to 26, 2026 | 2026-01-25/2026-01-26 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e18.demand.line` | 4.6% | 4.60413 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -531,17 +644,39 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e18.hours` | 16 | 16 | `ppf.causes_report.register` | spike hours at CPS Energy (San Antonio) |
 | `causes.ercot.e18.imports.line` | -604 MW | -604.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e18.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e18.l1.dollars` | $1,901 | 1901.1 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e18.l1.range` | $1,648 to $2,061 | 1648.26 to 2061.31 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e18.l2.dollars` | $784 | 783.589 | `ppf.causes_report.register` | South Texas Export (Pawnee to Spruce), a limit on a group of lines: dollars of the congestion charge |
+| `causes.ercot.e18.l2.range` | $753 to $808 | 753.42 to 808.074 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e18.l3.dollars` | $68 | 68.4304 | `ppf.causes_report.register` | Las Cruces to Milo, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e18.l3.range` | $51 to $77 | 50.8551 to 76.955 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e18.l4.dollars` | -$563 | -562.753 | `ppf.causes_report.register` | Jewett to Big Brown, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e18.l4.range` | -$607 to -$443 | -606.75 to -442.683 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e18.l5.dollars` | -$134 | -133.988 | `ppf.causes_report.register` | Temple Switch to Temple Pecan Creek, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e18.l5.range` | -$155 to -$129 | -154.688 to -128.929 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e18.lead` | 99% | 0.991 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e18.least` | $3,145 | 3144.61 | `ppf.causes_report.register` | how far the price at Houston zone, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e18.local_share` | 25.2% | 0.251647 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e18.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e18.matched` | 100% | 0.999653 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e18.other_dollars` | $311 | 310.701 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e18.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e18.peak` | $1,277.65 | 1277.65 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e18.peak_at` | January 25 at 9:00 p.m. | 2026-01-26 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e18.plants.line` | 12,916 MW | 12915.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e18.plants.value` | 9,897 MW | 9897 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e18.predicted` | $2,367 | 2367.08 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e18.r2` | 0.98 | 0.977659 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e18.rare` | 9 | 9 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e18.reliability_charge` | $261 | 261.148 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
+| `causes.ercot.e18.renewables.line` | -3,244 MW | -3244.03 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
+| `causes.ercot.e18.renewables.value` | 711 MW | 711.01 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.ercot.e18.reserves.line` | $4.69 | 4.68837 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e18.reserves.value` | $19.75 | 19.75 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
 | `causes.ercot.e18.shared_above` | $6,293 | 6293.38 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e18.size` | $8,428 | 8427.99 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e18.typical_share` | 20% | 0.197599 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e18.unexplained` | -$264 | -264.007 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e18.usual` | $19.48 | 19.4787 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e19
@@ -561,6 +696,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e19.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e19.peak` | $3,325.04 | 3325.04 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e19.peak_at` | July 9 at 4:00 p.m. | 2022-07-09 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e19.plants.line` | 8,714 MW | 8713.7 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e19.plants.value` | 5,460 MW | 5460 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e19.reliability_charge` | $72 | 71.73 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e19.reserve_charge` | $4,067 | 4066.69 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e19.reserves.line` | $4.65 | 4.65025 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -574,7 +711,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e20.congestion` | $5,192 | 5192.42 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e20.congestion` | $5,192 | 5192.42 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e20.congestion_above` | $5,158 | 5157.94 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e20.date` | May 9, 2022 | 2022-05-09/2022-05-09 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e20.demand.line` | 8.0% | 8.01848 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -583,11 +720,33 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e20.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e20.imports.line` | -260 MW | -260.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e20.imports.value` | -140 MW | -140 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e20.l1.dollars` | $1,991 | 1990.69 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e20.l1.range` | $1,877 to $2,104 | 1876.76 to 2104.13 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e20.l2.dollars` | $1,833 | 1833.18 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: dollars of the congestion charge |
+| `causes.ercot.e20.l2.range` | $1,773 to $1,966 | 1772.58 to 1966.49 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e20.l3.dollars` | $838 | 837.831 | `ppf.causes_report.register` | Lolita to Blessing, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e20.l3.range` | $631 to $973 | 630.565 to 972.617 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e20.l4.dollars` | $180 | 180.04 | `ppf.causes_report.register` | South Texas Project to Hillje, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e20.l4.range` | $123 to $201 | 123.173 to 201.287 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e20.l5.dollars` | $173 | 173.233 | `ppf.causes_report.register` | Killeen Switch transformer, 345 kV side: dollars of the congestion charge |
+| `causes.ercot.e20.l5.range` | $138 to $193 | 138.434 to 192.754 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e20.lead` | 100% | 0.999 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e20.least` | $56 | -56.1613 | `ppf.causes_report.register` | how far the price at Panhandle Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.ercot.e20.local_share` | 63% | 0.629978 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e20.locations` | 8 | 8 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e20.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e20.other_dollars` | $16 | 15.9621 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e20.others` | 30 | 30 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e20.peak` | $3,548.73 | 3548.73 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e20.peak_at` | May 9 at 4:00 p.m. | 2022-05-09 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e20.peak_charge` | $2,197 | 2197.01 | `ppf.causes_report.register` | congestion charge in the hour of the highest price |
+| `causes.ercot.e20.peak_first` | $1,221 | 1220.8 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: dollars of that hour's charge, the most of any line |
+| `causes.ercot.e20.peak_named` | $455 | 454.977 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: dollars of that hour's charge |
+| `causes.ercot.e20.plants.line` | 25,669 MW | 25668.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e20.plants.value` | 16,464 MW | 16464 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e20.predicted` | $5,031 | 5030.93 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e20.r2` | 0.96 | 0.956332 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e20.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e20.reliability_charge` | $22 | 22.125 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e20.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e20.reserves.line` | $0.93 | 0.928375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -595,6 +754,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e20.shared_above` | $3,030 | 3029.55 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e20.size` | $8,178 | 8178.47 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e20.typical_share` | -25% | -0.253492 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e20.unexplained` | $161 | 161.493 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e20.usual` | $54.30 | 54.2975 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e21
@@ -614,6 +774,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e21.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e21.peak` | $4,276.67 | 4276.67 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e21.peak_at` | September 7 at 7:00 p.m. | 2023-09-08 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e21.plants.line` | 10,111 MW | 10110.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e21.plants.value` | 5,868 MW | 5868 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e21.reliability_charge` | $16 | 16.085 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e21.reserve_charge` | $354 | 353.712 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e21.reserves.line` | $17.10 | 17.0971 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -639,6 +801,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e22.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e22.peak` | $3,052.82 | 3052.82 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e22.peak_at` | May 8 at 8:00 p.m. | 2024-05-09 01:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e22.plants.line` | 29,059 MW | 29059.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e22.plants.value` | 22,427 MW | 22427 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e22.reliability_charge` | $0 | 0.0475 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e22.reserve_charge` | $301 | 300.88 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e22.reserves.line` | $0.00 | 0 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -652,7 +816,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e23.congestion` | $6,169 | 6169.06 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e23.congestion` | $6,169 | 6169.06 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e23.congestion_above` | $6,169 | 6169.04 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e23.date` | May 9, 2024 | 2024-05-09/2024-05-09 | `ppf.causes_report.register` | local days with a spike hour at South zone |
 | `causes.ercot.e23.demand.line` | 4.0% | 3.99257 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -660,11 +824,28 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e23.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at South zone |
 | `causes.ercot.e23.imports.line` | -375 MW | -375.25 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e23.imports.value` | 219 MW | 219 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e23.l1.dollars` | $1,530 | 1530.34 | `ppf.causes_report.register` | South Texas Import (Katoen to Lon Hill), a limit on a group of lines: dollars of the congestion charge |
+| `causes.ercot.e23.l1.range` | $1,219 to $1,830 | 1219.08 to 1829.68 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e23.l2.dollars` | $617 | 617.411 | `ppf.causes_report.register` | Laredo Plant to Del Mar, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e23.l2.range` | $535 to $659 | 535.051 to 659.273 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e23.l3.dollars` | $374 | 374.1 | `ppf.causes_report.register` | Asherton to Catarina, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e23.l3.range` | $294 to $495 | 293.675 to 495.12 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e23.l4.dollars` | $340 | 339.524 | `ppf.causes_report.register` | Bell County to Salado Switch, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e23.l4.range` | $301 to $351 | 301.209 to 350.646 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e23.least` | $68 | 68.145 | `ppf.causes_report.register` | how far the price at Panhandle Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e23.local_share` | 79% | 0.786338 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e23.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e23.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e23.matched_charge` | $6,169 | 6169.07 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e23.other_dollars` | $1,013 | 1012.76 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e23.others` | 23 | 23 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e23.peak` | $1,561.88 | 1561.88 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e23.peak_at` | May 9 at 1:00 p.m. | 2024-05-09 18:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e23.plants.line` | 29,059 MW | 29059.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e23.plants.value` | 23,470 MW | 23470 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e23.predicted` | $3,874 | 3874.13 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e23.r2` | 0.88 | 0.879475 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e23.rare` | 40 | 40 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e23.reliability_charge` | $26 | 26.425 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e23.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e23.reserves.line` | $0.00 | 0 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -672,13 +853,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e23.shared_above` | $1,676 | 1676.24 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e23.size` | $7,845 | 7845.16 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e23.typical_share` | -1% | -0.00928795 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e23.unexplained` | $2,295 | 2294.93 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e23.usual` | $15.65 | 15.6462 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e24
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e24.congestion` | $4,219 | 4218.83 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e24.congestion` | $4,219 | 4218.83 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e24.congestion_above` | $4,219 | 4218.82 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e24.date` | September 5, 2023 | 2023-09-05/2023-09-05 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e24.demand.line` | 3.5% | 3.48891 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -686,19 +868,38 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e24.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e24.imports.line` | -128 MW | -128.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e24.imports.value` | 761 MW | 761 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e24.l1.dollars` | $3,160 | 3159.61 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e24.l1.range` | $0 to $3,163 | 0 to 3162.91 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e24.l2.dollars` | $372 | 371.897 | `ppf.causes_report.register` | Pawnee to Calaveras, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e24.l2.range` | $369 to $375 | 368.763 to 374.885 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e24.l3.dollars` | $164 | 163.981 | `ppf.causes_report.register` | Sim Gideon to Bastrop City, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e24.l3.range` | $163 to $165 | 163.023 to 165.364 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e24.least` | $2,107 | 2106.95 | `ppf.causes_report.register` | how far the price at South zone, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e24.local_share` | 54% | 0.540789 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e24.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e24.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e24.other_dollars` | $50 | 50.035 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e24.others` | 21 | 21 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e24.peak` | $2,396.06 | 2396.06 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e24.peak_at` | September 5 at 7:00 p.m. | 2023-09-06 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e24.plants.line` | 10,111 MW | 10110.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e24.plants.value` | 6,706 MW | 6706 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e24.predicted` | $3,746 | 3745.53 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e24.r2` | 0.88 | 0.884393 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e24.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e24.reliability_charge` | $70 | 69.77 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e24.reserve_charge` | $15 | 15.3425 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e24.reserves.line` | $11.37 | 11.3745 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e24.reserves.value` | $12.34 | 12.3425 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e24.second.charge` | $4,219 | 4218.83 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e24.second.dollars` | $3,497 | 3496.87 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e24.shared_above` | $3,582 | 3582.41 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e24.size` | $7,809 | 7809.44 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.ercot.e24.top_days` | 1 | 1 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.ercot.e24.typical_share` | 6% | 0.0573965 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e24.unexplained` | $473 | 473.307 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e24.usual` | $30.47 | 30.4663 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e24.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.ercot.e25
 
@@ -716,6 +917,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e25.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e25.peak` | $1,789.08 | 1789.08 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e25.peak_at` | April 13 at 5:00 p.m. | 2021-04-13 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e25.plants.line` | 31,455 MW | 31455 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e25.plants.value` | 32,238 MW | 32238 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e25.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e25.reserve_charge` | $822 | 821.92 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e25.reserves.line` | $0.03 | 0.03125 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -741,6 +944,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e26.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e26.peak` | $2,220.56 | 2220.56 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e26.peak_at` | August 26 at 2:00 p.m. | 2023-08-26 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e26.plants.line` | 8,371 MW | 8370.95 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e26.plants.value` | 5,233 MW | 5233 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e26.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e26.reserve_charge` | $240 | 239.873 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e26.reserves.line` | $3.03 | 3.02625 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -754,7 +959,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e27.congestion` | $6,060 | 6059.59 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e27.congestion` | $6,060 | 6059.59 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e27.congestion_above` | $6,061 | 6060.7 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e27.date` | April 23 to 24, 2023 | 2023-04-23/2023-04-24 | `ppf.causes_report.register` | local days with a spike hour at West zone |
 | `causes.ercot.e27.demand.line` | 5.5% | 5.47182 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -762,25 +967,41 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e27.hours` | 13 | 13 | `ppf.causes_report.register` | spike hours at West zone |
 | `causes.ercot.e27.imports.line` | -489 MW | -489.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e27.imports.value` | 104 MW | 104 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e27.l1.dollars` | $5,805 | 5804.83 | `ppf.causes_report.register` | Morgan Creek to Forest Creek, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e27.l1.range` | $3,559 to $5,822 | 3559.24 to 5822.41 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e27.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e27.least` | $158 | 158.159 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e27.local_share` | 83% | 0.829388 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e27.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e27.matched` | 100% | 0.999466 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e27.other_dollars` | $266 | 266.331 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e27.others` | 11 | 11 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e27.peak` | $851.39 | 851.39 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e27.peak_at` | April 23 at 11:00 p.m. | 2023-04-24 04:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e27.plants.line` | 28,703 MW | 28702.7 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e27.plants.value` | 25,415 MW | 25415 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e27.predicted` | $6,071 | 6071.16 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e27.r2` | 0.96 | 0.964247 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e27.rare` | 4 | 4 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e27.reliability_charge` | $33 | 32.6825 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e27.reserve_charge` | $45 | 45.4675 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e27.reserves.line` | $0.78 | 0.78475 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e27.reserves.value` | $0.01 | 0.01 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e27.second.charge` | $6,056 | 6056.1 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e27.second.dollars` | $5,726 | 5726.35 | `ppf.causes_report.register` | Morgan Creek to Forest Creek, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e27.shared_above` | $1,247 | 1246.74 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e27.size` | $7,334 | 7334.02 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e27.typical_share` | 56% | 0.556411 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e27.unexplained` | -$12 | -11.5669 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e27.usual` | $15.88 | 15.875 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e27.week_predicted` | $3,878 | 3878.45 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.ercot.e27.week_r2` | 0.94 | 0.936785 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.ercot.e28
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e28.congestion` | $1,792 | 1792.17 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e28.congestion` | $1,792 | 1792.17 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e28.congestion_above` | $1,792 | 1792.16 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e28.date` | August 11, 2023 | 2023-08-11/2023-08-11 | `ppf.causes_report.register` | local days with a spike hour at Houston Hub |
 | `causes.ercot.e28.demand.line` | 1.8% | 1.77083 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -788,25 +1009,43 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e28.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Houston Hub |
 | `causes.ercot.e28.imports.line` | -317 MW | -317.35 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e28.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e28.l1.dollars` | $1,562 | 1562.49 | `ppf.causes_report.register` | South Texas Project to W.A. Parish, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e28.l1.range` | $1,518 to $1,572 | 1518.43 to 1572.32 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e28.l2.dollars` | $120 | 119.968 | `ppf.causes_report.register` | Peters to Twinwood Mobile, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e28.l2.range` | $112 to $160 | 112.263 to 159.525 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e28.l3.dollars` | $90 | 90.2546 | `ppf.causes_report.register` | Petson to Monsan Cogen, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e28.l3.range` | $84 to $98 | 83.6846 to 97.7991 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e28.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e28.least` | $1,800 | 1800.17 | `ppf.causes_report.register` | how far the price at South zone, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e28.local_share` | 27% | 0.270007 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e28.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e28.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e28.other_dollars` | $54 | 53.9738 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e28.others` | 20 | 20 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e28.peak` | $2,129.11 | 2129.11 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e28.peak_at` | August 11 at 5:00 p.m. | 2023-08-11 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e28.plants.line` | 9,422 MW | 9422.4 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e28.plants.value` | 7,420 MW | 7420 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e28.predicted` | $1,827 | 1826.68 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e28.r2` | 0.96 | 0.962322 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e28.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e28.reliability_charge` | $38 | 37.69 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e28.reserve_charge` | $2 | 2.4475 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e28.reserves.line` | $0.22 | 0.220375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e28.reserves.value` | $0.13 | 0.125 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e28.second.charge` | $1,792 | 1792.17 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e28.second.dollars` | $1,540 | 1539.99 | `ppf.causes_report.register` | South Texas Project to W.A. Parish, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e28.shared_above` | $4,845 | 4845.32 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e28.size` | $6,635 | 6634.55 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e28.typical_share` | 1% | 0.0149902 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e28.unexplained` | -$35 | -34.5177 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e28.usual` | $26.54 | 26.5362 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e29
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e29.congestion` | $4,361 | 4361.12 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e29.congestion` | $4,361 | 4361.12 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e29.congestion_above` | $4,361 | 4361.09 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e29.date` | April 5, 2022 | 2022-04-05/2022-04-05 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e29.demand.line` | 6.2% | 6.23424 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -815,11 +1054,26 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e29.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e29.imports.line` | -306 MW | -306.2 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e29.imports.value` | 155 MW | 155 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e29.l1.dollars` | $1,962 | 1961.58 | `ppf.causes_report.register` | Round Rock Northeast to Round Rock, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e29.l1.range` | $1,481 to $1,987 | 1481.26 to 1986.86 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e29.l2.dollars` | $1,865 | 1864.71 | `ppf.causes_report.register` | Gilleland Creek to McNeil, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e29.l2.range` | $0 to $2,010 | 0 to 2009.81 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e29.l3.dollars` | -$211 | -210.81 | `ppf.causes_report.register` | Pipe Creek to Medina Lake, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e29.l3.range` | -$268 to -$64 | -267.637 to -64.3325 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e29.least` | $108 | -107.575 | `ppf.causes_report.register` | how far the price at West zone, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.ercot.e29.local_share` | 67% | 0.67489 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e29.locations` | 7 | 7 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e29.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e29.matched_charge` | $4,361 | 4361.11 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e29.other_dollars` | -$195 | -195.11 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e29.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e29.peak` | $1,922.38 | 1922.38 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e29.peak_at` | April 5 at 5:00 p.m. | 2022-04-05 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e29.plants.line` | 25,596 MW | 25596 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e29.plants.value` | 24,766 MW | 24766 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e29.predicted` | $3,420 | 3420.37 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e29.r2` | 0.66 | 0.659235 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e29.rare` | 10 | 10 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e29.reliability_charge` | $25 | 24.6075 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e29.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e29.reserves.line` | $4.12 | 4.1225 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -827,13 +1081,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e29.shared_above` | $2,101 | 2100.84 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e29.size` | $6,452 | 6452.47 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e29.typical_share` | 51% | 0.507545 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e29.unexplained` | $941 | 940.748 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e29.usual` | $31.07 | 31.0675 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e30
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e30.congestion` | $1,783 | 1782.97 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e30.congestion` | $1,783 | 1782.97 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e30.congestion_above` | $1,783 | 1782.96 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e30.date` | July 20, 2022 | 2022-07-20/2022-07-20 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e30.demand.line` | 3.9% | 3.89137 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -841,26 +1096,46 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e30.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e30.imports.line` | 29 MW | 28.6 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e30.imports.value` | 814 MW | 814 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e30.l1.dollars` | $1,529 | 1528.7 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e30.l1.range` | $1,481 to $1,646 | 1481.18 to 1646.2 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e30.l2.dollars` | $401 | 401.131 | `ppf.causes_report.register` | Pawnee to Calaveras, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e30.l2.range` | $380 to $420 | 380.347 to 420.099 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e30.l3.dollars` | $197 | 197.355 | `ppf.causes_report.register` | Sim Gideon to Bastrop City, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e30.l3.range` | $175 to $216 | 174.919 to 216.047 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e30.l4.dollars` | -$271 | -271.485 | `ppf.causes_report.register` | W.A. Parish to Obrien, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e30.l4.range` | -$300 to -$250 | -299.75 to -249.915 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e30.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e30.least` | $1,544 | 1543.84 | `ppf.causes_report.register` | how far the price at South zone, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e30.local_share` | 31% | 0.30777 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e30.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e30.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e30.other_dollars` | $0 | -0.326939 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e30.others` | 20 | 20 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e30.peak` | $1,849.15 | 1849.15 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e30.peak_at` | July 20 at 3:00 p.m. | 2022-07-20 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e30.peak_share` | 19% | 0.191046 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
+| `causes.ercot.e30.plants.line` | 9,130 MW | 9129.55 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e30.plants.value` | 3,891 MW | 3891 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e30.predicted` | $1,855 | 1855.38 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e30.r2` | 0.93 | 0.933526 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e30.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e30.reliability_charge` | $6 | 5.84 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e30.reserve_charge` | $19 | 18.7975 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e30.reserves.line` | $118.51 | 118.505 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e30.reserves.value` | $6.62 | 6.6175 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e30.second.charge` | $1,783 | 1782.97 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e30.second.dollars` | $1,473 | 1473.13 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e30.shared_above` | $4,010 | 4010.2 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e30.size` | $5,793 | 5793.29 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e30.typical_share` | 14% | 0.139199 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e30.unexplained` | -$72 | -72.4064 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e30.usual` | $58.84 | 58.8375 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e31
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e31.congestion` | $3,092 | 3092.03 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e31.congestion` | $3,092 | 3092.03 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e31.congestion_above` | $3,084 | 3084.1 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e31.date` | May 27, 2022 | 2022-05-27/2022-05-27 | `ppf.causes_report.register` | local days with a spike hour at Houston Hub |
 | `causes.ercot.e31.demand.line` | 8.5% | 8.54854 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -869,18 +1144,34 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e31.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Houston Hub |
 | `causes.ercot.e31.imports.line` | -404 MW | -404.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e31.imports.value` | 639 MW | 639 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e31.l1.dollars` | $2,394 | 2393.77 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e31.l1.range` | $2,270 to $2,539 | 2270.19 to 2538.63 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e31.l2.dollars` | $235 | 234.632 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: dollars of the congestion charge |
+| `causes.ercot.e31.l2.range` | $225 to $257 | 224.965 to 257.214 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e31.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e31.least` | $20 | -19.765 | `ppf.causes_report.register` | how far the price at Panhandle Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.ercot.e31.local_share` | 53% | 0.531553 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e31.locations` | 12 | 12 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e31.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e31.other_dollars` | -$43 | -42.9735 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e31.others` | 10 | 10 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e31.peak` | $1,622.99 | 1622.99 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e31.peak_at` | May 27 at 3:00 p.m. | 2022-05-27 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e31.plants.line` | 22,115 MW | 22114.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e31.plants.value` | 15,632 MW | 15632 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e31.predicted` | $2,585 | 2585.43 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e31.r2` | 0.97 | 0.974298 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e31.rare` | 3 | 3 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e31.reliability_charge` | $198 | 198.085 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e31.reserve_charge` | $0 | 0.035 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e31.reserves.line` | $1.25 | 1.24725 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e31.reserves.value` | $0.01 | 0.005 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e31.second.charge` | $3,092 | 3092.03 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e31.second.dollars` | $2,864 | 2863.52 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e31.shared_above` | $2,718 | 2717.96 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e31.size` | $5,772 | 5771.68 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e31.typical_share` | -25% | -0.247127 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e31.unexplained` | $507 | 506.593 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e31.usual` | $67.15 | 67.15 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e32
@@ -899,6 +1190,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e32.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e32.peak` | $1,300.18 | 1300.18 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e32.peak_at` | December 23 at 8:00 p.m. | 2022-12-24 02:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e32.plants.line` | 18,584 MW | 18584 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e32.plants.value` | 9,399 MW | 9399 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e32.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e32.reserve_charge` | $1,178 | 1178.06 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e32.reserves.line` | $1.44 | 1.44375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -924,6 +1217,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e33.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e33.peak` | $3,119.94 | 3119.94 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e33.peak_at` | August 20 at 7:00 p.m. | 2024-08-21 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e33.plants.line` | 8,828 MW | 8828.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e33.plants.value` | 5,411 MW | 5411 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e33.reliability_charge` | $3 | 3 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e33.reserve_charge` | $349 | 348.52 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e33.reserves.line` | $0.00 | 0 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -937,7 +1232,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e34.congestion` | $4,590 | 4590.06 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e34.congestion` | $4,590 | 4590.06 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e34.congestion_above` | $4,584 | 4583.86 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e34.date` | March 19, 2023 | 2023-03-19/2023-03-19 | `ppf.causes_report.register` | local days with a spike hour at West zone |
 | `causes.ercot.e34.demand.line` | 4.0% | 3.97359 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -945,18 +1240,40 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e34.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at West zone |
 | `causes.ercot.e34.imports.line` | -500 MW | -500.3 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e34.imports.value` | 81 MW | 81 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e34.l1.dollars` | $2,729 | 2728.89 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: dollars of the congestion charge |
+| `causes.ercot.e34.l1.range` | $2,692 to $2,793 | 2692.46 to 2793 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e34.l2.dollars` | $1,434 | 1433.81 | `ppf.causes_report.register` | Quail Switch to Odessa EHV, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e34.l2.range` | $1,323 to $1,560 | 1322.67 to 1560.13 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e34.l3.dollars` | $442 | 442.18 | `ppf.causes_report.register` | Big Spring West to Stanton East, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e34.l3.range` | $409 to $477 | 408.884 to 476.59 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e34.l4.dollars` | $147 | 147.243 | `ppf.causes_report.register` | Twin Buttes to Hargrove, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e34.l4.range` | $59 to $177 | 59.0188 to 176.881 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e34.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e34.least` | $21 | 20.615 | `ppf.causes_report.register` | how far the price at North zone, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e34.local_share` | 86% | 0.855893 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e34.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e34.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e34.other_dollars` | $29 | 28.9723 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e34.others` | 9 | 9 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e34.peak` | $1,328.63 | 1328.63 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e34.peak_at` | March 19 at 6:00 a.m. | 2023-03-19 11:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e34.peak_charge` | $1,125 | 1125.26 | `ppf.causes_report.register` | congestion charge in the hour of the highest price |
+| `causes.ercot.e34.peak_first` | $733 | 732.795 | `ppf.causes_report.register` | Quail Switch to Odessa EHV, 345 kV: dollars of that hour's charge, the most of any line |
+| `causes.ercot.e34.peak_named` | $375 | 375.063 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: dollars of that hour's charge |
+| `causes.ercot.e34.plants.line` | 20,480 MW | 20480 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e34.plants.value` | 20,934 MW | 20934 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e34.predicted` | $4,781 | 4781.09 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e34.r2` | 0.99 | 0.985722 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.ercot.e34.reliability_charge` | $5 | 4.595 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e34.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e34.reserves.line` | $0.10 | 0.09775 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e34.reserves.value` | $0.00 | 0 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e34.second.charge` | $4,590 | 4590.07 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e34.second.dollars` | $2,686 | 2685.81 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e34.shared_above` | $772 | 771.788 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e34.size` | $5,347 | 5347.48 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e34.typical_share` | 70% | 0.696589 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e34.unexplained` | -$191 | -191.032 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e34.usual` | $21.91 | 21.9125 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e35
@@ -976,6 +1293,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e35.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e35.peak` | $1,411.02 | 1411.02 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e35.peak_at` | July 18 at 5:00 p.m. | 2022-07-18 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e35.plants.line` | 9,130 MW | 9129.55 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e35.plants.value` | 5,067 MW | 5067 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e35.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e35.reserve_charge` | $573 | 573.41 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e35.reserves.line` | $89.52 | 89.5201 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1003,6 +1322,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e36.peak` | $1,852.10 | 1852.1 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e36.peak_at` | August 7 at 4:00 p.m. | 2023-08-07 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e36.peak_share` | 29% | 0.291102 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
+| `causes.ercot.e36.plants.line` | 9,492 MW | 9491.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e36.plants.value` | 8,101 MW | 8101 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e36.reliability_charge` | $10 | 10.28 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e36.reserve_charge` | $13 | 12.7225 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e36.reserves.line` | $0.08 | 0.076375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1016,7 +1337,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e37.congestion` | $3,321 | 3320.78 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e37.congestion` | $3,321 | 3320.78 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e37.congestion_above` | $3,296 | 3296.15 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e37.date` | May 10, 2022 | 2022-05-10/2022-05-10 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e37.demand.line` | 8.1% | 8.10035 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1025,11 +1346,28 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e37.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e37.imports.line` | -261 MW | -261 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e37.imports.value` | -339 MW | -339 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e37.l1.dollars` | $1,294 | 1294.32 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: dollars of the congestion charge |
+| `causes.ercot.e37.l1.range` | $1,247 to $1,373 | 1247.16 to 1373.35 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e37.l2.dollars` | $1,014 | 1014.42 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e37.l2.range` | $961 to $1,076 | 961.235 to 1076.28 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e37.l3.dollars` | $707 | 707.353 | `ppf.causes_report.register` | Lolita to Blessing, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e37.l3.range` | $442 to $729 | 442.191 to 728.942 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e37.l4.dollars` | $286 | 285.969 | `ppf.causes_report.register` | South Texas Project to Hillje, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e37.l4.range` | $215 to $337 | 215.226 to 337.295 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e37.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e37.least` | $64 | 63.9025 | `ppf.causes_report.register` | how far the price at West Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e37.local_share` | 65% | 0.653266 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e37.locations` | 7 | 7 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e37.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e37.other_dollars` | $244 | 244.322 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e37.others` | 23 | 23 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e37.peak` | $2,931.63 | 2931.62 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e37.peak_at` | May 10 at 4:00 p.m. | 2022-05-10 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e37.plants.line` | 25,610 MW | 25610 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e37.plants.value` | 18,421 MW | 18421 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e37.predicted` | $3,546 | 3546.39 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e37.r2` | 0.96 | 0.963312 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e37.rare` | 6 | 6 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e37.reliability_charge` | $29 | 28.565 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e37.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e37.reserves.line` | $0.92 | 0.920375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1037,13 +1375,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e37.shared_above` | $1,749 | 1749.49 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e37.size` | $5,039 | 5039.12 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e37.typical_share` | -27% | -0.273942 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e37.unexplained` | -$226 | -225.603 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e37.usual` | $54.99 | 54.9887 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e38
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e38.congestion` | $4,740 | 4740.07 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e38.congestion` | $4,740 | 4740.07 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e38.congestion_above` | $4,740 | 4740.07 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e38.date` | June 15, 2023 | 2023-06-15/2023-06-15 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e38.demand.line` | 5.0% | 4.98465 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1051,18 +1390,32 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e38.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e38.imports.line` | -294 MW | -294.15 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e38.imports.value` | 217 MW | 217 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e38.l1.dollars` | $4,796 | 4796.17 | `ppf.causes_report.register` | McNeil to McNeil (Austin Energy), 138 kV: dollars of the congestion charge |
+| `causes.ercot.e38.l1.range` | $4,735 to $5,165 | 4734.63 to 5165.19 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e38.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e38.least` | $19 | -18.905 | `ppf.causes_report.register` | how far the price at Panhandle Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.ercot.e38.local_share` | 94% | 0.942347 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e38.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e38.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e38.other_dollars` | -$21 | -20.9223 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e38.others` | 18 | 18 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e38.peak` | $942.08 | 942.082 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e38.peak_at` | June 15 at 2:00 p.m. | 2023-06-15 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e38.plants.line` | 18,595 MW | 18595 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e38.plants.value` | 8,750 MW | 8750 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e38.predicted` | $4,775 | 4775.25 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e38.r2` | 0.84 | 0.843274 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e38.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e38.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e38.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e38.reserves.line` | $1.56 | 1.55712 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e38.reserves.value` | $0.00 | 0 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e38.second.charge` | $4,740 | 4740.07 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e38.second.dollars` | $4,831 | 4831.44 | `ppf.causes_report.register` | McNeil to McNeil (Austin Energy), 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e38.shared_above` | $290 | 289.999 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e38.size` | $5,027 | 5027.16 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e38.typical_share` | 94% | 0.942347 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e38.unexplained` | -$35 | -35.1839 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e38.usual` | $22.70 | 22.7037 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e39
@@ -1082,6 +1435,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e39.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e39.peak` | $1,428.71 | 1428.71 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e39.peak_at` | July 8 at 4:00 p.m. | 2022-07-08 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e39.plants.line` | 8,714 MW | 8713.7 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e39.plants.value` | 5,419 MW | 5419 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e39.reliability_charge` | $37 | 36.965 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e39.reserve_charge` | $1,709 | 1708.96 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e39.reserves.line` | $2.34 | 2.34187 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1095,7 +1450,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e40.congestion` | $2,772 | 2772.05 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e40.congestion` | $2,772 | 2772.05 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e40.congestion_above` | $2,763 | 2762.9 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e40.date` | December 14 to 15, 2025 | 2025-12-14/2025-12-15 | `ppf.causes_report.register` | local days with a spike hour at CPS Energy (San Antonio) |
 | `causes.ercot.e40.demand.line` | 2.1% | 2.13549 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1104,23 +1459,45 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e40.hours` | 14 | 14 | `ppf.causes_report.register` | spike hours at CPS Energy (San Antonio) |
 | `causes.ercot.e40.imports.line` | -415 MW | -415.45 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e40.imports.value` | 810 MW | 810 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e40.l1.dollars` | $1,766 | 1765.73 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e40.l1.range` | $1,617 to $1,864 | 1616.61 to 1863.55 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e40.l2.dollars` | $477 | 476.631 | `ppf.causes_report.register` | South Texas Export (Pawnee to Spruce), a limit on a group of lines: dollars of the congestion charge |
+| `causes.ercot.e40.l2.range` | $447 to $565 | 447.417 to 564.526 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e40.l3.dollars` | $215 | 214.669 | `ppf.causes_report.register` | Holman to Cistern, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e40.l3.range` | $73 to $231 | 72.8653 to 231.45 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e40.l4.dollars` | $99 | 99.1476 | `ppf.causes_report.register` | Mackenzie to Northeast, 115 kV: dollars of the congestion charge |
+| `causes.ercot.e40.l4.range` | $49 to $150 | 48.9586 to 150.132 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e40.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e40.least` | $207 | -207.125 | `ppf.causes_report.register` | how far the price at Panhandle Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.ercot.e40.local_share` | 57% | 0.567281 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e40.locations` | 10 | 10 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e40.matched` | 100% | 0.999623 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e40.other_dollars` | $149 | 148.646 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e40.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e40.peak` | $643.24 | 643.24 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e40.peak_at` | December 14 at 9:00 p.m. | 2025-12-15 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e40.plants.line` | 25,953 MW | 25953.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e40.plants.value` | 18,411 MW | 18411 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e40.predicted` | $2,705 | 2704.82 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e40.r2` | 0.97 | 0.970347 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e40.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e40.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
+| `causes.ercot.e40.renewables.line` | -2,358 MW | -2358.17 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
+| `causes.ercot.e40.renewables.value` | -1,923 MW | -1923.09 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.ercot.e40.reserves.value` | $28.15 | 28.1525 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e40.second.charge` | $2,771 | 2771.46 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e40.second.dollars` | $1,894 | 1894.41 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e40.shared_above` | $2,108 | 2107.53 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e40.size` | $4,836 | 4836.03 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e40.typical_share` | 27% | 0.271013 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e40.unexplained` | $67 | 67.2224 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e40.usual` | $38.91 | 38.905 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e41
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e41.congestion` | $3,228 | 3228.05 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e41.congestion` | $3,228 | 3228.05 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e41.congestion_above` | $3,195 | 3194.77 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e41.date` | May 11, 2022 | 2022-05-11/2022-05-11 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e41.demand.line` | 8.3% | 8.27497 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1129,11 +1506,25 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e41.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e41.imports.line` | -259 MW | -259.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e41.imports.value` | -27 MW | -27 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e41.l1.dollars` | $867 | 866.705 | `ppf.causes_report.register` | South Texas Project to Hillje, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e41.l1.range` | $662 to $1,370 | 661.511 to 1369.95 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e41.l2.dollars` | $851 | 850.894 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e41.l2.range` | $833 to $874 | 832.551 to 874.229 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e41.l3.dollars` | $850 | 850.129 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: dollars of the congestion charge |
+| `causes.ercot.e41.l3.range` | $825 to $887 | 825.491 to 886.9 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e41.least` | $179 | -178.805 | `ppf.causes_report.register` | how far the price at West Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.ercot.e41.local_share` | 68% | 0.679882 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e41.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e41.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e41.other_dollars` | $86 | 85.5201 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e41.others` | 24 | 24 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e41.peak` | $1,888.63 | 1888.63 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e41.peak_at` | May 11 at 2:00 p.m. | 2022-05-11 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e41.plants.line` | 25,561 MW | 25561.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e41.plants.value` | 18,442 MW | 18442 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e41.predicted` | $2,653 | 2653.25 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e41.r2` | 0.97 | 0.970317 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e41.rare` | 8 | 8 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e41.reliability_charge` | $25 | 25.1425 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e41.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e41.reserves.line` | $0.59 | 0.59075 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1141,6 +1532,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e41.shared_above` | $1,504 | 1504.23 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e41.size` | $4,697 | 4696.5 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e41.typical_share` | 68% | 0.678639 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e41.unexplained` | $575 | 574.798 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e41.usual` | $55.59 | 55.5888 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e42
@@ -1160,6 +1552,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e42.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e42.peak` | $1,890.94 | 1890.94 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e42.peak_at` | July 17 at 6:00 p.m. | 2022-07-17 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e42.plants.line` | 9,130 MW | 9129.55 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e42.plants.value` | 7,584 MW | 7584 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e42.reliability_charge` | $97 | 97.0375 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e42.reserve_charge` | $957 | 956.693 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e42.reserves.line` | $62.24 | 62.2354 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1173,7 +1567,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e43.congestion` | $2,432 | 2432.31 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e43.congestion` | $2,432 | 2432.31 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e43.congestion_above` | $2,428 | 2428.47 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e43.date` | April 14, 2021 | 2021-04-14/2021-04-14 | `ppf.causes_report.register` | local days with a spike hour at Houston zone |
 | `causes.ercot.e43.demand.line` | 4.5% | 4.47932 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1182,25 +1576,41 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e43.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at Houston zone |
 | `causes.ercot.e43.imports.line` | -165 MW | -165.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e43.imports.value` | 561 MW | 561 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e43.l1.dollars` | $1,851 | 1850.9 | `ppf.causes_report.register` | Dow Chemical to Oasis, 345 kV: dollars of the congestion charge |
+| `causes.ercot.e43.l1.range` | $0 to $2,188 | 0 to 2188.08 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e43.least` | $712 | 712.411 | `ppf.causes_report.register` | how far the price at Rayburn, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e43.local_share` | 52% | 0.517894 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e43.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e43.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e43.matched_charge` | $2,432 | 2432.3 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e43.other_dollars` | -$9 | -9.45352 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e43.others` | 4 | 4 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e43.peak` | $824.90 | 824.9 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e43.peak_at` | April 14 at 5:00 p.m. | 2021-04-14 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e43.plants.line` | 31,764 MW | 31764 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e43.plants.value` | 32,286 MW | 32286 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e43.predicted` | $1,841 | 1841.44 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e43.r2` | 0.97 | 0.970933 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e43.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e43.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e43.reserve_charge` | $14 | 14.34 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e43.reserves.line` | $0.13 | 0.128375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e43.reserves.value` | $0.07 | 0.0675 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e43.second.charge` | $2,432 | 2432.3 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e43.second.dollars` | $2,566 | 2565.73 | `ppf.causes_report.register` | Dow Chemical to Oasis, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e43.shared_above` | $2,261 | 2260.66 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e43.size` | $4,682 | 4682.03 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.ercot.e43.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.ercot.e43.typical_share` | -39% | -0.393519 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e43.unexplained` | $591 | 590.867 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e43.usual` | $19.72 | 19.7212 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e43.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.ercot.e44
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e44.congestion` | $3,816 | 3816.04 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e44.congestion` | $3,816 | 3816.04 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e44.congestion_above` | $3,817 | 3816.8 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e44.date` | August 21, 2024 | 2024-08-21/2024-08-21 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e44.demand.line` | 3.4% | 3.42623 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1208,25 +1618,45 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e44.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e44.imports.line` | -451 MW | -451.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e44.imports.value` | 782 MW | 782 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e44.l1.dollars` | $2,213 | 2212.73 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e44.l1.range` | $2,203 to $2,275 | 2202.55 to 2275.07 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e44.l2.dollars` | $980 | 979.86 | `ppf.causes_report.register` | Hutto Switch to Round Rock Northeast, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e44.l2.range` | $0 to $981 | 0 to 981.342 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e44.l3.dollars` | $677 | 676.91 | `ppf.causes_report.register` | Bell County to Salado Switch, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e44.l3.range` | $672 to $682 | 671.529 to 682.289 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e44.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.ercot.e44.least` | $228 | 228.473 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e44.local_share` | 83% | 0.826893 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e44.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e44.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e44.other_dollars` | -$55 | -54.5101 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e44.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e44.peak` | $1,096.20 | 1096.2 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e44.peak_at` | August 21 at 4:00 p.m. | 2024-08-21 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e44.plants.line` | 8,828 MW | 8828.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e44.plants.value` | 5,821 MW | 5821 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e44.predicted` | $3,815 | 3814.99 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e44.r2` | 0.97 | 0.971605 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e44.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e44.reliability_charge` | $8 | 8.13 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e44.reserve_charge` | $5 | 5.2325 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e44.reserves.line` | $0.00 | 0 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e44.reserves.value` | $0.00 | 0 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e44.second.charge` | $3,816 | 3816.04 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e44.second.dollars` | $2,261 | 2260.84 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e44.shared_above` | $799 | 799.034 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e44.size` | $4,625 | 4624.54 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e44.typical_share` | 45% | 0.448005 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e44.unexplained` | $1 | 1.04277 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e44.usual` | $21.73 | 21.7325 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e44.week_predicted` | $3,019 | 3018.5 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.ercot.e44.week_r2` | 0.70 | 0.695714 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.ercot.e45
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e45.congestion` | $2,782 | 2781.68 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e45.congestion` | $2,782 | 2781.68 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e45.congestion_above` | $2,782 | 2781.68 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e45.date` | September 24, 2023 | 2023-09-24/2023-09-24 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e45.demand.line` | 4.8% | 4.80434 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1234,25 +1664,41 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e45.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e45.imports.line` | -235 MW | -235.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e45.imports.value` | 815 MW | 815 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e45.l1.dollars` | $1,727 | 1726.5 | `ppf.causes_report.register` | Magnesium Plant to Northland, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e45.l1.range` | $1,699 to $1,745 | 1699.48 to 1745.33 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e45.l2.dollars` | -$108 | -107.722 | `ppf.causes_report.register` | Rio Hondo to Burns, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e45.l2.range` | -$128 to -$13 | -127.808 to -12.5383 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e45.least` | $1,288 | 1287.94 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e45.local_share` | 60% | 0.601951 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e45.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e45.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e45.matched_charge` | $2,782 | 2781.69 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e45.other_dollars` | $174 | 173.826 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e45.others` | 19 | 19 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e45.peak` | $1,295.68 | 1295.68 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e45.peak_at` | September 24 at 4:00 p.m. | 2023-09-24 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e45.plants.line` | 10,318 MW | 10317.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e45.plants.value` | 10,214 MW | 10214 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e45.predicted` | $1,793 | 1792.6 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e45.r2` | 0.90 | 0.895367 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e45.rare` | 7 | 7 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e45.reliability_charge` | $28 | 27.6 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e45.reserve_charge` | $12 | 11.8075 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e45.reserves.line` | $12.39 | 12.3891 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e45.reserves.value` | $0.70 | 0.7 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e45.second.charge` | $2,782 | 2781.69 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e45.second.dollars` | $1,722 | 1721.85 | `ppf.causes_report.register` | Magnesium Plant to Northland, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e45.shared_above` | $1,839 | 1839.43 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e45.size` | $4,623 | 4623.36 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e45.typical_share` | -19% | -0.188579 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e45.unexplained` | $989 | 989.08 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e45.usual` | $26.83 | 26.8325 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e46
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e46.congestion` | $4,173 | 4172.89 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e46.congestion` | $4,173 | 4172.89 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e46.congestion_above` | $4,173 | 4172.88 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e46.date` | February 2, 2023 | 2023-02-02/2023-02-02 | `ppf.causes_report.register` | local days with a spike hour at LCRA |
 | `causes.ercot.e46.demand.line` | 5.7% | 5.65855 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1263,8 +1709,17 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e46.least` | $38 | 37.63 | `ppf.causes_report.register` | how far the price at Houston Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e46.local_share` | 94% | 0.937679 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e46.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e46.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e46.matched_charge` | $4,173 | 4172.89 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e46.other_dollars` | $3 | 3.07906 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e46.others` | 6 | 6 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e46.peak` | $2,425.07 | 2425.07 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e46.peak_at` | February 2 at 12:00 p.m. | 2023-02-02 18:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e46.plants.line` | 10,487 MW | 10487.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e46.plants.value` | 8,600 MW | 8600 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e46.predicted` | $3 | 3.07906 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e46.r2` | 0.64 | 0.63773 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e46.rare` | 9 | 9 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e46.reliability_charge` | $15 | 15.4175 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e46.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e46.reserves.line` | $0.06 | 0.05775 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1272,6 +1727,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e46.shared_above` | $277 | 277.343 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e46.size` | $4,453 | 4452.62 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.ercot.e46.typical_share` | 74% | 0.737772 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e46.unexplained` | $4,170 | 4169.81 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e46.usual` | $21.40 | 21.4013 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.ercot.e47
@@ -1290,6 +1746,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e47.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e47.peak` | $1,516.43 | 1516.43 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e47.peak_at` | June 13 at 4:00 p.m. | 2021-06-13 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e47.plants.line` | 18,578 MW | 18578.3 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e47.plants.value` | 8,310 MW | 8310 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e47.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e47.reserve_charge` | $421 | 420.788 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e47.reserves.line` | $0.01 | 0.0125 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1316,6 +1774,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e48.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e48.peak` | $2,735.96 | 2735.96 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e48.peak_at` | July 31 at 7:00 p.m. | 2023-08-01 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e48.plants.line` | 10,045 MW | 10045 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e48.plants.value` | 5,695 MW | 5695 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e48.reliability_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e48.reserve_charge` | $8 | 7.805 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e48.reserves.line` | $0.01 | 0.005 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1329,7 +1789,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.e49.congestion` | $3,261 | 3260.74 | `ppf.causes_report.register` | the part of the price that belongs to the location, added up over the spike hours |
+| `causes.ercot.e49.congestion` | $3,261 | 3260.74 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
 | `causes.ercot.e49.congestion_above` | $3,261 | 3261.18 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
 | `causes.ercot.e49.date` | September 23, 2025 | 2025-09-23/2025-09-23 | `ppf.causes_report.register` | local days with a spike hour at Austin Energy |
 | `causes.ercot.e49.demand.line` | 2.1% | 2.14047 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1337,19 +1797,40 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e49.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at Austin Energy |
 | `causes.ercot.e49.imports.line` | -222 MW | -222 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.ercot.e49.imports.value` | 140 MW | 140 | `ppf.causes_report.register` | power in less power out over ERCOT's ties, in the peak hour |
+| `causes.ercot.e49.l1.dollars` | $2,498 | 2497.65 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e49.l1.range` | $0 to $6,499 | 0 to 6499.41 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e49.l2.dollars` | $554 | 553.663 | `ppf.causes_report.register` | Garfield transformer, 345 to 138 kV: dollars of the congestion charge |
+| `causes.ercot.e49.l2.range` | $0 to $559 | 8.66644e-06 to 559.233 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.ercot.e49.l3.dollars` | $376 | 376.265 | `ppf.causes_report.register` | Bell County to Salado Switch, 138 kV: dollars of the congestion charge |
+| `causes.ercot.e49.l3.range` | $369 to $383 | 369.034 to 383.286 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.ercot.e49.least` | $43 | 43.385 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.ercot.e49.local_share` | 86% | 0.861394 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.ercot.e49.locations` | 4 | 4 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.ercot.e49.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.ercot.e49.other_dollars` | -$20 | -20.0446 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.ercot.e49.others` | 29 | 29 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.ercot.e49.peak` | $994.45 | 994.45 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e49.peak_at` | September 23 at 6:00 p.m. | 2025-09-23 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e49.plants.line` | 12,273 MW | 12273.2 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e49.plants.value` | 9,306 MW | 9306 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.ercot.e49.predicted` | $3,408 | 3407.53 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.ercot.e49.r2` | 0.97 | 0.971345 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.ercot.e49.rare` | 7 | 7 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.ercot.e49.reliability_charge` | $5 | 4.775 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
+| `causes.ercot.e49.renewables.line` | -584 MW | -583.901 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
+| `causes.ercot.e49.renewables.value` | 5,744 MW | 5743.62 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.ercot.e49.reserve_charge` | $0 | 0 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e49.reserves.line` | $0.00 | 0 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e49.reserves.value` | $0.00 | 0 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
+| `causes.ercot.e49.second.charge` | $3,261 | 3260.74 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.ercot.e49.second.dollars` | $2,301 | 2300.92 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.ercot.e49.shared_above` | $525 | 524.752 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
 | `causes.ercot.e49.size` | $3,797 | 3796.77 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.ercot.e49.top_days` | 2 | 2 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.ercot.e49.typical_share` | 54% | 0.539971 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.ercot.e49.unexplained` | -$147 | -146.793 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.ercot.e49.usual` | $26.88 | 26.8825 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.ercot.e49.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.ercot.e50
 
@@ -1368,7 +1849,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e50.peak` | $1,464.75 | 1464.75 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e50.peak_at` | January 28 at 7:00 a.m. | 2026-01-28 13:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.ercot.e50.peak_share` | 26% | 0.260968 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
+| `causes.ercot.e50.plants.line` | 12,906 MW | 12905.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.ercot.e50.plants.value` | 13,738 MW | 13738 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.ercot.e50.reliability_charge` | $157 | 156.99 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
+| `causes.ercot.e50.renewables.line` | -2,566 MW | -2566.31 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
+| `causes.ercot.e50.renewables.value` | -3,247 MW | -3246.92 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.ercot.e50.reserves.line` | $16.36 | 16.3555 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e50.reserves.value` | $331.82 | 331.825 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
 | `causes.ercot.e50.shared_above` | $3,370 | 3369.82 | `ppf.causes_report.register` | the system price and what ERCOT adds to it above their usual level, added up over the spike hours |
@@ -1385,6 +1870,167 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.events.market-wide` | 189 | 189 | `ppf.causes_report.register` | events that were market-wide, over every event |
 | `causes.ercot.events.total` | 471 | 471 | `ppf.causes_report.register` | spike events in the window |
 
+## causes.ercot.fit
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.fit.audit.ahead` | 10 | 10 | `ppf.causes_report.register` | location-years in which the forward fit beat the main one |
+| `causes.ercot.fit.audit.total` | 78 | 78 | `ppf.causes_report.register` | location-years compared |
+| `causes.ercot.fit.forward.2021.all.r2` | 0.64 | 0.638666 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2021.all.share` | 65% | 0.646907 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022.all.r2` | 0.83 | 0.828871 | `ppf.causes_report.register` | R-squared, all locations, 2022, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022.all.share` | 72% | 0.722279 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_HOUSTON.r2` | 0.91 | 0.908529 | `ppf.causes_report.register` | R-squared, Houston Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_HOUSTON.share` | 72% | 0.723159 | `ppf.causes_report.register` | share of congestion dollars accounted for, Houston Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_NORTH.r2` | 0.85 | 0.853429 | `ppf.causes_report.register` | R-squared, North Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_NORTH.share` | 74% | 0.744433 | `ppf.causes_report.register` | share of congestion dollars accounted for, North Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_PAN.r2` | 0.95 | 0.94515 | `ppf.causes_report.register` | R-squared, Panhandle Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_PAN.share` | 84% | 0.844355 | `ppf.causes_report.register` | share of congestion dollars accounted for, Panhandle Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_SOUTH.r2` | 0.82 | 0.821904 | `ppf.causes_report.register` | R-squared, South Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_SOUTH.share` | 71% | 0.709238 | `ppf.causes_report.register` | share of congestion dollars accounted for, South Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_WEST.r2` | 0.88 | 0.882213 | `ppf.causes_report.register` | R-squared, West Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.HB_WEST.share` | 79% | 0.793092 | `ppf.causes_report.register` | share of congestion dollars accounted for, West Hub, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_AEN.r2` | 0.69 | 0.687844 | `ppf.causes_report.register` | R-squared, Austin Energy, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_AEN.share` | 67% | 0.665187 | `ppf.causes_report.register` | share of congestion dollars accounted for, Austin Energy, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_CPS.r2` | 0.79 | 0.794123 | `ppf.causes_report.register` | R-squared, CPS Energy (San Antonio), 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_CPS.share` | 69% | 0.686408 | `ppf.causes_report.register` | share of congestion dollars accounted for, CPS Energy (San Antonio), 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_HOUSTON.r2` | 0.92 | 0.919142 | `ppf.causes_report.register` | R-squared, Houston zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_HOUSTON.share` | 73% | 0.729849 | `ppf.causes_report.register` | share of congestion dollars accounted for, Houston zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_LCRA.r2` | 0.45 | 0.450221 | `ppf.causes_report.register` | R-squared, LCRA, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_LCRA.share` | 62% | 0.615008 | `ppf.causes_report.register` | share of congestion dollars accounted for, LCRA, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_NORTH.r2` | 0.85 | 0.847737 | `ppf.causes_report.register` | R-squared, North zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_NORTH.share` | 74% | 0.736751 | `ppf.causes_report.register` | share of congestion dollars accounted for, North zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_RAYBN.r2` | 0.80 | 0.80389 | `ppf.causes_report.register` | R-squared, Rayburn, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_RAYBN.share` | 72% | 0.717973 | `ppf.causes_report.register` | share of congestion dollars accounted for, Rayburn, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_SOUTH.r2` | 0.85 | 0.847671 | `ppf.causes_report.register` | R-squared, South zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_SOUTH.share` | 71% | 0.711897 | `ppf.causes_report.register` | share of congestion dollars accounted for, South zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_WEST.r2` | 0.84 | 0.838769 | `ppf.causes_report.register` | R-squared, West zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.LZ_WEST.share` | 81% | 0.808005 | `ppf.causes_report.register` | share of congestion dollars accounted for, West zone, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.all.r2` | 0.82 | 0.816091 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2022_on.all.share` | 74% | 0.7444 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2023.all.r2` | 0.87 | 0.874272 | `ppf.causes_report.register` | R-squared, all locations, 2023, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2023.all.share` | 78% | 0.781522 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2023, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2024.all.r2` | 0.73 | 0.734336 | `ppf.causes_report.register` | R-squared, all locations, 2024, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2024.all.share` | 74% | 0.736882 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2024, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2025.all.r2` | 0.69 | 0.685816 | `ppf.causes_report.register` | R-squared, all locations, 2025, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2025.all.share` | 75% | 0.754858 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2025, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2026.all.r2` | 0.68 | 0.684472 | `ppf.causes_report.register` | R-squared, all locations, 2026, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.forward.2026.all.share` | 72% | 0.721718 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2026, each day predicted from the 90 days before it only |
+| `causes.ercot.fit.main.2021.all.r2` | 0.80 | 0.800828 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2021.all.share` | 76% | 0.763784 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022.all.r2` | 0.92 | 0.923092 | `ppf.causes_report.register` | R-squared, all locations, 2022, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022.all.share` | 82% | 0.818026 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_HOUSTON.r2` | 0.92 | 0.915392 | `ppf.causes_report.register` | R-squared, Houston Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_HOUSTON.share` | 80% | 0.800834 | `ppf.causes_report.register` | share of congestion dollars accounted for, Houston Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_NORTH.r2` | 0.89 | 0.885646 | `ppf.causes_report.register` | R-squared, North Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_NORTH.share` | 82% | 0.823628 | `ppf.causes_report.register` | share of congestion dollars accounted for, North Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_PAN.r2` | 0.97 | 0.972337 | `ppf.causes_report.register` | R-squared, Panhandle Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_PAN.share` | 90% | 0.899842 | `ppf.causes_report.register` | share of congestion dollars accounted for, Panhandle Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_SOUTH.r2` | 0.87 | 0.872896 | `ppf.causes_report.register` | R-squared, South Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_SOUTH.share` | 79% | 0.793837 | `ppf.causes_report.register` | share of congestion dollars accounted for, South Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_WEST.r2` | 0.93 | 0.929763 | `ppf.causes_report.register` | R-squared, West Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.HB_WEST.share` | 86% | 0.861788 | `ppf.causes_report.register` | share of congestion dollars accounted for, West Hub, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_AEN.r2` | 0.85 | 0.852899 | `ppf.causes_report.register` | R-squared, Austin Energy, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_AEN.share` | 77% | 0.772445 | `ppf.causes_report.register` | share of congestion dollars accounted for, Austin Energy, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_CPS.r2` | 0.87 | 0.87336 | `ppf.causes_report.register` | R-squared, CPS Energy (San Antonio), 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_CPS.share` | 78% | 0.782781 | `ppf.causes_report.register` | share of congestion dollars accounted for, CPS Energy (San Antonio), 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_HOUSTON.r2` | 0.92 | 0.919861 | `ppf.causes_report.register` | R-squared, Houston zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_HOUSTON.share` | 80% | 0.804073 | `ppf.causes_report.register` | share of congestion dollars accounted for, Houston zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_LCRA.r2` | 0.62 | 0.624821 | `ppf.causes_report.register` | R-squared, LCRA, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_LCRA.share` | 73% | 0.732114 | `ppf.causes_report.register` | share of congestion dollars accounted for, LCRA, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_NORTH.r2` | 0.89 | 0.894474 | `ppf.causes_report.register` | R-squared, North zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_NORTH.share` | 82% | 0.823308 | `ppf.causes_report.register` | share of congestion dollars accounted for, North zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_RAYBN.r2` | 0.88 | 0.876439 | `ppf.causes_report.register` | R-squared, Rayburn, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_RAYBN.share` | 81% | 0.811574 | `ppf.causes_report.register` | share of congestion dollars accounted for, Rayburn, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_SOUTH.r2` | 0.91 | 0.906659 | `ppf.causes_report.register` | R-squared, South zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_SOUTH.share` | 79% | 0.791607 | `ppf.causes_report.register` | share of congestion dollars accounted for, South zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_WEST.r2` | 0.90 | 0.904758 | `ppf.causes_report.register` | R-squared, West zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.LZ_WEST.share` | 88% | 0.875966 | `ppf.causes_report.register` | share of congestion dollars accounted for, West zone, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.all.r2` | 0.88 | 0.882969 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2022_on.all.share` | 82% | 0.824711 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2023.all.r2` | 0.91 | 0.906462 | `ppf.causes_report.register` | R-squared, all locations, 2023, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2023.all.share` | 84% | 0.83846 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2023, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2024.all.r2` | 0.86 | 0.858299 | `ppf.causes_report.register` | R-squared, all locations, 2024, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2024.all.share` | 82% | 0.82419 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2024, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2025.all.r2` | 0.66 | 0.659281 | `ppf.causes_report.register` | R-squared, all locations, 2025, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2025.all.share` | 82% | 0.815233 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2025, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2026.all.r2` | 0.91 | 0.914214 | `ppf.causes_report.register` | R-squared, all locations, 2026, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main.2026.all.share` | 83% | 0.827852 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2026, each day predicted from the 45 days before and after it |
+| `causes.ercot.fit.main30.2021.all.r2` | 0.80 | 0.797935 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 30 days before and after it |
+| `causes.ercot.fit.main30.2021.all.share` | 76% | 0.758076 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 30 days before and after it |
+| `causes.ercot.fit.main30.2022_on.all.r2` | 0.84 | 0.840307 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 30 days before and after it |
+| `causes.ercot.fit.main30.2022_on.all.share` | 82% | 0.818757 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 30 days before and after it |
+| `causes.ercot.fit.main90.2021.all.r2` | 0.78 | 0.776691 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 90 days before and after it |
+| `causes.ercot.fit.main90.2021.all.share` | 75% | 0.75404 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 90 days before and after it |
+| `causes.ercot.fit.main90.2022_on.all.r2` | 0.90 | 0.897453 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 90 days before and after it |
+| `causes.ercot.fit.main90.2022_on.all.share` | 82% | 0.823942 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before and after it |
+| `causes.ercot.fit.next_error` | $1.41 | 1.40609 | `ppf.causes_report.register` | the same at the next best one tried |
+| `causes.ercot.fit.penalty` | 1,000 | 1000 | `ppf.causes_report.register` | penalty picked on 2021 alone |
+| `causes.ercot.fit.penalty_error` | $1.40 | 1.40316 | `ppf.causes_report.register` | mean absolute error at that penalty in 2021 |
+| `causes.ercot.fit.week.2021.all.r2` | 0.57 | 0.571798 | `ppf.causes_report.register` | R-squared, all locations, 2021, the same with the days next to it hidden as well |
+| `causes.ercot.fit.week.2021.all.share` | 56% | 0.564103 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, the same with the days next to it hidden as well |
+| `causes.ercot.fit.week.2022_on.all.r2` | 0.84 | 0.835858 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, the same with the days next to it hidden as well |
+| `causes.ercot.fit.week.2022_on.all.share` | 74% | 0.743678 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, the same with the days next to it hidden as well |
+| `causes.ercot.fit.worst_day.date` | January 15, 2025 | 2025-01-15 | `ppf.causes_report.register` | the day from 2022 on that holds the most of the main fit's squared error |
+| `causes.ercot.fit.worst_day.r2` | 0.90 | 0.899112 | `ppf.causes_report.register` | R-squared of the main fit from 2022 on, all locations, without that day |
+| `causes.ercot.fit.worst_day.share` | 16% | 0.158407 | `ppf.causes_report.register` | share of the main fit's squared error from 2022 on that is on that day |
+
+## causes.ercot.line
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.line.260_A_1_JEWET_345_SNG_345.burst` | 2 | 2 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.260_A_1_JEWET_345_SNG_345.burst_days` | May 9 to 27, 2022 | 2022-05-09/2022-05-27 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: when those began |
+| `causes.ercot.line.260_A_1_JEWET_345_SNG_345.dollars` | $5,399 | 5398.89 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: its dollars in those events, added up |
+| `causes.ercot.line.260_A_1_JEWET_345_SNG_345.in` | 3 | 3 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.260_A_1_JEWET_345_SNG_345.top` | 2 | 2 | `ppf.causes_report.register` | Jewett to Singleton, 345 kV: named events in which it carried the most |
+| `causes.ercot.line.6471_A_MGSES_138_MCDLD_138.burst` | 1 | 1 | `ppf.causes_report.register` | Morgan Creek to Forest Creek, 138 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.6471_A_MGSES_138_MCDLD_138.burst_days` | April 23, 2023 | 2023-04-23/2023-04-23 | `ppf.causes_report.register` | Morgan Creek to Forest Creek, 138 kV: when those began |
+| `causes.ercot.line.6471_A_MGSES_138_MCDLD_138.dollars` | $5,805 | 5804.83 | `ppf.causes_report.register` | Morgan Creek to Forest Creek, 138 kV: its dollars in those events, added up |
+| `causes.ercot.line.6471_A_MGSES_138_MCDLD_138.in` | 1 | 1 | `ppf.causes_report.register` | Morgan Creek to Forest Creek, 138 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.6471_A_MGSES_138_MCDLD_138.top` | 1 | 1 | `ppf.causes_report.register` | Morgan Creek to Forest Creek, 138 kV: named events in which it carried the most |
+| `causes.ercot.line.CKT_1027_1_DUNLAP_138_DECKER_138.burst` | 1 | 1 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.CKT_1027_1_DUNLAP_138_DECKER_138.burst_days` | August 21, 2024 | 2024-08-21/2024-08-21 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: when those began |
+| `causes.ercot.line.CKT_1027_1_DUNLAP_138_DECKER_138.dollars` | $2,213 | 2212.73 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: its dollars in those events, added up |
+| `causes.ercot.line.CKT_1027_1_DUNLAP_138_DECKER_138.in` | 1 | 1 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.CKT_1027_1_DUNLAP_138_DECKER_138.top` | 1 | 1 | `ppf.causes_report.register` | Dunlap to Decker, 138 kV: named events in which it carried the most |
+| `causes.ercot.line.CKT_943_1_LYTTON_S_138_PILOT_138.burst` | 1 | 1 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.CKT_943_1_LYTTON_S_138_PILOT_138.burst_days` | July 20, 2022 | 2022-07-20/2022-07-20 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: when those began |
+| `causes.ercot.line.CKT_943_1_LYTTON_S_138_PILOT_138.dollars` | $1,529 | 1528.7 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: its dollars in those events, added up |
+| `causes.ercot.line.CKT_943_1_LYTTON_S_138_PILOT_138.in` | 1 | 1 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.CKT_943_1_LYTTON_S_138_PILOT_138.top` | 1 | 1 | `ppf.causes_report.register` | Lytton Springs to Pilot Knob, 138 kV: named events in which it carried the most |
+| `causes.ercot.line.MCN_MCN_1_MCNEIL_138_MCNEIL_138.burst` | 1 | 1 | `ppf.causes_report.register` | McNeil to McNeil (Austin Energy), 138 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.MCN_MCN_1_MCNEIL_138_MCNEIL_138.burst_days` | June 15, 2023 | 2023-06-15/2023-06-15 | `ppf.causes_report.register` | McNeil to McNeil (Austin Energy), 138 kV: when those began |
+| `causes.ercot.line.MCN_MCN_1_MCNEIL_138_MCNEIL_138.dollars` | $4,796 | 4796.17 | `ppf.causes_report.register` | McNeil to McNeil (Austin Energy), 138 kV: its dollars in those events, added up |
+| `causes.ercot.line.MCN_MCN_1_MCNEIL_138_MCNEIL_138.in` | 1 | 1 | `ppf.causes_report.register` | McNeil to McNeil (Austin Energy), 138 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.MCN_MCN_1_MCNEIL_138_MCNEIL_138.top` | 1 | 1 | `ppf.causes_report.register` | McNeil to McNeil (Austin Energy), 138 kV: named events in which it carried the most |
+| `causes.ercot.line.MDSSW_MR1L_MDSSW_1_MDSSW_138.burst` | 1 | 1 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.MDSSW_MR1L_MDSSW_1_MDSSW_138.burst_days` | March 19, 2023 | 2023-03-19/2023-03-19 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: when those began |
+| `causes.ercot.line.MDSSW_MR1L_MDSSW_1_MDSSW_138.dollars` | $2,729 | 2728.89 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: its dollars in those events, added up |
+| `causes.ercot.line.MDSSW_MR1L_MDSSW_1_MDSSW_138.in` | 1 | 1 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.MDSSW_MR1L_MDSSW_1_MDSSW_138.top` | 1 | 1 | `ppf.causes_report.register` | Midessa South transformer, 138 kV side: named events in which it carried the most |
+| `causes.ercot.line.N_TO_H.burst` | 1 | 1 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.N_TO_H.burst_days` | April 29, 2021 | 2021-04-29/2021-04-29 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: when those began |
+| `causes.ercot.line.N_TO_H.dollars` | $8,737 | 8737.05 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: its dollars in those events, added up |
+| `causes.ercot.line.N_TO_H.in` | 4 | 4 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.N_TO_H.top` | 2 | 2 | `ppf.causes_report.register` | North to Houston, a limit on a group of lines: named events in which it carried the most |
+| `causes.ercot.line.RYSSW_FMR2_RYSSW_138_RYSSW_69.burst` | 1 | 1 | `ppf.causes_report.register` | Royse Switch transformer, 138 to 69 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.RYSSW_FMR2_RYSSW_138_RYSSW_69.burst_days` | December 22, 2022 | 2022-12-22/2022-12-22 | `ppf.causes_report.register` | Royse Switch transformer, 138 to 69 kV: when those began |
+| `causes.ercot.line.RYSSW_FMR2_RYSSW_138_RYSSW_69.dollars` | $2,856 | 2855.68 | `ppf.causes_report.register` | Royse Switch transformer, 138 to 69 kV: its dollars in those events, added up |
+| `causes.ercot.line.RYSSW_FMR2_RYSSW_138_RYSSW_69.in` | 1 | 1 | `ppf.causes_report.register` | Royse Switch transformer, 138 to 69 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.RYSSW_FMR2_RYSSW_138_RYSSW_69.top` | 1 | 1 | `ppf.causes_report.register` | Royse Switch transformer, 138 to 69 kV: named events in which it carried the most |
+| `causes.ercot.line.STPELM27_1_STP_345_ELMCREEK_345.burst` | 2 | 2 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.STPELM27_1_STP_345_ELMCREEK_345.burst_days` | December 14, 2025 to January 25, 2026 | 2025-12-14/2026-01-25 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: when those began |
+| `causes.ercot.line.STPELM27_1_STP_345_ELMCREEK_345.dollars` | $3,667 | 3666.83 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: its dollars in those events, added up |
+| `causes.ercot.line.STPELM27_1_STP_345_ELMCREEK_345.in` | 2 | 2 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.STPELM27_1_STP_345_ELMCREEK_345.top` | 2 | 2 | `ppf.causes_report.register` | South Texas Project to Elmcreek, 345 kV: named events in which it carried the most |
+| `causes.ercot.line.STPWAP39_1_STP_345_WAP_345.burst` | 1 | 1 | `ppf.causes_report.register` | South Texas Project to W.A. Parish, 345 kV: the most of the events it led that began within 90 days of one another |
+| `causes.ercot.line.STPWAP39_1_STP_345_WAP_345.burst_days` | August 11, 2023 | 2023-08-11/2023-08-11 | `ppf.causes_report.register` | South Texas Project to W.A. Parish, 345 kV: when those began |
+| `causes.ercot.line.STPWAP39_1_STP_345_WAP_345.dollars` | $1,562 | 1562.49 | `ppf.causes_report.register` | South Texas Project to W.A. Parish, 345 kV: its dollars in those events, added up |
+| `causes.ercot.line.STPWAP39_1_STP_345_WAP_345.in` | 1 | 1 | `ppf.causes_report.register` | South Texas Project to W.A. Parish, 345 kV: named events in which it is listed with a range clear of zero |
+| `causes.ercot.line.STPWAP39_1_STP_345_WAP_345.top` | 1 | 1 | `ppf.causes_report.register` | South Texas Project to W.A. Parish, 345 kV: named events in which it carried the most |
+| `causes.ercot.line.count` | 10 | 10 | `ppf.causes_report.register` | different lines that carried the most in a named event |
+
 ## causes.ercot.list
 
 | Key | Shown as | Exact value | Produced by | Note |
@@ -1393,17 +2039,34 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.list.busiest.market-wide` | 8 | 8 | `ppf.causes_report.register` | of those, events that were market-wide |
 | `causes.ercot.list.busiest.month` | August 2023 | 202308 | `ppf.causes_report.register` | the month in which the most events on the list began |
 | `causes.ercot.list.busiest.n` | 9 | 9 | `ppf.causes_report.register` | events on the list that began in August 2023 |
+| `causes.ercot.list.fewest_days` | 4 | 4 | `ppf.causes_report.register` | the fewest other days on which a line with a range clear of zero had a cost |
+| `causes.ercot.list.firm` | 9 | 9 | `ppf.causes_report.register` | of those, firm |
+| `causes.ercot.list.full_charge` | 0 | 0 | `ppf.causes_report.register` | named events that would miss the bar if it were held against their whole charge, with the intervals that have no usable line costs counted in |
 | `causes.ercot.list.gap.both` | 19 | 19 | `ppf.causes_report.register` | events on the list that would be both by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.ercot.list.gap.local` | 16 | 16 | `ppf.causes_report.register` | events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.ercot.list.gap.market-wide` | 15 | 15 | `ppf.causes_report.register` | events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point |
+| `causes.ercot.list.leans` | 4 | 4 | `ppf.causes_report.register` | of those, leans on nearby days |
+| `causes.ercot.list.led.austin` | 3 | 3 | `ppf.causes_report.register` | named events in which the line that carried the most is one on the edge of Austin |
+| `causes.ercot.list.led.houston` | 5 | 5 | `ppf.causes_report.register` | named events in which the line that carried the most is one that carries power toward Houston, from the north or from the coast to the south |
+| `causes.ercot.list.left` | 5 | 5 | `ppf.causes_report.register` | events with a local part for which no reading of the files settles on a line |
 | `causes.ercot.list.local` | 7 | 7 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.ercot.list.market-wide` | 28 | 28 | `ppf.causes_report.register` | events on the list that were market-wide |
+| `causes.ercot.list.named` | 13 | 13 | `ppf.causes_report.register` | of those, events with a line named |
 | `causes.ercot.list.needs` | 22 | 22 | `ppf.causes_report.register` | events on the list with a local part to explain |
 | `causes.ercot.list.one.both` | 8.8 | 8.83333 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
 | `causes.ercot.list.one.local` | 12.6 | 12.5833 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
 | `causes.ercot.list.one.market-wide` | 28.6 | 28.5833 | `ppf.causes_report.register` | events on the list that would be market-wide against one other location at a time, averaged over every choice of it |
+| `causes.ercot.list.peak.other` | 2 | 2 | `ppf.causes_report.register` | named events in which another line has the most dollars in that hour |
+| `causes.ercot.list.peak.same` | 9 | 9 | `ppf.causes_report.register` | named events in which the named line also has the most dollars in the hour of the highest price |
+| `causes.ercot.list.peak.wide` | 2 | 2 | `ppf.causes_report.register` | named events in which that hour alone was market-wide |
 | `causes.ercot.list.q2.congestion` | 11 | 11 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.ercot.list.q2.system` | 39 | 39 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
+| `causes.ercot.list.second.both` | 10 | 10 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
+| `causes.ercot.list.second.inside` | 17 | 17 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
+| `causes.ercot.list.second.open` | 4 | 4 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
+| `causes.ercot.list.second.past` | 1% | 0.00993389 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
+| `causes.ercot.list.second.ranges` | 28 | 28 | `ppf.causes_report.register` | listed lines, over all events, whose weight could be read directly on other days |
+| `causes.ercot.list.second.same` | 10 | 10 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.ercot.list.several` | 49 | 49 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
 | `causes.ercot.list.several_congested` | 46 | 46 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
 | `causes.ercot.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
@@ -1411,10 +2074,17 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.list.thirds.both` | 8 | 8 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: both |
 | `causes.ercot.list.thirds.local` | 10 | 10 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: local |
 | `causes.ercot.list.thirds.market-wide` | 32 | 32 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: market-wide |
+| `causes.ercot.list.top.austin` | 7 | 7 | `ppf.causes_report.register` | events with a local part in which the line with the most dollars, named or not, is one on the edge of Austin |
+| `causes.ercot.list.top.houston` | 7 | 7 | `ppf.causes_report.register` | events with a local part in which the line with the most dollars, named or not, is one that carries power toward Houston, from the north or from the coast to the south |
 | `causes.ercot.list.typical.both` | 9 | 9 | `ppf.causes_report.register` | events on the list that were both at the typical location, where the local share is the median of those that spiked |
 | `causes.ercot.list.typical.changed` | 12 | 12 | `ppf.causes_report.register` | events with a local part where prices rose the most that were market-wide at the typical location |
 | `causes.ercot.list.typical.local` | 1 | 1 | `ppf.causes_report.register` | events on the list that were local at the typical location, where the local share is the median of those that spiked |
 | `causes.ercot.list.typical.market-wide` | 40 | 40 | `ppf.causes_report.register` | events on the list that were market-wide at the typical location, where the local share is the median of those that spiked |
+| `causes.ercot.list.unexplained` | 9 | 9 | `ppf.causes_report.register` | of those, not explained |
+| `causes.ercot.list.why.close` | 6 | 6 | `ppf.causes_report.register` | events not explained where the lines missed the charge by more than 20% |
+| `causes.ercot.list.why.fit` | 0 | 0 | `ppf.causes_report.register` | events not explained where the fit was too weak at that location |
+| `causes.ercot.list.why.paired` | 0 | 0 | `ppf.causes_report.register` | events not explained where too few intervals could be matched |
+| `causes.ercot.list.why.top` | 7 | 7 | `ppf.causes_report.register` | events not explained where the line with the most dollars carried less than a third of the charge, or its range reached zero |
 
 ## causes.ercot.misdated
 
@@ -1433,6 +2103,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.ercot.monitor.agree` | 4 | 4 | `ppf.causes_report.register` | events where both give the same kind |
+| `causes.ercot.monitor.answered` | 0 | 0 | `ppf.causes_report.register` | of those, events where this method named a line |
 | `causes.ercot.monitor.coding.both` | 15 | 15 | `ppf.causes_report.register` | mentions found by both readings of the reports |
 | `causes.ercot.monitor.coding.same` | 15 | 15 | `ppf.causes_report.register` | of those, mentions both readings gave the same kind |
 | `causes.ercot.monitor.common` | 6 | 6 | `ppf.causes_report.register` | events the most common kind alone would get right |
@@ -1440,11 +2111,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.monitor.driver.demand_over_forecast.seen` | 0 | 0 | `ppf.causes_report.register` | events where the monitor gives demand_over_forecast and the check saw it |
 | `causes.ercot.monitor.driver.operator_action.named` | 6 | 6 | `ppf.causes_report.register` | events where the monitor gives operator_action |
 | `causes.ercot.monitor.driver.operator_action.seen` | 4 | 4 | `ppf.causes_report.register` | events where the monitor gives operator_action and the check saw it |
+| `causes.ercot.monitor.driver.plant_outages.named` | 3 | 3 | `ppf.causes_report.register` | events where the monitor gives plant_outages |
+| `causes.ercot.monitor.driver.plant_outages.seen` | 1 | 1 | `ppf.causes_report.register` | events where the monitor gives plant_outages and the check saw it |
 | `causes.ercot.monitor.driver.reserves_short.named` | 8 | 8 | `ppf.causes_report.register` | events where the monitor gives reserves_short |
 | `causes.ercot.monitor.driver.reserves_short.seen` | 8 | 8 | `ppf.causes_report.register` | events where the monitor gives reserves_short and the check saw it |
-| `causes.ercot.monitor.drivers` | 15 | 15 | `ppf.causes_report.register` | drivers the monitor gives that a check here can see |
-| `causes.ercot.monitor.drivers_seen` | 12 | 12 | `ppf.causes_report.register` | of those, drivers the checks saw |
+| `causes.ercot.monitor.drivers` | 18 | 18 | `ppf.causes_report.register` | drivers the monitor gives that a check here can see |
+| `causes.ercot.monitor.drivers_seen` | 13 | 13 | `ppf.causes_report.register` | of those, drivers the checks saw |
 | `causes.ercot.monitor.entries` | 12 | 12 | `ppf.causes_report.register` | dated events with a stated cause in the reports |
+| `causes.ercot.monitor.largest_on_path` | 0 | 0 | `ppf.causes_report.register` | events with a path where the line with the most dollars, named or not, is on it |
 | `causes.ercot.monitor.m01.date` | February 13 to 19, 2021 | 2021-02-13/2021-02-19 | `ppf.causes_report.register` | dates the monitor gives |
 | `causes.ercot.monitor.m01.rank` | 1 | 1 | `ppf.causes_report.register` | place of the matched event in this study's list, by size |
 | `causes.ercot.monitor.m02.date` | February 24, 2022 | 2022-02-24/2022-02-24 | `ppf.causes_report.register` | dates the monitor gives |
@@ -1468,6 +2142,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.monitor.m11.date` | December 5, 2025 | 2025-12-05/2025-12-05 | `ppf.causes_report.register` | dates the monitor gives |
 | `causes.ercot.monitor.m12.date` | January 21 to 27, 2026 | 2026-01-21/2026-01-27 | `ppf.causes_report.register` | dates the monitor gives |
 | `causes.ercot.monitor.m12.rank` | 18 | 18 | `ppf.causes_report.register` | place of the matched event in this study's list, by size |
+| `causes.ercot.monitor.on_path` | 0 | 0 | `ppf.causes_report.register` | of those, events where a named line is on the monitor's path |
 | `causes.ercot.monitor.opposite` | 0 | 0 | `ppf.causes_report.register` | events where one says market-wide and the other local |
 | `causes.ercot.monitor.partial` | 4 | 4 | `ppf.causes_report.register` | events where one gives both kinds and the other gives only one of them |
 | `causes.ercot.monitor.paths` | 1 | 1 | `ppf.causes_report.register` | events for which the monitor names a line or path |
@@ -1480,6 +2155,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.monitor.whole_agree` | 4 | 4 | `ppf.causes_report.register` | of those, events where both give the same kind |
 | `causes.ercot.monitor.whole_typical` | 6 | 6 | `ppf.causes_report.register` | the same with this study's kind taken at the typical location |
 | `causes.ercot.monitor.with_spike` | 8 | 8 | `ppf.causes_report.register` | of those, events with a spike under this study's rule |
+
+## causes.ercot.month
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.month.costliest` | 7 | 7 | `ppf.causes_report.register` | events with a local part in which the limit whose cost adds up to the most over the spike hours is one ERCOT's report on that month names |
+| `causes.ercot.month.named_same` | 9 | 9 | `ppf.causes_report.register` | of the events with a line named here, those where ERCOT's report on that month names it as well |
+| `causes.ercot.month.reports` | 17 | 17 | `ppf.causes_report.register` | of ERCOT's reports on a month, the ones that cover the events with a local part |
+| `causes.ercot.month.same` | 12 | 12 | `ppf.causes_report.register` | events with a local part in which the line with the most dollars, named or not, is one ERCOT's report on that month names |
 
 ## causes.ercot.places
 
@@ -1514,6 +2198,22 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.ref.west.alone.market-wide` | 4 | 4 | `ppf.causes_report.register` | of those, events that were market-wide |
 | `causes.ercot.ref.west.weight` | 14% | 0.135781 | `ppf.causes_report.register` | how much the price in the west and the Panhandle counts in that average, fit on March 2021 through 2023 |
 
+## causes.ercot.saved
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.saved.close` | 99.0% | 0.990283 | `ppf.causes_report.register` | share of those in which the two are within two cents |
+| `causes.ercot.saved.compared` | 1,235 | 1235 | `ppf.causes_report.register` | location-hours from December 23 to December 26, 2026 with a local part from both the saved dispatch runs and ERCOT's settled prices |
+| `causes.ercot.saved.most` | $0.56 | 0.561078 | `ppf.causes_report.register` | the most they differ in any of them |
+
+## causes.ercot.shortcut
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.ercot.shortcut.all.n` | 11,959 | 11959 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
+| `causes.ercot.shortcut.all.same` | 7,197 | 7197 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.ercot.shortcut.all.wrong` | 40% | 0.398194 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+
 ## causes.ercot.split
 
 | Key | Shown as | Exact value | Produced by | Note |
@@ -1523,6 +2223,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.split.level_close` | 98.2% | 0.982261 | `ppf.causes_report.register` | share of those in which the split leaves at most two cents at every location |
 | `causes.ercot.split.level_most` | $5.95 | 5.94575 | `ppf.causes_report.register` | the most it leaves in any of them, dollars per megawatt-hour |
 | `causes.ercot.split.level_over` | 9 | 9 | `ppf.causes_report.register` | of those, quarter hours in which it leaves more than a dollar somewhere |
+| `causes.ercot.split.runs` | 673,920 | 673920 | `ppf.causes_report.register` | location-hours with a local part from both the dispatch runs the lines are fit on and ERCOT's settled prices |
+| `causes.ercot.split.runs_close` | 99.7% | 0.997335 | `ppf.causes_report.register` | share of those in which the two are within two cents |
+| `causes.ercot.split.runs_missed` | 1.4% | 0.0135669 | `ppf.causes_report.register` | the differences added up, as a share of the congestion dollars |
+| `causes.ercot.split.runs_worst` | the one from 12:00 p.m. on October 22, 2023 | 2023-10-22T17:00Z | `ppf.causes_report.register` | the hour in which they differ the most, added up over the locations |
+| `causes.ercot.split.runs_worst_share` | 67% | 0.670504 | `ppf.causes_report.register` | share of all the differences that is in that hour |
 
 ## causes.ercot.storm
 

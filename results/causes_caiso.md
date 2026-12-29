@@ -66,6 +66,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.caiso.data.intervals` | 622,080 | 622080 | `ppf.causes_report.register` | intervals of the window |
+| `causes.caiso.data.unused` | 22,827 | 22827 | `ppf.causes_report.register` | the other intervals |
 | `causes.caiso.data.used` | 599,253 | 599253 | `ppf.causes_report.register` | of those, intervals with a price and usable line costs |
 | `causes.caiso.data.used_share` | 96.3% | 0.963305 | `ppf.causes_report.register` | the same as a share |
 
@@ -104,7 +105,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e01.plants.value` | 10,598 MW | 10598.1 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e01.predicted` | $4,553 | 4552.62 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e01.r2` | 0.94 | 0.939314 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e01.rare` | 65 | 65 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e01.rare` | 65 | 65 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e01.shared_above` | $7,826 | 7825.87 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e01.size` | $12,635 | 12635.3 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e01.ties` | 6 | 6 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -206,7 +207,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e04.peak_at` | February 17 at 10:00 p.m. | 2021-02-18 06:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
 | `causes.caiso.e04.predicted` | $2,458 | 2458.21 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e04.r2` | 0.94 | 0.937978 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e04.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e04.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e04.shared_above` | $2,989 | 2988.72 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e04.size` | $5,688 | 5687.78 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e04.ties` | 5 | 5 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -340,7 +341,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e08.plants.value` | 19,056 MW | 19055.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e08.predicted` | $2,273 | 2272.93 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e08.r2` | 0.90 | 0.900164 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e08.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e08.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e08.second.charge` | $2,405 | 2405.24 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
 | `causes.caiso.e08.second.dollars` | $2,336 | 2335.61 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e08.shared_above` | $1,478 | 1477.87 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -548,7 +549,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e14.plants.value` | 14,336 MW | 14335.5 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e14.predicted` | $888 | 887.713 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e14.r2` | 0.99 | 0.987733 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e14.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e14.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e14.renewables.line` | -2,180 MW | -2179.98 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e14.renewables.value` | -287 MW | -287.302 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.caiso.e14.second.charge` | $915 | 914.844 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
@@ -774,7 +775,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e20.plants.value` | 10,223 MW | 10222.6 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e20.predicted` | $592 | 591.535 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e20.r2` | 0.87 | 0.872166 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e20.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e20.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e20.second.charge` | $567 | 566.815 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
 | `causes.caiso.e20.second.dollars` | $403 | 403.143 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e20.shared_above` | $1,192 | 1192.21 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -903,7 +904,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e23.plants.value` | 15,814 MW | 15814.3 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e23.predicted` | $535 | 535.428 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e23.r2` | 0.88 | 0.883702 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e23.rare` | 16 | 16 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e23.rare` | 16 | 16 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e23.renewables.line` | -627 MW | -627.349 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e23.renewables.value` | -497 MW | -496.653 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.caiso.e23.shared_above` | $717 | 717.259 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -949,7 +950,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e24.plants.value` | 9,349 MW | 9349.02 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e24.predicted` | $729 | 729.075 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e24.r2` | 0.93 | 0.928607 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e24.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e24.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e24.shared_above` | $674 | 673.941 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e24.size` | $1,376 | 1375.87 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e24.ties` | 2 | 2 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -994,7 +995,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e25.plants.value` | 12,886 MW | 12886 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e25.predicted` | $377 | 377.251 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e25.r2` | -1.52 | -1.51616 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e25.rare` | 11 | 11 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e25.rare` | 11 | 11 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e25.shared_above` | $90 | 90.4626 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e25.size` | $1,328 | 1328.04 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e25.ties` | 4 | 4 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -1068,7 +1069,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e27.plants.value` | 18,541 MW | 18540.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e27.predicted` | $296 | 296.336 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e27.r2` | 0.99 | 0.987328 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e27.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e27.rare` | 2 | 2 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e27.renewables.line` | -1,228 MW | -1228.35 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e27.renewables.value` | 168 MW | 168.222 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
 | `causes.caiso.e27.shared_above` | $839 | 838.663 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -1248,7 +1249,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e32.plants.value` | 13,441 MW | 13441.1 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e32.predicted` | $635 | 634.514 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e32.r2` | -1.32 | -1.3237 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e32.rare` | 10 | 10 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e32.rare` | 10 | 10 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e32.shared_above` | $211 | 211.235 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e32.size` | $1,120 | 1120.18 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e32.typical_share` | 82% | 0.816388 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1294,7 +1295,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e33.plants.value` | 10,422 MW | 10422.4 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e33.predicted` | $158 | 158.014 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e33.r2` | 0.94 | 0.943862 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e33.rare` | 17 | 17 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e33.rare` | 17 | 17 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e33.shared_above` | $682 | 682.419 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e33.size` | $1,060 | 1059.68 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e33.ties` | 1 | 1 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -1598,7 +1599,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e41.plants.value` | 12,191 MW | 12191 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e41.predicted` | $384 | 383.607 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e41.r2` | 0.83 | 0.827794 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e41.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e41.rare` | 1 | 1 | `ppf.causes_report.register` | limits, each a line and the failure it is guarded against, with a cost on too few days to weigh |
 | `causes.caiso.e41.shared_above` | $493 | 493.004 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e41.size` | $862 | 861.899 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e41.typical_share` | 43% | 0.427246 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -2036,6 +2037,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.list.gap.local` | 17 | 17 | `ppf.causes_report.register` | events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.caiso.list.gap.market-wide` | 23 | 23 | `ppf.causes_report.register` | events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.caiso.list.leans` | 4 | 4 | `ppf.causes_report.register` | of those, leans on nearby days |
+| `causes.caiso.list.led.north_south` | 5 | 5 | `ppf.causes_report.register` | named events in which the line that carried the most is one of the three main lines between northern and southern California or the limit set in case two of them trip |
+| `causes.caiso.list.led.oregon` | 6 | 6 | `ppf.causes_report.register` | named events in which the line that carried the most is the limit on the lines from Oregon |
 | `causes.caiso.list.left` | 8 | 8 | `ppf.causes_report.register` | events with a local part for which no reading of the files settles on a line |
 | `causes.caiso.list.local` | 2 | 2 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.caiso.list.market-wide` | 25 | 25 | `ppf.causes_report.register` | events on the list that were market-wide |
@@ -2052,6 +2055,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.list.second.both` | 5 | 5 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
 | `causes.caiso.list.second.inside` | 18 | 18 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
 | `causes.caiso.list.second.open` | 5 | 5 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
+| `causes.caiso.list.second.past` | 16% | 0.162081 | `ppf.causes_report.register` | how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge |
 | `causes.caiso.list.second.ranges` | 21 | 21 | `ppf.causes_report.register` | listed lines, over all events, whose weight could be read directly on other days |
 | `causes.caiso.list.second.same` | 5 | 5 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.caiso.list.several` | 38 | 38 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
