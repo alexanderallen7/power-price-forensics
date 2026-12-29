@@ -39,6 +39,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.checks.renewables.ordinary_n` | 308 | 308 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.caiso.checks.renewables.ordinary_share` | 7% | 0.0714286 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
 
+## causes.caiso.context
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.caiso.context.dated` | 13 | 13 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
+| `causes.caiso.context.events` | 26 | 26 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.caiso.context.local` | 14 | 14 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.caiso.context.none` | 11 | 11 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.caiso.context.unread` | 0 | 0 | `ppf.causes_report.register` | listed events later than the last report |
+
 ## causes.caiso.daily
 
 | Key | Shown as | Exact value | Produced by | Note |
@@ -78,6 +88,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e01.l1.range` | $3,567 to $4,859 | 3567.32 to 4858.74 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e01.l2.dollars` | $268 | 268.352 | `ppf.causes_report.register` | Gates transformer, 500 to 230 kV, bank 12: dollars of the congestion charge |
 | `causes.caiso.e01.l2.range` | $248 to $284 | 247.742 to 284.414 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e01.lead` | 100% | 0.999 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e01.least` | $9,256 | 9256.47 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e01.local_share` | 38% | 0.381536 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e01.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -88,6 +99,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e01.peak5` | $2,096.07 | 2096.07 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e01.peak5_at` | September 6 at 4:50 p.m. | 2022-09-06 23:50:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
 | `causes.caiso.e01.peak_at` | September 6 at 6:00 p.m. | 2022-09-07 01:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
+| `causes.caiso.e01.peak_share` | 15% | 0.150121 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.caiso.e01.plants.line` | 12,744 MW | 12744.4 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.caiso.e01.plants.value` | 10,598 MW | 10598.1 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e01.predicted` | $4,553 | 4552.62 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
@@ -117,6 +129,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e02.least` | $5,209 | 5209.35 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e02.local_share` | 18% | 0.179162 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e02.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e02.parts` | $6,287 | 6286.76 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e02.peak` | $560.55 | 560.549 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e02.peak5` | $643.28 | 643.28 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e02.peak5_at` | December 14 at 6:55 a.m. | 2022-12-14 14:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -133,162 +146,167 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.caiso.e03.congestion` | $2,699 | 2699.42 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
-| `causes.caiso.e03.congestion_above` | $2,699 | 2699.42 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
-| `causes.caiso.e03.date` | February 17 to 18, 2021 | 2021-02-17/2021-02-18 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
-| `causes.caiso.e03.demand.line` | 1.2% | 1.193 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
-| `causes.caiso.e03.demand.value` | 0.0% | -0.0275099 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
-| `causes.caiso.e03.gap` | 91% | 0.913036 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it local without the operator's reference point |
-| `causes.caiso.e03.held.line` | 8.4% | 8.42133 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e03.held.value` | 13.2% | 13.1967 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
-| `causes.caiso.e03.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at SP-15 |
-| `causes.caiso.e03.imports.line` | 2,870 MW | 2870.3 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e03.imports.value` | 8,190 MW | 8190 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
-| `causes.caiso.e03.iso_hours` | 8 | 8 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e03.l1.dollars` | $2,452 | 2452.24 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge |
-| `causes.caiso.e03.l1.range` | $90 to $2,467 | 90.1794 to 2466.76 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.caiso.e03.l2.dollars` | $98 | 98.3042 | `ppf.causes_report.register` | Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge |
-| `causes.caiso.e03.l2.range` | $93 to $105 | 93.422 to 104.687 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.caiso.e03.least` | $495 | 494.631 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.caiso.e03.local_share` | 47% | 0.47457 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
-| `causes.caiso.e03.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
-| `causes.caiso.e03.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e03.other_dollars` | -$92 | -92.3309 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e03.others` | 5 | 5 | `ppf.causes_report.register` | other lines at their limit with a weight |
-| `causes.caiso.e03.peak` | $890.37 | 890.368 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
-| `causes.caiso.e03.peak5` | $1,020.66 | 1020.66 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.caiso.e03.peak5_at` | February 17 at 8:55 p.m. | 2021-02-18 04:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
-| `causes.caiso.e03.peak_at` | February 17 at 10:00 p.m. | 2021-02-18 06:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
-| `causes.caiso.e03.predicted` | $2,458 | 2458.21 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.caiso.e03.r2` | 0.94 | 0.937978 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.caiso.e03.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.caiso.e03.shared_above` | $2,989 | 2988.72 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
-| `causes.caiso.e03.size` | $5,688 | 5687.78 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.caiso.e03.congestion_above` | $60 | 59.9585 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
+| `causes.caiso.e03.date` | December 9 to 10, 2022 | 2022-12-09/2022-12-10 | `ppf.causes_report.register` | local days with a spike hour at ZP-26 |
+| `causes.caiso.e03.demand.line` | 1.5% | 1.53167 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
+| `causes.caiso.e03.demand.value` | -2.1% | -2.13521 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e03.held.line` | 7.1% | 7.05717 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e03.held.value` | 7.8% | 7.7675 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
+| `causes.caiso.e03.hours` | 28 | 28 | `ppf.causes_report.register` | spike hours at ZP-26 |
+| `causes.caiso.e03.imports.line` | 1,065 MW | 1065.15 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e03.imports.value` | 5,003 MW | 5003 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
+| `causes.caiso.e03.iso_hours` | 28 | 28 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e03.least` | $6,171 | 6170.6 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
+| `causes.caiso.e03.local_share` | 1% | 0.00965395 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.caiso.e03.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e03.peak` | $377.96 | 377.958 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
+| `causes.caiso.e03.peak5` | $391.45 | 391.446 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
+| `causes.caiso.e03.peak5_at` | December 10 at 7:20 p.m. | 2022-12-11 03:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
+| `causes.caiso.e03.peak_at` | December 10 at 7:00 p.m. | 2022-12-11 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
+| `causes.caiso.e03.plants.line` | 16,248 MW | 16248.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.caiso.e03.plants.value` | 11,453 MW | 11453 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.caiso.e03.shared_above` | $6,151 | 6150.82 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
+| `causes.caiso.e03.size` | $6,253 | 6253.38 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e03.ties` | 5 | 5 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
-| `causes.caiso.e03.typical_share` | 0% | -0.00403588 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.caiso.e03.unexplained` | $241 | 241.211 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
-| `causes.caiso.e03.usual` | $29.08 | 29.0792 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
-| `causes.caiso.e03.week_predicted` | $8 | 7.9749 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
-| `causes.caiso.e03.week_r2` | -0.30 | -0.304823 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
+| `causes.caiso.e03.typical_share` | 2% | 0.0196922 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.caiso.e03.usual` | $95.33 | 95.3261 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.caiso.e04
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.caiso.e04.congestion_above` | $947 | 946.768 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
-| `causes.caiso.e04.date` | December 12 to 13, 2022 | 2022-12-12/2022-12-13 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
-| `causes.caiso.e04.demand.line` | 9.3% | 9.31712 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
-| `causes.caiso.e04.demand.value` | 5.7% | 5.68087 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
-| `causes.caiso.e04.held.line` | 7.1% | 7.09975 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e04.held.value` | 7.4% | 7.44833 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
-| `causes.caiso.e04.hours` | 18 | 18 | `ppf.causes_report.register` | spike hours at SP-15 |
-| `causes.caiso.e04.imports.line` | 1,258 MW | 1257.9 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e04.imports.value` | 4,094 MW | 4094 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
-| `causes.caiso.e04.iso_hours` | 18 | 18 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e04.least` | $4,581 | 4580.87 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.caiso.e04.local_share` | 17% | 0.174285 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
-| `causes.caiso.e04.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
-| `causes.caiso.e04.peak` | $530.97 | 530.969 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
-| `causes.caiso.e04.peak5` | $655.55 | 655.553 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.caiso.e04.peak5_at` | December 13 at 7:00 a.m. | 2022-12-13 15:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
-| `causes.caiso.e04.peak_at` | December 13 at 7:00 a.m. | 2022-12-13 15:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
-| `causes.caiso.e04.plants.line` | 16,015 MW | 16014.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.caiso.e04.plants.value` | 12,014 MW | 12014.2 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
-| `causes.caiso.e04.shared_above` | $4,486 | 4485.53 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
-| `causes.caiso.e04.size` | $5,494 | 5493.68 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
-| `causes.caiso.e04.ties` | 6 | 6 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
-| `causes.caiso.e04.typical_share` | 11% | 0.114051 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.caiso.e04.usual` | $99.74 | 99.7394 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e04.congestion` | $2,699 | 2699.42 | `ppf.causes_report.register` | congestion charge, added up over the spike hours |
+| `causes.caiso.e04.congestion_above` | $2,699 | 2699.42 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
+| `causes.caiso.e04.date` | February 17 to 18, 2021 | 2021-02-17/2021-02-18 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
+| `causes.caiso.e04.demand.line` | 1.2% | 1.193 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
+| `causes.caiso.e04.demand.value` | 0.0% | -0.0275099 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e04.gap` | 91% | 0.913036 | `ppf.causes_report.register` | share of the rise that NP-15 was spared, which makes it local without the operator's reference point |
+| `causes.caiso.e04.held.line` | 8.4% | 8.42133 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e04.held.value` | 13.2% | 13.1967 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
+| `causes.caiso.e04.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at SP-15 |
+| `causes.caiso.e04.imports.line` | 2,870 MW | 2870.3 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e04.imports.value` | 8,190 MW | 8190 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
+| `causes.caiso.e04.iso_hours` | 8 | 8 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e04.l1.dollars` | $2,452 | 2452.24 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge |
+| `causes.caiso.e04.l1.range` | $90 to $2,467 | 90.1794 to 2466.76 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e04.l2.dollars` | $98 | 98.3042 | `ppf.causes_report.register` | Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge |
+| `causes.caiso.e04.l2.range` | $93 to $105 | 93.422 to 104.687 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e04.l3.dollars` | -$119 | -118.77 | `ppf.causes_report.register` | Gates to Midway, 500 kV: dollars of the congestion charge |
+| `causes.caiso.e04.l3.range` | -$132 to -$98 | -132.486 to -98.1825 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e04.lead` | 95% | 0.953 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
+| `causes.caiso.e04.least` | $495 | 494.631 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
+| `causes.caiso.e04.local_share` | 47% | 0.47457 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.caiso.e04.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e04.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
+| `causes.caiso.e04.other_dollars` | $26 | 26.4388 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e04.others` | 4 | 4 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e04.peak` | $890.37 | 890.368 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
+| `causes.caiso.e04.peak5` | $1,020.66 | 1020.66 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
+| `causes.caiso.e04.peak5_at` | February 17 at 8:55 p.m. | 2021-02-18 04:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
+| `causes.caiso.e04.peak_at` | February 17 at 10:00 p.m. | 2021-02-18 06:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
+| `causes.caiso.e04.predicted` | $2,458 | 2458.21 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.caiso.e04.r2` | 0.94 | 0.937978 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.caiso.e04.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e04.shared_above` | $2,989 | 2988.72 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
+| `causes.caiso.e04.size` | $5,688 | 5687.78 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.caiso.e04.ties` | 5 | 5 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e04.typical_share` | 0% | -0.00403588 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.caiso.e04.unexplained` | $241 | 241.211 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.caiso.e04.usual` | $29.08 | 29.0792 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e04.week_predicted` | $8 | 7.9749 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.caiso.e04.week_r2` | -0.30 | -0.304823 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.caiso.e05
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.caiso.e05.congestion_above` | $789 | 789.304 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
-| `causes.caiso.e05.date` | January 15 to 16, 2024 | 2024-01-15/2024-01-16 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
-| `causes.caiso.e05.demand.line` | 14.2% | 14.1573 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
-| `causes.caiso.e05.demand.value` | 9.2% | 9.15814 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
-| `causes.caiso.e05.gap` | 37% | 0.365825 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it both without the operator's reference point |
-| `causes.caiso.e05.held.line` | 7.5% | 7.49733 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e05.held.value` | 9.0% | 9.0425 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
-| `causes.caiso.e05.hours` | 26 | 26 | `ppf.causes_report.register` | spike hours at NP-15 |
-| `causes.caiso.e05.imports.line` | -642 MW | -642 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e05.imports.value` | 1,445 MW | 1445 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
-| `causes.caiso.e05.iso_hours` | 7 | 7 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e05.least` | $3,337 | 3337.13 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.caiso.e05.local_share` | 15% | 0.148628 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.caiso.e05.congestion_above` | $947 | 946.768 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
+| `causes.caiso.e05.date` | December 12 to 13, 2022 | 2022-12-12/2022-12-13 | `ppf.causes_report.register` | local days with a spike hour at SP-15 |
+| `causes.caiso.e05.demand.line` | 9.3% | 9.31712 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
+| `causes.caiso.e05.demand.value` | 5.7% | 5.68087 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e05.held.line` | 7.1% | 7.09975 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e05.held.value` | 7.4% | 7.44833 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
+| `causes.caiso.e05.hours` | 18 | 18 | `ppf.causes_report.register` | spike hours at SP-15 |
+| `causes.caiso.e05.imports.line` | 1,258 MW | 1257.9 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e05.imports.value` | 4,094 MW | 4094 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
+| `causes.caiso.e05.iso_hours` | 18 | 18 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e05.least` | $4,581 | 4580.87 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
+| `causes.caiso.e05.local_share` | 17% | 0.174285 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e05.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
-| `causes.caiso.e05.peak` | $709.35 | 709.353 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
-| `causes.caiso.e05.peak5` | $993.64 | 993.636 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.caiso.e05.peak5_at` | January 16 at 9:10 a.m. | 2024-01-16 17:10:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
-| `causes.caiso.e05.peak_at` | January 16 at 9:00 a.m. | 2024-01-16 17:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
-| `causes.caiso.e05.plants.line` | 15,039 MW | 15038.9 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.caiso.e05.plants.value` | 14,673 MW | 14673.1 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
-| `causes.caiso.e05.renewables.line` | -2,161 MW | -2161.13 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
-| `causes.caiso.e05.renewables.value` | -1,260 MW | -1260.27 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
-| `causes.caiso.e05.shared_above` | $4,521 | 4521.29 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
-| `causes.caiso.e05.size` | $5,262 | 5262.17 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
-| `causes.caiso.e05.ties` | 15 | 15 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
-| `causes.caiso.e05.typical_share` | 0% | 0.00255551 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.caiso.e05.usual` | $50.84 | 50.84 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e05.parts` | $5,432 | 5432.3 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
+| `causes.caiso.e05.peak` | $530.97 | 530.969 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
+| `causes.caiso.e05.peak5` | $655.55 | 655.553 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
+| `causes.caiso.e05.peak5_at` | December 13 at 7:00 a.m. | 2022-12-13 15:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
+| `causes.caiso.e05.peak_at` | December 13 at 7:00 a.m. | 2022-12-13 15:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
+| `causes.caiso.e05.plants.line` | 16,015 MW | 16014.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.caiso.e05.plants.value` | 12,014 MW | 12014.2 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.caiso.e05.shared_above` | $4,486 | 4485.53 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
+| `causes.caiso.e05.size` | $5,494 | 5493.68 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.caiso.e05.ties` | 6 | 6 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e05.typical_share` | 11% | 0.114051 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.caiso.e05.usual` | $99.74 | 99.7394 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.caiso.e06
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.caiso.e06.congestion_above` | $988 | 987.597 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
-| `causes.caiso.e06.date` | September 5, 2022 | 2022-09-05/2022-09-05 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
-| `causes.caiso.e06.demand.line` | 2.3% | 2.28182 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
-| `causes.caiso.e06.demand.value` | -1.8% | -1.79753 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
-| `causes.caiso.e06.held.line` | 7.1% | 7.08079 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e06.held.value` | 8.2% | 8.2425 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
-| `causes.caiso.e06.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at NP-15 |
-| `causes.caiso.e06.imports.line` | 2,196 MW | 2196.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e06.imports.value` | 8,997 MW | 8997 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
-| `causes.caiso.e06.iso_hours` | 3 | 3 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e06.least` | $3,733 | 3732.75 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.caiso.e06.local_share` | 23% | 0.234985 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.caiso.e06.congestion_above` | $789 | 789.304 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
+| `causes.caiso.e06.date` | January 15 to 16, 2024 | 2024-01-15/2024-01-16 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
+| `causes.caiso.e06.demand.line` | 14.2% | 14.1573 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
+| `causes.caiso.e06.demand.value` | 9.2% | 9.15814 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e06.gap` | 37% | 0.365825 | `ppf.causes_report.register` | share of the rise that SP-15 was spared, which makes it both without the operator's reference point |
+| `causes.caiso.e06.held.line` | 7.5% | 7.49733 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e06.held.value` | 9.0% | 9.0425 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
+| `causes.caiso.e06.hours` | 26 | 26 | `ppf.causes_report.register` | spike hours at NP-15 |
+| `causes.caiso.e06.imports.line` | -642 MW | -642 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e06.imports.value` | 1,445 MW | 1445 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
+| `causes.caiso.e06.iso_hours` | 7 | 7 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e06.least` | $3,337 | 3337.13 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
+| `causes.caiso.e06.local_share` | 15% | 0.148628 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e06.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
-| `causes.caiso.e06.peak` | $1,928.04 | 1928.04 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
-| `causes.caiso.e06.peak5` | $1,999.99 | 1999.99 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.caiso.e06.peak5_at` | September 5 at 7:25 p.m. | 2022-09-06 02:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
-| `causes.caiso.e06.peak_at` | September 5 at 7:00 p.m. | 2022-09-06 02:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
-| `causes.caiso.e06.plants.line` | 12,744 MW | 12744.4 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.caiso.e06.plants.value` | 10,613 MW | 10612.6 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
-| `causes.caiso.e06.shared_above` | $3,215 | 3215.22 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
-| `causes.caiso.e06.size` | $4,198 | 4198.39 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
-| `causes.caiso.e06.ties` | 3 | 3 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
-| `causes.caiso.e06.typical_share` | 18% | 0.1833 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.caiso.e06.usual` | $81.53 | 81.5331 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e06.peak` | $709.35 | 709.353 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
+| `causes.caiso.e06.peak5` | $993.64 | 993.636 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
+| `causes.caiso.e06.peak5_at` | January 16 at 9:10 a.m. | 2024-01-16 17:10:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
+| `causes.caiso.e06.peak_at` | January 16 at 9:00 a.m. | 2024-01-16 17:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
+| `causes.caiso.e06.peak_share` | 40% | 0.39688 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
+| `causes.caiso.e06.plants.line` | 15,039 MW | 15038.9 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.caiso.e06.plants.value` | 14,673 MW | 14673.1 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.caiso.e06.renewables.line` | -2,161 MW | -2161.13 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
+| `causes.caiso.e06.renewables.value` | -1,260 MW | -1260.27 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
+| `causes.caiso.e06.shared_above` | $4,521 | 4521.29 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
+| `causes.caiso.e06.size` | $5,262 | 5262.17 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.caiso.e06.ties` | 15 | 15 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e06.typical_share` | 0% | 0.00255551 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.caiso.e06.usual` | $50.84 | 50.84 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.caiso.e07
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.caiso.e07.congestion_above` | $230 | 230.085 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
-| `causes.caiso.e07.date` | December 10, 2022 | 2022-12-10/2022-12-10 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
-| `causes.caiso.e07.demand.line` | 1.5% | 1.53167 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
-| `causes.caiso.e07.demand.value` | -2.1% | -2.13521 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
-| `causes.caiso.e07.held.line` | 7.1% | 7.05717 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e07.held.value` | 7.8% | 7.7675 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
-| `causes.caiso.e07.hours` | 17 | 17 | `ppf.causes_report.register` | spike hours at NP-15 |
-| `causes.caiso.e07.imports.line` | 1,065 MW | 1065.15 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
-| `causes.caiso.e07.imports.value` | 5,003 MW | 5003 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
-| `causes.caiso.e07.iso_hours` | 17 | 17 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e07.least` | $3,319 | 3319.06 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.caiso.e07.local_share` | 5% | 0.0547555 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.caiso.e07.congestion_above` | $988 | 987.597 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
+| `causes.caiso.e07.date` | September 5, 2022 | 2022-09-05/2022-09-05 | `ppf.causes_report.register` | local days with a spike hour at NP-15 |
+| `causes.caiso.e07.demand.line` | 2.3% | 2.28182 | `ppf.causes_report.register` | 95th percentile of the same clock hour on the 30 days before |
+| `causes.caiso.e07.demand.value` | -1.8% | -1.79753 | `ppf.causes_report.register` | demand above the forecast made the day before, in the peak hour |
+| `causes.caiso.e07.held.line` | 7.1% | 7.08079 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e07.held.value` | 8.2% | 8.2425 | `ppf.causes_report.register` | operating reserves held, in percent of demand, mean over the hour, in the peak hour |
+| `causes.caiso.e07.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at NP-15 |
+| `causes.caiso.e07.imports.line` | 2,196 MW | 2196.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
+| `causes.caiso.e07.imports.value` | 8,997 MW | 8997 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
+| `causes.caiso.e07.iso_hours` | 3 | 3 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e07.least` | $3,733 | 3732.75 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
+| `causes.caiso.e07.local_share` | 23% | 0.234985 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e07.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
-| `causes.caiso.e07.peak` | $396.15 | 396.146 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
-| `causes.caiso.e07.peak5` | $425.80 | 425.802 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.caiso.e07.peak5_at` | December 10 at 12:55 p.m. | 2022-12-10 20:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
-| `causes.caiso.e07.peak_at` | December 10 at 7:00 p.m. | 2022-12-11 03:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
-| `causes.caiso.e07.plants.line` | 16,248 MW | 16248.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.caiso.e07.plants.value` | 11,453 MW | 11453 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
-| `causes.caiso.e07.shared_above` | $3,972 | 3971.95 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
-| `causes.caiso.e07.size` | $4,161 | 4160.55 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
-| `causes.caiso.e07.ties` | 4 | 4 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
-| `causes.caiso.e07.typical_share` | 2% | 0.0196922 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.caiso.e07.usual` | $103.89 | 103.894 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e07.peak` | $1,928.04 | 1928.04 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
+| `causes.caiso.e07.peak5` | $1,999.99 | 1999.99 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
+| `causes.caiso.e07.peak5_at` | September 5 at 7:25 p.m. | 2022-09-06 02:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
+| `causes.caiso.e07.peak_at` | September 5 at 7:00 p.m. | 2022-09-06 02:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
+| `causes.caiso.e07.plants.line` | 12,744 MW | 12744.4 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.caiso.e07.plants.value` | 10,613 MW | 10612.6 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
+| `causes.caiso.e07.shared_above` | $3,215 | 3215.22 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
+| `causes.caiso.e07.size` | $4,198 | 4198.39 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.caiso.e07.ties` | 3 | 3 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e07.typical_share` | 18% | 0.1833 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
+| `causes.caiso.e07.usual` | $81.53 | 81.5331 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.caiso.e08
 
@@ -307,6 +325,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e08.iso_hours` | 7 | 7 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
 | `causes.caiso.e08.l1.dollars` | $2,222 | 2222.04 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge |
 | `causes.caiso.e08.l1.range` | $641 to $2,406 | 640.78 to 2406.29 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e08.lead` | 99% | 0.994 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e08.least` | $2,741 | 2741.08 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e08.local_share` | 62% | 0.619411 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e08.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -322,6 +341,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e08.predicted` | $2,273 | 2272.93 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e08.r2` | 0.90 | 0.900164 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.caiso.e08.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e08.second.charge` | $2,405 | 2405.24 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e08.second.dollars` | $2,336 | 2335.61 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e08.shared_above` | $1,478 | 1477.87 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e08.size` | $3,865 | 3864.98 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e08.typical_share` | 57% | 0.567454 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -347,6 +368,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e09.least` | $3,423 | 3423 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e09.local_share` | 16% | 0.158614 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e09.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e09.parts` | $3,714 | 3713.9 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e09.peak` | $411.19 | 411.19 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e09.peak5` | $444.40 | 444.396 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e09.peak5_at` | December 12 at 6:45 a.m. | 2022-12-12 14:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -406,10 +428,12 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e11.least` | $1,589 | 1589.49 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e11.local_share` | 19% | 0.192949 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e11.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e11.parts` | $3,625 | 3625.11 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e11.peak` | $889.55 | 889.548 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e11.peak5` | $936.21 | 936.213 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e11.peak5_at` | December 22 at 10:00 a.m. | 2022-12-22 18:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
 | `causes.caiso.e11.peak_at` | December 22 at 10:00 a.m. | 2022-12-22 18:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
+| `causes.caiso.e11.peak_share` | 29% | 0.291731 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.caiso.e11.plants.line` | 14,389 MW | 14389.3 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.caiso.e11.plants.value` | 12,737 MW | 12736.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e11.shared_above` | $2,926 | 2925.65 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
@@ -435,6 +459,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e12.least` | $2,768 | 2768.45 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e12.local_share` | 19% | 0.192129 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e12.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e12.parts` | $3,374 | 3373.56 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e12.peak` | $570.70 | 570.697 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e12.peak5` | $642.14 | 642.138 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e12.peak5_at` | December 14 at 9:05 p.m. | 2022-12-15 05:05:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -463,24 +488,30 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e13.imports.line` | 3,157 MW | 3157.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e13.imports.value` | 7,658 MW | 7658 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
 | `causes.caiso.e13.iso_hours` | 6 | 6 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e13.l1.dollars` | $1,195 | 1194.76 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge |
+| `causes.caiso.e13.l1.range` | $0 to $1,201 | 0 to 1200.66 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e13.least` | $399 | 398.533 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e13.local_share` | 43% | 0.431236 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e13.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e13.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e13.other_dollars` | $1,246 | 1245.89 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e13.others` | 5 | 5 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e13.other_dollars` | $51 | 51.1281 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e13.others` | 4 | 4 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e13.peak` | $834.67 | 834.67 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e13.peak5` | $1,145.08 | 1145.08 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e13.peak5_at` | February 15 at 6:00 p.m. | 2021-02-16 02:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
 | `causes.caiso.e13.peak_at` | February 15 at 6:00 p.m. | 2021-02-16 02:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
 | `causes.caiso.e13.predicted` | $1,246 | 1245.89 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e13.r2` | 0.91 | 0.908666 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.caiso.e13.second.charge` | $1,242 | 1242.02 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e13.second.dollars` | $1,186 | 1185.72 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e13.shared_above` | $1,638 | 1638.12 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e13.size` | $2,880 | 2879.61 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e13.ties` | 4 | 4 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e13.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.caiso.e13.typical_share` | 43% | 0.431236 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e13.unexplained` | -$4 | -3.86476 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e13.usual` | $28.60 | 28.5986 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e13.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.caiso.e14
 
@@ -500,12 +531,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e14.iso_hours` | 5 | 5 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
 | `causes.caiso.e14.l1.dollars` | $897 | 896.723 | `ppf.causes_report.register` | Gates to Midway, 500 kV: dollars of the congestion charge |
 | `causes.caiso.e14.l1.range` | $820 to $1,005 | 820.331 to 1005.12 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e14.l2.dollars` | -$39 | -39.0999 | `ppf.causes_report.register` | California-Oregon Intertie, south to north: dollars of the congestion charge |
+| `causes.caiso.e14.l2.range` | -$41 to -$37 | -41.2109 to -37.2564 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e14.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e14.least` | $328 | 328.497 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e14.local_share` | 32% | 0.318341 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e14.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e14.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e14.other_dollars` | -$9 | -9.01021 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e14.others` | 5 | 5 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e14.other_dollars` | $30 | 30.0897 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e14.others` | 4 | 4 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e14.peak` | $1,217.44 | 1217.44 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e14.peak5` | $1,399.03 | 1399.03 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e14.peak5_at` | January 15 at 9:30 a.m. | 2024-01-15 17:30:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -517,6 +551,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e14.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
 | `causes.caiso.e14.renewables.line` | -2,180 MW | -2179.98 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e14.renewables.value` | -287 MW | -287.302 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
+| `causes.caiso.e14.second.charge` | $915 | 914.844 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e14.second.dollars` | $992 | 991.813 | `ppf.causes_report.register` | Gates to Midway, 500 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e14.shared_above` | $1,955 | 1954.59 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e14.size` | $2,858 | 2858.5 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e14.ties` | 4 | 4 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -540,12 +576,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e15.imports.line` | -2,117 MW | -2116.85 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e15.imports.value` | 7,984 MW | 7984 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
 | `causes.caiso.e15.iso_hours` | 4 | 4 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e15.l1.dollars` | $1,177 | 1176.66 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge |
+| `causes.caiso.e15.l1.range` | $0 to $1,261 | 0 to 1261.35 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e15.least` | $177 | -177.018 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.caiso.e15.local_share` | 43% | 0.425631 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e15.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e15.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e15.other_dollars` | $1,153 | 1152.57 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e15.others` | 20 | 20 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e15.other_dollars` | -$24 | -24.0937 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e15.others` | 19 | 19 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e15.peak` | $1,147.86 | 1147.86 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e15.peak5` | $1,187.10 | 1187.1 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e15.peak5_at` | August 26 at 10:15 p.m. | 2026-08-27 05:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -559,9 +597,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e15.shared_above` | $1,605 | 1604.8 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e15.size` | $2,794 | 2793.73 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e15.ties` | 2 | 2 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e15.top_days` | 2 | 2 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.caiso.e15.typical_share` | 43% | 0.425631 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e15.unexplained` | $32 | 31.5703 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e15.usual` | $43.44 | 43.4361 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e15.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.caiso.e16
 
@@ -579,26 +619,32 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e16.imports.line` | 2,991 MW | 2991.3 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e16.imports.value` | 7,943 MW | 7943 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
 | `causes.caiso.e16.iso_hours` | 6 | 6 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e16.l1.dollars` | $100 | 99.734 | `ppf.causes_report.register` | Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge |
-| `causes.caiso.e16.l1.range` | $97 to $103 | 96.5013 to 103.066 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e16.l1.dollars` | $1,238 | 1238.18 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge |
+| `causes.caiso.e16.l1.range` | $0 to $1,240 | 0 to 1239.5 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e16.l2.dollars` | $100 | 99.734 | `ppf.causes_report.register` | Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge |
+| `causes.caiso.e16.l2.range` | $97 to $103 | 96.5013 to 103.066 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e16.least` | $268 | 267.628 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e16.local_share` | 49% | 0.492504 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e16.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e16.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e16.other_dollars` | $1,264 | 1264.41 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e16.others` | 6 | 6 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e16.other_dollars` | $26 | 26.2263 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e16.others` | 5 | 5 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e16.peak` | $642.81 | 642.805 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e16.peak5` | $817.83 | 817.833 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e16.peak5_at` | February 16 at 8:20 p.m. | 2021-02-17 04:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
 | `causes.caiso.e16.peak_at` | February 16 at 8:00 p.m. | 2021-02-17 04:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
 | `causes.caiso.e16.predicted` | $1,364 | 1364.14 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e16.r2` | 0.91 | 0.905952 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.caiso.e16.second.charge` | $1,371 | 1371.14 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e16.second.dollars` | $1,231 | 1230.94 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e16.shared_above` | $1,413 | 1412.88 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e16.size` | $2,784 | 2783.93 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e16.ties` | 3 | 3 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e16.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.caiso.e16.typical_share` | 49% | 0.492504 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e16.unexplained` | $7 | 7.00111 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e16.usual` | $28.89 | 28.8934 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e16.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.caiso.e17
 
@@ -647,6 +693,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e18.least` | $1,842 | 1841.54 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e18.local_share` | 0% | 0 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e18.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e18.parts` | $1,849 | 1849.43 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e18.peak` | $548.27 | 548.265 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e18.peak5` | $566.90 | 566.899 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e18.peak5_at` | December 22 at 7:00 p.m. | 2022-12-23 03:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -712,6 +759,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e20.l3.range` | $26 to $45 | 25.6818 to 44.8253 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e20.l4.dollars` | $23 | 22.9095 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: dollars of the congestion charge |
 | `causes.caiso.e20.l4.range` | $19 to $25 | 19.4506 to 25.4222 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e20.lead` | 100% | 0.997 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e20.least` | $357 | 356.898 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e20.local_share` | 32% | 0.321942 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e20.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -727,6 +775,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e20.predicted` | $592 | 591.535 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e20.r2` | 0.87 | 0.872166 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.caiso.e20.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
+| `causes.caiso.e20.second.charge` | $567 | 566.815 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e20.second.dollars` | $403 | 403.143 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e20.shared_above` | $1,192 | 1192.21 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e20.size` | $1,754 | 1754.23 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e20.ties` | 2 | 2 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -750,26 +800,32 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e21.imports.line` | 2,870 MW | 2870.3 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e21.imports.value` | 7,085 MW | 7085 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
 | `causes.caiso.e21.iso_hours` | 2 | 2 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e21.l1.dollars` | $49 | 49.0544 | `ppf.causes_report.register` | Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge |
-| `causes.caiso.e21.l1.range` | $47 to $53 | 46.5678 to 52.7185 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e21.l1.dollars` | $739 | 738.927 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge |
+| `causes.caiso.e21.l1.range` | $0 to $743 | 0 to 743.089 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e21.l2.dollars` | $49 | 49.0544 | `ppf.causes_report.register` | Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge |
+| `causes.caiso.e21.l2.range` | $47 to $53 | 46.5678 to 52.7185 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e21.least` | $167 | 167.085 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e21.local_share` | 48% | 0.475495 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e21.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e21.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e21.other_dollars` | $740 | 739.553 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e21.others` | 3 | 3 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e21.other_dollars` | $1 | 0.626642 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e21.others` | 2 | 2 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e21.peak` | $931.27 | 931.268 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e21.peak5` | $1,251.61 | 1251.61 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e21.peak5_at` | February 17 at 6:25 a.m. | 2021-02-17 14:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
 | `causes.caiso.e21.peak_at` | February 17 at 6:00 a.m. | 2021-02-17 14:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Pacific time |
 | `causes.caiso.e21.predicted` | $789 | 788.608 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e21.r2` | 0.98 | 0.978963 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.caiso.e21.second.charge` | $795 | 795.445 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e21.second.dollars` | $734 | 733.973 | `ppf.causes_report.register` | Path 26, Control Point 1: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e21.shared_above` | $877 | 877.432 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e21.size` | $1,673 | 1672.76 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e21.ties` | 4 | 4 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e21.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.caiso.e21.typical_share` | 48% | 0.475495 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e21.unexplained` | $7 | 6.83702 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e21.usual` | $29.08 | 29.0792 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e21.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.caiso.e22
 
@@ -788,6 +844,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e22.iso_hours` | 3 | 3 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
 | `causes.caiso.e22.l1.dollars` | $747 | 747.447 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge |
 | `causes.caiso.e22.l1.range` | $218 to $819 | 218.493 to 818.824 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e22.lead` | 99% | 0.99 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e22.least` | $1,112 | 1112.2 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e22.local_share` | 54% | 0.535754 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e22.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -802,6 +859,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e22.plants.value` | 19,757 MW | 19757.4 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e22.predicted` | $806 | 806.15 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e22.r2` | 0.83 | 0.831069 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.caiso.e22.second.charge` | $856 | 856.414 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e22.second.dollars` | $791 | 790.606 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e22.shared_above` | $742 | 742.107 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e22.size` | $1,591 | 1590.78 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e22.ties` | 2 | 2 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -873,12 +932,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e24.l1.range` | $681 to $960 | 680.94 to 959.55 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e24.l2.dollars` | $27 | 27.0205 | `ppf.causes_report.register` | Henrietta Tap to Mustang, 230 kV: dollars of the congestion charge |
 | `causes.caiso.e24.l2.range` | $20 to $30 | 19.6908 to 30.3099 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e24.l3.dollars` | -$88 | -87.6123 | `ppf.causes_report.register` | LDWP_IPP_NORTH import: dollars of the congestion charge |
+| `causes.caiso.e24.l3.range` | -$207 to $36 | -207.286 to 35.5451 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e24.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e24.least` | $1,016 | 1016.37 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e24.local_share` | 51% | 0.511185 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e24.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e24.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e24.other_dollars` | -$113 | -112.961 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e24.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e24.other_dollars` | -$25 | -25.3489 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e24.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e24.peak` | $1,137.32 | 1137.32 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e24.peak5` | $1,977.68 | 1977.68 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e24.peak5_at` | September 7 at 6:50 p.m. | 2022-09-08 01:50:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -910,15 +972,20 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e25.imports.line` | -971 MW | -970.85 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e25.imports.value` | 4,337 MW | 4337 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
 | `causes.caiso.e25.iso_hours` | 2 | 2 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
-| `causes.caiso.e25.l1.dollars` | $153 | 153.258 | `ppf.causes_report.register` | Round Mountain to Table Mountain, 500 kV: dollars of the congestion charge |
-| `causes.caiso.e25.l1.range` | $137 to $185 | 137.014 to 184.693 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e25.l1.dollars` | $208 | 207.58 | `ppf.causes_report.register` | SNJOSEB to MARKHM J, 115 kV: dollars of the congestion charge |
+| `causes.caiso.e25.l1.range` | $0 to $343 | 0 to 343.263 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e25.l2.dollars` | $153 | 153.258 | `ppf.causes_report.register` | Round Mountain to Table Mountain, 500 kV: dollars of the congestion charge |
+| `causes.caiso.e25.l2.range` | $137 to $185 | 137.014 to 184.693 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e25.l3.dollars` | -$298 | -297.843 | `ppf.causes_report.register` | MARKHM J to EVRGREEN, 115 kV: dollars of the congestion charge |
+| `causes.caiso.e25.l3.range` | -$452 to $0 | -452.041 to 0 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e25.least` | $59 | 58.8086 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e25.local_share` | 93% | 0.932596 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e25.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e25.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e25.matched_charge` | $1,253 | 1253.46 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.caiso.e25.other_dollars` | $224 | 223.993 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e25.others` | 26 | 26 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e25.other_dollars` | $314 | 314.256 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e25.others` | 24 | 24 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e25.parts` | $1,342 | 1342.1 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e25.peak` | $484.99 | 484.991 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e25.peak5` | $754.86 | 754.855 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e25.peak5_at` | May 25 at 3:15 p.m. | 2022-05-25 22:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -931,9 +998,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e25.shared_above` | $90 | 90.4626 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e25.size` | $1,328 | 1328.04 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e25.ties` | 4 | 4 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e25.top_days` | 1 | 1 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.caiso.e25.typical_share` | 93% | 0.932596 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e25.unexplained` | $876 | 876.208 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e25.usual` | $63.74 | 63.7427 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e25.window_days` | 87 | 87 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.caiso.e26
 
@@ -982,13 +1051,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e27.iso_hours` | 2 | 2 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
 | `causes.caiso.e27.l1.dollars` | $394 | 394.313 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge |
 | `causes.caiso.e27.l1.range` | $312 to $426 | 311.629 to 425.82 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e27.l2.dollars` | -$84 | -84.4227 | `ppf.causes_report.register` | OMS_19695948_DEV_RDB_ALIS: dollars of the congestion charge |
+| `causes.caiso.e27.l2.range` | -$91 to -$74 | -91.4755 to -74.4056 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e27.least` | $76 | 75.9252 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e27.local_share` | 32% | 0.320056 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e27.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e27.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e27.matched_charge` | $392 | 392.208 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.caiso.e27.other_dollars` | -$98 | -97.9775 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e27.others` | 18 | 18 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e27.other_dollars` | -$14 | -13.5548 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e27.others` | 17 | 17 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e27.peak` | $915.16 | 915.156 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e27.peak5` | $982.23 | 982.233 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e27.peak5_at` | July 24 at 7:40 p.m. | 2026-07-25 02:40:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1024,6 +1095,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e28.least` | $1,192 | 1191.6 | `ppf.causes_report.register` | how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e28.local_share` | 0% | 0 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e28.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.caiso.e28.parts` | $1,201 | 1201.21 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e28.peak` | $848.24 | 848.236 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e28.peak5` | $1,000.00 | 1000 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e28.peak5_at` | December 20 at 7:20 a.m. | 2022-12-20 15:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1115,12 +1187,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e31.iso_hours` | 3 | 3 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
 | `causes.caiso.e31.l1.dollars` | $367 | 366.705 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge |
 | `causes.caiso.e31.l1.range` | $226 to $482 | 226.288 to 481.996 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e31.l2.dollars` | $74 | 74.0432 | `ppf.causes_report.register` | LDWP_IPP_NORTH import: dollars of the congestion charge |
+| `causes.caiso.e31.l2.range` | -$11 to $212 | -11.2923 to 211.91 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e31.lead` | 98% | 0.983 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e31.least` | $112 | -112.127 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.caiso.e31.local_share` | 36% | 0.364104 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e31.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e31.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e31.other_dollars` | $55 | 55.1305 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e31.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e31.other_dollars` | -$19 | -18.9127 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e31.others` | 14 | 14 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e31.peak` | $445.42 | 445.42 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e31.peak5` | $1,058.79 | 1058.79 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e31.peak5_at` | June 15 at 6:40 p.m. | 2021-06-16 01:40:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1155,13 +1230,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e32.l2.range` | $136 to $148 | 136.445 to 147.583 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e32.l3.dollars` | $128 | 127.857 | `ppf.causes_report.register` | Quinto to Los Banos, 230 kV: dollars of the congestion charge |
 | `causes.caiso.e32.l3.range` | $6 to $261 | 5.89862 to 261.304 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e32.l4.dollars` | $111 | 111.056 | `ppf.causes_report.register` | Coburn transformer, 230 to 60 kV, bank 2: dollars of the congestion charge |
+| `causes.caiso.e32.l4.range` | -$33 to $146 | -32.9355 to 146.068 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e32.least` | $34 | 34.4019 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e32.local_share` | 82% | 0.816388 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e32.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e32.matched` | 96% | 0.958333 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e32.matched_charge` | $966 | 965.831 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.caiso.e32.other_dollars` | $184 | 184.474 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e32.others` | 30 | 30 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e32.other_dollars` | $73 | 73.4176 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e32.others` | 29 | 29 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e32.parts` | $1,150 | 1150.44 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e32.peak` | $447.66 | 447.662 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e32.peak5` | $641.22 | 641.22 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e32.peak5_at` | June 22 at 5:10 p.m. | 2022-06-23 00:10:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1198,13 +1276,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e33.l2.range` | $73 to $95 | 73.0068 to 94.6843 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e33.l3.dollars` | $57 | 57.0031 | `ppf.causes_report.register` | Quinto to Los Banos, 230 kV: dollars of the congestion charge |
 | `causes.caiso.e33.l3.range` | $45 to $73 | 45.0129 to 72.8255 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e33.l4.dollars` | -$40 | -39.9767 | `ppf.causes_report.register` | EIGHT MI to Tesla, 230 kV: dollars of the congestion charge |
+| `causes.caiso.e33.l4.range` | -$53 to $0 | -53.07 to 0 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e33.least` | $393 | 392.536 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e33.local_share` | 36% | 0.364066 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e33.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e33.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e33.matched_charge` | $391 | 390.682 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.caiso.e33.other_dollars` | -$82 | -81.9204 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e33.others` | 40 | 40 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e33.other_dollars` | -$42 | -41.9437 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e33.others` | 39 | 39 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e33.parts` | $1,073 | 1073.1 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e33.peak` | $392.90 | 392.9 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e33.peak5` | $646.68 | 646.684 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e33.peak5_at` | August 16 at 6:40 p.m. | 2022-08-17 01:40:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1245,6 +1326,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e34.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e34.other_dollars` | -$24 | -23.6766 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.caiso.e34.others` | 7 | 7 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e34.parts` | $1,066 | 1065.56 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.caiso.e34.peak` | $644.04 | 644.042 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e34.peak5` | $987.12 | 987.115 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e34.peak5_at` | June 5 at 7:25 p.m. | 2022-06-06 02:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1253,6 +1335,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e34.plants.value` | 11,047 MW | 11047.4 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e34.predicted` | $418 | 417.549 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e34.r2` | -1.26 | -1.26325 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.caiso.e34.second.charge` | $417 | 416.581 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e34.second.dollars` | $442 | 442.155 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e34.shared_above` | $655 | 654.647 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e34.size` | $1,053 | 1052.73 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e34.typical_share` | 33% | 0.325717 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1333,13 +1417,17 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e37.imports.line` | -1,642 MW | -1642.1 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e37.imports.value` | 2,859 MW | 2859 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
 | `causes.caiso.e37.iso_hours` | 2 | 2 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e37.l1.dollars` | $288 | 288.473 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge |
+| `causes.caiso.e37.l1.range` | -$187 to $465 | -186.708 to 464.855 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e37.l2.dollars` | $55 | 54.526 | `ppf.causes_report.register` | 7450_CUYAMS_TAFT_70_1: dollars of the congestion charge |
+| `causes.caiso.e37.l2.range` | -$8 to $94 | -7.97691 to 93.744 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e37.least` | $53 | -52.6957 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.caiso.e37.local_share` | 53% | 0.526315 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e37.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e37.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.caiso.e37.matched_charge` | $533 | 533.231 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.caiso.e37.other_dollars` | $340 | 339.877 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e37.others` | 8 | 8 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e37.other_dollars` | -$3 | -3.12196 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e37.others` | 6 | 6 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e37.peak` | $840.88 | 840.883 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e37.peak5` | $1,315.03 | 1315.03 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e37.peak5_at` | April 25 at 10:15 a.m. | 2025-04-25 17:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1350,12 +1438,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e37.r2` | 0.78 | 0.777192 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.caiso.e37.renewables.line` | -6,542 MW | -6541.91 | `ppf.causes_report.register` | 5th percentile of the same clock hour on the 30 days before |
 | `causes.caiso.e37.renewables.value` | -3,175 MW | -3174.84 | `ppf.causes_report.register` | wind and solar output less the forecast, in the peak hour |
+| `causes.caiso.e37.second.charge` | $533 | 533.231 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e37.second.dollars` | $551 | 551.282 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e37.shared_above` | $480 | 479.963 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e37.size` | $1,012 | 1012.2 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e37.ties` | 3 | 3 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e37.top_days` | 60 | 60 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.caiso.e37.typical_share` | 50% | 0.497198 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e37.unexplained` | $193 | 193.354 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e37.usual` | $24.72 | 24.7195 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e37.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.caiso.e38
 
@@ -1444,12 +1536,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e40.imports.line` | -2,299 MW | -2299.05 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.caiso.e40.imports.value` | 1,319 MW | 1319 | `ppf.causes_report.register` | power in less power out over every tie, in the peak hour |
 | `causes.caiso.e40.iso_hours` | 3 | 3 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
+| `causes.caiso.e40.l1.dollars` | $350 | 349.67 | `ppf.causes_report.register` | Midway to Vincent, 500 kV: dollars of the congestion charge |
+| `causes.caiso.e40.l1.range` | $0 to $369 | 0 to 368.973 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e40.least` | $19 | 19.3534 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e40.local_share` | 41% | 0.409786 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e40.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.caiso.e40.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.caiso.e40.other_dollars` | $350 | 350.425 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.caiso.e40.others` | 8 | 8 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.caiso.e40.other_dollars` | $1 | 0.754922 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.caiso.e40.others` | 7 | 7 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.caiso.e40.peak` | $445.35 | 445.352 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.caiso.e40.peak5` | $961.84 | 961.842 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.caiso.e40.peak5_at` | August 20 at 9:25 p.m. | 2026-08-21 04:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Pacific time |
@@ -1463,9 +1557,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e40.shared_above` | $509 | 509.202 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e40.size` | $864 | 863.938 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e40.ties` | 5 | 5 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
+| `causes.caiso.e40.top_days` | 2 | 2 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.caiso.e40.typical_share` | 41% | 0.409786 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.caiso.e40.unexplained` | -$1 | -0.60108 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.caiso.e40.usual` | $42.46 | 42.4621 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.caiso.e40.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.caiso.e41
 
@@ -1487,6 +1583,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e41.l1.range` | $81 to $369 | 80.6456 to 368.66 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e41.l2.dollars` | $11 | 11.2095 | `ppf.causes_report.register` | Midway to Vincent, 500 kV: dollars of the congestion charge |
 | `causes.caiso.e41.l2.range` | $6 to $13 | 6.16252 to 12.7692 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e41.lead` | 93% | 0.928 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e41.least` | $4 | 3.52064 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e41.local_share` | 43% | 0.427246 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e41.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1556,6 +1653,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e43.l1.range` | $236 to $267 | 235.854 to 266.919 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e43.l2.dollars` | $13 | 12.9341 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: dollars of the congestion charge |
 | `causes.caiso.e43.l2.range` | $12 to $14 | 12.2536 to 13.8873 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e43.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e43.least` | $156 | 156.19 | `ppf.causes_report.register` | how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e43.local_share` | 35% | 0.345699 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e43.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1596,6 +1694,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e44.l1.range` | $308 to $404 | 307.856 to 403.619 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.caiso.e44.l2.dollars` | $38 | 38.3417 | `ppf.causes_report.register` | Moss Landing to Las Aguilas, 230 kV: dollars of the congestion charge |
 | `causes.caiso.e44.l2.range` | $31 to $43 | 31.4602 to 42.5517 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e44.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e44.least` | $534 | 533.877 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e44.local_share` | 51% | 0.51195 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e44.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1748,6 +1847,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e49.iso_hours` | 1 | 1 | `ppf.causes_report.register` | of the spike hours, those California ISO's own table gives a cause for |
 | `causes.caiso.e49.l1.dollars` | $418 | 417.881 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge |
 | `causes.caiso.e49.l1.range` | $352 to $462 | 351.661 to 461.755 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.caiso.e49.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.caiso.e49.least` | $550 | 549.599 | `ppf.causes_report.register` | how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.caiso.e49.local_share` | 54% | 0.537069 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.caiso.e49.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1762,6 +1862,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.e49.plants.value` | 13,244 MW | 13244.5 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.caiso.e49.predicted` | $394 | 394.235 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.caiso.e49.r2` | 0.73 | 0.733639 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.caiso.e49.second.charge` | $360 | 359.627 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.caiso.e49.second.dollars` | $408 | 408.231 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.caiso.e49.shared_above` | $310 | 309.983 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.caiso.e49.size` | $669 | 668.9 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.caiso.e49.ties` | 1 | 1 | `ppf.causes_report.register` | limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price |
@@ -1879,7 +1981,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 |---|---|---|---|---|
 | `causes.caiso.iso.named_row` | 12 | 12 | `ppf.causes_report.register` | of the events with a line named here, those with a row |
 | `causes.caiso.iso.named_same` | 10 | 10 | `ppf.causes_report.register` | of those, events for which its table names the same line |
+| `causes.caiso.iso.only` | 7 | 7 | `ppf.causes_report.register` | of those, the ones for which California ISO's own table names a limit |
 | `causes.caiso.iso.rows` | 48 | 48 | `ppf.causes_report.register` | events on the list with a row in California ISO's own table of causes |
+| `causes.caiso.iso.second_row` | 10 | 10 | `ppf.causes_report.register` | of the events the second reading settles, those with a row |
+| `causes.caiso.iso.second_same` | 10 | 10 | `ppf.causes_report.register` | of those, events for which its table names the same line |
 | `causes.caiso.iso.unexplained_limit` | 12 | 12 | `ppf.causes_report.register` | of the events not explained here, those for which its table names a limit |
 | `causes.caiso.iso.unexplained_same` | 11 | 11 | `ppf.causes_report.register` | of those, events in which that is the line with the most dollars here |
 | `causes.caiso.iso.wide_none` | 20 | 20 | `ppf.causes_report.register` | of those, events for which it names no limit |
@@ -1889,20 +1994,30 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
+| `causes.caiso.line.30055_GATES1_500_30060_MIDWAY_500_BR_1_1.burst` | 1 | 1 | `ppf.causes_report.register` | Gates to Midway, 500 kV: the most of the events it led that began within 90 days of one another |
+| `causes.caiso.line.30055_GATES1_500_30060_MIDWAY_500_BR_1_1.burst_days` | January 15, 2024 | 2024-01-15/2024-01-15 | `ppf.causes_report.register` | Gates to Midway, 500 kV: when those began |
 | `causes.caiso.line.30055_GATES1_500_30060_MIDWAY_500_BR_1_1.dollars` | $897 | 896.723 | `ppf.causes_report.register` | Gates to Midway, 500 kV: its dollars in those events, added up |
-| `causes.caiso.line.30055_GATES1_500_30060_MIDWAY_500_BR_1_1.in` | 1 | 1 | `ppf.causes_report.register` | Gates to Midway, 500 kV: named events in which it is listed |
+| `causes.caiso.line.30055_GATES1_500_30060_MIDWAY_500_BR_1_1.in` | 1 | 1 | `ppf.causes_report.register` | Gates to Midway, 500 kV: named events in which it is listed with a range clear of zero |
 | `causes.caiso.line.30055_GATES1_500_30060_MIDWAY_500_BR_1_1.top` | 1 | 1 | `ppf.causes_report.register` | Gates to Midway, 500 kV: named events in which it carried the most |
+| `causes.caiso.line.30060_MIDWAY_500_24156_VINCENT_500_BR_2_3.burst` | 2 | 2 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: the most of the events it led that began within 90 days of one another |
+| `causes.caiso.line.30060_MIDWAY_500_24156_VINCENT_500_BR_2_3.burst_days` | July 30 to August 31, 2022 | 2022-07-30/2022-08-31 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: when those began |
 | `causes.caiso.line.30060_MIDWAY_500_24156_VINCENT_500_BR_2_3.dollars` | $1,055 | 1054.74 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: its dollars in those events, added up |
-| `causes.caiso.line.30060_MIDWAY_500_24156_VINCENT_500_BR_2_3.in` | 3 | 3 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: named events in which it is listed |
+| `causes.caiso.line.30060_MIDWAY_500_24156_VINCENT_500_BR_2_3.in` | 3 | 3 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: named events in which it is listed with a range clear of zero |
 | `causes.caiso.line.30060_MIDWAY_500_24156_VINCENT_500_BR_2_3.top` | 3 | 3 | `ppf.causes_report.register` | Midway to Vincent, 500 kV, circuit 2: named events in which it carried the most |
+| `causes.caiso.line.30060_MIDWAY_500_29402_WIRLWIND_500_BR_1_1.burst` | 1 | 1 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: the most of the events it led that began within 90 days of one another |
+| `causes.caiso.line.30060_MIDWAY_500_29402_WIRLWIND_500_BR_1_1.burst_days` | July 8, 2021 | 2021-07-08/2021-07-08 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: when those began |
 | `causes.caiso.line.30060_MIDWAY_500_29402_WIRLWIND_500_BR_1_1.dollars` | $378 | 378.092 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: its dollars in those events, added up |
-| `causes.caiso.line.30060_MIDWAY_500_29402_WIRLWIND_500_BR_1_1.in` | 3 | 3 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: named events in which it is listed |
+| `causes.caiso.line.30060_MIDWAY_500_29402_WIRLWIND_500_BR_1_1.in` | 3 | 3 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: named events in which it is listed with a range clear of zero |
 | `causes.caiso.line.30060_MIDWAY_500_29402_WIRLWIND_500_BR_1_1.top` | 1 | 1 | `ppf.causes_report.register` | Midway to Whirlwind, 500 kV: named events in which it carried the most |
+| `causes.caiso.line.6110_COI_N_S.burst` | 3 | 3 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: the most of the events it led that began within 90 days of one another |
+| `causes.caiso.line.6110_COI_N_S.burst_days` | August 28 to September 7, 2022 | 2022-08-28/2022-09-07 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: when those began |
 | `causes.caiso.line.6110_COI_N_S.dollars` | $8,619 | 8619.05 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: its dollars in those events, added up |
-| `causes.caiso.line.6110_COI_N_S.in` | 6 | 6 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: named events in which it is listed |
+| `causes.caiso.line.6110_COI_N_S.in` | 6 | 6 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: named events in which it is listed with a range clear of zero |
 | `causes.caiso.line.6110_COI_N_S.top` | 6 | 6 | `ppf.causes_report.register` | California-Oregon Intertie, north to south: named events in which it carried the most |
+| `causes.caiso.line.6410_CP1_NG.burst` | 1 | 1 | `ppf.causes_report.register` | Path 26, Control Point 1: the most of the events it led that began within 90 days of one another |
+| `causes.caiso.line.6410_CP1_NG.burst_days` | February 17, 2021 | 2021-02-17/2021-02-17 | `ppf.causes_report.register` | Path 26, Control Point 1: when those began |
 | `causes.caiso.line.6410_CP1_NG.dollars` | $2,487 | 2486.52 | `ppf.causes_report.register` | Path 26, Control Point 1: its dollars in those events, added up |
-| `causes.caiso.line.6410_CP1_NG.in` | 2 | 2 | `ppf.causes_report.register` | Path 26, Control Point 1: named events in which it is listed |
+| `causes.caiso.line.6410_CP1_NG.in` | 2 | 2 | `ppf.causes_report.register` | Path 26, Control Point 1: named events in which it is listed with a range clear of zero |
 | `causes.caiso.line.6410_CP1_NG.top` | 1 | 1 | `ppf.causes_report.register` | Path 26, Control Point 1: named events in which it carried the most |
 | `causes.caiso.line.count` | 5 | 5 | `ppf.causes_report.register` | different lines that carried the most in a named event |
 
@@ -1914,19 +2029,33 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.list.busiest.market-wide` | 9 | 9 | `ppf.causes_report.register` | of those, events that were market-wide |
 | `causes.caiso.list.busiest.month` | December 2022 | 202212 | `ppf.causes_report.register` | the month in which the most events on the list began |
 | `causes.caiso.list.busiest.n` | 9 | 9 | `ppf.causes_report.register` | events on the list that began in December 2022 |
+| `causes.caiso.list.fewest_days` | 4 | 4 | `ppf.causes_report.register` | the fewest other days on which a line with a range clear of zero had a cost |
 | `causes.caiso.list.firm` | 8 | 8 | `ppf.causes_report.register` | of those, firm |
+| `causes.caiso.list.full_charge` | 0 | 0 | `ppf.causes_report.register` | named events that would miss the bar if it were held against their whole charge, with the intervals that have no usable line costs counted in |
 | `causes.caiso.list.gap.both` | 10 | 10 | `ppf.causes_report.register` | events on the list that would be both by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.caiso.list.gap.local` | 17 | 17 | `ppf.causes_report.register` | events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.caiso.list.gap.market-wide` | 23 | 23 | `ppf.causes_report.register` | events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.caiso.list.leans` | 4 | 4 | `ppf.causes_report.register` | of those, leans on nearby days |
+| `causes.caiso.list.left` | 8 | 8 | `ppf.causes_report.register` | events with a local part for which no reading of the files settles on a line |
 | `causes.caiso.list.local` | 2 | 2 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.caiso.list.market-wide` | 25 | 25 | `ppf.causes_report.register` | events on the list that were market-wide |
 | `causes.caiso.list.named` | 12 | 12 | `ppf.causes_report.register` | of those, events with a line named |
 | `causes.caiso.list.needs` | 25 | 25 | `ppf.causes_report.register` | events on the list with a local part to explain |
+| `causes.caiso.list.one.both` | 8.5 | 8.5 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
+| `causes.caiso.list.one.local` | 15.5 | 15.5 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
+| `causes.caiso.list.one.market-wide` | 26.0 | 26 | `ppf.causes_report.register` | events on the list that would be market-wide against one other location at a time, averaged over every choice of it |
+| `causes.caiso.list.peak.other` | 0 | 0 | `ppf.causes_report.register` | named events in which another line has the most dollars in that hour |
+| `causes.caiso.list.peak.same` | 11 | 11 | `ppf.causes_report.register` | named events in which the named line also has the most dollars in the hour of the highest price |
+| `causes.caiso.list.peak.wide` | 1 | 1 | `ppf.causes_report.register` | named events in which that hour alone was market-wide |
 | `causes.caiso.list.q2.congestion` | 7 | 7 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.caiso.list.q2.system` | 43 | 43 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
+| `causes.caiso.list.second.both` | 5 | 5 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
+| `causes.caiso.list.second.inside` | 18 | 18 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
+| `causes.caiso.list.second.open` | 5 | 5 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
+| `causes.caiso.list.second.ranges` | 21 | 21 | `ppf.causes_report.register` | listed lines, over all events, whose weight could be read directly on other days |
+| `causes.caiso.list.second.same` | 5 | 5 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.caiso.list.several` | 38 | 38 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
-| `causes.caiso.list.several_congested` | 27 | 27 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
+| `causes.caiso.list.several_congested` | 26 | 26 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
 | `causes.caiso.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
 | `causes.caiso.list.smallest` | $668 | 668.408 | `ppf.causes_report.register` | size of the smallest event on the list |
 | `causes.caiso.list.thirds.both` | 20 | 20 | `ppf.causes_report.register` | the same with the lines at one third and two thirds: both |
@@ -1964,7 +2093,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.caiso.monitor.entries` | 15 | 15 | `ppf.causes_report.register` | dated events with a stated cause in the reports |
 | `causes.caiso.monitor.largest_on_path` | 1 | 1 | `ppf.causes_report.register` | events with a path where the line with the most dollars, named or not, is on it |
 | `causes.caiso.monitor.m01.date` | February 13 to 19, 2021 | 2021-02-13/2021-02-19 | `ppf.causes_report.register` | dates the monitor gives |
-| `causes.caiso.monitor.m01.rank` | 3 | 3 | `ppf.causes_report.register` | place of the matched event in this study's list, by size |
+| `causes.caiso.monitor.m01.rank` | 4 | 4 | `ppf.causes_report.register` | place of the matched event in this study's list, by size |
 | `causes.caiso.monitor.m02.date` | June 17, 2021 | 2021-06-17/2021-06-17 | `ppf.causes_report.register` | dates the monitor gives |
 | `causes.caiso.monitor.m03.date` | July 9 to 11, 2021 | 2021-07-09/2021-07-11 | `ppf.causes_report.register` | dates the monitor gives |
 | `causes.caiso.monitor.m03.rank` | 10 | 10 | `ppf.causes_report.register` | place of the matched event in this study's list, by size |

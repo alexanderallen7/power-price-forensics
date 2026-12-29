@@ -64,7 +64,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.context.events` | 10 | 10 | `ppf.causes_report.register` | events with a local part for which the monitor's reports have a passage about the month or the day, and which are not in the key for it |
+| `causes.ercot.context.dated` | 9 | 9 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
+| `causes.ercot.context.events` | 28 | 28 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.ercot.context.local` | 13 | 13 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.ercot.context.none` | 12 | 12 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.ercot.context.unread` | 1 | 1 | `ppf.causes_report.register` | listed events later than the last report |
 
 ## causes.ercot.daily
 
@@ -298,6 +302,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e09.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e09.peak` | $3,389.43 | 3389.43 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e09.peak_at` | December 23 at 7:00 a.m. | 2022-12-23 13:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e09.peak_share` | 9% | 0.0872499 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.ercot.e09.reliability_charge` | $15 | 15.3675 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e09.reserve_charge` | $49 | 49.0175 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e09.reserves.line` | $1.44 | 1.44375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -841,6 +846,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e30.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e30.peak` | $1,849.15 | 1849.15 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e30.peak_at` | July 20 at 3:00 p.m. | 2022-07-20 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e30.peak_share` | 19% | 0.191046 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.ercot.e30.reliability_charge` | $6 | 5.84 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e30.reserve_charge` | $19 | 18.7975 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e30.reserves.line` | $118.51 | 118.505 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -996,6 +1002,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e36.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e36.peak` | $1,852.10 | 1852.1 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e36.peak_at` | August 7 at 4:00 p.m. | 2023-08-07 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e36.peak_share` | 29% | 0.291102 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.ercot.e36.reliability_charge` | $10 | 10.28 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e36.reserve_charge` | $13 | 12.7225 | `ppf.causes_report.register` | what ERCOT added to every price for scarce reserves, added up over the spike hours |
 | `causes.ercot.e36.reserves.line` | $0.08 | 0.076375 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1360,6 +1367,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.e50.locations` | 13 | 13 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.ercot.e50.peak` | $1,464.75 | 1464.75 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.ercot.e50.peak_at` | January 28 at 7:00 a.m. | 2026-01-28 13:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.ercot.e50.peak_share` | 26% | 0.260968 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.ercot.e50.reliability_charge` | $157 | 156.99 | `ppf.causes_report.register` | what ERCOT added to every price as its reliability adder, added up over the spike hours |
 | `causes.ercot.e50.reserves.line` | $16.36 | 16.3555 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.ercot.e50.reserves.value` | $331.82 | 331.825 | `ppf.causes_report.register` | price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since, in the peak hour |
@@ -1391,6 +1399,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.list.local` | 7 | 7 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.ercot.list.market-wide` | 28 | 28 | `ppf.causes_report.register` | events on the list that were market-wide |
 | `causes.ercot.list.needs` | 22 | 22 | `ppf.causes_report.register` | events on the list with a local part to explain |
+| `causes.ercot.list.one.both` | 8.8 | 8.83333 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
+| `causes.ercot.list.one.local` | 12.6 | 12.5833 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
+| `causes.ercot.list.one.market-wide` | 28.6 | 28.5833 | `ppf.causes_report.register` | events on the list that would be market-wide against one other location at a time, averaged over every choice of it |
 | `causes.ercot.list.q2.congestion` | 11 | 11 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.ercot.list.q2.system` | 39 | 39 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
 | `causes.ercot.list.several` | 49 | 49 | `ppf.causes_report.register` | events on the list in which more than one location spiked |

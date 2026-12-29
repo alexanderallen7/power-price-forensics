@@ -13,13 +13,13 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 65 | 65 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 80 | 80 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 39 | 39 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 54 | 54 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
@@ -37,7 +37,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 9,824 | 9824 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 10,315 | 10315 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
@@ -91,7 +91,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 1,389 | 1389 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,484 | 1484 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 
@@ -3568,6 +3568,10 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
+| `rules.causes.alone_cost` | $5 | 5 | `docs/plan.md, section 10` | least cost of a line in an interval its weight is read from |
+| `rules.causes.alone_days` | 3 | 3 | `docs/plan.md, section 10` | days on which a line has to have had the only cost before its weight is read off the price |
+| `rules.causes.alone_per` | 4 | 4 | `docs/plan.md, section 10` | intervals an event needs for each weight that has to be solved from the event itself |
+| `rules.causes.alone_spread` | 0.05 | 0.05 | `docs/plan.md, section 10` | most the 5th and 95th percentile of a line's readings may be apart |
 | `rules.causes.apart` | $50 | 50 | `docs/plan.md, section 10` | how far apart a market's prices have to be in an hour that tests the average its energy part behaves like |
 | `rules.causes.before` | 60 | 60 | `docs/plan.md, section 10` | minutes before the highest 5-minute price in which a line has to go out |
 | `rules.causes.days` | 45 | 45 | `docs/plan.md, section 10` | days on each side of an event's day in the main fit |
@@ -3583,6 +3587,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 | `rules.causes.resamples` | 1,000 | 1000 | `docs/plan.md, section 10` | times the days are resampled for a line's range |
 | `rules.causes.shown` | 3% | 0.03 | `docs/plan.md, section 10` | least share of the charge a listed line carried |
 | `rules.causes.small` | 5% | 0.05 | `docs/plan.md, section 10` | share of the price of power below which a price of reserves is counted as small |
+| `rules.causes.unsure` | 10% | 0.1 | `docs/plan.md, section 10` | the same for a line whose range reaches zero |
 | `rules.causes.unusual` | 95% | 0.95 | `docs/plan.md, section 10` | share of the month's hours a level has to pass to count as unusual |
 
 ## trading.caiso

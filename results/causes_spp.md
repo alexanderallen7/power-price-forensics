@@ -7,6 +7,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 `m` are the entries of the market monitor's key.
 
 
+## causes.spp.breached
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.spp.breached.cap` | $1,500 | 1500 | `ppf.causes_report.register` | the highest cost of a limit SPP doesn't share with MISO, dollars |
+| `causes.spp.breached.dollars` | 53% | 0.532039 | `ppf.causes_report.register` | share of SPP's line-cost dollars on lines marked as over their limit |
+| `causes.spp.breached.rows` | 28% | 0.277481 | `ppf.causes_report.register` | share of its line costs on such lines |
+| `causes.spp.breached.shared_most` | $4,991 | 4991.43 | `ppf.causes_report.register` | the highest cost of a limit it shares with MISO, dollars |
+
 ## causes.spp.case
 
 | Key | Shown as | Exact value | Produced by | Note |
@@ -33,6 +42,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.case.lines.at_peak` | $1,101.34 | 1101.34 | `ppf.causes_cases.run` | costliest line as the hubs peaked: Sub 1226 to Tekamah |
 | `causes.spp.case.lines.congestion` | $20.04 | 20.04 | `ppf.causes_cases.run` | most congestion at either hub in those intervals, without the sign |
 | `causes.spp.case.lines.costly` | 18 | 18 | `ppf.causes_cases.run` | of those, intervals in which some line cost $1,000 or more |
+| `causes.spp.case.lines.high` | 19 | 19 | `ppf.causes_cases.run` | line costs of $1,000 or more in those intervals |
+| `causes.spp.case.lines.high_over` | 17 | 17 | `ppf.causes_cases.run` | of those, costs on lines SPP marks as over their limit |
 | `causes.spp.case.lines.intervals` | 60 | 60 | `ppf.causes_cases.run` | 5-minute intervals from 5 to 10 p.m. |
 | `causes.spp.case.lines.level` | $1,000 | 1000 | `ppf.causes_cases.run` | the cost that counts as high here |
 | `causes.spp.case.lines.top` | $1,500.00 | 1500 | `ppf.causes_cases.run` | highest cost of the evening: Sheffield transformer |
@@ -57,10 +68,13 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.case.north.energy` | $1,498.73 | 1498.73 | `ppf.causes_cases.run` | North Hub: energy in that interval, dollars per megawatt-hour |
 | `causes.spp.case.north.losses` | -$29.99 | -29.9936 | `ppf.causes_cases.run` | North Hub: losses in that interval, dollars per megawatt-hour |
 | `causes.spp.case.north.price` | $1,488.78 | 1488.78 | `ppf.causes_cases.run` | North Hub: price in that interval, dollars per megawatt-hour |
+| `causes.spp.case.ramp.during` | $29.00 | 29 | `ppf.causes_cases.run` | highest price of ramp capability in that interval |
 | `causes.spp.case.regulation.before` | $11.99 | 11.9916 | `ppf.causes_cases.run` | highest regulation-up price in any reserve zone, five minutes before |
 | `causes.spp.case.regulation.calm` | $10.70 | 10.6966 | `ppf.causes_cases.run` | highest regulation-up price in any reserve zone, once it had settled |
 | `causes.spp.case.regulation.calm_at` | 8:30 p.m. | 2026-12-14 02:30:00+00:00 | `ppf.causes_cases.run` | start of the first interval after the second jump with regulation-up below twice what it was before |
+| `causes.spp.case.regulation.cap` | $600 | 600 | `ppf.causes_cases.run` | the most SPP charges for a shortage of regulation (its market monitor's report on 2025, page 106) |
 | `causes.spp.case.regulation.during` | $625.77 | 625.77 | `ppf.causes_cases.run` | highest regulation-up price in any reserve zone, in that interval |
+| `causes.spp.case.regulation.over_spin` | $600.00 | 600 | `ppf.causes_cases.run` | how far that is above the price of spinning reserve, a slower kind, in that interval |
 | `causes.spp.case.second.at` | 8:20 p.m. | 2026-12-14 02:20:00+00:00 | `ppf.causes_cases.run` | start of the next highest price in the hour that followed |
 | `causes.spp.case.second.north` | $782.70 | 782.704 | `ppf.causes_cases.run` | North Hub: price in that interval |
 | `causes.spp.case.second.south` | $806.91 | 806.905 | `ppf.causes_cases.run` | South Hub: price in that interval |
@@ -70,6 +84,12 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.case.south.energy` | $1,498.73 | 1498.73 | `ppf.causes_cases.run` | South Hub: energy in that interval, dollars per megawatt-hour |
 | `causes.spp.case.south.losses` | $3.08 | 3.0809 | `ppf.causes_cases.run` | South Hub: losses in that interval, dollars per megawatt-hour |
 | `causes.spp.case.south.price` | $1,505.92 | 1505.92 | `ppf.causes_cases.run` | South Hub: price in that interval, dollars per megawatt-hour |
+| `causes.spp.case.step.hydro` | 260 | -260.3 | `ppf.causes_cases.run` | megawatts of change in hydro output over the same five minutes, without the sign |
+| `causes.spp.case.step.hydro_share` | 0.1% | 0.00127374 | `ppf.causes_cases.run` | share of the previous 30 days' steps of that length that went at least as far the same way |
+| `causes.spp.case.step.plants` | 654 | 654.1 | `ppf.causes_cases.run` | megawatts of change in coal and gas output together over the five minutes to the peak, without the sign |
+| `causes.spp.case.step.plants_share` | 0.3% | 0.00289486 | `ppf.causes_cases.run` | share of the previous 30 days' steps of that length that went at least as far the same way |
+| `causes.spp.case.step.wind` | 1,195 | -1195 | `ppf.causes_cases.run` | megawatts of change in wind output over the hour to the peak, without the sign |
+| `causes.spp.case.step.wind_share` | 10.4% | 0.103636 | `ppf.causes_cases.run` | share of the previous 30 days' steps of that length that went at least as far the same way |
 | `causes.spp.case.until` | 8:15 p.m. | 2026-12-14 02:15:00+00:00 | `ppf.causes_cases.run` | end of that interval |
 
 ## causes.spp.checks
@@ -97,6 +117,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.checks.reserves.ordinary_n` | 1,122 | 1122 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.spp.checks.reserves.ordinary_share` | 6% | 0.057041 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
 | `causes.spp.checks.reserves.small` | 0 | 0 | `ppf.causes_report.register` | of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak |
+
+## causes.spp.context
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.spp.context.dated` | 15 | 15 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
+| `causes.spp.context.events` | 21 | 21 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.spp.context.local` | 17 | 17 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.spp.context.none` | 9 | 9 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.spp.context.unread` | 5 | 5 | `ppf.causes_report.register` | listed events later than the last report |
 
 ## causes.spp.daily
 
@@ -212,16 +242,18 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e04.hours` | 11 | 11 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e04.imports.line` | -2,102 MW | -2101.93 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e04.imports.value` | 758 MW | 757.671 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.spp.e04.l1.dollars` | $801 | 800.806 | `ppf.causes_report.register` | Eastowne to Iatan, 345 kV: dollars of the congestion charge |
-| `causes.spp.e04.l1.range` | $739 to $829 | 738.533 to 829.262 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e04.l2.dollars` | $91 | 91.2339 | `ppf.causes_report.register` | Hoyt to Jeffrey, 345 kV: dollars of the congestion charge |
-| `causes.spp.e04.l2.range` | $59 to $106 | 59.0115 to 106.237 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e04.l1.dollars` | $871 | 871.471 | `ppf.causes_report.register` | Sub 3456 transformer: dollars of the congestion charge |
+| `causes.spp.e04.l1.range` | -$856 to $1,015 | -855.753 to 1014.87 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e04.l2.dollars` | $801 | 800.806 | `ppf.causes_report.register` | Eastowne to Iatan, 345 kV: dollars of the congestion charge |
+| `causes.spp.e04.l2.range` | $739 to $829 | 738.533 to 829.262 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e04.l3.dollars` | $91 | 91.2339 | `ppf.causes_report.register` | Hoyt to Jeffrey, 345 kV: dollars of the congestion charge |
+| `causes.spp.e04.l3.range` | $59 to $106 | 59.0115 to 106.237 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e04.least` | $135 | -134.989 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.spp.e04.local_share` | 62% | 0.624884 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e04.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e04.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e04.other_dollars` | $1,709 | 1709.3 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e04.others` | 19 | 19 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e04.other_dollars` | $838 | 837.831 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e04.others` | 18 | 18 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e04.peak` | $656.98 | 656.979 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e04.peak_at` | January 23 at 5:00 p.m. | 2026-01-23 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e04.plants.line` | 13,712 MW | 13711.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -235,8 +267,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e04.reserves.value` | $24.47 | 24.4697 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.spp.e04.shared_above` | $1,767 | 1767.48 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.spp.e04.size` | $4,740 | 4740.02 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.spp.e04.top_days` | 4 | 4 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.spp.e04.unexplained` | $343 | 343.071 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.spp.e04.usual` | $16.56 | 16.5577 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.spp.e04.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.spp.e05
 
@@ -305,18 +339,26 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e07.imports.value` | 1,834 MW | 1833.89 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.spp.e07.l1.dollars` | $590 | 590.148 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: dollars of the congestion charge |
 | `causes.spp.e07.l1.range` | $410 to $628 | 410.011 to 627.884 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e07.l2.dollars` | $144 | 143.857 | `ppf.causes_report.register` | Grand Island to Sweetwater, 345 kV: dollars of the congestion charge |
-| `causes.spp.e07.l2.range` | $120 to $176 | 120.445 to 175.961 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e07.l3.dollars` | $43 | 43.3864 | `ppf.causes_report.register` | Viola transformer: dollars of the congestion charge |
-| `causes.spp.e07.l3.range` | $9 to $85 | 8.75519 to 85.2444 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e07.l2.dollars` | $364 | 363.545 | `ppf.causes_report.register` | La Cygne to Stilwell, 345 kV: dollars of the congestion charge |
+| `causes.spp.e07.l2.range` | -$64 to $430 | -64.2949 to 429.539 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e07.l3.dollars` | $207 | 207.38 | `ppf.causes_report.register` | Eastowne transformer, 345 to 161 kV: dollars of the congestion charge |
+| `causes.spp.e07.l3.range` | $0 to $216 | 0 to 215.649 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e07.l4.dollars` | $144 | 143.857 | `ppf.causes_report.register` | Grand Island to Sweetwater, 345 kV: dollars of the congestion charge |
+| `causes.spp.e07.l4.range` | $120 to $176 | 120.445 to 175.961 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e07.l5.dollars` | $43 | 43.3864 | `ppf.causes_report.register` | Viola transformer: dollars of the congestion charge |
+| `causes.spp.e07.l5.range` | $9 to $85 | 8.75519 to 85.2444 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e07.lead` | 100% | 0.996 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e07.least` | $0 | 0.404549 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e07.local_share` | 57% | 0.567317 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e07.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e07.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e07.other_dollars` | $774 | 774.335 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e07.others` | 11 | 11 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e07.other_dollars` | $203 | 203.41 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e07.others` | 9 | 9 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e07.peak` | $542.30 | 542.301 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e07.peak_at` | February 24 at 8:00 a.m. | 2023-02-24 14:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.spp.e07.peak_charge` | $270 | 269.888 | `ppf.causes_report.register` | congestion charge in the hour of the highest price |
+| `causes.spp.e07.peak_first` | $94 | 94.3587 | `ppf.causes_report.register` | La Cygne to Stilwell, 345 kV: dollars of that hour's charge, the most of any line |
+| `causes.spp.e07.peak_named` | $44 | 43.924 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: dollars of that hour's charge |
 | `causes.spp.e07.plants.line` | 11,032 MW | 11031.9 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e07.plants.value` | 7,145 MW | 7145.19 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e07.predicted` | $1,552 | 1551.73 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
@@ -352,6 +394,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e08.l3.range` | $78 to $95 | 78.1253 to 95.1827 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e08.l4.dollars` | $67 | 67.1082 | `ppf.causes_report.register` | Midland Junction transformer, 230 to 115 kV: dollars of the congestion charge |
 | `causes.spp.e08.l4.range` | $21 to $119 | 20.6113 to 118.727 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e08.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e08.least` | $91 | 91.0141 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e08.local_share` | 57% | 0.570744 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e08.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -421,14 +464,19 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e10.l3.range` | $197 to $219 | 197.022 to 219.342 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e10.l4.dollars` | $202 | 202.19 | `ppf.causes_report.register` | Draper to Midwest, 138 kV: dollars of the congestion charge |
 | `causes.spp.e10.l4.range` | $141 to $410 | 140.563 to 409.918 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e10.l5.dollars` | $62 | 61.6649 | `ppf.causes_report.register` | LEEDS2 to PLESNTLK: dollars of the congestion charge |
+| `causes.spp.e10.l5.dollars` | $62 | 61.6649 | `ppf.causes_report.register` | Leeds to Pleasant Lake: dollars of the congestion charge |
 | `causes.spp.e10.l5.range` | $12 to $149 | 11.9042 to 149.045 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e10.l6.dollars` | -$118 | -118.355 | `ppf.causes_report.register` | FPL Switch to Woodward: dollars of the congestion charge |
+| `causes.spp.e10.l6.range` | -$173 to -$64 | -173.441 to -64.0901 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e10.l7.dollars` | -$49 | -49.46 | `ppf.causes_report.register` | SPSNMTIES, a limit on several lines: dollars of the congestion charge |
+| `causes.spp.e10.l7.range` | -$52 to -$47 | -51.7189 to -46.6235 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e10.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e10.least` | $181 | 181.409 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e10.local_share` | 69% | 0.687629 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e10.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e10.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e10.other_dollars` | -$98 | -97.7213 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e10.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e10.other_dollars` | $70 | 70.0937 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e10.others` | 14 | 14 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e10.peak` | $436.94 | 436.935 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e10.peak_at` | September 19 at 4:00 p.m. | 2024-09-19 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e10.plants.line` | 16,636 MW | 16635.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -468,14 +516,20 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e11.l3.range` | $185 to $213 | 185.39 to 213.164 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e11.l4.dollars` | $197 | 197.293 | `ppf.causes_report.register` | Draper to Midwest, 138 kV: dollars of the congestion charge |
 | `causes.spp.e11.l4.range` | $108 to $302 | 107.71 to 302.02 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e11.l5.dollars` | -$70 | -69.8886 | `ppf.causes_report.register` | FPL Switch to Woodward: dollars of the congestion charge |
+| `causes.spp.e11.l5.range` | -$88 to -$46 | -87.9662 to -45.7103 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e11.l6.dollars` | -$67 | -67.1558 | `ppf.causes_report.register` | Anadarko to Sequoyah: dollars of the congestion charge |
+| `causes.spp.e11.l6.range` | -$143 to -$31 | -142.748 to -31.1001 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e11.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e11.least` | $110 | 110.476 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e11.local_share` | 73% | 0.725239 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e11.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e11.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e11.other_dollars` | -$138 | -137.773 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e11.others` | 17 | 17 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e11.other_dollars` | -$1 | -0.7282 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e11.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e11.peak` | $452.30 | 452.3 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e11.peak_at` | September 20 at 4:00 p.m. | 2024-09-20 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.spp.e11.peak_share` | 76% | 0.757053 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.spp.e11.plants.line` | 17,012 MW | 17011.7 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e11.plants.value` | 17,055 MW | 17054.8 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e11.predicted` | $1,478 | 1478.3 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
@@ -511,12 +565,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e12.l3.range` | $220 to $243 | 219.622 to 242.746 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e12.l4.dollars` | $111 | 111.32 | `ppf.causes_report.register` | Draper to Midwest, 138 kV: dollars of the congestion charge |
 | `causes.spp.e12.l4.range` | $88 to $166 | 88.2528 to 165.902 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e12.l5.dollars` | -$57 | -56.6265 | `ppf.causes_report.register` | Anadarko to Sequoyah: dollars of the congestion charge |
+| `causes.spp.e12.l5.range` | -$101 to -$37 | -101.418 to -36.6498 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e12.lead` | 100% | 0.999 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e12.least` | $102 | 101.98 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e12.local_share` | 70% | 0.696431 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e12.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e12.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e12.other_dollars` | -$97 | -96.9053 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e12.others` | 29 | 29 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e12.other_dollars` | -$40 | -40.2789 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e12.others` | 28 | 28 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e12.peak` | $378.88 | 378.881 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e12.peak_at` | September 21 at 3:00 p.m. | 2024-09-21 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e12.plants.line` | 17,144 MW | 17143.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -678,14 +735,18 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e18.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e18.imports.line` | -2,104 MW | -2103.88 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e18.imports.value` | -1,636 MW | -1636.18 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.spp.e18.l1.dollars` | $325 | 324.832 | `ppf.causes_report.register` | Eastowne to Iatan, 345 kV: dollars of the congestion charge |
-| `causes.spp.e18.l1.range` | $298 to $335 | 298.164 to 334.781 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e18.l1.dollars` | $448 | 448.166 | `ppf.causes_report.register` | Axtell transformer: dollars of the congestion charge |
+| `causes.spp.e18.l1.range` | $0 to $460 | 0 to 459.669 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e18.l2.dollars` | $325 | 324.832 | `ppf.causes_report.register` | Eastowne to Iatan, 345 kV: dollars of the congestion charge |
+| `causes.spp.e18.l2.range` | $298 to $335 | 298.164 to 334.781 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e18.l3.dollars` | $108 | 108.048 | `ppf.causes_report.register` | Mullergren to Shays: dollars of the congestion charge |
+| `causes.spp.e18.l3.range` | -$41 to $125 | -41.042 to 124.529 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e18.least` | $132 | 131.711 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e18.local_share` | 61% | 0.608281 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e18.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e18.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e18.other_dollars` | $673 | 673.399 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e18.others` | 14 | 14 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e18.other_dollars` | $117 | 117.186 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e18.others` | 12 | 12 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e18.peak` | $460.13 | 460.132 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e18.peak_at` | January 29 at 6:00 a.m. | 2026-01-29 12:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e18.plants.line` | 13,870 MW | 13869.6 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -699,8 +760,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e18.reserves.value` | $52.10 | 52.1011 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.spp.e18.shared_above` | $631 | 630.543 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.spp.e18.size` | $1,618 | 1617.75 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.spp.e18.top_days` | 1 | 1 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.spp.e18.unexplained` | -$19 | -19.1255 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.spp.e18.usual` | $21.17 | 21.1743 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.spp.e18.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.spp.e19
 
@@ -745,12 +808,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e20.l1.range` | $811 to $863 | 811.366 to 863.03 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e20.l2.dollars` | $438 | 438.291 | `ppf.causes_report.register` | Arcadia transformer, 345 to 138 kV: dollars of the congestion charge |
 | `causes.spp.e20.l2.range` | $423 to $449 | 422.94 to 449.237 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e20.l3.dollars` | -$42 | -42.4668 | `ppf.causes_report.register` | Pecan Creek transformer, 345 to 161 kV: dollars of the congestion charge |
+| `causes.spp.e20.l3.range` | -$70 to -$8 | -69.9797 to -8.16663 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e20.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e20.least` | $381 | 380.707 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e20.local_share` | 68% | 0.682736 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e20.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e20.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e20.other_dollars` | -$68 | -67.7871 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e20.others` | 6 | 6 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e20.other_dollars` | -$25 | -25.3203 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e20.others` | 5 | 5 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e20.parts` | $1,651 | 1651.09 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.spp.e20.peak` | $266.95 | 266.949 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e20.peak_at` | July 6 at 1:00 p.m. | 2022-07-06 18:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e20.plants.line` | 10,340 MW | 10340.2 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -858,14 +925,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e24.hours` | 6 | 6 | `ppf.causes_report.register` | spike hours at North Hub |
 | `causes.spp.e24.imports.line` | -1,421 MW | -1421.12 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e24.imports.value` | 1,645 MW | 1644.81 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.spp.e24.l1.dollars` | $294 | 293.596 | `ppf.causes_report.register` | Sub 1263 to Sub 1280, 161 kV: dollars of the congestion charge |
-| `causes.spp.e24.l1.range` | $165 to $320 | 165.261 to 319.74 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e24.l1.dollars` | $554 | 554.046 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: dollars of the congestion charge |
+| `causes.spp.e24.l1.range` | $0 to $635 | 0 to 634.845 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e24.l2.dollars` | $294 | 293.596 | `ppf.causes_report.register` | Sub 1263 to Sub 1280, 161 kV: dollars of the congestion charge |
+| `causes.spp.e24.l2.range` | $165 to $320 | 165.261 to 319.74 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e24.least` | $278 | 277.683 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e24.local_share` | 66% | 0.663349 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e24.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e24.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e24.other_dollars` | $612 | 611.964 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e24.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e24.other_dollars` | $58 | 57.9176 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e24.others` | 14 | 14 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e24.peak` | $351.20 | 351.197 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e24.peak_at` | September 16 at 12:00 p.m. | 2025-09-16 17:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e24.plants.line` | 10,661 MW | 10661.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -879,8 +948,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e24.reserves.value` | $41.42 | 41.4174 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.spp.e24.shared_above` | $498 | 498.184 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.spp.e24.size` | $1,483 | 1482.55 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.spp.e24.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.spp.e24.unexplained` | $76 | 76.08 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.spp.e24.usual` | $24.16 | 24.157 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.spp.e24.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.spp.e25
 
@@ -931,6 +1002,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e26.l4.range` | $81 to $95 | 81.1631 to 95.0776 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e26.l5.dollars` | $44 | 44.4626 | `ppf.causes_report.register` | La Cygne to Stilwell, 345 kV: dollars of the congestion charge |
 | `causes.spp.e26.l5.range` | $37 to $48 | 37.2679 to 48.0326 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e26.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e26.least` | $128 | 127.651 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e26.local_share` | 63% | 0.629438 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e26.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -970,6 +1042,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e27.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e27.peak` | $320.84 | 320.839 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e27.peak_at` | January 24 at 2:00 p.m. | 2026-01-24 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.spp.e27.peak_share` | 28% | 0.277846 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.spp.e27.plants.line` | 13,712 MW | 13711.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e27.plants.value` | 13,961 MW | 13960.6 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e27.renewables.line` | -4,965 MW | -4965.21 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
@@ -1000,6 +1073,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e28.l3.range` | $15 to $19 | 15.0891 to 19.163 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e28.l4.dollars` | $13 | 12.5284 | `ppf.causes_report.register` | Sub 975 transformer: dollars of the congestion charge |
 | `causes.spp.e28.l4.range` | $8 to $18 | 8.11485 to 18.1344 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e28.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e28.least` | $872 | 872.449 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e28.local_share` | 27% | 0.268658 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e28.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1008,6 +1082,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e28.others` | 4 | 4 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e28.peak` | $826.54 | 826.539 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e28.peak_at` | September 24 at 6:00 p.m. | 2025-09-24 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.spp.e28.peak_share` | 23% | 0.232081 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.spp.e28.plants.line` | 13,417 MW | 13417.2 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e28.plants.value` | 13,720 MW | 13719.9 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e28.predicted` | $356 | 355.913 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
@@ -1039,10 +1114,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e29.l1.range` | $549 to $575 | 548.835 to 575.328 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e29.l2.dollars` | $51 | 50.6374 | `ppf.causes_report.register` | Liberty to Birmingham, 161 kV: dollars of the congestion charge |
 | `causes.spp.e29.l2.range` | $46 to $53 | 45.9142 to 53.3223 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e29.l3.dollars` | $42 | 41.813 | `ppf.causes_report.register` | BRADDCTR to Maryville, 161 kV: dollars of the congestion charge |
+| `causes.spp.e29.l3.dollars` | $42 | 41.813 | `ppf.causes_report.register` | Braddyville to Maryville, 161 kV: dollars of the congestion charge |
 | `causes.spp.e29.l3.range` | $36 to $47 | 35.5004 to 46.9817 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e29.l4.dollars` | $40 | 40.3339 | `ppf.causes_report.register` | La Cygne to Stilwell, 345 kV: dollars of the congestion charge |
 | `causes.spp.e29.l4.range` | $36 to $45 | 35.5973 to 45.4565 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e29.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e29.least` | $184 | 183.797 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e29.local_share` | 60% | 0.60434 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e29.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1085,12 +1161,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e30.l3.range` | $139 to $197 | 139.194 to 196.953 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e30.l4.dollars` | $64 | 64.331 | `ppf.causes_report.register` | Draper to Midwest, 138 kV: dollars of the congestion charge |
 | `causes.spp.e30.l4.range` | $37 to $80 | 36.8651 to 79.8989 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e30.l5.dollars` | -$40 | -39.5015 | `ppf.causes_report.register` | FPL Switch to Woodward: dollars of the congestion charge |
+| `causes.spp.e30.l5.range` | -$55 to -$27 | -55.0366 to -27.0607 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e30.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e30.least` | $39 | 39.2933 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e30.local_share` | 78% | 0.777335 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e30.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e30.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e30.other_dollars` | -$69 | -68.814 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e30.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e30.other_dollars` | -$29 | -29.3125 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e30.others` | 14 | 14 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e30.peak` | $353.26 | 353.256 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e30.peak_at` | September 18 at 4:00 p.m. | 2024-09-18 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e30.plants.line` | 15,199 MW | 15199 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1172,17 +1251,22 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e33.imports.value` | 1,467 MW | 1467.45 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.spp.e33.l1.dollars` | $222 | 222.369 | `ppf.causes_report.register` | East to Eastowne: dollars of the congestion charge |
 | `causes.spp.e33.l1.range` | $158 to $252 | 158.228 to 252.355 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e33.l2.dollars` | $131 | 130.513 | `ppf.causes_report.register` | BRADDCTR to Maryville, 161 kV: dollars of the congestion charge |
+| `causes.spp.e33.l2.dollars` | $131 | 130.513 | `ppf.causes_report.register` | Braddyville to Maryville, 161 kV: dollars of the congestion charge |
 | `causes.spp.e33.l2.range` | $109 to $179 | 108.981 to 179.356 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e33.l3.dollars` | -$52 | -51.9912 | `ppf.causes_report.register` | Seminole transformer, 345 to 138 kV: dollars of the congestion charge |
+| `causes.spp.e33.l3.range` | -$60 to -$35 | -60.1451 to -34.7106 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e33.l4.dollars` | -$20 | -19.9022 | `ppf.causes_report.register` | Charlie Creek to Watford City: dollars of the congestion charge |
+| `causes.spp.e33.l4.range` | -$23 to -$17 | -23.3005 to -17.449 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e33.least` | $725 | 725.087 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e33.local_share` | 26% | 0.261129 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e33.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e33.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e33.matched_charge` | $329 | 328.523 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.spp.e33.other_dollars` | -$95 | -95.1136 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e33.others` | 7 | 7 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e33.other_dollars` | -$23 | -23.2201 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e33.others` | 5 | 5 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e33.peak` | $399.91 | 399.909 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e33.peak_at` | July 9 at 4:00 p.m. | 2024-07-09 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.spp.e33.peak_share` | 16% | 0.158209 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.spp.e33.plants.line` | 15,281 MW | 15281.1 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e33.plants.value` | 9,508 MW | 9507.57 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e33.predicted` | $258 | 257.769 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
@@ -1212,6 +1296,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e34.imports.value` | 2,550 MW | 2550.23 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.spp.e34.l1.dollars` | $908 | 907.865 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: dollars of the congestion charge |
 | `causes.spp.e34.l1.range` | $867 to $937 | 867.073 to 936.9 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e34.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e34.least` | $103 | 103.472 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e34.local_share` | 67% | 0.673911 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e34.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1331,6 +1416,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e38.l2.range` | $197 to $374 | 197.416 to 373.618 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e38.l3.dollars` | $74 | 74.0359 | `ppf.causes_report.register` | HSL1 to Jones: dollars of the congestion charge |
 | `causes.spp.e38.l3.range` | $38 to $94 | 38.3099 to 94.1358 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e38.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e38.least` | $3 | 3.43966 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e38.local_share` | 74% | 0.737289 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e38.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1423,15 +1509,17 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e41.l1.range` | $198 to $210 | 197.715 to 209.996 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e41.l2.dollars` | $76 | 75.9256 | `ppf.causes_report.register` | Eastowne to Iatan, 345 kV: dollars of the congestion charge |
 | `causes.spp.e41.l2.range` | $49 to $84 | 48.6742 to 84.1069 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e41.l3.dollars` | $12 | 12.4235 | `ppf.causes_report.register` | Anita to ANTA_TP: dollars of the congestion charge |
+| `causes.spp.e41.l3.dollars` | $12 | 12.4235 | `ppf.causes_report.register` | Anita to Anita Tap: dollars of the congestion charge |
 | `causes.spp.e41.l3.range` | $9 to $25 | 8.81234 to 24.8693 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e41.l4.dollars` | -$29 | -29.034 | `ppf.causes_report.register` | Northwest transformer, 345 to 138 kV: dollars of the congestion charge |
+| `causes.spp.e41.l4.range` | -$30 to -$27 | -30.4456 to -27.2834 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e41.least` | $545 | 544.523 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e41.local_share` | 47% | 0.470249 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e41.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e41.matched` | 75% | 0.75 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e41.matched_charge` | $390 | 389.992 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.spp.e41.other_dollars` | -$14 | -14.1163 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e41.others` | 20 | 20 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e41.other_dollars` | $15 | 14.9177 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e41.others` | 19 | 19 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e41.peak` | $364.64 | 364.642 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e41.peak_at` | August 11 at 5:00 p.m. | 2026-08-11 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e41.plants.line` | 11,078 MW | 11078.3 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1493,10 +1581,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e43.l2.range` | $78 to $175 | 77.5758 to 174.577 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e43.l3.dollars` | $40 | 40.0135 | `ppf.causes_report.register` | La Cygne to Stilwell, 345 kV: dollars of the congestion charge |
 | `causes.spp.e43.l3.range` | $32 to $93 | 31.9616 to 92.7599 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e43.l4.dollars` | $29 | 29.3511 | `ppf.causes_report.register` | BRADDCTR to Maryville, 161 kV: dollars of the congestion charge |
+| `causes.spp.e43.l4.dollars` | $29 | 29.3511 | `ppf.causes_report.register` | Braddyville to Maryville, 161 kV: dollars of the congestion charge |
 | `causes.spp.e43.l4.range` | $20 to $46 | 20.2429 to 45.9017 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e43.l5.dollars` | $16 | 15.7743 | `ppf.causes_report.register` | Viola transformer: dollars of the congestion charge |
 | `causes.spp.e43.l5.range` | $12 to $23 | 11.9235 to 23.2134 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e43.lead` | 88% | 0.881 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e43.least` | $14 | 14.0825 | `ppf.causes_report.register` | how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e43.local_share` | 61% | 0.608377 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e43.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1557,19 +1646,22 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e45.hours` | 5 | 5 | `ppf.causes_report.register` | spike hours at South Hub |
 | `causes.spp.e45.imports.line` | -1,893 MW | -1892.83 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.spp.e45.imports.value` | 811 MW | 810.924 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.spp.e45.l1.dollars` | $226 | 225.956 | `ppf.causes_report.register` | Arcadia transformer, 345 to 138 kV: dollars of the congestion charge |
-| `causes.spp.e45.l1.range` | $218 to $235 | 217.972 to 234.881 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e45.l2.dollars` | $80 | 80.2356 | `ppf.causes_report.register` | Conway to Kirby, 115 kV: dollars of the congestion charge |
-| `causes.spp.e45.l2.range` | $62 to $90 | 61.9804 to 90.4027 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e45.l3.dollars` | $16 | 15.5039 | `ppf.causes_report.register` | NDEX, a limit on several lines: dollars of the congestion charge |
-| `causes.spp.e45.l3.range` | $8 to $18 | 8.30672 to 18.481 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e45.l1.dollars` | $282 | 281.661 | `ppf.causes_report.register` | 36_LEWIS to 52DELTP4: dollars of the congestion charge |
+| `causes.spp.e45.l1.range` | $0 to $315 | -0.114589 to 315.495 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e45.l2.dollars` | $226 | 225.956 | `ppf.causes_report.register` | Arcadia transformer, 345 to 138 kV: dollars of the congestion charge |
+| `causes.spp.e45.l2.range` | $218 to $235 | 217.972 to 234.881 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e45.l3.dollars` | $80 | 80.2356 | `ppf.causes_report.register` | Conway to Kirby, 115 kV: dollars of the congestion charge |
+| `causes.spp.e45.l3.range` | $62 to $90 | 61.9804 to 90.4027 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e45.l4.dollars` | $16 | 15.5039 | `ppf.causes_report.register` | NDEX, a limit on several lines: dollars of the congestion charge |
+| `causes.spp.e45.l4.range` | $8 to $18 | 8.30672 to 18.481 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e45.least` | $630 | 629.572 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e45.local_share` | 33% | 0.332429 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e45.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e45.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.spp.e45.matched_charge` | $386 | 385.716 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.spp.e45.other_dollars` | $295 | 294.9 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e45.others` | 17 | 17 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e45.other_dollars` | $13 | 13.2385 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e45.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e45.parts` | $1,085 | 1084.8 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.spp.e45.peak` | $322.07 | 322.068 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e45.peak_at` | July 19 at 5:00 p.m. | 2022-07-19 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e45.plants.line` | 9,844 MW | 9844.49 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1583,8 +1675,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e45.reserves.value` | $119.71 | 119.713 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.spp.e45.shared_above` | $724 | 724.178 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.spp.e45.size` | $1,069 | 1069.34 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.spp.e45.top_days` | 2 | 2 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.spp.e45.unexplained` | -$231 | -230.88 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.spp.e45.usual` | $62.84 | 62.8352 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.spp.e45.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.spp.e46
 
@@ -1609,18 +1703,22 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e46.l4.range` | $47 to $86 | 46.8518 to 86.2544 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e46.l5.dollars` | $41 | 40.8931 | `ppf.causes_report.register` | Cooper to St. Joseph: dollars of the congestion charge |
 | `causes.spp.e46.l5.range` | $14 to $63 | 14.4 to 63.2653 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e46.l6.dollars` | $16 | 16.1592 | `ppf.causes_report.register` | Anadarko to SW_STA: dollars of the congestion charge |
+| `causes.spp.e46.l6.dollars` | $16 | 16.1592 | `ppf.causes_report.register` | Anadarko to SW Station: dollars of the congestion charge |
 | `causes.spp.e46.l6.range` | $13 to $20 | 12.5657 to 20.0527 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.spp.e46.l7.dollars` | $14 | 13.8586 | `ppf.causes_report.register` | MOB to OVER: dollars of the congestion charge |
+| `causes.spp.e46.l7.dollars` | $14 | 13.8586 | `ppf.causes_report.register` | Moberly to Overton: dollars of the congestion charge |
 | `causes.spp.e46.l7.range` | $10 to $18 | 9.91619 to 18.1667 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e46.l8.dollars` | -$19 | -18.7701 | `ppf.causes_report.register` | Hawthorn transformer: dollars of the congestion charge |
+| `causes.spp.e46.l8.range` | -$34 to -$2 | -33.9372 to -2.08458 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e46.least` | $194 | -194.116 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.spp.e46.local_share` | 36% | 0.361751 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e46.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e46.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e46.other_dollars` | $6 | 5.57053 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e46.others` | 33 | 33 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e46.other_dollars` | $24 | 24.3407 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e46.others` | 32 | 32 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e46.parts` | $1,071 | 1071.31 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.spp.e46.peak` | $317.04 | 317.039 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e46.peak_at` | September 21 at 2:00 p.m. | 2022-09-21 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.spp.e46.peak_share` | 24% | 0.238959 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.spp.e46.plants.line` | 15,052 MW | 15051.8 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e46.plants.value` | 18,510 MW | 18509.6 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e46.predicted` | $409 | 408.702 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
@@ -1649,6 +1747,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e47.imports.value` | -949 MW | -948.563 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.spp.e47.l1.dollars` | $646 | 645.595 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: dollars of the congestion charge |
 | `causes.spp.e47.l1.range` | $610 to $714 | 610.459 to 714.248 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e47.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e47.least` | $15 | 14.8497 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e47.local_share` | 75.2% | 0.751987 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e47.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1657,6 +1756,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e47.others` | 2 | 2 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e47.peak` | $339.01 | 339.012 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e47.peak_at` | August 18 at 6:00 p.m. | 2024-08-18 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
+| `causes.spp.e47.peak_share` | 74% | 0.740443 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.spp.e47.plants.line` | 10,739 MW | 10739 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.spp.e47.plants.value` | 8,100 MW | 8100.32 | `ppf.causes_report.register` | plant capacity on outage, in the peak hour |
 | `causes.spp.e47.predicted` | $661 | 660.941 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
@@ -1714,12 +1814,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.e49.l1.range` | $585 to $649 | 585.31 to 649.41 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.spp.e49.l2.dollars` | $125 | 124.685 | `ppf.causes_report.register` | Draper to Midwest, 138 kV: dollars of the congestion charge |
 | `causes.spp.e49.l2.range` | $84 to $151 | 84.1703 to 151.415 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e49.l3.dollars` | -$176 | -175.531 | `ppf.causes_report.register` | SPSNMTIES, a limit on several lines: dollars of the congestion charge |
+| `causes.spp.e49.l3.range` | -$186 to -$167 | -185.543 to -166.856 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.spp.e49.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.spp.e49.least` | $4 | 3.99258 | `ppf.causes_report.register` | how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.spp.e49.local_share` | 60% | 0.597372 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.spp.e49.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.spp.e49.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.spp.e49.other_dollars` | -$174 | -174.363 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.spp.e49.others` | 18 | 18 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.spp.e49.other_dollars` | $1 | 1.1681 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.spp.e49.others` | 17 | 17 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.spp.e49.peak` | $240.43 | 240.429 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.spp.e49.peak_at` | September 16 at 4:00 p.m. | 2024-09-16 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Central time |
 | `causes.spp.e49.plants.line` | 14,250 MW | 14249.5 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
@@ -1836,11 +1939,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
+| `causes.spp.line.LN_NEBRCTY_SUB3456.burst` | 3 | 3 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: the most of the events it led that began within 90 days of one another |
+| `causes.spp.line.LN_NEBRCTY_SUB3456.burst_days` | July 26 to 28, 2026 | 2026-07-26/2026-07-28 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: when those began |
 | `causes.spp.line.LN_NEBRCTY_SUB3456.dollars` | $2,648 | 2648.2 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: its dollars in those events, added up |
-| `causes.spp.line.LN_NEBRCTY_SUB3456.in` | 6 | 6 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: named events in which it is listed |
+| `causes.spp.line.LN_NEBRCTY_SUB3456.in` | 6 | 6 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: named events in which it is listed with a range clear of zero |
 | `causes.spp.line.LN_NEBRCTY_SUB3456.top` | 6 | 6 | `ppf.causes_report.register` | Nebraska City to Sub 3456, 345 kV: named events in which it carried the most |
+| `causes.spp.line.XFMR_CIMARRON_CIMARRON.burst` | 8 | 8 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: the most of the events it led that began within 90 days of one another |
+| `causes.spp.line.XFMR_CIMARRON_CIMARRON.burst_days` | August 18 to October 24, 2024 | 2024-08-18/2024-10-24 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: when those began |
 | `causes.spp.line.XFMR_CIMARRON_CIMARRON.dollars` | $6,927 | 6926.92 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: its dollars in those events, added up |
-| `causes.spp.line.XFMR_CIMARRON_CIMARRON.in` | 9 | 9 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: named events in which it is listed |
+| `causes.spp.line.XFMR_CIMARRON_CIMARRON.in` | 9 | 9 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: named events in which it is listed with a range clear of zero |
 | `causes.spp.line.XFMR_CIMARRON_CIMARRON.top` | 9 | 9 | `ppf.causes_report.register` | Cimarron transformer, 345 to 138 kV: named events in which it carried the most |
 | `causes.spp.line.count` | 2 | 2 | `ppf.causes_report.register` | different lines that carried the most in a named event |
 
@@ -1852,15 +1959,24 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.list.busiest.market-wide` | 4 | 4 | `ppf.causes_report.register` | of those, events that were market-wide |
 | `causes.spp.list.busiest.month` | January 2026 | 202601 | `ppf.causes_report.register` | the month in which the most events on the list began |
 | `causes.spp.list.busiest.n` | 6 | 6 | `ppf.causes_report.register` | events on the list that began in January 2026 |
+| `causes.spp.list.fewest_days` | 4 | 4 | `ppf.causes_report.register` | the fewest other days on which a line with a range clear of zero had a cost |
 | `causes.spp.list.firm` | 14 | 14 | `ppf.causes_report.register` | of those, firm |
+| `causes.spp.list.full_charge` | 1 | 1 | `ppf.causes_report.register` | named events that would miss the bar if it were held against their whole charge, with the intervals that have no usable line costs counted in |
 | `causes.spp.list.gap.both` | 12 | 12 | `ppf.causes_report.register` | events on the list that would be both by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.spp.list.gap.local` | 19 | 19 | `ppf.causes_report.register` | events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.spp.list.gap.market-wide` | 19 | 19 | `ppf.causes_report.register` | events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.spp.list.leans` | 1 | 1 | `ppf.causes_report.register` | of those, leans on nearby days |
+| `causes.spp.list.left` | 7 | 7 | `ppf.causes_report.register` | events with a local part for which no reading of the files settles on a line |
 | `causes.spp.list.local` | 2 | 2 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.spp.list.market-wide` | 28 | 28 | `ppf.causes_report.register` | events on the list that were market-wide |
 | `causes.spp.list.named` | 15 | 15 | `ppf.causes_report.register` | of those, events with a line named |
 | `causes.spp.list.needs` | 22 | 22 | `ppf.causes_report.register` | events on the list with a local part to explain |
+| `causes.spp.list.one.both` | 12.0 | 12 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
+| `causes.spp.list.one.local` | 19.0 | 19 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
+| `causes.spp.list.one.market-wide` | 19.0 | 19 | `ppf.causes_report.register` | events on the list that would be market-wide against one other location at a time, averaged over every choice of it |
+| `causes.spp.list.peak.other` | 1 | 1 | `ppf.causes_report.register` | named events in which another line has the most dollars in that hour |
+| `causes.spp.list.peak.same` | 13 | 13 | `ppf.causes_report.register` | named events in which the named line also has the most dollars in the hour of the highest price |
+| `causes.spp.list.peak.wide` | 1 | 1 | `ppf.causes_report.register` | named events in which that hour alone was market-wide |
 | `causes.spp.list.q2.congestion` | 25 | 25 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.spp.list.q2.system` | 25 | 25 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
 | `causes.spp.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |

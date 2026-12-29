@@ -7,6 +7,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 `m` are the entries of the market monitor's key.
 
 
+## causes.nyiso.cap
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.nyiso.cap.first` | $200 | 200 | `ppf.causes_report.register` | the first step of the tariff's schedule, dollars |
+| `causes.nyiso.cap.most` | $4,000 | 4000 | `ppf.causes_report.register` | the highest cost any line's limit reached in one interval, dollars |
+| `causes.nyiso.cap.most_rows` | 2,004 | 2004 | `ppf.causes_report.register` | costs of exactly that size |
+| `causes.nyiso.cap.on_step` | 43% | 0.434902 | `ppf.causes_report.register` | of the costs of $200 or more since November 14, 2023, those exactly on a step of the tariff's schedule |
+| `causes.nyiso.cap.on_step_dollars` | 33% | 0.328836 | `ppf.causes_report.register` | share of all line-cost dollars since then that those hold |
+
 ## causes.nyiso.case
 
 | Key | Shown as | Exact value | Produced by | Note |
@@ -15,10 +25,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.case.ceiling_rows` | 1,071,982 | 1071982 | `ppf.causes_cases.run` | line costs those files hold |
 | `causes.nyiso.case.dayahead` | $370.00 | 370 | `ppf.causes_cases.run` | day-ahead price for the hour that holds the record |
 | `causes.nyiso.case.dayahead_high` | $370.00 | 370 | `ppf.causes_cases.run` | highest day-ahead price of the afternoon and evening |
+| `causes.nyiso.case.jump.at` | 5:43 p.m. | 2025-06-24 21:43:15+00:00 | `ppf.causes_cases.run` | when the highest reserve price in the state rose the most in the hour before the record |
+| `causes.nyiso.case.jump.price` | $6,879.35 | 6879.35 | `ppf.causes_cases.run` | Long Island's price from that moment |
+| `causes.nyiso.case.jump.reserve` | $2,865.00 | 2865 | `ppf.causes_cases.run` | highest reserve price from that moment |
+| `causes.nyiso.case.jump.reserve_before` | $1,431.74 | 1431.74 | `ppf.causes_cases.run` | highest reserve price just before that |
 | `causes.nyiso.case.log.alert` | 8:00 p.m. | 2025-06-25 00:00:19+00:00 | `ppf.causes_cases.run` | New York's own files: alert, Eastern time |
 | `causes.nyiso.case.log.called` | 9:07 a.m. | 2025-06-24 13:07:00+00:00 | `ppf.causes_cases.run` | New York's own files: called, Eastern time |
 | `causes.nyiso.case.log.emergency` | 6:14 p.m. | 2025-06-24 22:14:31+00:00 | `ppf.causes_cases.run` | New York's own files: emergency, Eastern time |
-| `causes.nyiso.case.log.gap` | 4 | 4 | `ppf.causes_cases.run` | minutes from the two circuits going out to the start of the record price |
+| `causes.nyiso.case.log.gap` | 8 | 8.15 | `ppf.causes_cases.run` | minutes from the two circuits going out to the start of the record price |
+| `causes.nyiso.case.log.jump_gap` | 2 | 2.25 | `ppf.causes_cases.run` | minutes from the two circuits going out to the jump in reserve prices before it |
 | `causes.nyiso.case.log.normal` | 9:03 p.m. | 2025-06-25 01:03:01+00:00 | `ppf.causes_cases.run` | New York's own files: normal, Eastern time |
 | `causes.nyiso.case.log.out` | 5:41 p.m. | 2025-06-24 21:41:00+00:00 | `ppf.causes_cases.run` | New York's own files: out, Eastern time |
 | `causes.nyiso.case.log.pickup` | 5:43 p.m. | 2025-06-24 21:43:15+00:00 | `ppf.causes_cases.run` | New York's own files: pickup, Eastern time |
@@ -26,11 +41,12 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.case.log.purchase` | 5:44 p.m. | 2025-06-24 21:44:00+00:00 | `ppf.causes_cases.run` | New York's own files: purchase, Eastern time |
 | `causes.nyiso.case.log.purchase_mw` | 660 | 660 | `ppf.causes_cases.run` | megawatts of the first one |
 | `causes.nyiso.case.log.purchases` | 12 | 12 | `ppf.causes_cases.run` | emergency purchases logged that afternoon and evening |
-| `causes.nyiso.case.log.record` | 5:45 p.m. | 2025-06-24 21:45:00+00:00 | `ppf.causes_cases.run` | New York's own files: record, Eastern time |
+| `causes.nyiso.case.log.record` | 5:49 p.m. | 2025-06-24 21:49:09+00:00 | `ppf.causes_cases.run` | New York's own files: record, Eastern time |
 | `causes.nyiso.case.other_cable.full` | 0 | 0 | `ppf.causes_cases.run` | rows of that day's line cost file with the other cable from Westchester, Sprain Brook to East Garden City, at its limit |
 | `causes.nyiso.case.other_cable.out` | 0 | 0 | `ppf.causes_cases.run` | rows of that day's outage file that list it as out of service |
+| `causes.nyiso.case.out_share_same` | 12.6% | 0.126389 | `ppf.causes_cases.run` | share of the previous 30 days' hours in which a circuit of 138 kV, the voltage of those two, went out |
 | `causes.nyiso.case.realtime` | $3,870.78 | 3870.78 | `ppf.causes_cases.run` | real-time price of that hour |
-| `causes.nyiso.case.record.at` | 5:45 p.m. | 2025-06-24 21:45:00+00:00 | `ppf.causes_cases.run` | when the record price began, Eastern time |
+| `causes.nyiso.case.record.at` | 5:49 p.m. | 2025-06-24 21:49:09+00:00 | `ppf.causes_cases.run` | when the record price began, Eastern time |
 | `causes.nyiso.case.record.cable_share` | 76% | 0.756428 | `ppf.causes_cases.run` | the Dunwoodie cable's dollars over the congestion part |
 | `causes.nyiso.case.record.congestion` | $5,147.04 | 5147.04 | `ppf.causes_cases.run` | the congestion part of that price |
 | `causes.nyiso.case.record.energy` | $1,914.92 | 1914.92 | `ppf.causes_cases.run` | the energy part of that price |
@@ -88,8 +104,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.case.record.tied` | 7 | 7 | `ppf.causes_cases.run` | of those, lines at the ceiling |
 | `causes.nyiso.case.record.unexplained` | $72.78 | 72.785 | `ppf.causes_cases.run` | the congestion part less that sum |
 | `causes.nyiso.case.record.until` | 5:55 p.m. | 2025-06-24 21:55:00+00:00 | `ppf.causes_cases.run` | when it ended |
-| `causes.nyiso.case.reserve.before` | $1,434.53 | 1434.53 | `ppf.causes_cases.run` | highest reserve price five minutes before the record |
-| `causes.nyiso.case.reserve.during` | $2,865.00 | 2865 | `ppf.causes_cases.run` | highest reserve price as the record began |
+| `causes.nyiso.case.reserve.during` | $2,535.77 | 2535.77 | `ppf.causes_cases.run` | highest reserve price in the state as the record began |
 
 ## causes.nyiso.checks
 
@@ -106,16 +121,27 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.checks.lines_out.event` | 3 | 3 | `ppf.causes_report.register` | events on the list in which it was seen |
 | `causes.nyiso.checks.lines_out.event_share` | 6% | 0.06 | `ppf.causes_report.register` | the same as a share |
 | `causes.nyiso.checks.lines_out.ordinary_n` | 1,016 | 1016 | `ppf.causes_report.register` | ordinary days checked |
-| `causes.nyiso.checks.lines_out.ordinary_share` | 15% | 0.152559 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.nyiso.checks.lines_out.ordinary_share` | 15% | 0.150591 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.nyiso.checks.lines_out.own_voltage` | 2 | 2 | `ppf.causes_report.register` | events whose outage would be called a likely trigger if only circuits of its own voltage were counted, and isn't |
 | `causes.nyiso.checks.log.event` | 36 | 36 | `ppf.causes_report.register` | events on the list in which it was seen |
 | `causes.nyiso.checks.log.event_share` | 72% | 0.72 | `ppf.causes_report.register` | the same as a share |
 | `causes.nyiso.checks.log.ordinary_n` | 1,016 | 1016 | `ppf.causes_report.register` | ordinary days checked |
 | `causes.nyiso.checks.log.ordinary_share` | 15% | 0.151575 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
-| `causes.nyiso.checks.reserves.event` | 39 | 39 | `ppf.causes_report.register` | events on the list in which it was seen |
-| `causes.nyiso.checks.reserves.event_share` | 78% | 0.78 | `ppf.causes_report.register` | the same as a share |
+| `causes.nyiso.checks.reserves.event` | 38 | 38 | `ppf.causes_report.register` | events on the list in which it was seen |
+| `causes.nyiso.checks.reserves.event_share` | 76% | 0.76 | `ppf.causes_report.register` | the same as a share |
 | `causes.nyiso.checks.reserves.ordinary_n` | 1,016 | 1016 | `ppf.causes_report.register` | ordinary days checked |
-| `causes.nyiso.checks.reserves.ordinary_share` | 8% | 0.0846457 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
+| `causes.nyiso.checks.reserves.ordinary_share` | 8% | 0.0836614 | `ppf.causes_report.register` | share of ordinary days on which it was seen at the same hour |
 | `causes.nyiso.checks.reserves.small` | 2 | 2 | `ppf.causes_report.register` | of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak |
+
+## causes.nyiso.context
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.nyiso.context.dated` | 22 | 22 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
+| `causes.nyiso.context.events` | 25 | 25 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.nyiso.context.local` | 19 | 19 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.nyiso.context.none` | 3 | 3 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.nyiso.context.unread` | 0 | 0 | `ppf.causes_report.register` | listed events later than the last report |
 
 ## causes.nyiso.daily
 
@@ -150,55 +176,60 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e01.imports.line` | 1,491 MW | 1491 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e01.imports.value` | -611 MW | -610.616 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e01.l1.dollars` | $11,128 | 11128.1 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
-| `causes.nyiso.e01.l1.range` | $10,877 to $11,493 | 10877.5 to 11492.7 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.nyiso.e01.l2.dollars` | $3,854 | 3853.65 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge |
-| `causes.nyiso.e01.l2.range` | $2,653 to $3,993 | 2652.52 to 3993 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e01.l1.range` | $10,879 to $11,493 | 10879.2 to 11493 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e01.l2.dollars` | $3,876 | 3876.39 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge |
+| `causes.nyiso.e01.l2.range` | $3,232 to $3,990 | 3231.62 to 3990.27 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e01.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e01.least` | $13,763 | 13763.4 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e01.local_share` | 50% | 0.499573 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e01.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e01.matched` | 87% | 0.865 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e01.other_dollars` | $630 | 629.527 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e01.other_dollars` | $621 | 620.901 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e01.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e01.parts` | $35,458 | 35457.5 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e01.peak` | $3,016.94 | 3016.94 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e01.peak5` | $4,514.45 | 4514.45 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e01.peak5_at` | December 24 at 7:40 a.m. | 2022-12-24 12:40:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e01.peak5_at` | December 24 at 7:44 a.m. | 2022-12-24 12:44:20+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e01.peak_at` | December 24 at 7:00 a.m. | 2022-12-24 12:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e01.predicted` | $15,611 | 15611.2 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e01.r2` | 0.99 | 0.991818 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e01.peak_share` | 0% | -9.77459e-05 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
+| `causes.nyiso.e01.predicted` | $15,625 | 15625.4 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.nyiso.e01.r2` | 0.99 | 0.991914 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e01.rare` | 10 | 10 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e01.reserves.line` | $58.53 | 58.5278 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e01.reserves.value` | $2,586.22 | 2586.22 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e01.reserves.line` | $58.89 | 58.8883 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e01.reserves.value` | $2,482.86 | 2482.86 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e01.second.charge` | $15,976 | 15976.4 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e01.second.dollars` | $11,978 | 11977.9 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e01.shared_above` | $17,744 | 17743.9 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e01.size` | $34,210 | 34209.8 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e01.typical_share` | 36% | 0.364958 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e01.unexplained` | $2,119 | 2119.15 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.nyiso.e01.unexplained` | $2,105 | 2104.96 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e01.usual` | $69.30 | 69.3 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e02
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.nyiso.e02.congestion_above` | -$192 | -192.06 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
-| `causes.nyiso.e02.date` | January 23 to 26, 2026 | 2026-01-23/2026-01-26 | `ppf.causes_report.register` | local days with a spike hour at West |
+| `causes.nyiso.e02.congestion_above` | $30 | 29.894 | `ppf.causes_report.register` | congestion above its usual level, added up over the spike hours |
+| `causes.nyiso.e02.date` | January 23 to 26, 2026 | 2026-01-23/2026-01-26 | `ppf.causes_report.register` | local days with a spike hour at Mohawk Valley |
 | `causes.nyiso.e02.demand.line` | 7.7% | 7.6737 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e02.demand.value` | 5.4% | 5.36884 | `ppf.causes_report.register` | demand above the forecast posted the morning before, in the peak hour |
-| `causes.nyiso.e02.gap` | 45% | 0.453227 | `ppf.causes_report.register` | share of the rise that Long Island was spared, which makes it both without the operator's reference point |
-| `causes.nyiso.e02.hours` | 68 | 68 | `ppf.causes_report.register` | spike hours at West |
+| `causes.nyiso.e02.gap` | 48% | 0.483854 | `ppf.causes_report.register` | share of the rise that Long Island was spared, which makes it both without the operator's reference point |
+| `causes.nyiso.e02.hours` | 66 | 66 | `ppf.causes_report.register` | spike hours at Mohawk Valley |
 | `causes.nyiso.e02.imports.line` | 1,550 MW | 1550.49 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e02.imports.value` | 2,014 MW | 2014.27 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.nyiso.e02.least` | $12,353 | 12353.3 | `ppf.causes_report.register` | how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up |
-| `causes.nyiso.e02.local_share` | -1% | -0.00873094 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
+| `causes.nyiso.e02.least` | $12,221 | 12221.2 | `ppf.causes_report.register` | how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up |
+| `causes.nyiso.e02.local_share` | 0% | 0.00125841 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e02.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
-| `causes.nyiso.e02.peak` | $1,830.99 | 1830.99 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
-| `causes.nyiso.e02.peak5` | $3,769.11 | 3769.11 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
+| `causes.nyiso.e02.peak` | $2,044.50 | 2044.5 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
+| `causes.nyiso.e02.peak5` | $4,009.71 | 4009.71 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e02.peak5_at` | January 25 at 10:50 p.m. | 2026-01-26 03:50:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e02.peak_at` | January 24 at 5:00 p.m. | 2026-01-24 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e02.reserves.line` | $57.68 | 57.6806 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e02.reserves.value` | $1,581.02 | 1581.02 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
-| `causes.nyiso.e02.shared_above` | $22,190 | 22189.7 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
-| `causes.nyiso.e02.size` | $22,593 | 22593.1 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e02.reserves.line` | $57.63 | 57.6259 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e02.reserves.value` | $1,605.78 | 1605.78 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e02.shared_above` | $23,726 | 23725.6 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
+| `causes.nyiso.e02.size` | $23,678 | 23677.8 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e02.typical_share` | 0% | 0.00332269 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e02.usual` | $54.13 | 54.13 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.nyiso.e02.usual` | $74.36 | 74.355 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e03
 
@@ -220,6 +251,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e03.l3.range` | $225 to $1,099 | 225.41 to 1099.24 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e03.l4.dollars` | $494 | 493.968 | `ppf.causes_report.register` | Stewart Avenue to Valley Stream, 138 kV, circuit 2: dollars of the congestion charge |
 | `causes.nyiso.e03.l4.range` | $240 to $1,566 | 239.97 to 1565.63 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e03.lead` | 100% | 0.999 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e03.least` | $4,270 | 4269.7 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e03.local_share` | 51% | 0.513525 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e03.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -227,16 +259,16 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e03.other_dollars` | $933 | 932.821 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e03.others` | 29 | 29 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e03.out_at` | June 24 at 5:41 p.m. | 2025-06-24 21:41:00+00:00 | `ppf.causes_report.register` | when it was listed as out, Eastern time |
-| `causes.nyiso.e03.out_share` | 21.7% | 0.216667 | `ppf.causes_report.register` | share of the previous 30 days' hours with a new outage at that voltage |
+| `causes.nyiso.e03.out_share` | 21.7% | 0.216667 | `ppf.causes_report.register` | share of the previous 30 days' hours in which a circuit of 138 kV or more went out |
 | `causes.nyiso.e03.peak` | $4,522.13 | 4522.13 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e03.peak5` | $7,337.77 | 7337.77 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e03.peak5_at` | June 24 at 5:45 p.m. | 2025-06-24 21:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e03.peak5_at` | June 24 at 5:49 p.m. | 2025-06-24 21:49:09+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e03.peak_at` | June 24 at 6:00 p.m. | 2025-06-24 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e03.predicted` | $8,424 | 8423.8 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e03.r2` | 0.77 | 0.773317 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e03.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e03.reserves.line` | $21.68 | 21.6791 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e03.reserves.value` | $2,146.51 | 2146.51 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e03.reserves.line` | $21.99 | 21.987 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e03.reserves.value` | $2,047.38 | 2047.38 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e03.shared_above` | $7,349 | 7348.85 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e03.size` | $15,089 | 15088.6 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e03.typical_share` | 19% | 0.188553 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -261,6 +293,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e04.l1.range` | $8,925 to $11,236 | 8924.9 to 11236 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e04.l2.dollars` | $1,126 | 1125.56 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: dollars of the congestion charge |
 | `causes.nyiso.e04.l2.range` | $558 to $1,571 | 558.249 to 1571.28 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e04.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e04.least` | $230 | -229.56 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e04.local_share` | 96% | 0.963935 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e04.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -269,13 +302,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e04.others` | 34 | 34 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e04.peak` | $1,437.18 | 1437.18 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e04.peak5` | $2,505.83 | 2505.83 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e04.peak5_at` | July 20 at 7:05 p.m. | 2022-07-20 23:05:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e04.peak5_at` | July 20 at 7:07 p.m. | 2022-07-20 23:07:39+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e04.peak_at` | July 20 at 7:00 p.m. | 2022-07-20 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e04.predicted` | $11,240 | 11240.5 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e04.r2` | 0.89 | 0.893025 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e04.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e04.reserves.line` | $19.28 | 19.282 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e04.reserves.value` | $565.77 | 565.771 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e04.reserves.line` | $19.07 | 19.066 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e04.reserves.value` | $490.09 | 490.09 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e04.second.charge` | $12,266 | 12265.5 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e04.second.dollars` | $11,246 | 11245.9 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e04.shared_above` | $485 | 485.155 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e04.size` | $13,361 | 13360.6 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e04.typical_share` | 75.3% | 0.753225 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -294,33 +329,34 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e05.hours` | 17 | 17 | `ppf.causes_report.register` | spike hours at Long Island |
 | `causes.nyiso.e05.imports.line` | 1,433 MW | 1432.72 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e05.imports.value` | 1,993 MW | 1992.59 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.nyiso.e05.l1.dollars` | $2,107 | 2106.8 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
-| `causes.nyiso.e05.l1.range` | $1,952 to $2,291 | 1951.57 to 2291.23 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e05.l1.dollars` | $2,107 | 2106.84 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
+| `causes.nyiso.e05.l1.range` | $1,952 to $2,291 | 1951.58 to 2291.23 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e05.l2.dollars` | $1,798 | 1797.95 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
-| `causes.nyiso.e05.l2.range` | $1,744 to $1,807 | 1744.37 to 1807.1 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.nyiso.e05.l3.dollars` | $1,533 | 1532.75 | `ppf.causes_report.register` | Shore Road transformer, 345 to 138 kV: dollars of the congestion charge |
-| `causes.nyiso.e05.l3.range` | $1,422 to $1,574 | 1422.34 to 1574.37 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.nyiso.e05.l4.dollars` | $348 | 348.143 | `ppf.causes_report.register` | Northport, 138 kV: dollars of the congestion charge |
-| `causes.nyiso.e05.l4.range` | $80 to $797 | 80.0638 to 797.026 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e05.l2.range` | $1,744 to $1,807 | 1744.39 to 1807.09 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e05.l3.dollars` | $1,533 | 1533.31 | `ppf.causes_report.register` | Shore Road transformer, 345 to 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e05.l3.range` | $1,422 to $1,574 | 1422.33 to 1574.37 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e05.l4.dollars` | $342 | 341.891 | `ppf.causes_report.register` | Northport, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e05.l4.range` | $80 to $797 | 79.9345 to 797.063 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e05.least` | $862 | 861.69 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e05.local_share` | 88% | 0.883219 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e05.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e05.matched` | 98% | 0.980392 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e05.other_dollars` | $38 | 37.6032 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e05.other_dollars` | $37 | 37.4147 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e05.others` | 5 | 5 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e05.parts` | $7,469 | 7469.18 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e05.peak` | $2,736.47 | 2736.47 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e05.peak5` | $3,164.82 | 3164.82 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e05.peak5_at` | December 25 at 9:15 p.m. | 2022-12-26 02:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e05.peak_at` | December 25 at 9:00 p.m. | 2022-12-26 02:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e05.predicted` | $5,823 | 5823.25 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e05.r2` | 0.96 | 0.958629 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e05.predicted` | $5,817 | 5817.4 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.nyiso.e05.r2` | 0.96 | 0.958666 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e05.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e05.reserves.line` | $92.48 | 92.4845 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e05.reserves.value` | $16.27 | 16.265 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e05.reserves.line` | $92.93 | 92.9333 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e05.reserves.value` | $17.17 | 17.1669 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e05.shared_above` | $872 | 872.258 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e05.size` | $7,328 | 7328.3 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e05.typical_share` | 64% | 0.639032 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e05.unexplained` | $1,002 | 1002.13 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.nyiso.e05.unexplained` | $1,008 | 1007.98 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e05.usual` | $67.92 | 67.92 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e06
@@ -336,27 +372,32 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e06.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at Dunwoodie |
 | `causes.nyiso.e06.imports.line` | 983 MW | 982.978 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e06.imports.value` | 4,461 MW | 4461.27 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
+| `causes.nyiso.e06.l1.dollars` | $2,153 | 2152.5 | `ppf.causes_report.register` | Buchanan South to Lovett, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e06.l1.range` | $0 to $2,163 | 0 to 2162.6 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e06.least` | $1,585 | 1584.77 | `ppf.causes_report.register` | how far the price at Hudson Valley, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e06.local_share` | 69% | 0.686798 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e06.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e06.matched` | 91% | 0.90625 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e06.matched_charge` | $3,683 | 3682.6 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.nyiso.e06.other_dollars` | $2,465 | 2464.7 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e06.others` | 26 | 26 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e06.other_dollars` | $312 | 312.201 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e06.others` | 25 | 25 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e06.peak` | $2,642.54 | 2642.54 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e06.peak5` | $3,898.74 | 3898.74 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e06.peak5_at` | July 1 at 5:20 p.m. | 2025-07-01 21:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e06.peak_at` | July 1 at 4:00 p.m. | 2025-07-01 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e06.peak_share` | 96% | 0.95822 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e06.predicted` | $2,465 | 2464.7 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e06.r2` | 0.84 | 0.840437 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e06.rare` | 5 | 5 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e06.reserves.line` | $54.20 | 54.1987 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e06.reserves.value` | $190.85 | 190.849 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e06.reserves.line` | $55.66 | 55.6646 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e06.reserves.value` | $153.36 | 153.363 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e06.shared_above` | $2,087 | 2087.26 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e06.size` | $6,660 | 6659.5 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e06.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.nyiso.e06.typical_share` | 0% | 0.00497417 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e06.unexplained` | $2,112 | 2112.3 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e06.usual` | $37.78 | 37.785 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.nyiso.e06.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.nyiso.e07
 
@@ -374,22 +415,27 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e07.l1.range` | $951 to $1,181 | 950.98 to 1181.49 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e07.l2.dollars` | $913 | 912.987 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e07.l2.range` | $609 to $2,368 | 609.404 to 2368.12 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e07.l3.dollars` | -$647 | -647.068 | `ppf.causes_report.register` | Barrett to Valley Stream, 138 kV, circuit 2: dollars of the congestion charge |
+| `causes.nyiso.e07.l3.range` | -$1,322 to $4 | -1322.34 to 4.16418 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e07.least` | $2,671 | 2670.91 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e07.local_share` | 45% | 0.454518 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e07.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e07.matched` | 92% | 0.924242 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e07.matched_charge` | $2,994 | 2994.22 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.nyiso.e07.other_dollars` | -$94 | -93.8068 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e07.others` | 25 | 25 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e07.other_dollars` | $553 | 553.262 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e07.others` | 24 | 24 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e07.peak` | $1,276.66 | 1276.66 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e07.peak5` | $1,656.24 | 1656.24 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e07.peak5_at` | July 2 at 1:20 p.m. | 2026-07-02 17:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e07.peak_at` | July 2 at 1:00 p.m. | 2026-07-02 17:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e07.peak_share` | 99% | 0.989464 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e07.predicted` | $1,838 | 1837.89 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e07.r2` | 0.70 | 0.702138 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e07.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e07.reserves.line` | $51.70 | 51.7016 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e07.reserves.value` | $539.54 | 539.542 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e07.reserves.line` | $49.46 | 49.4595 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e07.reserves.value` | $541.33 | 541.331 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e07.second.charge` | $2,994 | 2994.22 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e07.second.dollars` | $2,391 | 2390.62 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e07.shared_above` | $3,586 | 3586.25 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e07.size` | $6,569 | 6568.56 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e07.typical_share` | 19% | 0.18697 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -413,21 +459,28 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e08.l1.range` | $785 to $818 | 785.422 to 817.919 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e08.l2.dollars` | $716 | 716.38 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e08.l2.range` | $304 to $1,154 | 304.384 to 1153.98 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e08.l3.dollars` | $436 | 435.548 | `ppf.causes_report.register` | Carle Place to Stewart Avenue, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e08.l3.range` | -$34 to $456 | -33.5781 to 455.704 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e08.l4.dollars` | $376 | 376.241 | `ppf.causes_report.register` | Fox Hills to Greenwood, 138 kV, circuit 2: dollars of the congestion charge |
+| `causes.nyiso.e08.l4.range` | $0 to $489 | 0 to 488.727 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e08.l5.dollars` | $347 | 347.109 | `ppf.causes_report.register` | Sprain Brook and Dunwoodie South interface: dollars of the congestion charge |
+| `causes.nyiso.e08.l5.range` | $0 to $361 | 0 to 360.908 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e08.least` | $1,542 | 1542.19 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e08.local_share` | 73% | 0.725477 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e08.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e08.matched` | 76% | 0.757576 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e08.other_dollars` | $1,547 | 1547.29 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e08.others` | 22 | 22 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e08.other_dollars` | $388 | 388.396 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e08.others` | 19 | 19 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e08.peak` | $1,692.73 | 1692.73 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e08.peak5` | $2,853.17 | 2853.17 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e08.peak5_at` | July 1 at 5:35 p.m. | 2026-07-01 21:35:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e08.peak_at` | July 1 at 5:00 p.m. | 2026-07-01 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e08.peak_share` | 86% | 0.856496 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e08.predicted` | $3,068 | 3067.57 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e08.r2` | 0.70 | 0.701705 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e08.rare` | 6 | 6 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e08.reserves.line` | $36.65 | 36.6524 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e08.reserves.value` | $537.95 | 537.946 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e08.reserves.line` | $37.06 | 37.0624 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e08.reserves.value` | $666.60 | 666.595 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e08.shared_above` | $1,790 | 1790.03 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e08.size` | $6,503 | 6503.44 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e08.typical_share` | 8% | 0.0766677 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -450,23 +503,31 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e09.l1.range` | $1,465 to $1,493 | 1464.7 to 1492.96 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e09.l2.dollars` | $914 | 913.648 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: dollars of the congestion charge |
 | `causes.nyiso.e09.l2.range` | $830 to $1,053 | 829.922 to 1053.04 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.nyiso.e09.l3.dollars` | $176 | 176.28 | `ppf.causes_report.register` | Lake Success to Shore Road, 138 kV: dollars of the congestion charge |
-| `causes.nyiso.e09.l3.range` | $28 to $192 | 28.4799 to 192.247 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e09.l3.dollars` | $540 | 539.525 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e09.l3.range` | -$1,140 to $780 | -1140.03 to 779.612 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e09.l4.dollars` | $176 | 176.28 | `ppf.causes_report.register` | Lake Success to Shore Road, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e09.l4.range` | $28 to $192 | 28.4799 to 192.247 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e09.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e09.least` | $1,499 | 1499.16 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e09.local_share` | 68% | 0.676222 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e09.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e09.matched` | 96% | 0.958333 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e09.other_dollars` | $683 | 682.56 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e09.others` | 21 | 21 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e09.other_dollars` | $143 | 143.034 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e09.others` | 20 | 20 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e09.peak` | $2,200.95 | 2200.95 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e09.peak5` | $7,262.15 | 7262.15 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e09.peak5_at` | July 3 at 6:25 p.m. | 2026-07-03 22:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e09.peak5_at` | July 3 at 6:25 p.m. | 2026-07-03 22:25:05+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e09.peak_at` | July 3 at 6:00 p.m. | 2026-07-03 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e09.peak_charge` | $1,039 | 1039.36 | `ppf.causes_report.register` | congestion charge in the hour of the highest price |
+| `causes.nyiso.e09.peak_first` | $382 | 382.218 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of that hour's charge, the most of any line |
+| `causes.nyiso.e09.peak_named` | $354 | 353.791 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of that hour's charge |
 | `causes.nyiso.e09.predicted` | $3,253 | 3252.64 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e09.r2` | 0.70 | 0.69807 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e09.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e09.reserves.line` | $80.36 | 80.356 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e09.reserves.value` | $990.60 | 990.599 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e09.reserves.line` | $76.91 | 76.9148 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e09.reserves.value` | $1,029.40 | 1029.4 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e09.second.charge` | $3,458 | 3458.31 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e09.second.dollars` | $1,490 | 1489.58 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e09.shared_above` | $1,922 | 1922.05 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e09.size` | $5,931 | 5930.83 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e09.typical_share` | 7% | 0.0665666 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -497,22 +558,24 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e10.l4.range` | $91 to $760 | 90.83 to 759.709 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e10.l5.dollars` | $179 | 179.438 | `ppf.causes_report.register` | Elwood to Pulaski, 69 kV: dollars of the congestion charge |
 | `causes.nyiso.e10.l5.range` | $139 to $222 | 139.377 to 222.28 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e10.l6.dollars` | -$525 | -525.116 | `ppf.causes_report.register` | Gowanus to Greenwood, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e10.l6.range` | -$1,152 to $10 | -1152.43 to 10.0068 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e10.least` | $2,127 | 2126.55 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e10.local_share` | 53% | 0.530848 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e10.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e10.matched` | 91% | 0.908333 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e10.matched_charge` | $2,543 | 2542.99 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.nyiso.e10.other_dollars` | -$300 | -299.966 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e10.others` | 10 | 10 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e10.other_dollars` | $225 | 225.149 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e10.others` | 9 | 9 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e10.peak` | $1,223.80 | 1223.8 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e10.peak5` | $1,476.45 | 1476.45 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e10.peak5_at` | June 25 at 5:45 p.m. | 2025-06-25 21:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e10.peak5_at` | June 25 at 5:45 p.m. | 2025-06-25 21:45:03+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e10.peak_at` | June 25 at 5:00 p.m. | 2025-06-25 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e10.predicted` | $1,209 | 1209.28 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e10.r2` | 0.88 | 0.877671 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e10.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e10.reserves.line` | $29.05 | 29.0515 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e10.reserves.value` | $896.15 | 896.146 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e10.reserves.line` | $28.53 | 28.533 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e10.reserves.value` | $897.10 | 897.102 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e10.shared_above` | $2,566 | 2566.45 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e10.size` | $5,448 | 5448.39 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e10.typical_share` | 4% | 0.0389842 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -533,6 +596,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e11.imports.value` | 3,054 MW | 3053.95 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e11.l1.dollars` | $5,704 | 5704.43 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge |
 | `causes.nyiso.e11.l1.range` | $5,277 to $6,207 | 5276.67 to 6206.55 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e11.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e11.least` | $223 | 223.41 | `ppf.causes_report.register` | how far the price at Millwood, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e11.local_share` | 95% | 0.954317 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e11.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -546,8 +610,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e11.predicted` | $5,348 | 5347.5 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e11.r2` | 0.92 | 0.923277 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e11.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e11.reserves.line` | $9.00 | 9.00021 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e11.reserves.value` | $5.04 | 5.04167 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e11.reserves.line` | $9.19 | 9.19392 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e11.reserves.value` | $5.00 | 5 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e11.second.charge` | $5,313 | 5313.38 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e11.second.dollars` | $5,304 | 5304.13 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e11.shared_above` | $248 | 247.667 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e11.size` | $5,410 | 5410.15 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e11.typical_share` | 95% | 0.954317 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -568,20 +634,27 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e12.imports.value` | 3,493 MW | 3493.36 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e12.l1.dollars` | $5,796 | 5795.69 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge |
 | `causes.nyiso.e12.l1.range` | $5,333 to $6,302 | 5333.36 to 6302.03 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e12.l2.dollars` | -$651 | -651.346 | `ppf.causes_report.register` | Elwood to Northport, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e12.l2.range` | -$968 to $482 | -968.188 to 482.401 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e12.l3.dollars` | -$590 | -589.831 | `ppf.causes_report.register` | Oakwood to Syosset, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e12.l3.range` | -$757 to $133 | -756.682 to 133.32 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e12.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e12.least` | $44 | 44.06 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e12.local_share` | 96% | 0.958806 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e12.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e12.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e12.other_dollars` | -$471 | -471.422 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e12.others` | 29 | 29 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e12.other_dollars` | $770 | 769.755 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e12.others` | 27 | 27 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e12.peak` | $1,201.70 | 1201.7 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e12.peak5` | $1,339.88 | 1339.88 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e12.peak5_at` | August 27 at 4:00 p.m. | 2021-08-27 20:00:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e12.peak_at` | August 27 at 4:00 p.m. | 2021-08-27 20:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e12.predicted` | $5,324 | 5324.27 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e12.r2` | 0.92 | 0.924037 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e12.reserves.line` | $11.45 | 11.4528 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e12.reserves.value` | $5.38 | 5.375 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e12.reserves.line` | $11.28 | 11.28 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e12.reserves.value` | $5.46 | 5.45833 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e12.second.charge` | $5,351 | 5350.73 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e12.second.dollars` | $5,355 | 5354.63 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e12.shared_above` | $222 | 222.149 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e12.size` | $5,395 | 5395.36 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e12.typical_share` | 96% | 0.958806 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -607,8 +680,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e13.peak5` | $747.27 | 747.27 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e13.peak5_at` | January 27 at 6:30 a.m. | 2026-01-27 11:30:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e13.peak_at` | January 27 at 12:00 p.m. | 2026-01-27 17:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e13.reserves.line` | $138.39 | 138.386 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e13.reserves.value` | $47.12 | 47.1225 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e13.reserves.line` | $131.97 | 131.967 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e13.reserves.value` | $44.85 | 44.8517 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e13.shared_above` | $5,394 | 5393.8 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e13.size` | $5,392 | 5391.58 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e13.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -630,6 +703,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e14.l1.range` | $2,737 to $2,807 | 2736.87 to 2807.16 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e14.l2.dollars` | $930 | 930.2 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e14.l2.range` | $827 to $959 | 827.298 to 959.011 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e14.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e14.least` | $1,029 | 1029.26 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e14.local_share` | 78% | 0.784475 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e14.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -637,16 +711,19 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e14.other_dollars` | $108 | 107.674 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e14.others` | 12 | 12 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e14.out_at` | March 29 at 2:54 a.m. | 2022-03-29 06:54:00+00:00 | `ppf.causes_report.register` | when it was listed as out, Eastern time |
-| `causes.nyiso.e14.out_share` | 29.2% | 0.292072 | `ppf.causes_report.register` | share of the previous 30 days' hours with a new outage at that voltage |
+| `causes.nyiso.e14.out_share` | 29.2% | 0.292072 | `ppf.causes_report.register` | share of the previous 30 days' hours in which a circuit of 138 kV or more went out |
 | `causes.nyiso.e14.peak` | $760.15 | 760.15 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e14.peak5` | $1,020.86 | 1020.86 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e14.peak5_at` | March 29 at 3:45 a.m. | 2022-03-29 07:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e14.peak_at` | March 29 at 7:00 a.m. | 2022-03-29 11:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e14.peak_share` | -2% | -0.0213957 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e14.predicted` | $3,810 | 3809.61 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e14.r2` | 0.86 | 0.857615 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e14.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e14.reserves.line` | $31.45 | 31.4494 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e14.reserves.value` | $604.18 | 604.178 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e14.reserves.line` | $33.28 | 33.2761 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e14.reserves.value` | $633.24 | 633.244 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e14.second.charge` | $3,972 | 3972.39 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e14.second.dollars` | $2,760 | 2759.58 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e14.shared_above` | $1,085 | 1085.35 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e14.size` | $5,010 | 5009.52 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e14.typical_share` | 63% | 0.630974 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -667,6 +744,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e15.imports.value` | 3,586 MW | 3586.13 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e15.l1.dollars` | $4,280 | 4279.67 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge |
 | `causes.nyiso.e15.l1.range` | $3,952 to $4,636 | 3951.84 to 4635.69 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e15.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e15.least` | $164 | 163.74 | `ppf.causes_report.register` | how far the price at Capital, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e15.local_share` | 96% | 0.959662 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e15.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -675,13 +753,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e15.others` | 28 | 28 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e15.peak` | $1,256.71 | 1256.71 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e15.peak5` | $1,579.54 | 1579.54 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e15.peak5_at` | August 12 at 4:15 p.m. | 2021-08-12 20:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e15.peak5_at` | August 12 at 4:17 p.m. | 2021-08-12 20:17:31+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e15.peak_at` | August 12 at 5:00 p.m. | 2021-08-12 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e15.predicted` | $4,064 | 4063.56 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e15.r2` | 0.93 | 0.925483 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e15.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e15.reserves.line` | $9.00 | 9.00021 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e15.reserves.line` | $9.19 | 9.19392 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e15.reserves.value` | $5.42 | 5.41667 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e15.second.charge` | $4,008 | 4007.63 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e15.second.dollars` | $3,975 | 3974.79 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e15.shared_above` | $185 | 185.294 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e15.size` | $4,583 | 4583.32 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e15.typical_share` | 96% | 0.959662 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -706,8 +786,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e16.peak5` | $2,517.99 | 2517.99 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e16.peak5_at` | January 16 at 6:20 a.m. | 2022-01-16 11:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e16.peak_at` | January 16 at 6:00 a.m. | 2022-01-16 11:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e16.reserves.line` | $56.21 | 56.211 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e16.reserves.value` | $1,159.89 | 1159.89 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e16.reserves.line` | $58.92 | 58.9203 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e16.reserves.value` | $1,115.96 | 1115.96 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e16.shared_above` | $4,549 | 4548.64 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e16.size` | $4,522 | 4521.68 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e16.typical_share` | 0% | -0.00371242 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -729,21 +809,28 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e17.l1.range` | $888 to $1,570 | 888.168 to 1570.29 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e17.l2.dollars` | $948 | 948.104 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: dollars of the congestion charge |
 | `causes.nyiso.e17.l2.range` | $846 to $1,096 | 845.82 to 1095.95 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e17.lead` | 95% | 0.953 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e17.least` | $1,586 | 1586.28 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e17.local_share` | 55% | 0.552696 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e17.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e17.matched` | 88% | 0.883333 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e17.other_dollars` | -$49 | -49.006 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e17.others` | 17 | 17 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e17.parts` | $4,399 | 4398.99 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e17.peak` | $1,401.57 | 1401.57 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e17.peak5` | $3,996.75 | 3996.75 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e17.peak5_at` | August 8 at 5:20 p.m. | 2022-08-08 21:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e17.peak_at` | August 8 at 5:00 p.m. | 2022-08-08 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e17.peak_charge` | $643 | 642.9 | `ppf.causes_report.register` | congestion charge in the hour of the highest price |
+| `causes.nyiso.e17.peak_first` | $515 | 514.711 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: dollars of that hour's charge, the most of any line |
+| `causes.nyiso.e17.peak_named` | $357 | 356.558 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: dollars of that hour's charge |
 | `causes.nyiso.e17.predicted` | $2,192 | 2191.63 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e17.r2` | 0.91 | 0.906829 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e17.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e17.reserves.line` | $75.39 | 75.3938 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e17.reserves.value` | $1,112.24 | 1112.24 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e17.reserves.line` | $73.66 | 73.6572 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e17.reserves.value` | $1,015.82 | 1015.82 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e17.second.charge` | $2,183 | 2183.12 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e17.second.dollars` | $1,254 | 1254.1 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e17.shared_above` | $1,968 | 1967.69 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e17.size` | $4,215 | 4214.59 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e17.typical_share` | 28% | 0.28369 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -769,8 +856,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e18.peak5` | $1,933.76 | 1933.76 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e18.peak5_at` | June 23 at 7:25 p.m. | 2025-06-23 23:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e18.peak_at` | June 23 at 7:00 p.m. | 2025-06-23 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e18.reserves.line` | $17.75 | 17.7535 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e18.reserves.value` | $1,167.30 | 1167.3 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e18.reserves.line` | $17.81 | 17.8147 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e18.reserves.value` | $1,022.05 | 1022.05 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e18.shared_above` | $3,961 | 3961.23 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e18.size` | $4,019 | 4018.77 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e18.typical_share` | 0% | 0.00208546 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -788,26 +875,36 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e19.hours` | 3 | 3 | `ppf.causes_report.register` | spike hours at Long Island |
 | `causes.nyiso.e19.imports.line` | 1,744 MW | 1744.47 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e19.imports.value` | 2,189 MW | 2188.99 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
+| `causes.nyiso.e19.l1.dollars` | $1,657 | 1657.29 | `ppf.causes_report.register` | Buchanan South to Lovett, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e19.l1.range` | $0 to $2,571 | 0 to 2571.33 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e19.l2.dollars` | $739 | 739.183 | `ppf.causes_report.register` | Rock Tavern to Roseton, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e19.l2.range` | -$168 to $1,113 | -168.208 to 1113.37 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e19.l3.dollars` | $493 | 493.128 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e19.l3.range` | -$1,515 to $1,434 | -1514.98 to 1434.35 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e19.l4.dollars` | $364 | 363.709 | `ppf.causes_report.register` | Freeport to Newbridge Road, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e19.l4.range` | -$150 to $559 | -149.793 to 559.443 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e19.least` | $425 | 424.53 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e19.local_share` | 87% | 0.868587 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e19.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e19.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e19.other_dollars` | $3,171 | 3170.51 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e19.others` | 22 | 22 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e19.other_dollars` | -$83 | -82.7938 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e19.others` | 18 | 18 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e19.peak` | $3,149.19 | 3149.19 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e19.peak5` | $5,393.20 | 5393.2 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e19.peak5_at` | July 30 at 5:20 p.m. | 2025-07-30 21:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e19.peak5_at` | July 30 at 5:22 p.m. | 2025-07-30 21:22:25+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e19.peak_at` | July 30 at 5:00 p.m. | 2025-07-30 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e19.predicted` | $3,171 | 3170.51 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e19.r2` | 0.84 | 0.837113 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e19.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e19.reserves.line` | $72.22 | 72.2215 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e19.reserves.value` | $516.14 | 516.136 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e19.reserves.line` | $73.70 | 73.7017 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e19.reserves.value` | $490.86 | 490.859 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e19.shared_above` | $504 | 504.304 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e19.size` | $3,841 | 3840.59 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e19.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.nyiso.e19.typical_share` | 23% | 0.233802 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e19.unexplained` | $163 | 162.731 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e19.usual` | $51.47 | 51.475 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.nyiso.e19.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.nyiso.e20
 
@@ -823,21 +920,26 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e20.imports.value` | 2,591 MW | 2591.44 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e20.l1.dollars` | $3,389 | 3389.45 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: dollars of the congestion charge |
 | `causes.nyiso.e20.l1.range` | $3,153 to $3,568 | 3152.89 to 3568.32 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e20.l2.dollars` | $1,161 | 1160.76 | `ppf.causes_report.register` | Rainey to Vernon, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e20.l2.range` | -$36 to $1,426 | -36.2702 to 1426.05 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e20.least` | $248 | -248.43 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e20.local_share` | 101% | 1.01386 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e20.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e20.matched` | 92% | 0.916667 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e20.matched_charge` | $3,585 | 3585.21 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.nyiso.e20.other_dollars` | $1,481 | 1480.68 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e20.others` | 13 | 13 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e20.other_dollars` | $320 | 319.92 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e20.others` | 12 | 12 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e20.parts` | $3,658 | 3658.01 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e20.peak` | $985.19 | 985.19 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e20.peak5` | $1,064.32 | 1064.32 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e20.peak5_at` | July 24 at 4:30 p.m. | 2022-07-24 20:30:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e20.peak_at` | July 24 at 5:00 p.m. | 2022-07-24 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e20.predicted` | $4,870 | 4870.12 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e20.r2` | 0.91 | 0.914877 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e20.reserves.line` | $22.51 | 22.5077 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e20.reserves.value` | $134.24 | 134.243 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e20.reserves.line` | $22.59 | 22.5867 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e20.reserves.value` | $140.74 | 140.741 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e20.second.charge` | $3,585 | 3585.21 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e20.second.dollars` | $3,572 | 3572.45 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e20.shared_above` | -$51 | -50.7007 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e20.size` | $3,613 | 3613.14 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e20.typical_share` | 115% | 1.15092 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -856,28 +958,42 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e21.hours` | 4 | 4 | `ppf.causes_report.register` | spike hours at Dunwoodie |
 | `causes.nyiso.e21.imports.line` | 1,881 MW | 1880.95 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e21.imports.value` | 3,169 MW | 3168.76 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.nyiso.e21.l1.dollars` | $110 | 110.254 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge |
-| `causes.nyiso.e21.l1.range` | $49 to $220 | 49.1918 to 220.047 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e21.l1.dollars` | $2,416 | 2415.55 | `ppf.causes_report.register` | Buchanan South to Lovett, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e21.l1.range` | $0 to $2,774 | 0 to 2774.04 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e21.l2.dollars` | $1,302 | 1301.98 | `ppf.causes_report.register` | Astoria West to Hell Gate, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e21.l2.range` | -$418 to $2,136 | -418.341 to 2135.87 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e21.l3.dollars` | $555 | 555.458 | `ppf.causes_report.register` | Carle Place to Stewart Avenue, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e21.l3.range` | -$33 to $607 | -32.5237 to 606.845 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e21.l4.dollars` | $393 | 392.579 | `ppf.causes_report.register` | Freeport to Newbridge Road, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e21.l4.range` | $0 to $1,011 | -0.246693 to 1011.02 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e21.l5.dollars` | $110 | 110.254 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e21.l5.range` | $49 to $220 | 49.1918 to 220.047 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e21.l6.dollars` | -$1,023 | -1022.59 | `ppf.causes_report.register` | Rainey to Vernon, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e21.l6.range` | -$2,304 to $150 | -2303.84 to 150.035 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e21.l7.dollars` | -$329 | -329.379 | `ppf.causes_report.register` | Barrett to Valley Stream, 138 kV, circuit 2: dollars of the congestion charge |
+| `causes.nyiso.e21.l7.range` | -$854 to $0 | -854.215 to 0.488947 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e21.least` | $253 | 253.39 | `ppf.causes_report.register` | how far the price at Hudson Valley, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e21.local_share` | 90% | 0.904546 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e21.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e21.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e21.other_dollars` | $3,295 | 3294.92 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e21.others` | 30 | 30 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e21.other_dollars` | -$19 | -18.6796 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e21.others` | 24 | 24 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e21.peak` | $2,315.48 | 2315.48 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e21.peak5` | $2,598.97 | 2598.97 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e21.peak5_at` | July 25 at 3:45 p.m. | 2025-07-25 19:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e21.peak5_at` | July 25 at 3:45 p.m. | 2025-07-25 19:45:07+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e21.peak_at` | July 25 at 3:00 p.m. | 2025-07-25 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e21.predicted` | $3,405 | 3405.17 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e21.r2` | 0.79 | 0.794208 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e21.rare` | 4 | 4 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e21.reserves.line` | $56.22 | 56.2241 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e21.reserves.value` | $11.35 | 11.3493 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e21.reserves.line` | $57.00 | 56.9974 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e21.reserves.value` | $51.82 | 51.8231 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e21.shared_above` | $333 | 333.442 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e21.size` | $3,489 | 3488.99 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
+| `causes.nyiso.e21.top_days` | 3 | 3 | `ppf.causes_report.register` | other days of the window on which the line with the most dollars had a cost |
 | `causes.nyiso.e21.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
 | `causes.nyiso.e21.unexplained` | -$245 | -245.384 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e21.usual` | $53.43 | 53.43 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.nyiso.e21.window_days` | 90 | 90 | `ppf.causes_report.register` | other days the main fit reads |
 
 ## causes.nyiso.e22
 
@@ -909,8 +1025,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e22.predicted` | $1,049 | 1048.66 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e22.r2` | 0.92 | 0.915435 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e22.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e22.reserves.line` | $23.72 | 23.7181 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e22.reserves.value` | $24.95 | 24.9508 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e22.reserves.line` | $23.85 | 23.8504 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e22.reserves.value` | $25.43 | 25.4333 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e22.second.charge` | $3,240 | 3240.35 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e22.second.dollars` | $2,152 | 2151.63 | `ppf.causes_report.register` | Glenwood to Shore Road, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e22.shared_above` | -$5 | -5.16613 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e22.size` | $3,353 | 3352.95 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e22.typical_share` | 100% | 1.00154 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -929,26 +1047,29 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e23.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at Capital |
 | `causes.nyiso.e23.imports.line` | 916 MW | 916.175 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e23.imports.value` | 3,007 MW | 3007.44 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.nyiso.e23.l1.dollars` | $4,142 | 4141.87 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
-| `causes.nyiso.e23.l1.range` | $3,979 to $4,267 | 3978.88 to 4267.23 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e23.l1.dollars` | $4,142 | 4142.24 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
+| `causes.nyiso.e23.l1.range` | $3,979 to $4,270 | 3979.17 to 4269.67 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e23.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e23.least` | $408 | -407.73 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e23.local_share` | 113% | 1.13073 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e23.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e23.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e23.other_dollars` | -$8 | -7.56464 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e23.other_dollars` | -$7 | -7.4586 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e23.others` | 4 | 4 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e23.peak` | $968.16 | 968.16 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e23.peak5` | $2,109.57 | 2109.57 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e23.peak5_at` | November 20 at 7:25 p.m. | 2022-11-21 00:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e23.peak_at` | November 20 at 7:00 p.m. | 2022-11-21 00:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e23.predicted` | $4,134 | 4134.3 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e23.r2` | 0.99 | 0.988102 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e23.reserves.line` | $31.33 | 31.325 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e23.reserves.value` | $285.38 | 285.384 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e23.predicted` | $4,135 | 4134.78 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.nyiso.e23.r2` | 0.99 | 0.988167 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e23.reserves.line` | $30.62 | 30.6175 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e23.reserves.value` | $351.56 | 351.565 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e23.second.charge` | $3,965 | 3965.16 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e23.second.dollars` | $3,959 | 3958.53 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e23.shared_above` | -$437 | -436.681 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e23.size` | $3,320 | 3319.87 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e23.typical_share` | 120% | 1.20278 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e23.unexplained` | -$168 | -167.862 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.nyiso.e23.unexplained` | -$168 | -168.341 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e23.usual` | $46.59 | 46.59 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e24
@@ -965,6 +1086,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e24.imports.value` | 3,343 MW | 3343.3 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e24.l1.dollars` | $978 | 977.906 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e24.l1.range` | $974 to $979 | 973.821 to 979.034 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e24.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e24.least` | $2,049 | 2048.61 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e24.local_share` | 31% | 0.3059 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e24.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -975,10 +1097,13 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e24.peak5` | $2,058.40 | 2058.4 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e24.peak5_at` | September 5 at 5:45 p.m. | 2023-09-05 21:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e24.peak_at` | September 5 at 5:00 p.m. | 2023-09-05 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e24.peak_share` | 16% | 0.164925 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e24.predicted` | $998 | 997.643 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e24.r2` | 0.99 | 0.987118 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e24.reserves.line` | $14.73 | 14.734 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e24.reserves.value` | $860.59 | 860.589 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e24.reserves.line` | $14.44 | 14.4393 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e24.reserves.value` | $839.89 | 839.895 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e24.second.charge` | $1,011 | 1010.54 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e24.second.dollars` | $978 | 977.863 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e24.shared_above` | $2,320 | 2319.82 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e24.size` | $3,316 | 3316.12 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e24.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1001,12 +1126,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e25.l1.range` | $1,436 to $1,553 | 1436.36 to 1552.5 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e25.l2.dollars` | $833 | 832.76 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: dollars of the congestion charge |
 | `causes.nyiso.e25.l2.range` | $796 to $890 | 796.325 to 889.902 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e25.lead` | 100% | 0.998 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e25.least` | $233 | 233.45 | `ppf.causes_report.register` | how far the price at Genesee, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e25.local_share` | 88% | 0.883043 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e25.locations` | 7 | 7 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e25.matched` | 87% | 0.869048 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e25.other_dollars` | $99 | 99.3693 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e25.others` | 18 | 18 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e25.parts` | $3,405 | 3405.05 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e25.peak` | $943.58 | 943.58 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e25.peak5` | $1,897.69 | 1897.69 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e25.peak5_at` | August 9 at 1:30 p.m. | 2022-08-09 17:30:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -1014,8 +1141,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e25.predicted` | $2,452 | 2452.25 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e25.r2` | 0.96 | 0.964545 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e25.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e25.reserves.line` | $93.09 | 93.0874 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e25.reserves.value` | $540.89 | 540.888 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e25.reserves.line` | $91.60 | 91.5962 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e25.reserves.value` | $702.06 | 702.064 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e25.shared_above` | $398 | 398.244 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e25.size` | $3,278 | 3278.39 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e25.typical_share` | 88% | 0.875388 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1036,6 +1163,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e26.imports.value` | 3,601 MW | 3600.77 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e26.l1.dollars` | $2,861 | 2861.36 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e26.l1.range` | $2,647 to $2,901 | 2646.7 to 2901.2 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e26.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e26.least` | $234 | 233.565 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e26.local_share` | 91% | 0.912815 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e26.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1044,12 +1172,12 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e26.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e26.peak` | $1,683.16 | 1683.16 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e26.peak5` | $4,136.42 | 4136.42 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e26.peak5_at` | July 8 at 4:55 p.m. | 2025-07-08 20:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e26.peak5_at` | July 8 at 4:55 p.m. | 2025-07-08 20:55:35+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e26.peak_at` | July 8 at 5:00 p.m. | 2025-07-08 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e26.predicted` | $3,245 | 3244.98 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e26.r2` | 0.85 | 0.85024 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e26.reserves.line` | $72.22 | 72.2215 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e26.reserves.value` | $121.20 | 121.197 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e26.reserves.line` | $68.08 | 68.0762 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e26.reserves.value` | $110.87 | 110.869 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e26.shared_above` | $285 | 285.196 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e26.size` | $3,271 | 3270.55 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e26.typical_share` | 91% | 0.912815 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1071,12 +1199,13 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e27.least` | $1,574 | 1573.8 | `ppf.causes_report.register` | how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e27.local_share` | 1% | 0.00701742 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e27.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.nyiso.e27.parts` | $2,782 | 2782.24 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e27.peak` | $288.11 | 288.11 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e27.peak5` | $366.70 | 366.7 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e27.peak5_at` | January 31 at 9:55 p.m. | 2026-02-01 02:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e27.peak_at` | February 1 at 1:00 a.m. | 2026-02-01 06:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e27.reserves.line` | $185.47 | 185.474 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e27.reserves.value` | $26.06 | 26.0642 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e27.reserves.line` | $183.73 | 183.73 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e27.reserves.value` | $32.04 | 32.0358 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e27.shared_above` | $2,763 | 2762.71 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e27.size` | $3,243 | 3242.95 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e27.typical_share` | 1% | 0.00701742 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1098,21 +1227,26 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e28.l1.range` | $978 to $1,013 | 977.956 to 1012.76 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e28.l2.dollars` | $245 | 244.814 | `ppf.causes_report.register` | Fox Hills to Greenwood, 138 kV: dollars of the congestion charge |
 | `causes.nyiso.e28.l2.range` | $221 to $250 | 221.281 to 250.438 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e28.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e28.least` | $1,989 | 1988.96 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e28.local_share` | 34% | 0.338926 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e28.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e28.matched` | 97% | 0.967949 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e28.other_dollars` | $2 | 2.36364 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e28.others` | 10 | 10 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e28.parts` | $3,440 | 3439.97 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e28.peak` | $616.31 | 616.31 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e28.peak5` | $865.78 | 865.78 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e28.peak5_at` | January 21 at 5:40 p.m. | 2025-01-21 22:40:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e28.peak_at` | January 21 at 5:00 p.m. | 2025-01-21 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e28.peak_share` | 11% | 0.11472 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e28.predicted` | $1,241 | 1241.31 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e28.r2` | 0.99 | 0.985288 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e28.rare` | 6 | 6 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e28.reserves.line` | $89.30 | 89.2985 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e28.reserves.value` | $306.79 | 306.791 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e28.reserves.line` | $90.14 | 90.1398 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e28.reserves.value` | $324.27 | 324.273 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e28.second.charge` | $1,185 | 1184.61 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e28.second.dollars` | $1,014 | 1014.5 | `ppf.causes_report.register` | Greenwood to Vernon, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e28.shared_above` | $2,274 | 2274.07 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e28.size` | $3,243 | 3242.88 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e28.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1137,12 +1271,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e29.l2.range` | $648 to $769 | 648.479 to 768.83 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e29.l3.dollars` | $204 | 203.583 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
 | `causes.nyiso.e29.l3.range` | $197 to $210 | 196.523 to 210.209 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e29.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e29.least` | $174 | -173.88 | `ppf.causes_report.register` | how far the price at Capital, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e29.local_share` | 95% | 0.954176 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e29.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e29.matched` | 91% | 0.907407 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e29.other_dollars` | -$4 | -4.36185 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e29.others` | 4 | 4 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e29.parts` | $2,997 | 2996.74 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e29.peak` | $506.64 | 506.64 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e29.peak5` | $801.22 | 801.22 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e29.peak5_at` | May 22 at 6:10 p.m. | 2022-05-22 22:10:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -1150,8 +1286,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e29.predicted` | $3,007 | 3007.38 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e29.r2` | 0.81 | 0.808538 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e29.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e29.reserves.line` | $23.31 | 23.3066 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e29.reserves.value` | $33.50 | 33.5038 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e29.reserves.line` | $23.26 | 23.2625 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e29.reserves.value` | $31.89 | 31.8873 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e29.second.charge` | $3,036 | 3036.49 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e29.second.dollars` | $2,182 | 2182.13 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e29.shared_above` | $137 | 137.323 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e29.size` | $2,963 | 2962.82 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e29.typical_share` | 95% | 0.954176 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1173,13 +1311,13 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e30.local_share` | 0% | 0 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e30.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e30.out_at` | January 21 at 10:35 p.m. | 2022-01-22 03:35:00+00:00 | `ppf.causes_report.register` | when it was listed as out, Eastern time |
-| `causes.nyiso.e30.out_share` | 18.6% | 0.186111 | `ppf.causes_report.register` | share of the previous 30 days' hours with a new outage at that voltage |
+| `causes.nyiso.e30.out_share` | 18.6% | 0.186111 | `ppf.causes_report.register` | share of the previous 30 days' hours in which a circuit of 138 kV or more went out |
 | `causes.nyiso.e30.peak` | $468.38 | 468.38 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e30.peak5` | $1,022.03 | 1022.03 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e30.peak5_at` | January 21 at 11:15 p.m. | 2022-01-22 04:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e30.peak_at` | January 22 at 9:00 a.m. | 2022-01-22 14:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e30.reserves.line` | $99.32 | 99.3206 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e30.reserves.value` | $312.57 | 312.572 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e30.reserves.line` | $102.73 | 102.726 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e30.reserves.value` | $268.41 | 268.413 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e30.shared_above` | $2,927 | 2927.45 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e30.size` | $2,926 | 2926.43 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e30.typical_share` | 0% | -0.000987787 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1211,8 +1349,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e31.predicted` | $19 | 19.2597 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e31.r2` | 0.69 | 0.685828 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e31.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e31.reserves.line` | $39.30 | 39.303 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e31.reserves.value` | $319.09 | 319.086 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e31.reserves.line` | $38.36 | 38.3563 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e31.reserves.value` | $323.43 | 323.425 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e31.second.charge` | $866 | 865.882 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e31.second.dollars` | $858 | 858.137 | `ppf.causes_report.register` | Buchanan North transformer, 345 to 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e31.shared_above` | $1,919 | 1919.15 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e31.size` | $2,782 | 2782.23 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e31.typical_share` | 1% | 0.0130213 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1233,13 +1373,21 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e32.imports.value` | 2,483 MW | 2483 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e32.l1.dollars` | $1,958 | 1957.71 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e32.l1.range` | $1,761 to $2,139 | 1761.44 to 2139.28 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e32.l2.dollars` | $315 | 315.382 | `ppf.causes_report.register` | Freeport to Newbridge Road, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e32.l2.range` | -$214 to $374 | -213.655 to 374.319 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e32.l3.dollars` | $183 | 183.317 | `ppf.causes_report.register` | Dunwoodie to Pleasantville, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e32.l3.range` | $0 to $229 | 0 to 229.378 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e32.l4.dollars` | $75 | 74.7385 | `ppf.causes_report.register` | Elwood to Greenlawn, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e32.l4.range` | -$109 to $158 | -108.828 to 158.312 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e32.l5.dollars` | -$280 | -279.649 | `ppf.causes_report.register` | Barrett to Valley Stream, 138 kV, circuit 2: dollars of the congestion charge |
+| `causes.nyiso.e32.l5.range` | -$371 to $336 | -371.36 to 336.049 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e32.least` | $1,748 | 1747.84 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e32.local_share` | 25.2% | 0.252061 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e32.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e32.matched` | 94% | 0.944444 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e32.matched_charge` | $735 | 734.68 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
-| `causes.nyiso.e32.other_dollars` | $302 | 301.999 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e32.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e32.other_dollars` | $8 | 8.21121 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e32.others` | 11 | 11 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e32.peak` | $832.79 | 832.79 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e32.peak5` | $1,041.47 | 1041.47 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e32.peak5_at` | July 28 at 5:50 p.m. | 2025-07-28 21:50:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -1247,8 +1395,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e32.predicted` | $2,260 | 2259.71 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e32.r2` | 0.89 | 0.886111 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e32.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e32.reserves.line` | $49.56 | 49.5618 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e32.reserves.value` | $567.56 | 567.562 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e32.reserves.line` | $48.63 | 48.6323 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e32.reserves.value` | $569.56 | 569.562 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e32.second.charge` | $735 | 734.68 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e32.second.dollars` | $2,125 | 2124.58 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e32.shared_above` | $2,078 | 2078.29 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e32.size` | $2,782 | 2782.08 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e32.typical_share` | 0% | 0.00274374 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1269,20 +1419,25 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e33.imports.value` | 3,247 MW | 3246.61 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e33.l1.dollars` | $2,412 | 2411.55 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge |
 | `causes.nyiso.e33.l1.range` | $2,218 to $2,639 | 2217.99 to 2638.69 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e33.l2.dollars` | -$380 | -379.701 | `ppf.causes_report.register` | Elwood to Northport, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e33.l2.range` | -$539 to $323 | -538.891 to 323.322 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e33.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e33.least` | $285 | 285.05 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e33.local_share` | 79% | 0.794509 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e33.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e33.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e33.other_dollars` | -$139 | -138.59 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e33.others` | 26 | 26 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e33.other_dollars` | $241 | 241.11 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e33.others` | 25 | 25 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e33.peak` | $478.97 | 478.97 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e33.peak5` | $1,267.03 | 1267.03 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e33.peak5_at` | August 26 at 8:10 p.m. | 2021-08-27 00:10:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e33.peak_at` | August 26 at 9:00 p.m. | 2021-08-27 01:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e33.predicted` | $2,273 | 2272.96 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e33.r2` | 0.93 | 0.93148 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e33.reserves.line` | $10.66 | 10.6641 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e33.reserves.value` | $5.50 | 5.5 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e33.reserves.line` | $10.97 | 10.9681 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e33.reserves.value` | $5.83 | 5.83333 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e33.second.charge` | $2,234 | 2233.68 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e33.second.dollars` | $2,226 | 2226.3 | `ppf.causes_report.register` | ConEd to LIPA interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e33.shared_above` | $537 | 536.957 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e33.size` | $2,600 | 2599.93 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e33.typical_share` | 79% | 0.794509 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1303,6 +1458,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e34.imports.value` | 681 MW | 680.637 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e34.l1.dollars` | $1,451 | 1450.96 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e34.l1.range` | $1,129 to $1,486 | 1128.99 to 1486.48 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e34.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e34.least` | $1,061 | 1060.7 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e34.local_share` | 53% | 0.525681 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e34.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1311,12 +1467,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e34.others` | 2 | 2 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e34.peak` | $1,892.42 | 1892.42 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e34.peak5` | $6,752.95 | 6752.95 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e34.peak5_at` | April 29 at 7:35 p.m. | 2024-04-29 23:35:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e34.peak5_at` | April 29 at 7:37 p.m. | 2024-04-29 23:37:45+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e34.peak_at` | April 29 at 7:00 p.m. | 2024-04-29 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e34.predicted` | $1,491 | 1491.29 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e34.r2` | 0.86 | 0.859935 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e34.reserves.line` | $21.30 | 21.2957 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e34.reserves.value` | $879.45 | 879.451 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e34.reserves.line` | $29.28 | 29.2818 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e34.reserves.value` | $818.35 | 818.349 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e34.second.charge` | $1,524 | 1523.99 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e34.second.dollars` | $1,487 | 1487.31 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e34.shared_above` | $1,206 | 1206.17 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e34.size` | $2,542 | 2541.77 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e34.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1338,12 +1496,13 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e35.least` | $1,025 | 1025.46 | `ppf.causes_report.register` | how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e35.local_share` | 1% | 0.0143807 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e35.locations` | 3 | 3 | `ppf.causes_report.register` | locations of the market that spiked during the event |
+| `causes.nyiso.e35.parts` | $2,124 | 2124.08 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e35.peak` | $283.13 | 283.13 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e35.peak5` | $345.53 | 345.53 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e35.peak5_at` | January 31 at 12:35 a.m. | 2026-01-31 05:35:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e35.peak_at` | January 31 at 12:00 a.m. | 2026-01-31 05:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e35.reserves.line` | $183.23 | 183.23 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e35.reserves.value` | $33.87 | 33.87 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e35.reserves.line` | $178.41 | 178.414 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e35.reserves.value` | $34.02 | 34.0217 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e35.shared_above` | $2,094 | 2093.54 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e35.size` | $2,502 | 2502.2 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e35.typical_share` | 1% | 0.0143807 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1363,20 +1522,24 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e36.imports.value` | 3,738 MW | 3737.91 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e36.l1.dollars` | $2,148 | 2148.03 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge |
 | `causes.nyiso.e36.l1.range` | $2,073 to $2,198 | 2072.73 to 2198.23 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e36.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e36.least` | $333 | 333.22 | `ppf.causes_report.register` | how far the price at Genesee, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e36.local_share` | 86% | 0.856554 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e36.locations` | 7 | 7 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e36.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e36.other_dollars` | $39 | 38.5688 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e36.others` | 7 | 7 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e36.parts` | $2,538 | 2538.46 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e36.peak` | $897.10 | 897.1 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e36.peak5` | $1,732.38 | 1732.38 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e36.peak5_at` | January 17 at 8:55 a.m. | 2025-01-17 13:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e36.peak_at` | January 17 at 9:00 a.m. | 2025-01-17 14:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e36.predicted` | $2,187 | 2186.6 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e36.r2` | 1.00 | 0.995382 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e36.reserves.line` | $83.15 | 83.1489 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e36.reserves.value` | $239.88 | 239.885 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e36.reserves.line` | $84.83 | 84.8292 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e36.reserves.value` | $198.71 | 198.705 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e36.second.charge` | $2,174 | 2174.33 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e36.second.dollars` | $2,047 | 2047.1 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e36.shared_above` | $364 | 364.131 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e36.size` | $2,477 | 2477.14 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e36.typical_share` | 70% | 0.704596 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1401,6 +1564,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e37.l2.range` | $654 to $668 | 654.134 to 668.253 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e37.l3.dollars` | $93 | 92.5287 | `ppf.causes_report.register` | East 179th Street to Hell Gate, 138 kV: dollars of the congestion charge |
 | `causes.nyiso.e37.l3.range` | $52 to $130 | 52.137 to 129.598 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e37.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e37.least` | $554 | -554.46 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e37.local_share` | 101% | 1.00846 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e37.locations` | 1 | 1 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1414,8 +1578,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e37.predicted` | $2,432 | 2432.16 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e37.r2` | 0.99 | 0.989673 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e37.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e37.reserves.line` | $11.33 | 11.3325 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e37.reserves.line` | $11.41 | 11.4125 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
 | `causes.nyiso.e37.reserves.value` | $5.21 | 5.20833 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e37.second.charge` | $2,426 | 2425.81 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e37.second.dollars` | $2,117 | 2116.99 | `ppf.causes_report.register` | Mott Haven to Dunwoodie, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e37.shared_above` | -$21 | -20.8169 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e37.size` | $2,452 | 2452.26 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e37.typical_share` | 101% | 1.00846 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1446,12 +1612,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e38.l4.range` | $131 to $167 | 131.143 to 166.811 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e38.l5.dollars` | $115 | 115.3 | `ppf.causes_report.register` | Elwood to Pulaski, 69 kV: dollars of the congestion charge |
 | `causes.nyiso.e38.l5.range` | $100 to $127 | 99.9261 to 126.817 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e38.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e38.least` | $265 | 265.05 | `ppf.causes_report.register` | how far the price at Genesee, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e38.local_share` | 88% | 0.879675 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e38.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e38.matched` | 79% | 0.791667 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e38.other_dollars` | -$31 | -30.7073 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e38.others` | 16 | 16 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e38.parts` | $2,470 | 2470.4 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e38.peak` | $905.24 | 905.24 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e38.peak5` | $2,590.61 | 2590.61 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e38.peak5_at` | July 7 at 7:10 p.m. | 2021-07-07 23:10:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -1459,8 +1627,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e38.predicted` | $1,470 | 1469.66 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e38.r2` | 0.89 | 0.887891 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e38.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e38.reserves.line` | $21.03 | 21.0325 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e38.reserves.value` | $563.48 | 563.481 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e38.reserves.line` | $21.28 | 21.2798 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e38.reserves.value` | $569.09 | 569.087 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e38.shared_above` | $297 | 297.25 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e38.size` | $2,442 | 2441.72 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e38.typical_share` | 85% | 0.853224 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1495,11 +1663,12 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e39.peak5` | $665.18 | 665.18 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e39.peak5_at` | May 31 at 1:45 p.m. | 2022-05-31 17:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e39.peak_at` | May 31 at 3:00 p.m. | 2022-05-31 19:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e39.peak_share` | 80% | 0.797813 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e39.predicted` | $748 | 747.848 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e39.r2` | 0.84 | 0.844148 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e39.rare` | 8 | 8 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e39.reserves.line` | $23.96 | 23.9603 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e39.reserves.value` | $54.87 | 54.8731 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e39.reserves.line` | $23.41 | 23.4146 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e39.reserves.value` | $55.00 | 54.9965 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e39.shared_above` | $841 | 841.361 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e39.size` | $2,414 | 2414.15 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e39.typical_share` | -5% | -0.0492598 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1524,8 +1693,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e40.peak5` | $966.92 | 966.92 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e40.peak5_at` | July 29 at 5:25 p.m. | 2025-07-29 21:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e40.peak_at` | July 29 at 5:00 p.m. | 2025-07-29 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e40.reserves.line` | $55.36 | 55.3588 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e40.reserves.value` | $768.61 | 768.608 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e40.reserves.line` | $56.09 | 56.091 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e40.reserves.value` | $736.92 | 736.925 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e40.shared_above` | $2,409 | 2409.43 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e40.size` | $2,414 | 2413.75 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e40.typical_share` | 0% | 0 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1548,21 +1717,28 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e41.l1.range` | $384 to $436 | 384.297 to 436.397 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e41.l2.dollars` | $287 | 287.139 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e41.l2.range` | $286 to $288 | 286.076 to 288.153 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e41.l3.dollars` | $136 | 135.517 | `ppf.causes_report.register` | Pleasant Valley to Leeds, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e41.l3.range` | $0 to $139 | 0 to 139.067 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e41.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e41.least` | $45 | 45.02 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e41.local_share` | 30% | 0.302523 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e41.locations` | 10 | 10 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e41.matched` | 93% | 0.930556 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e41.other_dollars` | $159 | 159.476 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e41.others` | 10 | 10 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e41.other_dollars` | $24 | 23.9595 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e41.others` | 9 | 9 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e41.parts` | $2,335 | 2335.11 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e41.peak` | $738.95 | 738.95 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e41.peak5` | $2,046.29 | 2046.29 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e41.peak5_at` | June 13 at 6:20 p.m. | 2022-06-13 22:20:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e41.peak_at` | June 13 at 6:00 p.m. | 2022-06-13 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e41.peak_share` | 13% | 0.12799 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e41.predicted` | $860 | 859.6 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e41.r2` | 0.85 | 0.847936 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e41.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e41.reserves.line` | $33.15 | 33.1519 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e41.reserves.value` | $644.43 | 644.433 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e41.reserves.line` | $31.91 | 31.9069 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e41.reserves.value` | $540.81 | 540.81 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e41.second.charge` | $837 | 836.704 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e41.second.dollars` | $434 | 433.576 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e41.shared_above` | $1,629 | 1628.68 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e41.size` | $2,402 | 2401.85 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e41.typical_share` | 12% | 0.122931 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1585,6 +1761,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e42.l1.range` | $939 to $2,250 | 939.252 to 2250.12 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e42.l2.dollars` | $180 | 179.996 | `ppf.causes_report.register` | Alcoa to Grass River, 115 kV: dollars of the congestion charge |
 | `causes.nyiso.e42.l2.range` | $1 to $262 | 0.882172 to 262.011 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e42.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e42.least` | $66 | 65.765 | `ppf.causes_report.register` | how far the price at Capital, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e42.local_share` | 97% | 0.966676 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e42.locations` | 2 | 2 | `ppf.causes_report.register` | locations of the market that spiked during the event |
@@ -1597,8 +1774,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e42.peak_at` | September 15 at 7:00 p.m. | 2025-09-15 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
 | `causes.nyiso.e42.predicted` | $2,037 | 2036.59 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e42.r2` | 0.79 | 0.787737 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e42.reserves.line` | $13.68 | 13.6843 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e42.reserves.value` | $18.22 | 18.22 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e42.reserves.line` | $13.61 | 13.6145 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e42.reserves.value` | $17.79 | 17.7933 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e42.second.charge` | $2,316 | 2316.2 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e42.second.dollars` | $2,080 | 2079.82 | `ppf.causes_report.register` | Grass River to Moses, 115 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e42.shared_above` | $80 | 79.9989 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e42.size` | $2,399 | 2399.49 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e42.typical_share` | 94% | 0.943659 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1617,32 +1796,36 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e43.hours` | 9 | 9 | `ppf.causes_report.register` | spike hours at Capital |
 | `causes.nyiso.e43.imports.line` | 1,458 MW | 1457.9 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e43.imports.value` | 3,322 MW | 3321.95 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.nyiso.e43.l1.dollars` | $2,068 | 2068.37 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge |
-| `causes.nyiso.e43.l1.range` | $411 to $2,217 | 411.277 to 2216.98 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.nyiso.e43.l2.dollars` | $318 | 318.29 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
-| `causes.nyiso.e43.l2.range` | $309 to $328 | 309.135 to 328.074 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e43.l1.dollars` | $2,090 | 2090.38 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge |
+| `causes.nyiso.e43.l1.range` | $1,511 to $2,216 | 1510.83 to 2216.39 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e43.l2.dollars` | $318 | 318.309 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
+| `causes.nyiso.e43.l2.range` | $309 to $328 | 309.135 to 328.172 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e43.lead` | 99% | 0.989 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e43.least` | $67 | -66.68 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e43.local_share` | 99% | 0.986126 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e43.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e43.matched` | 96% | 0.962963 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e43.other_dollars` | $1 | 0.5701 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e43.other_dollars` | $1 | 1.32385 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e43.others` | 9 | 9 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e43.parts` | $2,466 | 2465.98 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e43.peak` | $632.34 | 632.34 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e43.peak5` | $1,355.35 | 1355.35 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e43.peak5_at` | December 13 at 6:55 p.m. | 2022-12-13 23:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e43.peak_at` | December 13 at 6:00 p.m. | 2022-12-13 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e43.predicted` | $2,387 | 2387.23 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e43.r2` | 0.99 | 0.991216 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e43.predicted` | $2,410 | 2410.01 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.nyiso.e43.r2` | 0.99 | 0.991225 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e43.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e43.reserves.line` | $55.51 | 55.5117 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e43.reserves.value` | $36.96 | 36.9625 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e43.reserves.line` | $55.40 | 55.4007 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e43.reserves.value` | $37.56 | 37.5558 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e43.second.charge` | $2,604 | 2603.94 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e43.second.dollars` | $2,167 | 2167.3 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e43.shared_above` | $34 | 34.2139 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e43.size` | $2,396 | 2396.48 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e43.typical_share` | 107% | 1.06869 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e43.unexplained` | $309 | 308.987 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.nyiso.e43.unexplained` | $286 | 286.205 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e43.usual` | $68.88 | 68.88 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 | `causes.nyiso.e43.week_predicted` | $2,312 | 2311.96 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
-| `causes.nyiso.e43.week_r2` | 0.99 | 0.988466 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
+| `causes.nyiso.e43.week_r2` | 0.99 | 0.988432 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.nyiso.e44
 
@@ -1656,25 +1839,33 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e44.hours` | 7 | 7 | `ppf.causes_report.register` | spike hours at Capital |
 | `causes.nyiso.e44.imports.line` | 1,405 MW | 1404.8 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e44.imports.value` | 3,658 MW | 3658.13 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
+| `causes.nyiso.e44.l1.dollars` | $1,799 | 1798.74 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge |
+| `causes.nyiso.e44.l1.range` | $1,232 to $1,898 | 1232.19 to 1898.49 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e44.lead` | 99% | 0.993 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e44.least` | $710 | 709.525 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e44.local_share` | 70% | 0.6958 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e44.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e44.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e44.other_dollars` | $1,922 | 1921.9 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e44.others` | 8 | 8 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e44.other_dollars` | $35 | 34.64 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e44.others` | 7 | 7 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e44.parts` | $2,431 | 2430.63 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e44.peak` | $1,053.94 | 1053.94 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e44.peak5` | $1,655.71 | 1655.71 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e44.peak5_at` | December 12 at 5:45 p.m. | 2022-12-12 22:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e44.peak_at` | December 12 at 5:00 p.m. | 2022-12-12 22:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e44.predicted` | $1,922 | 1921.9 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e44.r2` | 0.99 | 0.990978 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e44.reserves.line` | $46.76 | 46.7578 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e44.reserves.value` | $525.78 | 525.778 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e44.predicted` | $1,833 | 1833.38 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.nyiso.e44.r2` | 0.99 | 0.991062 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e44.reserves.line` | $46.81 | 46.8137 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e44.reserves.value` | $532.11 | 532.114 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e44.second.charge` | $1,889 | 1888.65 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e44.second.dollars` | $1,892 | 1892.24 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e44.shared_above` | $739 | 739.397 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e44.size` | $2,376 | 2376.16 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e44.typical_share` | 32% | 0.322681 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e44.unexplained` | -$33 | -33.2562 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.nyiso.e44.unexplained` | $55 | 55.27 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e44.usual` | $66.25 | 66.255 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
+| `causes.nyiso.e44.week_predicted` | $1,696 | 1696.11 | `ppf.causes_report.register` | what the line costs add up to with the week around each day hidden |
+| `causes.nyiso.e44.week_r2` | 0.99 | 0.988403 | `ppf.causes_report.register` | R-squared at this location with the week around each day hidden |
 
 ## causes.nyiso.e45
 
@@ -1692,21 +1883,26 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e45.l1.range` | $472 to $504 | 471.939 to 504.348 | `ppf.causes_report.register` | middle 95% over resampled days |
 | `causes.nyiso.e45.l2.dollars` | $120 | 120.268 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
 | `causes.nyiso.e45.l2.range` | $120 to $122 | 119.665 to 122.427 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e45.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e45.least` | $569 | 568.995 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e45.local_share` | 35% | 0.353668 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e45.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e45.matched` | 88% | 0.87963 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e45.other_dollars` | -$3 | -2.82875 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e45.others` | 15 | 15 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e45.parts` | $2,324 | 2323.7 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e45.peak` | $483.45 | 483.45 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e45.peak5` | $1,212.68 | 1212.68 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e45.peak5_at` | February 3 at 11:15 p.m. | 2023-02-04 04:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e45.peak_at` | February 3 at 11:00 p.m. | 2023-02-04 04:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e45.peak_share` | 0% | -0.00226982 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
 | `causes.nyiso.e45.predicted` | $594 | 593.554 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e45.r2` | 0.99 | 0.990139 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e45.r2` | 0.99 | 0.99007 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e45.rare` | 3 | 3 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e45.reserves.line` | $18.79 | 18.7895 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e45.reserves.value` | $259.49 | 259.49 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e45.reserves.line` | $18.80 | 18.7984 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e45.reserves.value` | $254.69 | 254.689 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e45.second.charge` | $595 | 595.417 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e45.second.dollars` | $480 | 480.112 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e45.shared_above` | $1,502 | 1501.88 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e45.size` | $2,276 | 2275.89 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e45.typical_share` | 7% | 0.0720569 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1727,12 +1923,14 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e46.imports.value` | 3,297 MW | 3297.18 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e46.l1.dollars` | $1,891 | 1890.63 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e46.l1.range` | $1,884 to $1,899 | 1883.59 to 1899.25 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e46.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e46.least` | $163 | -162.81 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e46.local_share` | 77% | 0.768388 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e46.locations` | 5 | 5 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e46.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
 | `causes.nyiso.e46.other_dollars` | $46 | 46.3057 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e46.others` | 13 | 13 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e46.parts` | $2,218 | 2218.3 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e46.peak` | $624.07 | 624.07 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e46.peak5` | $1,577.82 | 1577.82 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e46.peak5_at` | June 8 at 8:55 p.m. | 2022-06-09 00:55:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
@@ -1740,8 +1938,10 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e46.predicted` | $1,937 | 1936.94 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e46.r2` | 0.84 | 0.841665 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e46.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e46.reserves.line` | $33.01 | 33.0063 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e46.reserves.value` | $61.11 | 61.1125 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e46.reserves.line` | $29.75 | 29.7497 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e46.reserves.value` | $19.03 | 19.0275 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e46.second.charge` | $1,938 | 1938.15 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e46.second.dollars` | $1,896 | 1896.32 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e46.shared_above` | $514 | 513.785 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e46.size` | $2,255 | 2254.69 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e46.typical_share` | -20% | -0.198742 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1762,23 +1962,31 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e47.imports.value` | 4,208 MW | 4208.48 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
 | `causes.nyiso.e47.l1.dollars` | $1,249 | 1248.7 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge |
 | `causes.nyiso.e47.l1.range` | $1,194 to $1,261 | 1193.77 to 1261.43 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.nyiso.e47.l2.dollars` | $299 | 299.199 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: dollars of the congestion charge |
-| `causes.nyiso.e47.l2.range` | $269 to $340 | 268.733 to 339.741 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e47.l2.dollars` | $311 | 311.161 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of the congestion charge |
+| `causes.nyiso.e47.l2.range` | -$1,699 to $497 | -1698.89 to 497.08 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e47.l3.dollars` | $299 | 299.199 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e47.l3.range` | $269 to $340 | 268.733 to 339.741 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e47.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e47.least` | $75 | -74.77 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e47.local_share` | 101% | 1.00549 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e47.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e47.matched` | 92% | 0.916667 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e47.other_dollars` | $408 | 408.12 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e47.others` | 21 | 21 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e47.other_dollars` | $97 | 96.9588 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e47.others` | 20 | 20 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e47.peak` | $488.88 | 488.88 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e47.peak5` | $2,568.92 | 2568.92 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
-| `causes.nyiso.e47.peak5_at` | June 12 at 9:25 p.m. | 2026-06-13 01:25:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
+| `causes.nyiso.e47.peak5_at` | June 12 at 9:27 p.m. | 2026-06-13 01:27:48+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e47.peak_at` | June 12 at 5:00 p.m. | 2026-06-12 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
+| `causes.nyiso.e47.peak_charge` | $513 | 513.283 | `ppf.causes_report.register` | congestion charge in the hour of the highest price |
+| `causes.nyiso.e47.peak_first` | $292 | 291.6 | `ppf.causes_report.register` | Van Wagner to Leeds, 345 kV: dollars of that hour's charge, the most of any line |
+| `causes.nyiso.e47.peak_named` | $22 | 22.0694 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of that hour's charge |
 | `causes.nyiso.e47.predicted` | $1,956 | 1956.02 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
 | `causes.nyiso.e47.r2` | 0.79 | 0.789835 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e47.rare` | 2 | 2 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e47.reserves.line` | $39.06 | 39.0571 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e47.reserves.value` | $40.26 | 40.2567 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e47.reserves.line` | $40.59 | 40.5949 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e47.reserves.value` | $42.64 | 42.6358 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e47.second.charge` | $1,936 | 1936.46 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e47.second.dollars` | $1,236 | 1235.81 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e47.shared_above` | -$12 | -11.8077 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e47.size` | $2,139 | 2139.31 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e47.typical_share` | 114% | 1.13686 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1797,29 +2005,34 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e48.hours` | 10 | 10 | `ppf.causes_report.register` | spike hours at Capital |
 | `causes.nyiso.e48.imports.line` | 1,496 MW | 1495.91 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e48.imports.value` | 1,750 MW | 1749.75 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.nyiso.e48.l1.dollars` | $646 | 646.09 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
-| `causes.nyiso.e48.l1.range` | $627 to $667 | 626.854 to 667.439 | `ppf.causes_report.register` | middle 95% over resampled days |
-| `causes.nyiso.e48.l2.dollars` | $46 | 46.2599 | `ppf.causes_report.register` | Northport, 138 kV: dollars of the congestion charge |
-| `causes.nyiso.e48.l2.range` | $6 to $134 | 6.48773 to 134.105 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e48.l1.dollars` | $646 | 646.107 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
+| `causes.nyiso.e48.l1.range` | $627 to $667 | 626.937 to 667.44 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e48.l2.dollars` | $44 | 43.9854 | `ppf.causes_report.register` | Northport, 138 kV: dollars of the congestion charge |
+| `causes.nyiso.e48.l2.range` | $4 to $127 | 3.6106 to 127.131 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e48.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e48.least` | $1,378 | 1377.66 | `ppf.causes_report.register` | how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up |
 | `causes.nyiso.e48.local_share` | 30% | 0.297275 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e48.locations` | 11 | 11 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e48.matched` | 97% | 0.966667 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e48.other_dollars` | $21 | 21.103 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e48.other_dollars` | $21 | 21.3718 | `ppf.causes_report.register` | what those lines add up to |
 | `causes.nyiso.e48.others` | 6 | 6 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e48.parts` | $2,362 | 2361.65 | `ppf.causes_report.register` | the two parts above added together, which needn't match the size, since each has a usual level of its own |
 | `causes.nyiso.e48.peak` | $376.58 | 376.58 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e48.peak5` | $716.56 | 716.56 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e48.peak5_at` | December 26 at 6:30 p.m. | 2022-12-26 23:30:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e48.peak_at` | December 26 at 6:00 p.m. | 2022-12-26 23:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e48.predicted` | $713 | 713.453 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e48.r2` | 0.99 | 0.990936 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e48.peak_share` | 5% | 0.0496534 | `ppf.causes_report.register` | the same share in the hour of the highest price alone |
+| `causes.nyiso.e48.predicted` | $711 | 711.464 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.nyiso.e48.r2` | 0.99 | 0.991002 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
 | `causes.nyiso.e48.rare` | 1 | 1 | `ppf.causes_report.register` | lines at their limit on too few days to weigh |
-| `causes.nyiso.e48.reserves.line` | $92.48 | 92.4845 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e48.reserves.value` | $187.52 | 187.518 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e48.reserves.line` | $92.93 | 92.9333 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e48.reserves.value` | $210.09 | 210.087 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e48.second.charge` | $703 | 702.916 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e48.second.dollars` | $687 | 686.569 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e48.shared_above` | $1,660 | 1659.59 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e48.size` | $2,125 | 2125.01 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e48.typical_share` | 1% | 0.0144459 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e48.unexplained` | -$10 | -10.0989 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.nyiso.e48.unexplained` | -$8 | -8.11008 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e48.usual` | $69.68 | 69.68 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e49
@@ -1834,26 +2047,31 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e49.hours` | 8 | 8 | `ppf.causes_report.register` | spike hours at Capital |
 | `causes.nyiso.e49.imports.line` | 916 MW | 916.175 | `ppf.causes_report.register` | 5th percentile of the 30 days before |
 | `causes.nyiso.e49.imports.value` | 1,577 MW | 1577.41 | `ppf.causes_report.register` | scheduled flow in, net, in the peak hour |
-| `causes.nyiso.e49.l1.dollars` | $2,780 | 2779.69 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
-| `causes.nyiso.e49.l1.range` | $2,674 to $2,866 | 2674.34 to 2866.02 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e49.l1.dollars` | $2,780 | 2779.87 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge |
+| `causes.nyiso.e49.l1.range` | $2,675 to $2,866 | 2674.53 to 2866.43 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e49.l2.dollars` | -$109 | -109.489 | `ppf.causes_report.register` | Buffalo Station 78 to Huntley, 115 kV: dollars of the congestion charge |
+| `causes.nyiso.e49.l2.range` | -$222 to -$19 | -222.337 to -19.095 | `ppf.causes_report.register` | middle 95% over resampled days |
+| `causes.nyiso.e49.lead` | 100% | 1 | `ppf.causes_report.register` | share of the redraws of the days in which the named line has the most dollars |
 | `causes.nyiso.e49.least` | $331 | -331.11 | `ppf.causes_report.register` | how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up |
 | `causes.nyiso.e49.local_share` | 117% | 1.16501 | `ppf.causes_report.register` | congestion above usual as a share of both parts above usual |
 | `causes.nyiso.e49.locations` | 6 | 6 | `ppf.causes_report.register` | locations of the market that spiked during the event |
 | `causes.nyiso.e49.matched` | 100% | 1 | `ppf.causes_report.register` | share of the event's intervals with usable line costs |
-| `causes.nyiso.e49.other_dollars` | -$128 | -127.87 | `ppf.causes_report.register` | what those lines add up to |
-| `causes.nyiso.e49.others` | 7 | 7 | `ppf.causes_report.register` | other lines at their limit with a weight |
+| `causes.nyiso.e49.other_dollars` | -$17 | -17.2101 | `ppf.causes_report.register` | what those lines add up to |
+| `causes.nyiso.e49.others` | 6 | 6 | `ppf.causes_report.register` | other lines at their limit with a weight |
 | `causes.nyiso.e49.peak` | $424.10 | 424.1 | `ppf.causes_report.register` | highest hourly price, dollars per megawatt-hour |
 | `causes.nyiso.e49.peak5` | $954.49 | 954.49 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e49.peak5_at` | November 21 at 4:15 p.m. | 2022-11-21 21:15:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e49.peak_at` | November 21 at 8:00 p.m. | 2022-11-22 01:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e49.predicted` | $2,652 | 2651.81 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
-| `causes.nyiso.e49.r2` | 0.99 | 0.990122 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
-| `causes.nyiso.e49.reserves.line` | $34.78 | 34.7808 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e49.reserves.value` | $37.54 | 37.5357 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e49.predicted` | $2,653 | 2653.17 | `ppf.causes_report.register` | what the line costs add up to in the main fit |
+| `causes.nyiso.e49.r2` | 0.99 | 0.990161 | `ppf.causes_report.register` | R-squared of the main fit on the other days of the window at this location |
+| `causes.nyiso.e49.reserves.line` | $35.36 | 35.3583 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e49.reserves.value` | $42.71 | 42.71 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e49.second.charge` | $2,677 | 2676.55 | `ppf.causes_report.register` | congestion charge in the intervals with usable line costs |
+| `causes.nyiso.e49.second.dollars` | $2,674 | 2673.77 | `ppf.causes_report.register` | Central East interface: dollars of the congestion charge in the second reading, the most of any line |
 | `causes.nyiso.e49.shared_above` | -$351 | -350.945 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e49.size` | $2,108 | 2108.45 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e49.typical_share` | 125% | 1.24672 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
-| `causes.nyiso.e49.unexplained` | $12 | 12.3333 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
+| `causes.nyiso.e49.unexplained` | $11 | 10.9821 | `ppf.causes_report.register` | congestion charge less what the line costs add up to |
 | `causes.nyiso.e49.usual` | $47.31 | 47.31 | `ppf.causes_report.register` | median price of the 30 days before the peak's day, dollars per megawatt-hour |
 
 ## causes.nyiso.e50
@@ -1875,8 +2093,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.e50.peak5` | $734.07 | 734.07 | `ppf.causes_report.register` | highest 5-minute price, dollars per megawatt-hour |
 | `causes.nyiso.e50.peak5_at` | September 6 at 5:45 p.m. | 2023-09-06 21:45:00+00:00 | `ppf.causes_report.register` | start of that interval, Eastern time |
 | `causes.nyiso.e50.peak_at` | September 6 at 5:00 p.m. | 2023-09-06 21:00:00+00:00 | `ppf.causes_report.register` | hour beginning, Eastern time |
-| `causes.nyiso.e50.reserves.line` | $16.45 | 16.4535 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
-| `causes.nyiso.e50.reserves.value` | $380.07 | 380.069 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
+| `causes.nyiso.e50.reserves.line` | $16.51 | 16.5108 | `ppf.causes_report.register` | 95th percentile of the 30 days before |
+| `causes.nyiso.e50.reserves.value` | $398.59 | 398.593 | `ppf.causes_report.register` | highest price of any reserve or regulation product, mean over the hour, in the peak hour |
 | `causes.nyiso.e50.shared_above` | $1,643 | 1643.49 | `ppf.causes_report.register` | energy and losses above their usual level, added up over the spike hours |
 | `causes.nyiso.e50.size` | $2,090 | 2089.95 | `ppf.causes_report.register` | dollars above the usual price, added up over the spike hours |
 | `causes.nyiso.e50.typical_share` | 3% | 0.0275909 | `ppf.causes_report.register` | the same share at the typical location: the median across the locations that spiked, each over its own spike hours |
@@ -1897,133 +2115,155 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 |---|---|---|---|---|
 | `causes.nyiso.fit.audit.ahead` | 3 | 3 | `ppf.causes_report.register` | location-years in which the forward fit beat the main one |
 | `causes.nyiso.fit.audit.total` | 66 | 66 | `ppf.causes_report.register` | location-years compared |
-| `causes.nyiso.fit.forward.2021.all.r2` | 0.84 | 0.843954 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2021.all.share` | 83% | 0.834129 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022.all.r2` | 0.89 | 0.892993 | `ppf.causes_report.register` | R-squared, all locations, 2022, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022.all.share` | 86% | 0.856633 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.CAPITL.r2` | 0.90 | 0.897416 | `ppf.causes_report.register` | R-squared, Capital, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.CAPITL.share` | 87% | 0.868757 | `ppf.causes_report.register` | share of congestion dollars accounted for, Capital, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.CENTRL.r2` | 0.80 | 0.796341 | `ppf.causes_report.register` | R-squared, Central, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.CENTRL.share` | 72% | 0.718722 | `ppf.causes_report.register` | share of congestion dollars accounted for, Central, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.DUNWOD.r2` | 0.77 | 0.77294 | `ppf.causes_report.register` | R-squared, Dunwoodie, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.DUNWOD.share` | 81% | 0.805424 | `ppf.causes_report.register` | share of congestion dollars accounted for, Dunwoodie, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.GENESE.r2` | 0.59 | 0.587347 | `ppf.causes_report.register` | R-squared, Genesee, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.GENESE.share` | 67% | 0.66968 | `ppf.causes_report.register` | share of congestion dollars accounted for, Genesee, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.HUD_VL.r2` | 0.88 | 0.88439 | `ppf.causes_report.register` | R-squared, Hudson Valley, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.HUD_VL.share` | 83% | 0.833546 | `ppf.causes_report.register` | share of congestion dollars accounted for, Hudson Valley, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.LONGIL.r2` | 0.86 | 0.860331 | `ppf.causes_report.register` | R-squared, Long Island, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.LONGIL.share` | 84% | 0.84423 | `ppf.causes_report.register` | share of congestion dollars accounted for, Long Island, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.MHK_VL.r2` | 0.71 | 0.706098 | `ppf.causes_report.register` | R-squared, Mohawk Valley, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.MHK_VL.share` | 68% | 0.675479 | `ppf.causes_report.register` | share of congestion dollars accounted for, Mohawk Valley, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.MILLWD.r2` | 0.83 | 0.833161 | `ppf.causes_report.register` | R-squared, Millwood, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.MILLWD.share` | 82% | 0.819551 | `ppf.causes_report.register` | share of congestion dollars accounted for, Millwood, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.N.Y.C..r2` | 0.71 | 0.709348 | `ppf.causes_report.register` | R-squared, New York City, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.N.Y.C..share` | 80% | 0.79704 | `ppf.causes_report.register` | share of congestion dollars accounted for, New York City, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.NORTH.r2` | 0.70 | 0.695481 | `ppf.causes_report.register` | R-squared, North, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.NORTH.share` | 68% | 0.684281 | `ppf.causes_report.register` | share of congestion dollars accounted for, North, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.WEST.r2` | 0.69 | 0.693184 | `ppf.causes_report.register` | R-squared, West, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.WEST.share` | 77% | 0.766921 | `ppf.causes_report.register` | share of congestion dollars accounted for, West, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.all.r2` | 0.82 | 0.820971 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2022_on.all.share` | 81% | 0.813066 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2023.all.r2` | 0.85 | 0.85008 | `ppf.causes_report.register` | R-squared, all locations, 2023, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2023.all.share` | 82% | 0.819394 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2023, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2021.all.r2` | 0.85 | 0.846101 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2021.all.share` | 84% | 0.838134 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022.all.r2` | 0.90 | 0.899393 | `ppf.causes_report.register` | R-squared, all locations, 2022, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022.all.share` | 86% | 0.860922 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.CAPITL.r2` | 0.91 | 0.906687 | `ppf.causes_report.register` | R-squared, Capital, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.CAPITL.share` | 87% | 0.874007 | `ppf.causes_report.register` | share of congestion dollars accounted for, Capital, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.CENTRL.r2` | 0.80 | 0.798124 | `ppf.causes_report.register` | R-squared, Central, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.CENTRL.share` | 72% | 0.721123 | `ppf.causes_report.register` | share of congestion dollars accounted for, Central, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.DUNWOD.r2` | 0.77 | 0.774798 | `ppf.causes_report.register` | R-squared, Dunwoodie, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.DUNWOD.share` | 81% | 0.807842 | `ppf.causes_report.register` | share of congestion dollars accounted for, Dunwoodie, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.GENESE.r2` | 0.59 | 0.588241 | `ppf.causes_report.register` | R-squared, Genesee, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.GENESE.share` | 67% | 0.671806 | `ppf.causes_report.register` | share of congestion dollars accounted for, Genesee, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.HUD_VL.r2` | 0.89 | 0.887689 | `ppf.causes_report.register` | R-squared, Hudson Valley, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.HUD_VL.share` | 84% | 0.83628 | `ppf.causes_report.register` | share of congestion dollars accounted for, Hudson Valley, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.LONGIL.r2` | 0.86 | 0.861132 | `ppf.causes_report.register` | R-squared, Long Island, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.LONGIL.share` | 85% | 0.845546 | `ppf.causes_report.register` | share of congestion dollars accounted for, Long Island, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.MHK_VL.r2` | 0.71 | 0.710362 | `ppf.causes_report.register` | R-squared, Mohawk Valley, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.MHK_VL.share` | 68% | 0.679591 | `ppf.causes_report.register` | share of congestion dollars accounted for, Mohawk Valley, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.MILLWD.r2` | 0.84 | 0.835682 | `ppf.causes_report.register` | R-squared, Millwood, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.MILLWD.share` | 82% | 0.822021 | `ppf.causes_report.register` | share of congestion dollars accounted for, Millwood, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.N.Y.C..r2` | 0.71 | 0.710901 | `ppf.causes_report.register` | R-squared, New York City, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.N.Y.C..share` | 80% | 0.799132 | `ppf.causes_report.register` | share of congestion dollars accounted for, New York City, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.NORTH.r2` | 0.70 | 0.695482 | `ppf.causes_report.register` | R-squared, North, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.NORTH.share` | 68% | 0.684308 | `ppf.causes_report.register` | share of congestion dollars accounted for, North, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.WEST.r2` | 0.69 | 0.693884 | `ppf.causes_report.register` | R-squared, West, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.WEST.share` | 77% | 0.768211 | `ppf.causes_report.register` | share of congestion dollars accounted for, West, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.all.r2` | 0.82 | 0.824032 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2022_on.all.share` | 82% | 0.815596 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2023.all.r2` | 0.85 | 0.850118 | `ppf.causes_report.register` | R-squared, all locations, 2023, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2023.all.share` | 82% | 0.819317 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2023, each day predicted from the 90 days before it only |
 | `causes.nyiso.fit.forward.2024.all.r2` | 0.61 | 0.610362 | `ppf.causes_report.register` | R-squared, all locations, 2024, each day predicted from the 90 days before it only |
 | `causes.nyiso.fit.forward.2024.all.share` | 73% | 0.73162 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2024, each day predicted from the 90 days before it only |
 | `causes.nyiso.fit.forward.2025.all.r2` | 0.73 | 0.731465 | `ppf.causes_report.register` | R-squared, all locations, 2025, each day predicted from the 90 days before it only |
 | `causes.nyiso.fit.forward.2025.all.share` | 70% | 0.70346 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2025, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2026.all.r2` | 0.69 | 0.686393 | `ppf.causes_report.register` | R-squared, all locations, 2026, each day predicted from the 90 days before it only |
-| `causes.nyiso.fit.forward.2026.all.share` | 70% | 0.702588 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2026, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2026.all.r2` | 0.69 | 0.686406 | `ppf.causes_report.register` | R-squared, all locations, 2026, each day predicted from the 90 days before it only |
+| `causes.nyiso.fit.forward.2026.all.share` | 70% | 0.702772 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2026, each day predicted from the 90 days before it only |
 | `causes.nyiso.fit.main.2021.all.r2` | 0.93 | 0.930509 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 45 days before and after it |
 | `causes.nyiso.fit.main.2021.all.share` | 89% | 0.885989 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022.all.r2` | 0.92 | 0.92317 | `ppf.causes_report.register` | R-squared, all locations, 2022, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022.all.share` | 89% | 0.888292 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.CAPITL.r2` | 0.94 | 0.942243 | `ppf.causes_report.register` | R-squared, Capital, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.CAPITL.share` | 91% | 0.91461 | `ppf.causes_report.register` | share of congestion dollars accounted for, Capital, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.CENTRL.r2` | 0.92 | 0.92233 | `ppf.causes_report.register` | R-squared, Central, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.CENTRL.share` | 80% | 0.801816 | `ppf.causes_report.register` | share of congestion dollars accounted for, Central, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.DUNWOD.r2` | 0.87 | 0.86719 | `ppf.causes_report.register` | R-squared, Dunwoodie, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.DUNWOD.share` | 86% | 0.864073 | `ppf.causes_report.register` | share of congestion dollars accounted for, Dunwoodie, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.GENESE.r2` | 0.76 | 0.761271 | `ppf.causes_report.register` | R-squared, Genesee, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.GENESE.share` | 76% | 0.762047 | `ppf.causes_report.register` | share of congestion dollars accounted for, Genesee, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.HUD_VL.r2` | 0.91 | 0.906678 | `ppf.causes_report.register` | R-squared, Hudson Valley, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.HUD_VL.share` | 88% | 0.878889 | `ppf.causes_report.register` | share of congestion dollars accounted for, Hudson Valley, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.LONGIL.r2` | 0.91 | 0.914991 | `ppf.causes_report.register` | R-squared, Long Island, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.LONGIL.share` | 89% | 0.891859 | `ppf.causes_report.register` | share of congestion dollars accounted for, Long Island, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.MHK_VL.r2` | 0.82 | 0.822608 | `ppf.causes_report.register` | R-squared, Mohawk Valley, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.MHK_VL.share` | 77% | 0.773519 | `ppf.causes_report.register` | share of congestion dollars accounted for, Mohawk Valley, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.MILLWD.r2` | 0.88 | 0.87769 | `ppf.causes_report.register` | R-squared, Millwood, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.MILLWD.share` | 87% | 0.868022 | `ppf.causes_report.register` | share of congestion dollars accounted for, Millwood, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.N.Y.C..r2` | 0.83 | 0.825508 | `ppf.causes_report.register` | R-squared, New York City, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.N.Y.C..share` | 86% | 0.859749 | `ppf.causes_report.register` | share of congestion dollars accounted for, New York City, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022.all.r2` | 0.92 | 0.923202 | `ppf.causes_report.register` | R-squared, all locations, 2022, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022.all.share` | 89% | 0.888286 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.CAPITL.r2` | 0.94 | 0.942258 | `ppf.causes_report.register` | R-squared, Capital, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.CAPITL.share` | 91% | 0.914449 | `ppf.causes_report.register` | share of congestion dollars accounted for, Capital, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.CENTRL.r2` | 0.92 | 0.922359 | `ppf.causes_report.register` | R-squared, Central, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.CENTRL.share` | 80% | 0.801848 | `ppf.causes_report.register` | share of congestion dollars accounted for, Central, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.DUNWOD.r2` | 0.87 | 0.867214 | `ppf.causes_report.register` | R-squared, Dunwoodie, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.DUNWOD.share` | 86% | 0.864095 | `ppf.causes_report.register` | share of congestion dollars accounted for, Dunwoodie, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.GENESE.r2` | 0.76 | 0.761277 | `ppf.causes_report.register` | R-squared, Genesee, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.GENESE.share` | 76% | 0.762041 | `ppf.causes_report.register` | share of congestion dollars accounted for, Genesee, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.HUD_VL.r2` | 0.91 | 0.906717 | `ppf.causes_report.register` | R-squared, Hudson Valley, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.HUD_VL.share` | 88% | 0.878915 | `ppf.causes_report.register` | share of congestion dollars accounted for, Hudson Valley, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.LONGIL.r2` | 0.91 | 0.914998 | `ppf.causes_report.register` | R-squared, Long Island, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.LONGIL.share` | 89% | 0.891882 | `ppf.causes_report.register` | share of congestion dollars accounted for, Long Island, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.MHK_VL.r2` | 0.82 | 0.822639 | `ppf.causes_report.register` | R-squared, Mohawk Valley, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.MHK_VL.share` | 77% | 0.773644 | `ppf.causes_report.register` | share of congestion dollars accounted for, Mohawk Valley, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.MILLWD.r2` | 0.88 | 0.877723 | `ppf.causes_report.register` | R-squared, Millwood, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.MILLWD.share` | 87% | 0.868046 | `ppf.causes_report.register` | share of congestion dollars accounted for, Millwood, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.N.Y.C..r2` | 0.83 | 0.825529 | `ppf.causes_report.register` | R-squared, New York City, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.N.Y.C..share` | 86% | 0.85977 | `ppf.causes_report.register` | share of congestion dollars accounted for, New York City, 2022 on, each day predicted from the 45 days before and after it |
 | `causes.nyiso.fit.main.2022_on.NORTH.r2` | 0.82 | 0.823041 | `ppf.causes_report.register` | R-squared, North, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.NORTH.share` | 78% | 0.780271 | `ppf.causes_report.register` | share of congestion dollars accounted for, North, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.WEST.r2` | 0.93 | 0.926868 | `ppf.causes_report.register` | R-squared, West, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.WEST.share` | 84% | 0.838677 | `ppf.causes_report.register` | share of congestion dollars accounted for, West, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.all.r2` | 0.89 | 0.891767 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2022_on.all.share` | 87% | 0.869439 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2023.all.r2` | 0.93 | 0.92846 | `ppf.causes_report.register` | R-squared, all locations, 2023, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2023.all.share` | 91% | 0.905997 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2023, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.NORTH.share` | 78% | 0.780265 | `ppf.causes_report.register` | share of congestion dollars accounted for, North, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.WEST.r2` | 0.93 | 0.926879 | `ppf.causes_report.register` | R-squared, West, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.WEST.share` | 84% | 0.838694 | `ppf.causes_report.register` | share of congestion dollars accounted for, West, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.all.r2` | 0.89 | 0.891785 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2022_on.all.share` | 87% | 0.869435 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2023.all.r2` | 0.93 | 0.928462 | `ppf.causes_report.register` | R-squared, all locations, 2023, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2023.all.share` | 91% | 0.90597 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2023, each day predicted from the 45 days before and after it |
 | `causes.nyiso.fit.main.2024.all.r2` | 0.90 | 0.899516 | `ppf.causes_report.register` | R-squared, all locations, 2024, each day predicted from the 45 days before and after it |
 | `causes.nyiso.fit.main.2024.all.share` | 86% | 0.860388 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2024, each day predicted from the 45 days before and after it |
 | `causes.nyiso.fit.main.2025.all.r2` | 0.86 | 0.855687 | `ppf.causes_report.register` | R-squared, all locations, 2025, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2025.all.share` | 81% | 0.81276 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2025, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2026.all.r2` | 0.74 | 0.74115 | `ppf.causes_report.register` | R-squared, all locations, 2026, each day predicted from the 45 days before and after it |
-| `causes.nyiso.fit.main.2026.all.share` | 75% | 0.746229 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2026, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2025.all.share` | 81% | 0.812765 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2025, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2026.all.r2` | 0.74 | 0.741173 | `ppf.causes_report.register` | R-squared, all locations, 2026, each day predicted from the 45 days before and after it |
+| `causes.nyiso.fit.main.2026.all.share` | 75% | 0.746268 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2026, each day predicted from the 45 days before and after it |
 | `causes.nyiso.fit.main30.2021.all.r2` | 0.94 | 0.942161 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 30 days before and after it |
 | `causes.nyiso.fit.main30.2021.all.share` | 89% | 0.891938 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 30 days before and after it |
-| `causes.nyiso.fit.main30.2022_on.all.r2` | 0.89 | 0.892456 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 30 days before and after it |
-| `causes.nyiso.fit.main30.2022_on.all.share` | 88% | 0.880206 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 30 days before and after it |
-| `causes.nyiso.fit.main90.2021.all.r2` | 0.92 | 0.924885 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 90 days before and after it |
-| `causes.nyiso.fit.main90.2021.all.share` | 87% | 0.870086 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 90 days before and after it |
-| `causes.nyiso.fit.main90.2022_on.all.r2` | 0.90 | 0.895689 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 90 days before and after it |
-| `causes.nyiso.fit.main90.2022_on.all.share` | 86% | 0.860822 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before and after it |
+| `causes.nyiso.fit.main30.2022_on.all.r2` | 0.89 | 0.892474 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 30 days before and after it |
+| `causes.nyiso.fit.main30.2022_on.all.share` | 88% | 0.880222 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 30 days before and after it |
+| `causes.nyiso.fit.main90.2021.all.r2` | 0.93 | 0.926105 | `ppf.causes_report.register` | R-squared, all locations, 2021, each day predicted from the 90 days before and after it |
+| `causes.nyiso.fit.main90.2021.all.share` | 87% | 0.872026 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, each day predicted from the 90 days before and after it |
+| `causes.nyiso.fit.main90.2022_on.all.r2` | 0.90 | 0.895753 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, each day predicted from the 90 days before and after it |
+| `causes.nyiso.fit.main90.2022_on.all.share` | 86% | 0.861099 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, each day predicted from the 90 days before and after it |
 | `causes.nyiso.fit.next_error` | $1.06 | 1.05847 | `ppf.causes_report.register` | the same at the next best one tried |
 | `causes.nyiso.fit.penalty` | 5,000 | 5000 | `ppf.causes_report.register` | penalty picked on 2021 alone |
 | `causes.nyiso.fit.penalty_error` | $1.05 | 1.04798 | `ppf.causes_report.register` | mean absolute error at that penalty in 2021 |
 | `causes.nyiso.fit.week.2021.all.r2` | 0.88 | 0.877834 | `ppf.causes_report.register` | R-squared, all locations, 2021, the same with the days next to it hidden as well |
 | `causes.nyiso.fit.week.2021.all.share` | 84% | 0.83704 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, the same with the days next to it hidden as well |
-| `causes.nyiso.fit.week.2022_on.all.r2` | 0.85 | 0.853139 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, the same with the days next to it hidden as well |
-| `causes.nyiso.fit.week.2022_on.all.share` | 81% | 0.807838 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, the same with the days next to it hidden as well |
+| `causes.nyiso.fit.week.2022_on.all.r2` | 0.86 | 0.856865 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, the same with the days next to it hidden as well |
+| `causes.nyiso.fit.week.2022_on.all.share` | 81% | 0.811447 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, the same with the days next to it hidden as well |
 | `causes.nyiso.fit.worst_day.date` | July 1, 2025 | 2025-07-01 | `ppf.causes_report.register` | the day from 2022 on that holds the most of the main fit's squared error |
-| `causes.nyiso.fit.worst_day.r2` | 0.90 | 0.901438 | `ppf.causes_report.register` | R-squared of the main fit from 2022 on, all locations, without that day |
-| `causes.nyiso.fit.worst_day.share` | 12% | 0.119827 | `ppf.causes_report.register` | share of the main fit's squared error from 2022 on that is on that day |
+| `causes.nyiso.fit.worst_day.r2` | 0.90 | 0.901457 | `ppf.causes_report.register` | R-squared of the main fit from 2022 on, all locations, without that day |
+| `causes.nyiso.fit.worst_day.share` | 12% | 0.119847 | `ppf.causes_report.register` | share of the main fit's squared error from 2022 on that is on that day |
 
 ## causes.nyiso.line
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.nyiso.line.CENTRAL_EAST_VC.dollars` | $22,771 | 22770.6 | `ppf.causes_report.register` | Central East interface: its dollars in those events, added up |
-| `causes.nyiso.line.CENTRAL_EAST_VC.in` | 9 | 9 | `ppf.causes_report.register` | Central East interface: named events in which it is listed |
+| `causes.nyiso.line.CENTRAL_EAST_VC.burst` | 4 | 4 | `ppf.causes_report.register` | Central East interface: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.CENTRAL_EAST_VC.burst_days` | November 20 to December 26, 2022 | 2022-11-20/2022-12-26 | `ppf.causes_report.register` | Central East interface: when those began |
+| `causes.nyiso.line.CENTRAL_EAST_VC.dollars` | $22,771 | 22771.3 | `ppf.causes_report.register` | Central East interface: its dollars in those events, added up |
+| `causes.nyiso.line.CENTRAL_EAST_VC.in` | 9 | 9 | `ppf.causes_report.register` | Central East interface: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.CENTRAL_EAST_VC.top` | 5 | 5 | `ppf.causes_report.register` | Central East interface: named events in which it carried the most |
+| `causes.nyiso.line.CHESTROR_138_SHOEMAKR_138_1.burst` | 1 | 1 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.CHESTROR_138_SHOEMAKR_138_1.burst_days` | June 13, 2022 | 2022-06-13/2022-06-13 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: when those began |
 | `causes.nyiso.line.CHESTROR_138_SHOEMAKR_138_1.dollars` | $2,619 | 2618.74 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: its dollars in those events, added up |
-| `causes.nyiso.line.CHESTROR_138_SHOEMAKR_138_1.in` | 5 | 5 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: named events in which it is listed |
+| `causes.nyiso.line.CHESTROR_138_SHOEMAKR_138_1.in` | 5 | 5 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.CHESTROR_138_SHOEMAKR_138_1.top` | 1 | 1 | `ppf.causes_report.register` | Chester to Shoemaker, 138 kV: named events in which it carried the most |
+| `causes.nyiso.line.CONED_LIPA.burst` | 4 | 4 | `ppf.causes_report.register` | ConEd to LIPA interface: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.CONED_LIPA.burst_days` | August 12 to 27, 2021 | 2021-08-12/2021-08-27 | `ppf.causes_report.register` | ConEd to LIPA interface: when those began |
 | `causes.nyiso.line.CONED_LIPA.dollars` | $18,191 | 18191.3 | `ppf.causes_report.register` | ConEd to LIPA interface: its dollars in those events, added up |
-| `causes.nyiso.line.CONED_LIPA.in` | 4 | 4 | `ppf.causes_report.register` | ConEd to LIPA interface: named events in which it is listed |
+| `causes.nyiso.line.CONED_LIPA.in` | 4 | 4 | `ppf.causes_report.register` | ConEd to LIPA interface: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.CONED_LIPA.top` | 4 | 4 | `ppf.causes_report.register` | ConEd to LIPA interface: named events in which it carried the most |
+| `causes.nyiso.line.DUNWODIE_345_SHORE_RD_345_1.burst` | 2 | 2 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.DUNWODIE_345_SHORE_RD_345_1.burst_days` | May 22 to June 8, 2022 | 2022-05-22/2022-06-08 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: when those began |
 | `causes.nyiso.line.DUNWODIE_345_SHORE_RD_345_1.dollars` | $18,398 | 18397.9 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: its dollars in those events, added up |
-| `causes.nyiso.line.DUNWODIE_345_SHORE_RD_345_1.in` | 11 | 11 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: named events in which it is listed |
+| `causes.nyiso.line.DUNWODIE_345_SHORE_RD_345_1.in` | 11 | 11 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.DUNWODIE_345_SHORE_RD_345_1.top` | 9 | 9 | `ppf.causes_report.register` | Dunwoodie to Shore Road, 345 kV: named events in which it carried the most |
-| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.dollars` | $8,546 | 8546.17 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: its dollars in those events, added up |
-| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.in` | 4 | 4 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: named events in which it is listed |
-| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.top` | 3 | 3 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: named events in which it carried the most |
+| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.burst` | 3 | 3 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.burst_days` | December 12, 2022 to February 3, 2023 | 2022-12-12/2023-02-03 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: when those began |
+| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.dollars` | $10,390 | 10389.7 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: its dollars in those events, added up |
+| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.in` | 5 | 5 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: named events in which it is listed with a range clear of zero |
+| `causes.nyiso.line.GORDONRD_230_ROTTRDAM_230_1.top` | 4 | 4 | `ppf.causes_report.register` | Gordon Road to Rotterdam, 230 kV: named events in which it carried the most |
+| `causes.nyiso.line.GRASRIVR_115_MOSES_115_1.burst` | 1 | 1 | `ppf.causes_report.register` | Grass River to Moses, 115 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.GRASRIVR_115_MOSES_115_1.burst_days` | September 15, 2025 | 2025-09-15/2025-09-15 | `ppf.causes_report.register` | Grass River to Moses, 115 kV: when those began |
 | `causes.nyiso.line.GRASRIVR_115_MOSES_115_1.dollars` | $1,855 | 1854.92 | `ppf.causes_report.register` | Grass River to Moses, 115 kV: its dollars in those events, added up |
-| `causes.nyiso.line.GRASRIVR_115_MOSES_115_1.in` | 1 | 1 | `ppf.causes_report.register` | Grass River to Moses, 115 kV: named events in which it is listed |
+| `causes.nyiso.line.GRASRIVR_115_MOSES_115_1.in` | 1 | 1 | `ppf.causes_report.register` | Grass River to Moses, 115 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.GRASRIVR_115_MOSES_115_1.top` | 1 | 1 | `ppf.causes_report.register` | Grass River to Moses, 115 kV: named events in which it carried the most |
+| `causes.nyiso.line.GREENBSH_115_REGENRON_115_1.burst` | 1 | 1 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.GREENBSH_115_REGENRON_115_1.burst_days` | August 8, 2022 | 2022-08-08/2022-08-08 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: when those began |
 | `causes.nyiso.line.GREENBSH_115_REGENRON_115_1.dollars` | $2,418 | 2418.09 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: its dollars in those events, added up |
-| `causes.nyiso.line.GREENBSH_115_REGENRON_115_1.in` | 2 | 2 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: named events in which it is listed |
+| `causes.nyiso.line.GREENBSH_115_REGENRON_115_1.in` | 2 | 2 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.GREENBSH_115_REGENRON_115_1.top` | 1 | 1 | `ppf.causes_report.register` | Greenbush to Regeneron, 115 kV: named events in which it carried the most |
+| `causes.nyiso.line.GREENWD_138_VERNON_138_1.burst` | 1 | 1 | `ppf.causes_report.register` | Greenwood to Vernon, 138 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.GREENWD_138_VERNON_138_1.burst_days` | January 21, 2025 | 2025-01-21/2025-01-21 | `ppf.causes_report.register` | Greenwood to Vernon, 138 kV: when those began |
 | `causes.nyiso.line.GREENWD_138_VERNON_138_1.dollars` | $994 | 994.136 | `ppf.causes_report.register` | Greenwood to Vernon, 138 kV: its dollars in those events, added up |
-| `causes.nyiso.line.GREENWD_138_VERNON_138_1.in` | 1 | 1 | `ppf.causes_report.register` | Greenwood to Vernon, 138 kV: named events in which it is listed |
+| `causes.nyiso.line.GREENWD_138_VERNON_138_1.in` | 1 | 1 | `ppf.causes_report.register` | Greenwood to Vernon, 138 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.GREENWD_138_VERNON_138_1.top` | 1 | 1 | `ppf.causes_report.register` | Greenwood to Vernon, 138 kV: named events in which it carried the most |
+| `causes.nyiso.line.MOTTHAVN_345_DUNWODIE_345_1.burst` | 1 | 1 | `ppf.causes_report.register` | Mott Haven to Dunwoodie, 345 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.MOTTHAVN_345_DUNWODIE_345_1.burst_days` | January 17, 2024 | 2024-01-17/2024-01-17 | `ppf.causes_report.register` | Mott Haven to Dunwoodie, 345 kV: when those began |
 | `causes.nyiso.line.MOTTHAVN_345_DUNWODIE_345_1.dollars` | $1,659 | 1658.83 | `ppf.causes_report.register` | Mott Haven to Dunwoodie, 345 kV: its dollars in those events, added up |
-| `causes.nyiso.line.MOTTHAVN_345_DUNWODIE_345_1.in` | 1 | 1 | `ppf.causes_report.register` | Mott Haven to Dunwoodie, 345 kV: named events in which it is listed |
+| `causes.nyiso.line.MOTTHAVN_345_DUNWODIE_345_1.in` | 1 | 1 | `ppf.causes_report.register` | Mott Haven to Dunwoodie, 345 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.MOTTHAVN_345_DUNWODIE_345_1.top` | 1 | 1 | `ppf.causes_report.register` | Mott Haven to Dunwoodie, 345 kV: named events in which it carried the most |
+| `causes.nyiso.line.PLSNTVLY_345_LEEDS_345_1.burst` | 1 | 1 | `ppf.causes_report.register` | Pleasant Valley to Leeds, 345 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.PLSNTVLY_345_LEEDS_345_1.burst_days` | August 9, 2022 | 2022-08-09/2022-08-09 | `ppf.causes_report.register` | Pleasant Valley to Leeds, 345 kV: when those began |
 | `causes.nyiso.line.PLSNTVLY_345_LEEDS_345_1.dollars` | $2,499 | 2498.98 | `ppf.causes_report.register` | Pleasant Valley to Leeds, 345 kV: its dollars in those events, added up |
-| `causes.nyiso.line.PLSNTVLY_345_LEEDS_345_1.in` | 3 | 3 | `ppf.causes_report.register` | Pleasant Valley to Leeds, 345 kV: named events in which it is listed |
+| `causes.nyiso.line.PLSNTVLY_345_LEEDS_345_1.in` | 3 | 3 | `ppf.causes_report.register` | Pleasant Valley to Leeds, 345 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.PLSNTVLY_345_LEEDS_345_1.top` | 1 | 1 | `ppf.causes_report.register` | Pleasant Valley to Leeds, 345 kV: named events in which it carried the most |
+| `causes.nyiso.line.PORTER_230_ROTTRDAM_230_1.burst` | 1 | 1 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: the most of the events it led that began within 90 days of one another |
+| `causes.nyiso.line.PORTER_230_ROTTRDAM_230_1.burst_days` | July 20, 2022 | 2022-07-20/2022-07-20 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: when those began |
 | `causes.nyiso.line.PORTER_230_ROTTRDAM_230_1.dollars` | $10,760 | 10760 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: its dollars in those events, added up |
-| `causes.nyiso.line.PORTER_230_ROTTRDAM_230_1.in` | 2 | 2 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: named events in which it is listed |
+| `causes.nyiso.line.PORTER_230_ROTTRDAM_230_1.in` | 2 | 2 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: named events in which it is listed with a range clear of zero |
 | `causes.nyiso.line.PORTER_230_ROTTRDAM_230_1.top` | 1 | 1 | `ppf.causes_report.register` | Porter to Rotterdam, 230 kV: named events in which it carried the most |
 | `causes.nyiso.line.count` | 11 | 11 | `ppf.causes_report.register` | different lines that carried the most in a named event |
 
@@ -2035,17 +2275,31 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.list.busiest.market-wide` | 1 | 1 | `ppf.causes_report.register` | of those, events that were market-wide |
 | `causes.nyiso.list.busiest.month` | July 2025 | 202507 | `ppf.causes_report.register` | the month in which the most events on the list began |
 | `causes.nyiso.list.busiest.n` | 6 | 6 | `ppf.causes_report.register` | events on the list that began in July 2025 |
+| `causes.nyiso.list.fewest_days` | 4 | 4 | `ppf.causes_report.register` | the fewest other days on which a line with a range clear of zero had a cost |
 | `causes.nyiso.list.firm` | 24 | 24 | `ppf.causes_report.register` | of those, firm |
+| `causes.nyiso.list.full_charge` | 2 | 2 | `ppf.causes_report.register` | named events that would miss the bar if it were held against their whole charge, with the intervals that have no usable line costs counted in |
 | `causes.nyiso.list.gap.both` | 20 | 20 | `ppf.causes_report.register` | events on the list that would be both by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.nyiso.list.gap.local` | 27 | 27 | `ppf.causes_report.register` | events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point |
 | `causes.nyiso.list.gap.market-wide` | 3 | 3 | `ppf.causes_report.register` | events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point |
-| `causes.nyiso.list.leans` | 4 | 4 | `ppf.causes_report.register` | of those, leans on nearby days |
+| `causes.nyiso.list.leans` | 5 | 5 | `ppf.causes_report.register` | of those, leans on nearby days |
+| `causes.nyiso.list.left` | 7 | 7 | `ppf.causes_report.register` | events with a local part for which no reading of the files settles on a line |
 | `causes.nyiso.list.local` | 23 | 23 | `ppf.causes_report.register` | events on the list that were local |
 | `causes.nyiso.list.market-wide` | 9 | 9 | `ppf.causes_report.register` | events on the list that were market-wide |
-| `causes.nyiso.list.named` | 28 | 28 | `ppf.causes_report.register` | of those, events with a line named |
+| `causes.nyiso.list.named` | 29 | 29 | `ppf.causes_report.register` | of those, events with a line named |
 | `causes.nyiso.list.needs` | 41 | 41 | `ppf.causes_report.register` | events on the list with a local part to explain |
+| `causes.nyiso.list.one.both` | 20.0 | 20 | `ppf.causes_report.register` | events on the list that would be both against one other location at a time, averaged over every choice of it |
+| `causes.nyiso.list.one.local` | 16.8 | 16.8 | `ppf.causes_report.register` | events on the list that would be local against one other location at a time, averaged over every choice of it |
+| `causes.nyiso.list.one.market-wide` | 13.2 | 13.2 | `ppf.causes_report.register` | events on the list that would be market-wide against one other location at a time, averaged over every choice of it |
+| `causes.nyiso.list.peak.other` | 3 | 3 | `ppf.causes_report.register` | named events in which another line has the most dollars in that hour |
+| `causes.nyiso.list.peak.same` | 19 | 19 | `ppf.causes_report.register` | named events in which the named line also has the most dollars in the hour of the highest price |
+| `causes.nyiso.list.peak.wide` | 7 | 7 | `ppf.causes_report.register` | named events in which that hour alone was market-wide |
 | `causes.nyiso.list.q2.congestion` | 33 | 33 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as congestion |
 | `causes.nyiso.list.q2.system` | 17 | 17 | `ppf.causes_report.register` | events on the list whose spike hours Q2 mostly classes as system |
+| `causes.nyiso.list.second.both` | 25 | 25 | `ppf.causes_report.register` | events with a named line in which the second reading settles on one as well |
+| `causes.nyiso.list.second.inside` | 41 | 41 | `ppf.causes_report.register` | of those, lines with the dollars from the direct reading inside the printed range |
+| `causes.nyiso.list.second.open` | 5 | 5 | `ppf.causes_report.register` | events not explained by the planned method in which the second reading settles on a line |
+| `causes.nyiso.list.second.ranges` | 51 | 51 | `ppf.causes_report.register` | listed lines, over all events, whose weight could be read directly on other days |
+| `causes.nyiso.list.second.same` | 25 | 25 | `ppf.causes_report.register` | of those, events in which it is the same line |
 | `causes.nyiso.list.several` | 42 | 42 | `ppf.causes_report.register` | events on the list in which more than one location spiked |
 | `causes.nyiso.list.several_congested` | 37 | 37 | `ppf.causes_report.register` | of those, events where congestion added the most dollars at the main location too |
 | `causes.nyiso.list.size` | 50 | 50 | `ppf.causes_report.register` | largest events explained |
@@ -2057,11 +2311,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.list.typical.changed` | 18 | 18 | `ppf.causes_report.register` | events with a local part where prices rose the most that were market-wide at the typical location |
 | `causes.nyiso.list.typical.local` | 17 | 17 | `ppf.causes_report.register` | events on the list that were local at the typical location, where the local share is the median of those that spiked |
 | `causes.nyiso.list.typical.market-wide` | 27 | 27 | `ppf.causes_report.register` | events on the list that were market-wide at the typical location, where the local share is the median of those that spiked |
-| `causes.nyiso.list.unexplained` | 13 | 13 | `ppf.causes_report.register` | of those, not explained |
+| `causes.nyiso.list.unexplained` | 12 | 12 | `ppf.causes_report.register` | of those, not explained |
 | `causes.nyiso.list.why.close` | 8 | 8 | `ppf.causes_report.register` | events not explained where the lines missed the charge by more than 20% |
 | `causes.nyiso.list.why.fit` | 0 | 0 | `ppf.causes_report.register` | events not explained where the fit was too weak at that location |
 | `causes.nyiso.list.why.paired` | 0 | 0 | `ppf.causes_report.register` | events not explained where too few intervals could be matched |
-| `causes.nyiso.list.why.top` | 10 | 10 | `ppf.causes_report.register` | events not explained where the line with the most dollars carried less than a third of the charge, or its range reached zero |
+| `causes.nyiso.list.why.top` | 9 | 9 | `ppf.causes_report.register` | events not explained where the line with the most dollars carried less than a third of the charge, or its range reached zero |
 
 ## causes.nyiso.monitor
 
@@ -2071,6 +2325,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.monitor.agree_range` | 13% to 46% | 0.125486 to 0.4647 | `ppf.causes_report.register` | 95% interval of that share |
 | `causes.nyiso.monitor.agree_share` | 26% | 0.26087 | `ppf.causes_report.register` | share of scored events where both give the same kind |
 | `causes.nyiso.monitor.answered` | 1 | 1 | `ppf.causes_report.register` | of those, events where this method named a line |
+| `causes.nyiso.monitor.by_area` | 8 | 8 | `ppf.causes_report.register` | events where both give the same kind when a step the operator took in part of the market counts as that area's own cause |
 | `causes.nyiso.monitor.coding.both` | 39 | 39 | `ppf.causes_report.register` | mentions found by both readings of the reports |
 | `causes.nyiso.monitor.coding.same` | 34 | 34 | `ppf.causes_report.register` | of those, mentions both readings gave the same kind |
 | `causes.nyiso.monitor.common` | 11 | 11 | `ppf.causes_report.register` | events the most common kind alone would get right |
@@ -2205,8 +2460,8 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.nyiso.shortcut.LONGIL.n` | 6,323 | 6323 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
-| `causes.nyiso.shortcut.LONGIL.same` | 4,520 | 4520 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
-| `causes.nyiso.shortcut.LONGIL.wrong` | 29% | 0.285149 | `ppf.causes_report.register` | share of those in which another line moved the price more |
-| `causes.nyiso.shortcut.all.n` | 20,616 | 20616 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
-| `causes.nyiso.shortcut.all.same` | 16,319 | 16319 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
-| `causes.nyiso.shortcut.all.wrong` | 21% | 0.20843 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+| `causes.nyiso.shortcut.LONGIL.same` | 4,521 | 4521 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.nyiso.shortcut.LONGIL.wrong` | 28% | 0.284991 | `ppf.causes_report.register` | share of those in which another line moved the price more |
+| `causes.nyiso.shortcut.all.n` | 20,609 | 20609 | `ppf.causes_report.register` | intervals with fitted congestion of at least $200 |
+| `causes.nyiso.shortcut.all.same` | 16,320 | 16320 | `ppf.causes_report.register` | intervals in which the costliest line also moved the price most |
+| `causes.nyiso.shortcut.all.wrong` | 21% | 0.208113 | `ppf.causes_report.register` | share of those in which another line moved the price more |

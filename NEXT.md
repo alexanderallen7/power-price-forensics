@@ -40,6 +40,25 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 - The monitor's yearly reports do say what drove congestion in some months. Those passages are printed on 10 events, in `monitors/context_ercot.csv`. They are not in the key and score nothing.
 - ERCOT's price pages were read in row order, and now they are read by their time labels.
 
+**Separate reviews of New York and SPP** by two readers who had not seen the work. They rebuilt the events from the raw files. The counts by kind, the split, the comparison with the monitors and the forward scores held. These were fixed, and the live pages keep the old versions until this round is published:
+
+- An event's size now adds up all of a location's spike hours, as the plan says. New York's second biggest event is Mohawk Valley's, $23,678, where it was West's, and one California event goes from 7th on its list to 3rd. No event joined or left a list, and no kind changed.
+- NYISO stamps a price when its interval ends, and an extra dispatch adds a stamp. Long Island's record began at 5:49 p.m., and the live page says 5:45. Reserve prices had been read one interval late.
+- Two spellings of one limit had split it in two. 29 of New York's 41 are named now, where it was 28.
+- A second and more direct reading of the line costs, in `src/ppf/direct.py`, settles 5 of New York's 12 open events and 5 of California's 13. In all 30 events that already had a line it puts the same one first. It is printed next to the planned answer and changes no count.
+- The printed ranges run too narrow. Where a line's dollars can be read directly, they fall inside the range for 41 of 51 lines in New York and 18 of 21 in California.
+- The count by the least affected location can't be compared across markets, because a market with more locations is more likely to hold one that was spared. Set against one other location at a time, 13.2 of New York's 50 are market-wide, 19.0 of SPP's, 26.0 of California's and 28.6 of Texas's. The home page uses this one now.
+- Many line costs are set by a rule. New York's $4,000 is a cap in its tariff, and lines marked as over their limit hold 53% of SPP's line-cost dollars.
+- The page on December 13, 2026 said none of the changes in output was unusual. Coal and gas rose 654 MW in the five minutes of the record, a step that size came in 0.3% of the month's intervals, and the page says so. It also says that the shortage of reserves explains less than half of the jump.
+- What the monitors' reports say about a month or a season is printed for New York, SPP and California too, from `monitors/context_<market>.csv`. It scores nothing.
+
+Four suggestions were not taken:
+
+- Printing the failure each limit guards against. The operators' names for those would have to be put into plain words one by one.
+- Joining a renamed line by its id number. No event on New York's list has a station rename inside its window.
+- Counting an outage at the voltage of the line that went out. The plan's words allow both readings, and by the other one two New York outages would be called likely triggers, June 24, 2025 among them. The rule stays and the pages say so.
+- Leaving a limit on a line from Utah out of California's fit, looked at again. The evidence points both ways.
+
 **Some ERCOT hours in the published study are misdated.** ERCOT's real-time page skips a quarter hour now and then, and the study took its rows in order. So 1,117 location-hours on 9 days of 2026 are stored 15 or 30 minutes early, and are off by up to $37.73. With them put right, 5 of the 195 numbers in the four-market comparison would print differently, each by one in the last digit. ERCOT would have 10,919 spike hours in place of 10,918, and its 2026 rate would be 9.3 in place of 9.2. The 16.2 per 1,000 hours and the $1.86 average gap hold. The model's scores used the same hours and can't be restated without fitting it again. Nothing was rerun, and `live/history/ercot_prices.parquet` still holds those hours as they were. The methods page says all of this. Rerunning would change published numbers, so it is left as a decision.
 
 **The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. For Texas it says whether the highest hour was local or market-wide, from the dispatch runs it already saves. Neither part has run on GitHub.
@@ -50,7 +69,7 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 
 **Notes.** A Markdown file in `notes/` becomes a note on the site. The page and its place in the menu stay hidden until there is one. `notes/README.md` has the steps.
 
-**Counts.** 40,200,664 rows, 1,389 tests, 9,824 numbers and 65 plan changes, 39 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No earlier number changed.
+**Counts.** 40,200,664 rows, 1,484 tests, 10,315 numbers and 80 plan changes, 54 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No number from before the study of causes changed. New York's part of that study did, for the reasons above.
 
 **If the ERCOT account is set up.** `.env` has three empty lines for it, and git ignores that file. `python -m ppf archive` then signs in and says how far back the monthly files of each report go. ERCOT's release notes say it has offered monthly files since December 2024, so what each line's limit cost since 2021 should be about 71 files for each report. Then the lines behind the 22 Texas events with a local part can be looked for, by the rules at the end of the Texas part of section 10. That still needs the monthly files to be read and a run of Q14 for Texas. The sign-in is tested against made-up replies only. Use it only from the laptop. Nothing that runs every day reads the account, and a test checks that.
 
