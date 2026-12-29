@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 
 from . import clean, config, pairing, store
-from .ingest import caiso_causes, eia930, ercot, ercot_years, nyiso_causes, spp_causes
+from .ingest import caiso_causes, daily, eia930, ercot, ercot_past, ercot_years, nyiso_causes, spp_causes
 
 FIRST_MONTH = (2020, 10)            # 90 days before the first day explained
 LAST_DATA_DAY = date(2026, 12, 27)  # the last day read, so the study does not move as files grow
@@ -76,7 +76,7 @@ def _parse_nyiso(job: tuple[str, int, int]) -> tuple[tuple[str, int, int], int]:
 STORE_NAME = {"lines": "lines", "line_outages": "line_outages", "events_log": "events_log", "messages": "messages",
               "reserve_prices": "reserve_prices", "flows": "flows", "prices": "rt5m_more"}
 STORED = {"nyiso": tuple(STORE_NAME.values()), "spp": ("lines_hourly", "lines_hourly_day"), "caiso": ("lines",),
-          "ercot": ("rt15_more", *ercot_years.SERIES)}          # what this module writes to the store
+          "ercot": ("rt15_more", *ercot_years.SERIES, "lines", "run_prices")}         # what this module writes to the store
 
 
 def parse_nyiso(workers: int = 6, log=print) -> None:
@@ -237,7 +237,6 @@ SPP_LISTED = date(2026, 12, 28)     # the day SPP's list of repriced intervals w
 
 
 def ingest_spp(cache, workers: int = 4, log=print) -> list[str]:
-    from .ingest import daily
     missing = spp_causes.ingest(cache, LAST_DATA_DAY, workers, log)
     spp_causes.reprice_names(cache, SPP_LISTED)
     for day in spp_open_days():
@@ -649,11 +648,15 @@ def build_caiso(log=print) -> None:
 # ---------------------------------------------------------------------------------------------
 
 ERCOT_LAST = date(2026, 12, 26)     # the last whole day in the yearly files when they were read
+BY_RUN = {"lines": "limits", "run_prices": "lmp"}       # what the store calls ERCOT's two reports by dispatch run
 CALLED_MW = 100                     # megawatts called on in one run before it counts as a step. The file holds many tiny figures
 
 
 def ingest_ercot(cache, log=print) -> None:
+    """The yearly files are open to anyone. The two reports by dispatch run need ERCOT's free account, once."""
+    from .ingest import ercot_archive
     ercot_years.ingest(cache, log)
+    ercot_past.ingest(cache, lambda: ercot_archive.Archive(ercot_archive.account()), months(), ERCOT_LAST, log)
 
 
 def ercot_jobs() -> list[tuple[str, tuple[str, ...]]]:
@@ -670,7 +673,44 @@ def _read_ercot(job: tuple[str, str]) -> pd.DataFrame:
     return ercot_years.PARSE[dataset](content)
 
 
-def parse_ercot(workers: int = 8, log=print) -> None:
+def _parse_ercot_month(job: tuple[str, int, int]) -> int:
+    dataset, y, m = job
+    rows = ercot_past.read_month(BY_RUN[dataset], (config.RAW / ercot_past.raw_path(BY_RUN[dataset], y, m)).read_bytes())
+    end = pd.Timestamp(ERCOT_LAST + timedelta(days=1), tz=ercot.TZ).tz_convert("UTC")
+    keys = ["run_utc", "zone"] if dataset == "run_prices" else ["run_utc", "name", "contingency"]
+    rows = rows[rows["run_utc"] < end].drop_duplicates(keys, keep="last").sort_values(keys, kind="stable")
+    store.write_partition("ercot", dataset, y, m, rows)
+    return len(rows)
+
+
+def parse_ercot_runs(workers: int = 4, log=print) -> None:
+    """Parse the months of the two reports by dispatch run whose files changed since the store was written."""
+    marks = config.LAKE / "causes_manifest.json"
+    held, now, todo = json.loads(marks.read_text()) if marks.exists() else {}, {}, []
+    for dataset, report in BY_RUN.items():
+        for y, m in months():
+            key = f"ercot/{dataset}/{y:04d}{m:02d}"
+            now[key] = hashlib.sha256((config.RAW / ercot_past.raw_path(report, y, m)).read_bytes()).hexdigest()
+            if held.get(key) != now[key] or not store.partition_path("ercot", dataset, y, m).exists():
+                todo.append((dataset, y, m))
+    log(f"ercot: {len(todo)} monthly files by dispatch run to parse")
+    if workers == 1:
+        rows = [_parse_ercot_month(job) for job in todo]
+    else:
+        with ProcessPoolExecutor(max_workers=workers) as pool:
+            rows = list(pool.map(_parse_ercot_month, todo))
+    log(f"  {sum(rows):,} rows")
+    marks.write_text(json.dumps({**held, **now}, indent=1, sort_keys=True))
+
+
+def ercot_run_prices() -> pd.DataFrame:
+    """The price of every location in each dispatch run, a row to a run. Read a month at a time to keep the memory small."""
+    wide = pd.concat([pd.read_parquet(store.partition_path("ercot", "run_prices", y, m)).pivot(index="run_utc", columns="zone", values="price") for y, m in months()])
+    wide.index = wide.index.as_unit("ns")
+    return wide[~wide.index.duplicated(keep="last")].sort_index()[daily.LOCATIONS["ercot"]].rename_axis(columns=None)
+
+
+def parse_ercot_years(workers: int = 8, log=print) -> None:
     """Parse the yearly files whose contents changed since the store was written, a file to a process."""
     marks = config.LAKE / "causes_manifest.json"
     held = json.loads(marks.read_text()) if marks.exists() else {}
@@ -691,8 +731,12 @@ def parse_ercot(workers: int = 8, log=print) -> None:
             marks.write_text(json.dumps(held, indent=1, sort_keys=True))
 
 
+def parse_ercot(log=print) -> None:
+    parse_ercot_years(log=log)
+    parse_ercot_runs(log=log)
+
+
 def _ercot_page(path) -> pd.DataFrame:
-    from .ingest import daily
     day = date(int(path.name[:4]), int(path.name[4:6]), int(path.name[6:8]))
     return daily.parse_ercot(path.read_bytes().decode("utf-8", errors="replace"), day, "rt15")[["zone", "ts_utc", "price"]]
 
@@ -713,7 +757,6 @@ def misdated(prices: pd.DataFrame, hours: pd.DataFrame) -> pd.DataFrame:
     """Location-hours where the study's own hourly price (`stored`) is more than a cent from the one these quarter hours
     make. ERCOT's daily page skips a quarter hour now and then. The study counted its rows from midnight, so on such a
     day the prices after the gap sit one or two quarter hours early."""
-    from .ingest import daily
     both = hours[["zone", "ts_utc", "rt"]].rename(columns={"rt": "stored"}).merge(daily.hourly(prices), on=["zone", "ts_utc"])
     return both[(both["stored"] - both["price"]).abs() > 0.01].reset_index(drop=True)
 
@@ -745,6 +788,49 @@ def ercot_run_hours(runs: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
     long["price"] += long["adder"]
     parts = ercot_hours(long[["zone", "ts_utc", "price"]], at[["ts_utc"]].assign(shared=at["energy"] + at["adder"]))
     return parts, at["reserve"].groupby(at["ts_utc"].dt.floor("h")).mean()
+
+
+def in_force(system: pd.DataFrame) -> pd.DataFrame:
+    """Each dispatch run with the moment it gave way: when the next one began, or midnight in Texas if that came first. The
+    last run before a hole in the table is given five minutes."""
+    runs = system.sort_values("run_utc", kind="stable").reset_index(drop=True)
+    begins, five = runs["run_utc"], pd.Timedelta(minutes=5)
+    gap = begins.shift(-1) - begins
+    midnight = (begins.dt.tz_convert(ercot.TZ).dt.tz_localize(None).dt.normalize() + pd.Timedelta(days=1)).dt.tz_localize(ercot.TZ).dt.tz_convert("UTC")
+    until = begins + gap.where(gap <= ercot_years.HOLE, five).fillna(five)
+    return runs.assign(until_utc=until.where(until < midnight, midnight).astype("datetime64[ns, UTC]"))
+
+
+def ercot_costs(lines: pd.DataFrame) -> pd.DataFrame:
+    """Rows of (ts_utc, constraint, cost) from ERCOT's line file. A constraint is ERCOT's name for a limit, with the two ends it
+    lists most for it, and a contingency. ERCOT writes every cost above zero and lists the ends in the direction the power went.
+    The same limit the other way round moves prices the other way, so there its cost gets a minus sign, as in New York's file.
+    The direction with a plus is the one whose ends are in the order of the alphabet or, at a transformer, of voltage."""
+    a, b, kv_a, kv_b = lines["from_station"], lines["to_station"], lines["from_kv"].astype(float), lines["to_kv"].astype(float)
+    back = (a > b) | ((a == b) & (kv_a > kv_b))
+    ends = (a + " " + kv_a.map("{:g}".format) + " " + b + " " + kv_b.map("{:g}".format)).where(a != "", "")
+    most = pd.DataFrame({"name": lines["name"], "ends": ends}).value_counts().reset_index().sort_values(["count", "ends"], kind="stable")
+    most = most.drop_duplicates("name", keep="last").set_index("name")["ends"]
+    return pd.DataFrame({"ts_utc": lines["run_utc"], "constraint": (lines["name"] + " " + lines["name"].map(most)).str.strip() + SEP + lines["contingency"],
+                         "cost": lines["cost"].where(~back, -lines["cost"])}).reset_index(drop=True)
+
+
+def pair_ercot(prices: pd.DataFrame, costs: pd.DataFrame, system: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Returns congestion by dispatch run and location with the end of each run, line costs by run, and which runs can be used.
+    `prices` has a row for each run and a column for each location, and `costs` are those of `ercot_costs`. All three files carry
+    the same stamp for a run. What a location pays above the system price is its congestion. A run that pays some with no limit
+    listed is a gap in the line file."""
+    runs = in_force(system).set_index("run_utc")
+    congestion = prices.sub(runs["energy"].reindex(prices.index), axis=0).round(6).rename_axis("ts_utc")
+    every, flat = runs.index.union(prices.index), (congestion.abs() < pairing.NO_COST).all(axis=1)
+    paired = pd.DataFrame({"ts_utc": every, "how": "no costs listed"})
+    paired.loc[every.isin(congestion.index[flat]), "how"] = "nothing binding"
+    paired.loc[every.isin(costs["ts_utc"]), "how"] = "exact"
+    paired.loc[~every.isin(prices.dropna().index), "how"] = "no price"
+    paired.loc[~every.isin(runs.index), "how"] = "no system price"
+    usable = pd.DatetimeIndex(paired.loc[paired["how"].isin(pairing.USABLE), "ts_utc"])
+    congestion = congestion.loc[usable].assign(until_utc=runs.loc[usable, "until_utc"].array)
+    return congestion, costs[costs["ts_utc"].isin(usable)].reset_index(drop=True), paired
 
 
 def level_quarters(prices: pd.DataFrame, shared: pd.DataFrame, places: int = 13) -> pd.DataFrame:
@@ -795,7 +881,7 @@ def ercot_conditions(workers: int = 6) -> pd.DataFrame:
 
 
 def build_ercot(log=print) -> None:
-    """The split of every hour's price and the inputs of the checks. There are no line costs to read here."""
+    """The split of every hour's price, the inputs of the checks, and the congestion and line costs of every dispatch run."""
     store.write_table("causes_ercot_conditions", ercot_conditions())
     adders = store.read("ercot", "adders")
     store.write_table("causes_ercot_added", ercot_added(adders))
@@ -806,6 +892,12 @@ def build_ercot(log=print) -> None:
     hours = store.read_table("main_hourly")
     store.write_table("causes_ercot_misdated", misdated(prices, hours[hours["market"] == "ercot"].astype({"zone": str})))
     log(f"ercot: {len(parts):,} location-hours of price parts")
+    lines = store.read("ercot", "lines").drop_duplicates(["run_utc", "name", "contingency"], keep="last")
+    congestion, costs, paired = pair_ercot(ercot_run_prices(), ercot_costs(lines), store.read("ercot", "system", "run_utc, energy"))
+    for name, table in (("congestion", congestion.reset_index()), ("costs", costs), ("paired", paired)):
+        store.write_table(f"causes_ercot_{name}", table)
+    log(f"ercot: {len(paired):,} dispatch runs, {len(congestion):,} usable, {len(costs):,} line costs, {costs['constraint'].nunique():,} constraints")
+    log(paired["how"].value_counts().to_string())
 
 
 def run(market: str, cache, log=print) -> None:

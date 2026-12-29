@@ -1,13 +1,15 @@
 """Texas's prices split into what every location pays and the rest, and the hourly inputs of its checks."""
 import hashlib
+import io
 import json
+import zipfile
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from ppf import causes_data, checks
-from ppf.ingest import eia930
+from ppf.ingest import daily, eia930, ercot_past
 
 utc = lambda s: pd.Timestamp(s, tz="UTC")
 quarters = lambda s, n: pd.date_range(utc(s), periods=n, freq="15min").as_unit("ns")
@@ -150,8 +152,37 @@ def test_yearly_files_already_parsed_are_left_alone(tmp_path, monkeypatch):
     causes_data.store.write_partition("ercot", "system", 2021, 1, pd.DataFrame({"energy": [1.0]}), tmp_path / "lake")
     (tmp_path / "lake/causes_manifest.json").write_text(json.dumps({"ercot/system": hashlib.sha256(b"as it was").hexdigest()}))
     said = []
-    causes_data.parse_ercot(workers=1, log=said.append)
+    causes_data.parse_ercot_years(workers=1, log=said.append)
     assert said == ["ercot: 0 yearly files to parse"]
+
+
+def month_file(*rows):
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("1.csv", "\n".join(rows))
+    return out.getvalue()
+
+
+def test_a_month_of_dispatch_runs_is_parsed_once_and_stops_at_the_studys_last_day(tmp_path, monkeypatch):
+    monkeypatch.setattr(causes_data.config, "RAW", tmp_path / "raw")
+    monkeypatch.setattr(causes_data.config, "LAKE", tmp_path / "lake")
+    monkeypatch.setattr(causes_data, "months", lambda: [(2026, 12)])
+    row = "12/{},N,1,WEST_EX,BASE CASE,{},9251,10,10,0,,,0,0,NONCOMP".format
+    head = "SCEDTimeStamp,RepeatedHourFlag,ConstraintID,ConstraintName,ContingencyName,ShadowPrice,MaxShadowPrice,Limit,Value,ViolatedMW,FromStation,ToStation,FromStationkV,ToStationkV,CCTStatus"
+    prices = [f"12/{day}/2026 23:55:15,N,{z},{25.5 if z == 'LZ_WEST' else 20}" for day in (26, 27) for z in (*daily.LOCATIONS["ercot"], "HB_BUSAVG")]
+    for report, content in (("limits", month_file(head, row("26/2026 23:55:15", 11.5), row("27/2026 00:00:15", 12.5))),
+                            ("lmp", month_file("SCEDTimestamp,RepeatedHourFlag,SettlementPoint,LMP", *prices, prices[0]))):
+        path = tmp_path / "raw" / ercot_past.raw_path(report, 2026, 12)
+        path.parent.mkdir(parents=True)
+        path.write_bytes(content)
+    said = []
+    causes_data.parse_ercot_runs(workers=1, log=said.append)
+    causes_data.parse_ercot_runs(workers=1, log=said.append)
+    assert said == ["ercot: 2 monthly files by dispatch run to parse", "  14 rows", "ercot: 0 monthly files by dispatch run to parse", "  0 rows"]
+    lines = pd.read_parquet(causes_data.store.partition_path("ercot", "lines", 2026, 12))
+    assert lines[["name", "contingency", "cost", "cap"]].values.tolist() == [["WEST_EX", "BASE CASE", 11.5, 9251]]     # the next day's limit is left out
+    wide = causes_data.ercot_run_prices()
+    assert wide.index.tolist() == [utc("2026-12-27 05:55:15")] and wide.columns.tolist() == daily.LOCATIONS["ercot"] and wide["LZ_WEST"].item() == 25.5
 
 
 def test_hours_the_study_holds_at_the_wrong_time_are_listed():
@@ -160,3 +191,84 @@ def test_hours_the_study_holds_at_the_wrong_time_are_listed():
     held = pd.DataFrame({"zone": "HB_WEST", "ts_utc": [utc("2026-06-04 20:00"), utc("2026-06-04 21:00")], "rt": [25.004, 70.0]})
     got = causes_data.misdated(right, held)
     assert got.to_dict("records") == [{"zone": "HB_WEST", "ts_utc": utc("2026-06-04 21:00"), "stored": 70.0, "price": 65.0}]
+
+
+# --- line costs by dispatch run --------------------------------------------------------------
+
+RUNS = ["2021-06-01 16:55:15", "2021-06-01 17:00:15", "2021-06-01 17:01:15", "2021-06-01 17:06:15", "2021-06-01 17:11:15"]
+
+
+def by_run(runs, energy=30.0, **places):
+    """Prices of every place in each run. Places not named pay the system price."""
+    at = pd.DatetimeIndex([utc(r) for r in runs], name="run_utc")
+    return pd.DataFrame({z: places.get(z, [energy] * len(runs)) for z in daily.LOCATIONS["ercot"]}, index=at)
+
+
+def limits(*rows):
+    return pd.DataFrame([{"ts_utc": utc(r), "constraint": f"{n} | {c}", "cost": v} for r, n, c, v in rows], columns=["ts_utc", "constraint", "cost"])
+
+
+def listed(*rows):
+    """Rows of ERCOT's line file: (run, name, one end, its voltage, the other end, its voltage, cost), all under one contingency."""
+    return pd.DataFrame([{"run_utc": utc(RUNS[r]), "name": n, "contingency": "DELMSAN5", "from_station": a, "to_station": b, "from_kv": float(ka), "to_kv": kb, "cost": v}
+                         for r, n, a, ka, b, kb, v in rows])
+
+
+def test_a_line_full_the_other_way_round_has_a_cost_below_zero():
+    """ERCOT gives every cost above zero and lists the ends in the direction the power went. New York's file gives the sign itself."""
+    got = causes_data.ercot_costs(listed((0, "PAWNEE_SPRUCE_1", "PAWNEE", 345, "CALAVERS", 345, 90.0), (1, "PAWNEE_SPRUCE_1", "PAWNEE", 345, "CALAVERS", 345, 80.0),
+                                         (2, "PAWNEE_SPRUCE_1", "CALAVERS", 345, "PAWNEE", 345, 70.0)))
+    assert got["constraint"].unique().tolist() == ["PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345 | DELMSAN5"]          # one limit, by the ends it lists most
+    assert got["cost"].tolist() == [-90.0, -80.0, 70.0] and got["ts_utc"].tolist() == [utc(r) for r in RUNS[:3]]
+
+
+def test_a_transformers_direction_is_told_by_its_voltages_and_a_limit_on_several_lines_has_none():
+    got = causes_data.ercot_costs(listed((0, "BOW_FMR1", "BOW", 69, "BOW", 138, 5.0), (1, "BOW_FMR1", "BOW", 138, "BOW", 69, 6.0), (2, "BOW_FMR1", "BOW", 138, "BOW", 69, 7.0),
+                                         (0, "WESTEX", "", 0, "", 0, 8.0), (1, "SERDEV", "GT", 138, "GT", 138, 9.0)))
+    assert got["constraint"].tolist() == ["BOW_FMR1 BOW 138 BOW 69 | DELMSAN5"] * 3 + ["WESTEX | DELMSAN5", "SERDEV GT 138 GT 138 | DELMSAN5"]
+    assert got["cost"].tolist() == [5.0, -6.0, -7.0, 8.0, 9.0]
+
+
+SYSTEM = pd.DataFrame({"run_utc": [utc(r) for r in RUNS], "energy": 30.0})
+
+
+def test_what_a_run_leaves_above_the_system_price_is_congestion():
+    prices = by_run(RUNS, LZ_WEST=[30.0, 80.0, 30.0, 30.0, 30.0])
+    congestion, costs, paired = causes_data.pair_ercot(prices, limits((RUNS[1], "WEST_EX", "BASE CASE", 100.0)), SYSTEM)
+    assert congestion.loc[utc(RUNS[1]), "LZ_WEST"] == 50.0 and congestion.loc[utc(RUNS[1]), "HB_NORTH"] == 0.0
+    assert costs.values.tolist() == [[utc(RUNS[1]), "WEST_EX | BASE CASE", 100.0]]
+    assert causes_data.pair_ercot(prices, limits((RUNS[1], "WEST_EX", "BASE CASE", -100.0)), SYSTEM)[2]["how"].tolist() == paired["how"].tolist()
+    assert paired["how"].tolist() == ["nothing binding", "exact", "nothing binding", "nothing binding", "nothing binding"]
+
+
+def test_a_run_is_in_force_until_the_next_one_ercot_made_whether_or_not_that_one_can_be_used():
+    prices = by_run(RUNS).drop(utc(RUNS[2]))                            # the third run has no prices
+    congestion, _, paired = causes_data.pair_ercot(prices, limits(), SYSTEM)
+    assert paired["how"].tolist()[2] == "no price" and len(congestion) == 4
+    assert congestion["until_utc"].tolist() == [utc(RUNS[1]), utc(RUNS[2]), utc(RUNS[4]), utc("2021-06-01 17:16:15")]      # the last lasts five minutes
+
+
+def test_a_run_that_pays_congestion_with_no_limit_listed_is_not_used():
+    prices = by_run(RUNS, LZ_WEST=[30.0, 30.01, 30.004, 30.0, 30.0])
+    congestion, _, paired = causes_data.pair_ercot(prices, limits(), SYSTEM)
+    assert paired["how"].tolist()[1:3] == ["no costs listed", "nothing binding"] and utc(RUNS[1]) not in congestion.index      # a cent counts, and less does not
+
+
+def test_a_run_needs_every_place_and_the_system_price():
+    prices = by_run(RUNS, LZ_AEN=[np.nan, 30.0, 30.0, 30.0, 30.0])
+    _, costs, paired = causes_data.pair_ercot(prices, limits((RUNS[0], "A", "B", 5.0), (RUNS[4], "A", "B", 5.0)), SYSTEM.iloc[:4])
+    assert paired.set_index("ts_utc")["how"].to_dict() == {
+        utc(RUNS[0]): "no price", utc(RUNS[1]): "nothing binding", utc(RUNS[2]): "nothing binding", utc(RUNS[3]): "nothing binding", utc(RUNS[4]): "no system price"}
+    assert costs.empty                                                   # a cost in a run that is not used is not kept
+
+
+def test_the_last_run_of_a_day_counts_until_midnight_in_texas():
+    system = pd.DataFrame({"run_utc": [utc("2021-06-02 04:55:15"), utc("2021-06-02 05:00:14")], "energy": 30.0})
+    congestion, _, _ = causes_data.pair_ercot(by_run(["2021-06-02 04:55:15", "2021-06-02 05:00:14"]), limits(), system)
+    assert congestion["until_utc"].tolist() == [utc("2021-06-02 05:00"), utc("2021-06-02 05:05:14")]
+
+
+def test_a_run_before_a_hole_in_the_files_is_not_in_force_through_it():
+    system = pd.DataFrame({"run_utc": [utc("2021-06-01 16:55:15"), utc("2021-06-01 23:55:15")], "energy": 30.0})
+    congestion, _, _ = causes_data.pair_ercot(by_run(["2021-06-01 16:55:15", "2021-06-01 23:55:15"]), limits(), system)
+    assert congestion["until_utc"].tolist() == [utc("2021-06-01 17:00:15"), utc("2021-06-02 00:00:15")]
