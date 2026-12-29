@@ -49,6 +49,24 @@ def test_the_daily_job_needs_no_key():
     assert "secrets." not in text and "ERCOT_" not in text
 
 
+@pytest.mark.parametrize("command,stops", [(["all"], True), (["phase6"], True), (["lines", "--market", "ercot"], True), (["lines", "--market", "spp"], False), (["phase1"], False)])
+def test_a_run_that_needs_ercots_archive_says_so_before_it_starts(command, stops, monkeypatch):
+    """The fits before it take hours, so the missing account has to come up first."""
+    from ppf.ingest import ercot_archive, ercot_past
+    ran = []
+    for step in cli.COMMANDS:
+        monkeypatch.setitem(cli.COMMANDS, step, (lambda args, step=step: ran.append(step), "stub"))
+    monkeypatch.setattr(ercot_past, "missing", lambda cache, months: {"limits": [(2021, 1)], "lmp": []})
+    monkeypatch.setattr(ercot_archive, "account", lambda: (_ for _ in ()).throw(ercot_archive.NotSetUp("Still empty in .env: ERCOT_PASSWORD")))
+    if stops:
+        with pytest.raises(SystemExit, match="ERCOT_PASSWORD.*free account"):
+            cli.main(command)
+        assert not ran
+        monkeypatch.setattr(ercot_past, "missing", lambda cache, months: {"limits": [], "lmp": []})         # once the files are held, no account is needed
+    cli.main(command)
+    assert ran == cli.expand(command[0])
+
+
 def test_the_study_of_causes_can_be_run_for_one_market(monkeypatch):
     from ppf import causes_data, causes_study
     ran = []

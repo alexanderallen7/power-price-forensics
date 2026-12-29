@@ -320,6 +320,22 @@ def expand(name: str) -> list[str]:
     return [name]
 
 
+def check_the_account(steps: list[str], args) -> None:
+    """ERCOT's archive is the one source that needs an account. A run that will read it says so before it starts, and not
+    after hours of other steps."""
+    if "lines" not in steps or "ercot" not in (getattr(args, "market", None) or ["ercot"]):
+        return
+    from . import causes_data
+    from .ingest import ercot_archive, ercot_past, http
+    if not any(ercot_past.missing(http.Cache(config.RAW), causes_data.months()).values()):
+        return
+    try:
+        ercot_archive.account()
+    except ercot_archive.NotSetUp as exc:
+        raise SystemExit(f"{exc}. Texas's line costs come from ERCOT's archive, which needs a free account. The README says how to set it up. "
+                         "Every step before lines runs without it, and so does lines for the other markets, with --market")
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(prog="ppf", description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
@@ -335,7 +351,9 @@ def main(argv=None) -> int:
         if name == "model":
             cmd.add_argument("--variant", choices=["prices", "full"], help="fit only this set of inputs")
     args = parser.parse_args(argv)
-    for step in expand(args.command):
+    steps = expand(args.command)
+    check_the_account(steps, args)
+    for step in steps:
         started = time.time()
         COMMANDS[step][0](args)
         print(f"{step}: done in {time.time() - started:.0f}s")

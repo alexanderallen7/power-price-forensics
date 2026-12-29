@@ -78,17 +78,22 @@ def pack(report: str, contents: list[bytes]) -> bytes:
     return out.getvalue()
 
 
+def missing(cache, months: list[tuple[int, int]]) -> dict[str, list[tuple[int, int]]]:
+    """The months of each report that are not held yet."""
+    return {report: [(y, m) for y, m in months if not cache.has(raw_path(report, y, m))] for report in REPORTS}
+
+
 def ingest(cache, signed_in: Callable, months: list[tuple[int, int]], last: date, log=print) -> None:
     """Fetch the months not held yet. A month ERCOT has no file for yet is made from its single files, through `last`.
     `signed_in` opens the archive, and is called only when something is missing. The code for the account is loaded here
     and nowhere else, so nothing that only reads the kept months can reach it."""
     from .ercot_archive import API, MOST_FILES
-    missing = {report: [(y, m) for y, m in months if not cache.has(raw_path(report, y, m))] for report in REPORTS}
-    log(f"ercot: {len(months) * len(REPORTS)} monthly files wanted from ERCOT's archive, {sum(map(len, missing.values()))} to download")
-    if not any(missing.values()):
+    wants = missing(cache, months)
+    log(f"ercot: {len(months) * len(REPORTS)} monthly files wanted from ERCOT's archive, {sum(map(len, wants.values()))} to download")
+    if not any(wants.values()):
         return
     archive, end = signed_in(), pd.Timestamp(last) + pd.Timedelta(days=2)           # what a day held is posted through the day after
-    for report, those in missing.items():
+    for report, those in wants.items():
         code = REPORTS[report]
         monthly = {f.name[-7:]: f.doc_id for f in archive.listed(code, "bundle")} if those else {}
         for y, m in those:
