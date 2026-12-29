@@ -957,56 +957,56 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.caiso.avg_da` | $24.86 | 24.8647 | `ppf.yesterday.day_summary` | CAISO: mean day-ahead price that day at SP-15 |
-| `live.caiso.avg_rt` | $36.81 | 36.8064 | `ppf.yesterday.day_summary` | CAISO: mean real-time price that day at SP-15 |
-| `live.caiso.day` | December 27, 2026 | 2026-12-27 | `ppf.yesterday.latest_day` | CAISO: latest operating day with both prices at the reference location |
-| `live.caiso.day_change` | +8.7% | 0.0869705 | `ppf.yesterday.day_scores` | CAISO: model error relative to day-ahead error that day, negative is better |
+| `live.caiso.avg_da` | $44.07 | 44.0651 | `ppf.yesterday.day_summary` | CAISO: mean day-ahead price that day at SP-15 |
+| `live.caiso.avg_rt` | $43.75 | 43.7458 | `ppf.yesterday.day_summary` | CAISO: mean real-time price that day at SP-15 |
+| `live.caiso.day` | December 28, 2026 | 2026-12-28 | `ppf.yesterday.latest_day` | CAISO: latest operating day with both prices at the reference location |
+| `live.caiso.day_change` | +7.8% | 0.0784104 | `ppf.yesterday.day_scores` | CAISO: model error relative to day-ahead error that day, negative is better |
 | `live.caiso.day_direction` | 45.8% | 0.458333 | `ppf.yesterday.day_scores` | CAISO: share of hours that day with the model's direction call right |
 | `live.caiso.day_hours` | 72 | 72 | `ppf.yesterday.day_scores` | CAISO: location-hours scored that day |
-| `live.caiso.day_mae_da` | $9.09 | 9.09468 | `ppf.yesterday.day_scores` | CAISO: mean absolute error of the day-ahead price that day, all locations |
-| `live.caiso.day_mae_model` | $9.89 | 9.88565 | `ppf.yesterday.day_scores` | CAISO: the same for day-ahead plus the model's mean premium |
+| `live.caiso.day_mae_da` | $4.78 | 4.78288 | `ppf.yesterday.day_scores` | CAISO: mean absolute error of the day-ahead price that day, all locations |
+| `live.caiso.day_mae_model` | $5.16 | 5.1579 | `ppf.yesterday.day_scores` | CAISO: the same for day-ahead plus the model's mean premium |
 | `live.caiso.n_spikes` | 0 | 0 | `ppf.yesterday.day_summary` | CAISO: location-hours that day at or above the spike level (rule H1) |
-| `live.caiso.tally_bss` | -2.8% | -0.0284933 | `ppf.yesterday.tally` | CAISO: Brier skill of the direction probability against the trailing-year base rate |
-| `live.caiso.tally_change` | +2.0% | 0.020309 | `ppf.yesterday.tally` | CAISO: model error relative to day-ahead error over the tally, negative is better |
-| `live.caiso.tally_cover90` | 72.3% | 0.723251 | `ppf.yesterday.tally` | CAISO: share of outcomes inside the model's 5% to 95% range |
-| `live.caiso.tally_days` | 27 | 27 | `ppf.yesterday.tally` | CAISO: operating days scored since the test period |
+| `live.caiso.tally_bss` | -2.7% | -0.0268405 | `ppf.yesterday.tally` | CAISO: Brier skill of the direction probability against the trailing-year base rate |
+| `live.caiso.tally_change` | +2.2% | 0.021597 | `ppf.yesterday.tally` | CAISO: model error relative to day-ahead error over the tally, negative is better |
+| `live.caiso.tally_cover90` | 72.8% | 0.728175 | `ppf.yesterday.tally` | CAISO: share of outcomes inside the model's 5% to 95% range |
+| `live.caiso.tally_days` | 28 | 28 | `ppf.yesterday.tally` | CAISO: operating days scored since the test period |
 | `live.caiso.tally_days_lower` | 12 | 12 | `ppf.yesterday.tally` | CAISO: days on which the model's error was the lower one |
 | `live.caiso.tally_first` | December 1, 2026 | 2026-12-01 | `ppf.yesterday.tally` | CAISO: first day of the tally |
-| `live.caiso.tally_hours` | 1,944 | 1944 | `ppf.yesterday.tally` | CAISO: location-hours in the tally |
-| `live.caiso.tally_mae_da` | $7.81 | 7.81351 | `ppf.yesterday.tally` | CAISO: mean absolute error of the day-ahead price over the tally |
-| `live.caiso.tally_mae_model` | $7.97 | 7.97219 | `ppf.yesterday.tally` | CAISO: the same for day-ahead plus the model's mean premium |
-| `live.caiso.tally_on_the_day` | 6 | 6 | `ppf.yesterday.tally` | CAISO: scored days whose forecast was made before the day ended |
-| `live.caiso.tally_span` | 27 | 27 | `ppf.yesterday.tally` | CAISO: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
-| `live.caiso.top_hour` | 5:00 a.m. | 5 | `ppf.yesterday.day_summary` | CAISO: start of the hour of that price, market clock |
-| `live.caiso.top_price` | $95.28 | 95.2776 | `ppf.yesterday.day_summary` | CAISO: highest hourly real-time price (no spike) that day |
-| `live.caiso.top_where` | SP-15 | SP-15 | `ppf.yesterday.day_summary` | CAISO: where that price was |
+| `live.caiso.tally_hours` | 2,016 | 2016 | `ppf.yesterday.tally` | CAISO: location-hours in the tally |
+| `live.caiso.tally_mae_da` | $7.71 | 7.70527 | `ppf.yesterday.tally` | CAISO: mean absolute error of the day-ahead price over the tally |
+| `live.caiso.tally_mae_model` | $7.87 | 7.87168 | `ppf.yesterday.tally` | CAISO: the same for day-ahead plus the model's mean premium |
+| `live.caiso.tally_on_the_day` | 7 | 7 | `ppf.yesterday.tally` | CAISO: scored days whose forecast was made before the day ended |
+| `live.caiso.tally_span` | 28 | 28 | `ppf.yesterday.tally` | CAISO: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
+| `live.caiso.top_hour` | 3:00 p.m. | 15 | `ppf.yesterday.day_summary` | CAISO: start of the hour of that price, market clock |
+| `live.caiso.top_price` | $63.23 | 63.2273 | `ppf.yesterday.day_summary` | CAISO: highest hourly real-time price (no spike) that day |
+| `live.caiso.top_where` | NP-15 | NP-15 | `ppf.yesterday.day_summary` | CAISO: where that price was |
 
 ## live.ercot
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.ercot.avg_da` | $17.17 | 17.1683 | `ppf.yesterday.day_summary` | ERCOT: mean day-ahead price that day at North Hub |
-| `live.ercot.avg_rt` | $15.27 | 15.2747 | `ppf.yesterday.day_summary` | ERCOT: mean real-time price that day at North Hub |
-| `live.ercot.day` | December 27, 2026 | 2026-12-27 | `ppf.yesterday.latest_day` | ERCOT: latest operating day with both prices at the reference location |
-| `live.ercot.day_change` | +157.9% | 1.57933 | `ppf.yesterday.day_scores` | ERCOT: model error relative to day-ahead error that day, negative is better |
-| `live.ercot.day_direction` | 31.7% | 0.317308 | `ppf.yesterday.day_scores` | ERCOT: share of hours that day with the model's direction call right |
+| `live.ercot.avg_da` | $22.22 | 22.22 | `ppf.yesterday.day_summary` | ERCOT: mean day-ahead price that day at North Hub |
+| `live.ercot.avg_rt` | $22.49 | 22.4897 | `ppf.yesterday.day_summary` | ERCOT: mean real-time price that day at North Hub |
+| `live.ercot.day` | December 28, 2026 | 2026-12-28 | `ppf.yesterday.latest_day` | ERCOT: latest operating day with both prices at the reference location |
+| `live.ercot.day_change` | -0.1% | -0.00134108 | `ppf.yesterday.day_scores` | ERCOT: model error relative to day-ahead error that day, negative is better |
+| `live.ercot.day_direction` | 63.5% | 0.634615 | `ppf.yesterday.day_scores` | ERCOT: share of hours that day with the model's direction call right |
 | `live.ercot.day_hours` | 312 | 312 | `ppf.yesterday.day_scores` | ERCOT: location-hours scored that day |
-| `live.ercot.day_mae_da` | $3.77 | 3.76951 | `ppf.yesterday.day_scores` | ERCOT: mean absolute error of the day-ahead price that day, all locations |
-| `live.ercot.day_mae_model` | $9.72 | 9.72282 | `ppf.yesterday.day_scores` | ERCOT: the same for day-ahead plus the model's mean premium |
+| `live.ercot.day_mae_da` | $5.71 | 5.70538 | `ppf.yesterday.day_scores` | ERCOT: mean absolute error of the day-ahead price that day, all locations |
+| `live.ercot.day_mae_model` | $5.70 | 5.69773 | `ppf.yesterday.day_scores` | ERCOT: the same for day-ahead plus the model's mean premium |
 | `live.ercot.n_spikes` | 0 | 0 | `ppf.yesterday.day_summary` | ERCOT: location-hours that day at or above the spike level (rule H1) |
-| `live.ercot.tally_bss` | -3.1% | -0.0314789 | `ppf.yesterday.tally` | ERCOT: Brier skill of the direction probability against the trailing-year base rate |
-| `live.ercot.tally_change` | +9.2% | 0.091825 | `ppf.yesterday.tally` | ERCOT: model error relative to day-ahead error over the tally, negative is better |
-| `live.ercot.tally_cover90` | 89.6% | 0.896249 | `ppf.yesterday.tally` | ERCOT: share of outcomes inside the model's 5% to 95% range |
-| `live.ercot.tally_days` | 27 | 27 | `ppf.yesterday.tally` | ERCOT: operating days scored since the test period |
-| `live.ercot.tally_days_lower` | 7 | 7 | `ppf.yesterday.tally` | ERCOT: days on which the model's error was the lower one |
+| `live.ercot.tally_bss` | -2.7% | -0.0266142 | `ppf.yesterday.tally` | ERCOT: Brier skill of the direction probability against the trailing-year base rate |
+| `live.ercot.tally_change` | +8.9% | 0.0885477 | `ppf.yesterday.tally` | ERCOT: model error relative to day-ahead error over the tally, negative is better |
+| `live.ercot.tally_cover90` | 89.9% | 0.899153 | `ppf.yesterday.tally` | ERCOT: share of outcomes inside the model's 5% to 95% range |
+| `live.ercot.tally_days` | 28 | 28 | `ppf.yesterday.tally` | ERCOT: operating days scored since the test period |
+| `live.ercot.tally_days_lower` | 8 | 8 | `ppf.yesterday.tally` | ERCOT: days on which the model's error was the lower one |
 | `live.ercot.tally_first` | December 1, 2026 | 2026-12-01 | `ppf.yesterday.tally` | ERCOT: first day of the tally |
-| `live.ercot.tally_hours` | 8,424 | 8424 | `ppf.yesterday.tally` | ERCOT: location-hours in the tally |
-| `live.ercot.tally_mae_da` | $5.80 | 5.79576 | `ppf.yesterday.tally` | ERCOT: mean absolute error of the day-ahead price over the tally |
-| `live.ercot.tally_mae_model` | $6.33 | 6.32796 | `ppf.yesterday.tally` | ERCOT: the same for day-ahead plus the model's mean premium |
-| `live.ercot.tally_on_the_day` | 6 | 6 | `ppf.yesterday.tally` | ERCOT: scored days whose forecast was made before the day ended |
-| `live.ercot.tally_span` | 27 | 27 | `ppf.yesterday.tally` | ERCOT: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
-| `live.ercot.top_hour` | 3:00 a.m. | 3 | `ppf.yesterday.day_summary` | ERCOT: start of the hour of that price, market clock |
-| `live.ercot.top_price` | $31.79 | 31.79 | `ppf.yesterday.day_summary` | ERCOT: highest hourly real-time price (no spike) that day |
+| `live.ercot.tally_hours` | 8,736 | 8736 | `ppf.yesterday.tally` | ERCOT: location-hours in the tally |
+| `live.ercot.tally_mae_da` | $5.79 | 5.79253 | `ppf.yesterday.tally` | ERCOT: mean absolute error of the day-ahead price over the tally |
+| `live.ercot.tally_mae_model` | $6.31 | 6.30545 | `ppf.yesterday.tally` | ERCOT: the same for day-ahead plus the model's mean premium |
+| `live.ercot.tally_on_the_day` | 7 | 7 | `ppf.yesterday.tally` | ERCOT: scored days whose forecast was made before the day ended |
+| `live.ercot.tally_span` | 28 | 28 | `ppf.yesterday.tally` | ERCOT: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
+| `live.ercot.top_hour` | 11:00 p.m. | 23 | `ppf.yesterday.day_summary` | ERCOT: start of the hour of that price, market clock |
+| `live.ercot.top_price` | $51.98 | 51.985 | `ppf.yesterday.day_summary` | ERCOT: highest hourly real-time price (no spike) that day |
 | `live.ercot.top_where` | West zone | LZ_WEST | `ppf.yesterday.day_summary` | ERCOT: where that price was |
 
 ## live.markets_updated
@@ -1019,56 +1019,56 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.nyiso.avg_da` | $32.70 | 32.7 | `ppf.yesterday.day_summary` | NYISO: mean day-ahead price that day at Hudson Valley |
-| `live.nyiso.avg_rt` | $31.59 | 31.5938 | `ppf.yesterday.day_summary` | NYISO: mean real-time price that day at Hudson Valley |
-| `live.nyiso.day` | December 27, 2026 | 2026-12-27 | `ppf.yesterday.latest_day` | NYISO: latest operating day with both prices at the reference location |
-| `live.nyiso.day_change` | +2.5% | 0.0248358 | `ppf.yesterday.day_scores` | NYISO: model error relative to day-ahead error that day, negative is better |
-| `live.nyiso.day_direction` | 75.8% | 0.757576 | `ppf.yesterday.day_scores` | NYISO: share of hours that day with the model's direction call right |
+| `live.nyiso.avg_da` | $33.85 | 33.8475 | `ppf.yesterday.day_summary` | NYISO: mean day-ahead price that day at Hudson Valley |
+| `live.nyiso.avg_rt` | $32.14 | 32.1379 | `ppf.yesterday.day_summary` | NYISO: mean real-time price that day at Hudson Valley |
+| `live.nyiso.day` | December 28, 2026 | 2026-12-28 | `ppf.yesterday.latest_day` | NYISO: latest operating day with both prices at the reference location |
+| `live.nyiso.day_change` | +10.2% | 0.101811 | `ppf.yesterday.day_scores` | NYISO: model error relative to day-ahead error that day, negative is better |
+| `live.nyiso.day_direction` | 64.8% | 0.647727 | `ppf.yesterday.day_scores` | NYISO: share of hours that day with the model's direction call right |
 | `live.nyiso.day_hours` | 264 | 264 | `ppf.yesterday.day_scores` | NYISO: location-hours scored that day |
-| `live.nyiso.day_mae_da` | $3.59 | 3.58811 | `ppf.yesterday.day_scores` | NYISO: mean absolute error of the day-ahead price that day, all locations |
-| `live.nyiso.day_mae_model` | $3.68 | 3.67722 | `ppf.yesterday.day_scores` | NYISO: the same for day-ahead plus the model's mean premium |
+| `live.nyiso.day_mae_da` | $3.73 | 3.73295 | `ppf.yesterday.day_scores` | NYISO: mean absolute error of the day-ahead price that day, all locations |
+| `live.nyiso.day_mae_model` | $4.11 | 4.11301 | `ppf.yesterday.day_scores` | NYISO: the same for day-ahead plus the model's mean premium |
 | `live.nyiso.n_spikes` | 0 | 0 | `ppf.yesterday.day_summary` | NYISO: location-hours that day at or above the spike level (rule H1) |
-| `live.nyiso.tally_bss` | +2.8% | 0.0284978 | `ppf.yesterday.tally` | NYISO: Brier skill of the direction probability against the trailing-year base rate |
-| `live.nyiso.tally_change` | -0.9% | -0.00876068 | `ppf.yesterday.tally` | NYISO: model error relative to day-ahead error over the tally, negative is better |
-| `live.nyiso.tally_cover90` | 90.2% | 0.901515 | `ppf.yesterday.tally` | NYISO: share of outcomes inside the model's 5% to 95% range |
-| `live.nyiso.tally_days` | 27 | 27 | `ppf.yesterday.tally` | NYISO: operating days scored since the test period |
+| `live.nyiso.tally_bss` | +2.7% | 0.0269723 | `ppf.yesterday.tally` | NYISO: Brier skill of the direction probability against the trailing-year base rate |
+| `live.nyiso.tally_change` | -0.6% | -0.00642397 | `ppf.yesterday.tally` | NYISO: model error relative to day-ahead error over the tally, negative is better |
+| `live.nyiso.tally_cover90` | 90.3% | 0.903003 | `ppf.yesterday.tally` | NYISO: share of outcomes inside the model's 5% to 95% range |
+| `live.nyiso.tally_days` | 28 | 28 | `ppf.yesterday.tally` | NYISO: operating days scored since the test period |
 | `live.nyiso.tally_days_lower` | 16 | 16 | `ppf.yesterday.tally` | NYISO: days on which the model's error was the lower one |
 | `live.nyiso.tally_first` | December 1, 2026 | 2026-12-01 | `ppf.yesterday.tally` | NYISO: first day of the tally |
-| `live.nyiso.tally_hours` | 7,128 | 7128 | `ppf.yesterday.tally` | NYISO: location-hours in the tally |
-| `live.nyiso.tally_mae_da` | $6.40 | 6.404 | `ppf.yesterday.tally` | NYISO: mean absolute error of the day-ahead price over the tally |
-| `live.nyiso.tally_mae_model` | $6.35 | 6.3479 | `ppf.yesterday.tally` | NYISO: the same for day-ahead plus the model's mean premium |
-| `live.nyiso.tally_on_the_day` | 6 | 6 | `ppf.yesterday.tally` | NYISO: scored days whose forecast was made before the day ended |
-| `live.nyiso.tally_span` | 27 | 27 | `ppf.yesterday.tally` | NYISO: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
-| `live.nyiso.top_hour` | 5:00 p.m. | 17 | `ppf.yesterday.day_summary` | NYISO: start of the hour of that price, market clock |
-| `live.nyiso.top_price` | $63.00 | 63 | `ppf.yesterday.day_summary` | NYISO: highest hourly real-time price (no spike) that day |
-| `live.nyiso.top_where` | Capital | CAPITL | `ppf.yesterday.day_summary` | NYISO: where that price was |
+| `live.nyiso.tally_hours` | 7,392 | 7392 | `ppf.yesterday.tally` | NYISO: location-hours in the tally |
+| `live.nyiso.tally_mae_da` | $6.31 | 6.30861 | `ppf.yesterday.tally` | NYISO: mean absolute error of the day-ahead price over the tally |
+| `live.nyiso.tally_mae_model` | $6.27 | 6.26808 | `ppf.yesterday.tally` | NYISO: the same for day-ahead plus the model's mean premium |
+| `live.nyiso.tally_on_the_day` | 7 | 7 | `ppf.yesterday.tally` | NYISO: scored days whose forecast was made before the day ended |
+| `live.nyiso.tally_span` | 28 | 28 | `ppf.yesterday.tally` | NYISO: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
+| `live.nyiso.top_hour` | 12:00 p.m. | 12 | `ppf.yesterday.day_summary` | NYISO: start of the hour of that price, market clock |
+| `live.nyiso.top_price` | $77.82 | 77.82 | `ppf.yesterday.day_summary` | NYISO: highest hourly real-time price (no spike) that day |
+| `live.nyiso.top_where` | Long Island | LONGIL | `ppf.yesterday.day_summary` | NYISO: where that price was |
 
 ## live.spp
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.spp.avg_da` | $17.27 | 17.2717 | `ppf.yesterday.day_summary` | SPP: mean day-ahead price that day at South Hub |
-| `live.spp.avg_rt` | $15.44 | 15.4418 | `ppf.yesterday.day_summary` | SPP: mean real-time price that day at South Hub |
-| `live.spp.day` | December 27, 2026 | 2026-12-27 | `ppf.yesterday.latest_day` | SPP: latest operating day with both prices at the reference location |
-| `live.spp.day_change` | +5.3% | 0.0525596 | `ppf.yesterday.day_scores` | SPP: model error relative to day-ahead error that day, negative is better |
-| `live.spp.day_direction` | 75.0% | 0.75 | `ppf.yesterday.day_scores` | SPP: share of hours that day with the model's direction call right |
+| `live.spp.avg_da` | $17.85 | 17.8472 | `ppf.yesterday.day_summary` | SPP: mean day-ahead price that day at South Hub |
+| `live.spp.avg_rt` | $18.76 | 18.7563 | `ppf.yesterday.day_summary` | SPP: mean real-time price that day at South Hub |
+| `live.spp.day` | December 28, 2026 | 2026-12-28 | `ppf.yesterday.latest_day` | SPP: latest operating day with both prices at the reference location |
+| `live.spp.day_change` | +6.1% | 0.0613709 | `ppf.yesterday.day_scores` | SPP: model error relative to day-ahead error that day, negative is better |
+| `live.spp.day_direction` | 58.3% | 0.583333 | `ppf.yesterday.day_scores` | SPP: share of hours that day with the model's direction call right |
 | `live.spp.day_hours` | 48 | 48 | `ppf.yesterday.day_scores` | SPP: location-hours scored that day |
-| `live.spp.day_mae_da` | $3.41 | 3.4095 | `ppf.yesterday.day_scores` | SPP: mean absolute error of the day-ahead price that day, all locations |
-| `live.spp.day_mae_model` | $3.59 | 3.5887 | `ppf.yesterday.day_scores` | SPP: the same for day-ahead plus the model's mean premium |
+| `live.spp.day_mae_da` | $12.60 | 12.6041 | `ppf.yesterday.day_scores` | SPP: mean absolute error of the day-ahead price that day, all locations |
+| `live.spp.day_mae_model` | $13.38 | 13.3777 | `ppf.yesterday.day_scores` | SPP: the same for day-ahead plus the model's mean premium |
 | `live.spp.n_spikes` | 0 | 0 | `ppf.yesterday.day_summary` | SPP: location-hours that day at or above the spike level (rule H1) |
-| `live.spp.tally_bss` | -1.5% | -0.0146511 | `ppf.yesterday.tally` | SPP: Brier skill of the direction probability against the trailing-year base rate |
-| `live.spp.tally_change` | +2.3% | 0.0228807 | `ppf.yesterday.tally` | SPP: model error relative to day-ahead error over the tally, negative is better |
-| `live.spp.tally_cover90` | 93.8% | 0.938272 | `ppf.yesterday.tally` | SPP: share of outcomes inside the model's 5% to 95% range |
-| `live.spp.tally_days` | 27 | 27 | `ppf.yesterday.tally` | SPP: operating days scored since the test period |
+| `live.spp.tally_bss` | -1.6% | -0.016328 | `ppf.yesterday.tally` | SPP: Brier skill of the direction probability against the trailing-year base rate |
+| `live.spp.tally_change` | +2.5% | 0.0246593 | `ppf.yesterday.tally` | SPP: model error relative to day-ahead error over the tally, negative is better |
+| `live.spp.tally_cover90` | 93.5% | 0.935268 | `ppf.yesterday.tally` | SPP: share of outcomes inside the model's 5% to 95% range |
+| `live.spp.tally_days` | 28 | 28 | `ppf.yesterday.tally` | SPP: operating days scored since the test period |
 | `live.spp.tally_days_lower` | 12 | 12 | `ppf.yesterday.tally` | SPP: days on which the model's error was the lower one |
 | `live.spp.tally_first` | December 1, 2026 | 2026-12-01 | `ppf.yesterday.tally` | SPP: first day of the tally |
-| `live.spp.tally_hours` | 1,296 | 1296 | `ppf.yesterday.tally` | SPP: location-hours in the tally |
-| `live.spp.tally_mae_da` | $9.64 | 9.63532 | `ppf.yesterday.tally` | SPP: mean absolute error of the day-ahead price over the tally |
-| `live.spp.tally_mae_model` | $9.86 | 9.85578 | `ppf.yesterday.tally` | SPP: the same for day-ahead plus the model's mean premium |
-| `live.spp.tally_on_the_day` | 6 | 6 | `ppf.yesterday.tally` | SPP: scored days whose forecast was made before the day ended |
-| `live.spp.tally_span` | 27 | 27 | `ppf.yesterday.tally` | SPP: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
-| `live.spp.top_hour` | 7:00 a.m. | 7 | `ppf.yesterday.day_summary` | SPP: start of the hour of that price, market clock |
-| `live.spp.top_price` | $29.60 | 29.5964 | `ppf.yesterday.day_summary` | SPP: highest hourly real-time price (no spike) that day |
+| `live.spp.tally_hours` | 1,344 | 1344 | `ppf.yesterday.tally` | SPP: location-hours in the tally |
+| `live.spp.tally_mae_da` | $9.74 | 9.74135 | `ppf.yesterday.tally` | SPP: mean absolute error of the day-ahead price over the tally |
+| `live.spp.tally_mae_model` | $9.98 | 9.98156 | `ppf.yesterday.tally` | SPP: the same for day-ahead plus the model's mean premium |
+| `live.spp.tally_on_the_day` | 7 | 7 | `ppf.yesterday.tally` | SPP: scored days whose forecast was made before the day ended |
+| `live.spp.tally_span` | 28 | 28 | `ppf.yesterday.tally` | SPP: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices |
+| `live.spp.top_hour` | 9:00 p.m. | 21 | `ppf.yesterday.day_summary` | SPP: start of the hour of that price, market clock |
+| `live.spp.top_price` | $184.26 | 184.256 | `ppf.yesterday.day_summary` | SPP: highest hourly real-time price (no spike) that day |
 | `live.spp.top_where` | North Hub | North Hub | `ppf.yesterday.day_summary` | SPP: where that price was |
 
 ## live.summary
@@ -1076,15 +1076,15 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `live.summary.spike_markets` | 0 | 0 | `ppf.yesterday.run` | markets with at least one spike hour in their latest day |
-| `live.summary.top_market` | CAISO | caiso | `ppf.yesterday.run` | the market that price was in |
-| `live.summary.top_price` | $95.28 | 95.2776 | `ppf.yesterday.run` | highest hourly real-time price in any market's latest day |
-| `live.summary.top_where` | SP-15 | SP-15 | `ppf.yesterday.run` | the location that price was at |
+| `live.summary.top_market` | SPP | spp | `ppf.yesterday.run` | the market that price was in |
+| `live.summary.top_price` | $184.26 | 184.256 | `ppf.yesterday.run` | highest hourly real-time price in any market's latest day |
+| `live.summary.top_where` | North Hub | North Hub | `ppf.yesterday.run` | the location that price was at |
 
 ## live.updated
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `live.updated` | December 29, 2026 at 00:17 UTC | 2026-12-29T00:17:50Z | `ppf.yesterday.run` | when the live numbers were last computed |
+| `live.updated` | December 29, 2026 at 21:57 UTC | 2026-12-29T21:57:30Z | `ppf.yesterday.run` | when the live numbers were last computed |
 
 ## livecheck.all
 
