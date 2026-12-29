@@ -30,7 +30,9 @@ def week_of(day: date) -> tuple[date, date]:
 
 
 def spots(market: str, n: int = 2) -> str:
-    return ("zone" if market == "nyiso" else "hub" if market != "ercot" else "hub or zone") + ("s" if n != 1 and market != "ercot" else "")
+    if market == "ercot":
+        return "hub or zone" if n == 1 else "hubs and zones"
+    return ("zone" if market == "nyiso" else "hub") + ("" if n == 1 else "s")
 
 
 # ---------------------------------------------------------------------------------------------
@@ -128,7 +130,8 @@ def _why_not(a: dict) -> str:
     return {"paired": f"usable line costs cover only {fmt_pct(a['matched'], 0)} of its hours",
             "close": f"the lines at their limit add up to {usd(a['predicted'])} against a congestion charge of {usd(a['matched_charge'])}",
             "fit": f"the line costs have not explained this location's prices well over the 90 days before (R-squared {fmt_num(a['r2'], 2)})",
-            "top": "no single line clearly carried a third of the charge"}[reason]
+            "top": "no single line clearly carried a third of the charge",
+            "market": "since 2022, fits that see only the days before have explained too little of this market's congestion to name a line"}[reason]
 
 
 def _event(n: int, market: str, event, a: dict | None, trouble: str | None) -> tuple[list[str], str | None]:

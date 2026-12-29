@@ -309,7 +309,7 @@ def test_a_part_below_its_usual_level_is_said_in_words_and_not_with_a_minus_sign
 
 @pytest.mark.parametrize("fails, reason, keys", [
     (["fit", "close"], "close", {"predicted", "matched_charge"}), (["paired", "close"], "paired", {"matched"}),
-    (["fit", "top"], "fit", {"r2"}), (["top"], "top", set())])
+    (["fit", "top"], "fit", {"r2"}), (["top"], "top", set()), (["market"], "market", set()), (["top", "market"], "top", set())])
 def test_a_day_that_misses_the_bar_gives_one_reason_and_names_nothing(tmp_path, fails, reason, keys):
     words, texts = told(tmp_path, {**LOCAL, "named": False, "lines": [], "fails": fails, "top_fail": "share"}, "nyiso")
     assert words["reason"] == reason and words["lines"] == [] and not words["named"]

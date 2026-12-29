@@ -19,8 +19,8 @@ def store(tmp_path, t, market="spp", rename=None):
         cl.write_history("spp", t, tmp_path)
 
 
-def sheet(tmp_path, day=WEEK[1]) -> str:
-    return brief.make(day, None, tmp_path, NOW, Study, quiet, resamples=200, markets_=("spp", "ercot"))
+def sheet(tmp_path, day=WEEK[1], study=Study) -> str:
+    return brief.make(day, None, tmp_path, NOW, study, quiet, resamples=200, markets_=("spp", "ercot"))
 
 
 def test_any_day_picks_its_monday_to_sunday():
@@ -63,6 +63,24 @@ def test_an_event_that_misses_the_bar_is_listed_under_what_could_not_be_explaine
     text = sheet(tmp_path)
     left = text.split("## What it could not explain")[1]
     assert "South Hub, December 20, 2026" in left and "add up to" in left
+
+
+class Weak:
+    """A study whose forward fits never followed the market well."""
+    @staticmethod
+    def value(key):
+        return 0.3 if key.endswith(".r2") else Study.value(key)
+
+
+def test_a_market_whose_fit_is_too_weak_to_name_any_line_is_said_to_be_one(tmp_path):
+    store(tmp_path, with_hour(spp(), AT, line=-900.0))
+    left = sheet(tmp_path, study=Weak).split("## What it could not explain")[1]
+    assert "explained too little" in left and "AAA to BBB" not in left
+
+
+def test_the_places_of_a_market_are_called_what_they_are():
+    assert (brief.spots("nyiso", 11), brief.spots("nyiso", 1), brief.spots("caiso", 3)) == ("zones", "zone", "hubs")
+    assert (brief.spots("ercot", 15), brief.spots("ercot", 1)) == ("hubs and zones", "hub or zone")
 
 
 def test_a_week_with_no_spike_is_a_short_sheet(tmp_path):

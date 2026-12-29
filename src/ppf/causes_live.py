@@ -399,8 +399,8 @@ def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print
     return out
 
 
-# The one reason the page gives when a day misses the bar, the plainest first.
-REASONS = ("paired", "close", "fit", "top")
+# The one reason the page gives when a day misses the bar, the plainest first. The last is about the market and not the day.
+REASONS = ("paired", "close", "fit", "top", "market")
 NAMED_AT_MOST = 2           # lines named in a market's sentence
 
 
