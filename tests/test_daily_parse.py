@@ -89,6 +89,53 @@ def test_ercot_fall_back_day_runs_100_quarter_hours_with_no_repeat():
     assert list(north["price"]) == sorted(north["price"])           # file order is time order
 
 
+QUARTERS = [f"{n // 60:02d}{n % 60:02d}" for n in range(15, 1441, 15)]          # ERCOT's labels for an ordinary day
+REPEATED = QUARTERS[:7] + ["0100*", "0115*", "0130*", "0145*"] + QUARTERS[7:]      # and for the day clocks go back
+
+
+def chicago(clock: str) -> pd.Timestamp:
+    return pd.Timestamp(clock, tz="America/Chicago").tz_convert("UTC")
+
+
+def test_ercot_puts_a_row_where_its_label_says_when_the_page_skips_a_quarter_hour():
+    labels = [x for x in QUARTERS if x not in ("1545", "1745")]                    # as on its page for June 4, 2026
+    rows = daily.parse_ercot(ercot_table("06/04/2026", labels), date(2026, 6, 4), "rt")
+    north = rows[rows["zone"] == "HB_NORTH"].set_index("ts_utc")["price"]
+    assert len(north) == 94
+    assert chicago("2026-06-04 15:30") not in north.index and chicago("2026-06-04 17:30") not in north.index
+    for clock, label in (("15:15", "1530"), ("15:45", "1600"), ("17:45", "1800"), ("23:45", "2400")):
+        assert north[chicago(f"2026-06-04 {clock}")] == pytest.approx(10 + labels.index(label) / 100)
+
+
+@pytest.mark.parametrize("gone,clock", [("0130", "2026-11-01 06:15"), ("0130*", "2026-11-01 07:15")])
+def test_ercot_tells_the_two_one_oclock_hours_apart_when_one_has_a_gap(gone, clock):
+    labels = [x for x in REPEATED if x != gone]
+    rows = daily.parse_ercot(ercot_table("11/01/2026", labels), date(2026, 11, 1), "rt")
+    north = rows[rows["zone"] == "HB_NORTH"].set_index("ts_utc")["price"]
+    whole = pd.date_range("2026-11-01 05:00", periods=100, freq="15min", tz="UTC")
+    assert whole.difference(north.index).tolist() == [pd.Timestamp(clock, tz="UTC")]
+
+
+def test_ercot_labels_on_the_days_clocks_change():
+    spring = QUARTERS[:8] + QUARTERS[12:]                                          # 0200 is followed by 0315
+    rt = daily.parse_ercot(ercot_table("03/08/2026", spring), date(2026, 3, 8), "rt")
+    at = rt[rt["zone"] == "HB_NORTH"]["ts_utc"]
+    assert at.tolist() == list(pd.date_range("2026-03-08 06:00", periods=92, freq="15min", tz="UTC"))
+    hours = [str(n) for n in range(1, 25)]
+    da = daily.parse_ercot(ercot_table("03/08/2026", [x for x in hours if x != "3"], "Hour Ending"), date(2026, 3, 8), "da")
+    assert da[da["zone"] == "HB_NORTH"]["ts_utc"].tolist() == list(pd.date_range("2026-03-08 06:00", periods=23, freq="h", tz="UTC"))
+    fall = hours[:2] + ["2*"] + hours[2:]                                          # as on its page for November 3, 2024
+    da = daily.parse_ercot(ercot_table("11/03/2024", fall, "Hour Ending"), date(2024, 11, 3), "da")
+    assert da[da["zone"] == "HB_NORTH"]["ts_utc"].tolist() == list(pd.date_range("2024-11-03 05:00", periods=25, freq="h", tz="UTC"))
+
+
+def test_ercot_refuses_a_label_that_is_not_one_of_the_days():
+    with pytest.raises(ValueError, match="0107"):
+        daily.parse_ercot(ercot_table("12/20/2026", ["0015", "0107"]), date(2026, 12, 20), "rt")
+    with pytest.raises(ValueError, match="twice"):
+        daily.parse_ercot(ercot_table("12/20/2026", ["0015", "0015"]), date(2026, 12, 20), "rt")
+
+
 def test_ercot_refuses_a_page_that_shows_another_day():
     with pytest.raises(daily.NotPosted):
         daily.parse_ercot(text("ercot_rt.html"), date(2026, 12, 19), "rt")

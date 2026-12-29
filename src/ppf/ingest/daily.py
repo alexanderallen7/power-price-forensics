@@ -166,11 +166,27 @@ class _Table(HTMLParser):
             self._cell = None
 
 
+def ercot_labels(day: date, minutes: int) -> dict[str, pd.Timestamp]:
+    """What ERCOT's display pages call each interval of an operating day, and when that interval starts. A
+    real-time row carries the time its interval ends and a day-ahead row the number of its hour. When clocks go
+    back, the hour that comes round again has a star."""
+    step = pd.Timedelta(minutes=minutes)
+    starts = pd.date_range(day_start("ercot", day), periods=expected_hours("ercot", day) * 60 // minutes, freq=step)
+    begins, ends = (t.tz_convert(ercot.TZ).tz_localize(None) for t in (starts, starts + step))
+    out: dict[str, pd.Timestamp] = {}
+    for start, begin, end in zip(starts, begins, ends):
+        end = min(end, begin + step)            # the quarter hour before clocks go forward ends at 0200, not 0300
+        late = 24 if end.date() > day else end.hour
+        label = str(begin.hour + 1) if minutes == 60 else f"{late:02d}{end.minute:02d}"
+        out[f"{label}*" if label in out else label] = start
+    return out
+
+
 def parse_ercot(html: str, day: date, kind: str) -> pd.DataFrame:
     """A settlement point price display page for one operating day.
 
-    Rows are taken in page order and counted from local midnight, so the repeated hour on the
-    fall-back day (which the page marks with a star) lands on its own UTC intervals.
+    Each row goes where its own label says. The page skips a quarter hour now and then, so its rows
+    can't be counted from midnight.
     """
     table = _Table()
     table.feed(html)
@@ -181,7 +197,11 @@ def parse_ercot(html: str, day: date, kind: str) -> pd.DataFrame:
     if shown != {day.strftime("%m/%d/%Y")}:
         raise NotPosted(f"ERCOT page shows {sorted(shown)}, not {day}")
     minutes = 60 if kind == "da" else 15
-    stamps = day_start("ercot", day) + pd.to_timedelta(np.arange(len(rows)) * minutes, unit="min")
+    places, labels = ercot_labels(day, minutes), [r[1] for r in rows]
+    strange = [x for x in labels if x not in places]
+    if strange or len(set(labels)) < len(labels):
+        raise ValueError(f"ERCOT's page for {day} has " + (f"a row labeled {strange[0]!r}" if strange else "a row twice"))
+    stamps = pd.DatetimeIndex([places[x] for x in labels])
     parts = []
     for col, name in enumerate(table.head):
         if ercot.POINTS.get(name) in ("hub", "zone"):

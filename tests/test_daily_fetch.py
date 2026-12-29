@@ -36,11 +36,12 @@ def files_for(tmp_path, net: Net) -> daily.Files:
 
 
 def ercot_page(day: date, rows: int, minutes: int = 15) -> str:
+    """The first `rows` rows of a day's page, a real-time one or, at 60 minutes, a day-ahead one."""
     points = list(ercot.POINTS)
-    head = "".join(f"<th class='headerValueClass'>{c}</th>" for c in ["Oper Day", "Interval Ending"] + points)
+    head = "".join(f"<th class='headerValueClass'>{c}</th>" for c in ["Oper Day", "Hour Ending" if minutes == 60 else "Interval Ending"] + points)
     body = []
-    for i in range(rows):
-        cells = [f"{day:%m/%d/%Y}", f"{i:04d}"] + [f"{20 + i / 100:.2f}"] * len(points)
+    for i, label in enumerate(list(daily.ercot_labels(day, minutes))[:rows]):
+        cells = [f"{day:%m/%d/%Y}", label] + [f"{20 + i / 100:.2f}"] * len(points)
         body.append("<tr>" + "".join(f"<td class='labelClassCenter'>{c}</td>" for c in cells) + "</tr>")
     return f"<html><table class='tableStyle'><tr>{head}</tr>{''.join(body)}</table></html>"
 
@@ -96,7 +97,7 @@ def test_a_server_error_is_not_mistaken_for_a_day_not_posted(tmp_path):
 
 
 def test_a_file_for_the_wrong_day_is_refused(tmp_path):
-    net = Net({daily.ercot_url("da", DAY): ercot_page(DAY - timedelta(days=1), 24)})
+    net = Net({daily.ercot_url("da", DAY): ercot_page(DAY - timedelta(days=1), 24, minutes=60)})
     with pytest.raises(daily.NotPosted):
         daily.fetch_day("ercot", "da", DAY, files_for(tmp_path, net))
 
@@ -115,7 +116,7 @@ def test_a_page_still_filling_in_is_asked_for_again_and_never_kept(tmp_path):
 
 
 def test_a_file_already_kept_is_not_fetched_again(tmp_path):
-    net = Net({daily.ercot_url("da", DAY): ercot_page(DAY, 24)})
+    net = Net({daily.ercot_url("da", DAY): ercot_page(DAY, 24, minutes=60)})
     files = files_for(tmp_path, net)
     daily.fetch_day("ercot", "da", DAY, files)
     daily.fetch_day("ercot", "da", DAY, files)
@@ -184,7 +185,7 @@ def test_long_runs_are_split_to_fit_one_request():
 
 def test_days_not_posted_are_skipped_and_later_days_still_come(tmp_path):
     days = [DAY - timedelta(days=2), DAY - timedelta(days=1), DAY]
-    net = Net({daily.ercot_url("da", days[0]): ercot_page(days[0], 24), daily.ercot_url("da", days[2]): ercot_page(days[2], 24)})
+    net = Net({daily.ercot_url("da", days[0]): ercot_page(days[0], 24, minutes=60), daily.ercot_url("da", days[2]): ercot_page(days[2], 24, minutes=60)})
     got = list(daily.fetch_days("ercot", "da", days, files_for(tmp_path, net), settled_before=DAY - timedelta(days=3)))
     assert [g[0] for g in got] == [days[0], days[2]]
 
