@@ -1,7 +1,10 @@
 """Names of lines in words (ppf.line_names)."""
+import json
+import re
+
 import pytest
 
-from ppf import line_names
+from ppf import config, line_names
 
 
 @pytest.mark.parametrize("market,name,said", [
@@ -148,7 +151,47 @@ def test_a_line_that_ends_in_two_places_is_described_by_both():
     ("NODEAL_1 AAA 138 BBB 69", "AAA to BBB, 138 to 69 kV"),
     ("WESTEX", "West Texas Export, a limit on a group of lines"),
     ("NE_LOB | BASE CASE", "North Edinburg to Lobo, a limit on a group of lines"),
-    ("I_KALO", "I_KALO, a limit on a group of lines"),          # no source read here spells this one out
+    ("NOGTC", "NOGTC, a limit on a group of lines"),             # one that no source read here spells out stays as ERCOT writes it
 ])
 def test_a_limit_in_texas_reads_as_its_two_ends(name, said):
     assert line_names.label("ercot", name) == said
+
+
+@pytest.mark.parametrize("name,said", [
+    # ERCOT's monthly operations reports print a limit's code in one table and the full names of its two ends in another
+    ("CKT_943_1 LYTTON_S 138 PILOT 138", "Lytton Springs to Pilot Knob, 138 kV"),
+    ("STPWAP39_1 STP 345 WAP 345", "South Texas Project to W.A. Parish, 345 kV"),
+    ("STPELM27_1 STP 345 ELMCREEK 345", "South Texas Project to Elmcreek, 345 kV"),
+    ("260_A_1 JEWET 345 SNG 345", "Jewett to Singleton, 345 kV"),
+    ("CKT_1027_1 DUNLAP 138 DECKER 138", "Dunlap to Decker, 138 kV"),
+    ("6471__A MGSES 138 MCDLD 138", "Morgan Creek to Forest Creek, 138 kV"),
+    ("RYSSW_FMR2 RYSSW 138 RYSSW 69", "Royse Switch transformer, 138 to 69 kV"),
+    ("MDSSW_MR1L MDSSW 1 MDSSW 138", "Midessa South transformer, 138 kV side"),
+    ("1661__A RRNES 138 RNDRK 138", "Round Rock Northeast to Round Rock, 138 kV"),
+    ("MCN_MCN_1 MCNEIL_ 138 MCNEIL 138", "McNeil to McNeil (Austin Energy), 138 kV"),      # two substations with one name
+    ("915__E CMBSW 138 DCDAM 138", "Carmichael Bend to Decordova Dam, 138 kV"),            # the line the monitor names in February 2021
+    ("805__A DCSES 138 CMBSW 138", "Decordova to Carmichael Bend, 138 kV"),                # and the one beside it, at the plant
+    ("E_PASP", "South Texas Export (Pawnee to Spruce), a limit on a group of lines"),
+    ("I_KALO", "South Texas Import (Katoen to Lon Hill), a limit on a group of lines"),
+    ("ZAPSTR", "Zapata to Starr, a limit on a group of lines"),
+])
+def test_texas_codes_read_the_way_ercots_monthly_reports_spell_them(name, said):
+    assert line_names.label("ercot", name) == said
+
+
+def test_texas_lines_say_where_they_run():
+    assert line_names.full("ercot", "CKT_943_1 LYTTON_S 138 PILOT 138 | DLYTBLU8") == "a line southeast of Austin (Lytton Springs to Pilot Knob, 138 kV)"
+    assert line_names.plain("ercot", "N_TO_H") == "the limit on power flowing into Houston from the north"
+    # a line and its twin, or the two sides of one transformer, read the same
+    for one, other in (("OB_WAP98_A WAP 345 OB 345", "OB_WAP99_A WAP 345 OB 345"), ("RNKSW_MR1L RNKSW 1 RNKSW 138", "RNKSW_MR2L RNKSW 1 RNKSW 138"),
+                       ("260_A_1 JEWET 345 SNG 345", "240__A JEWET 345 SNG 345")):
+        assert line_names.plain("ercot", one) == line_names.plain("ercot", other) != ""
+
+
+def test_every_line_on_texass_page_is_spelled_out_and_placed():
+    """A code left on the page would be one no source read here explains, and a reader could not look it up."""
+    page = json.loads((config.ROOT / "site" / "data" / "causes" / "ercot.json").read_text(encoding="utf-8"))
+    lines = [x for e in page["events"] for x in [*e["lines"], *([e["second"]] if (e["second"] or {}).get("settled") else [])]] + page["lines"]
+    codes = {w for x in lines for w in re.findall(r"\b[A-Z][A-Z0-9_]{2,}\b", x["label"])}
+    assert len(lines) > 50 and codes <= {"EHV"}         # "Odessa EHV" is the station's name
+    assert not [x["label"] for x in lines if not x["plain"]]

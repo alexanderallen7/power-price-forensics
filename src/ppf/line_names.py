@@ -12,6 +12,11 @@ The places come from the monitors' reports where they name the line, from the ow
 own files, from California ISO's list of the lines it runs, and from the towns the stations are named for. Every
 California station name here is in that list, apart from Las Aguilas and Tracy Pump, which the monitor's
 reports name, and so are the neighbors on the other side of its ties.
+
+ERCOT's files name a station by a short code. Its monthly operations reports print the code of a limit in
+one table and the full names of its two ends in another. The names here are from the reports for April,
+July and December 2022, March, April, June, August and September 2023, August 2024, May and December 2025,
+and March 2026. Hillje, Fayette Plant, Winchester, Sandy Creek and Midessa South are from the monitor's.
 """
 from __future__ import annotations
 
@@ -95,10 +100,28 @@ STATIONS = {
         "VICTOR": "Victor", "VICTORVL": "Victorville", "VILLA PK": "Villa Park", "VINCENT": "Vincent", "WARNERVL": "Warnerville", "WILSON": "Wilson",
         "WINDHUB": "Windhub", "WIRLWIND": "Whirlwind", "WSTLYSMD": "Westley",
     },
-    # The stations of the lines the monitor names in its report on 2021. Its spelling is used.
     "ercot": {
-        "CALAVERS": "Calaveras", "CMBSW": "Carmichael Bend", "DCSES": "Decordova Dam", "FPPYD1": "Fayette Plant", "PAWNEE": "Pawnee",
-        "SANDCR": "Sandy Creek", "WINCHES": "Winchester",
+        "ANGSTROM": "Angstrom", "ARGYL": "Argyle", "ASHERTON": "Asherton", "BASTCI": "Bastrop City", "BBSES": "Big Brown", "BELCNTY": "Bell County",
+        "BLESSING": "Blessing", "BSPRW": "Big Spring West", "BUDA": "Buda", "CALAVERS": "Calaveras", "CATARINA": "Catarina", "CISTERN": "Cistern",
+        "CMBSW": "Carmichael Bend", "COLETO": "Coleto Creek",
+        "DCDAM": "Decordova Dam", "DCSES": "Decordova",             # the plant beside the dam is a station of its own
+        "DECKER": "Decker", "DEL_MAR": "Del Mar", "DOW": "Dow Chemical", "DUNLAP": "Dunlap", "ELMCREEK": "Elmcreek",
+        "F1": "Stockdale",                                          # "Stckdale" in ERCOT's reports
+        "FMRVL": "Farmersville", "FPPYD1": "Fayette Plant", "GARFIELD": "Garfield", "GEORSO": "Georgetown South", "GIDEON": "Sim Gideon",
+        "GILLCR": "Gilleland Creek", "HARGROVE": "Hargrove", "HLJ": "Hillje", "HOLMAN": "Holman", "HUTTO": "Hutto Switch", "JEWET": "Jewett",
+        "KLNSW": "Killeen Switch", "LAREDO": "Laredo Plant", "LASCRUCE": "Las Cruces", "LOLITA": "Lolita", "LOYOLA": "Loyola",
+        "LPLMK": "Mackenzie", "LPLNE": "Northeast", "LWSVH": "Highlands", "LYTTON_S": "Lytton Springs", "MAGPLANT": "Magnesium Plant",
+        "MAGRUDER": "Magruder", "MCDLD": "Forest Creek",
+        "MCNEIL_": "McNeil", "MCNEIL": "McNeil (Austin Energy)",    # two stations: "Mcneil" and "Mcneil Aen" in ERCOT's reports
+        "MDSSW": "Midessa South", "MEDILA": "Medina Lake", "MGSES": "Morgan Creek", "MILO": "Milo", "MSN": "Monsan Cogen", "MV_BURNS": "Burns",
+        "MYRA": "Myra", "NCARBIDE": "North Carbide", "NORTHLAN": "Northland", "OAS": "Oasis", "OB": "Obrien", "ODEHV": "Odessa EHV",
+        "PAWNEE": "Pawnee", "PET": "Petson", "PILOT": "Pilot Knob", "PIPECR": "Pipe Creek", "PT": "Peters", "QALSW": "Quail Switch",
+        "RINCON": "Rincon", "RIOHONDO": "Rio Hondo", "RNDRK": "Round Rock", "RNKSW": "Roanoke Switch", "ROSATA": "Rosata Tap",
+        "RRNES": "Round Rock Northeast", "RRWES": "Round Rock Westinghouse", "RYSSW": "Royse Switch", "SALSW": "Salado Switch",
+        "SANDCR": "Sandy Creek", "SARGNTS": "Sargent", "SEADRFTC": "Sea Drift Coke", "SNG": "Singleton", "STASW": "Stanton East",
+        "STEWART": "Stewart Road", "STP": "South Texas Project", "SUTHRLND": "Sutherland Springs", "TMPCR": "Temple Pecan Creek",
+        "TMPSW": "Temple Switch", "TURNER": "Turnersville", "TWINBU": "Twin Buttes", "TWM": "Twinwood Mobile", "VALYVIEW": "Valley View",
+        "VICTORIA": "Victoria", "WAP": "W.A. Parish", "WHITE_PT": "Whitepoint", "WINCHES": "Winchester", "WIRTZ": "Wirtz",
     },
 }
 # SPP's line list carries no voltage. These are the ones its files give when the line is a contingency.
@@ -117,11 +140,16 @@ INTERFACES = {"CENTRAL EAST - VC": "Central East interface", "CONED - LIPA": "Co
               "6110_COI_N-S": "California-Oregon Intertie, north to south", "6110_COI_S-N": "California-Oregon Intertie, south to north",
               "7820_TL 230S_OVERLOAD_NG": "Imperial Valley to El Centro, 230 kV, a limit on several lines"}
 # ERCOT's limits on a group of lines, which its files name without a station. The names are from the tables of the monitor's reports
-# on 2021 and 2022, matched by how many times each limit was full in the year: 22,413 of PNHNDL against 22,416 for Panhandle.
+# on 2021 and 2022, matched by how many times each limit was full in the year: 22,413 of PNHNDL against 22,416 for Panhandle. The newer
+# ones are from ERCOT's monthly operations reports, matched by the days each limit had a cost in the month: 19 of E_PASP in March 2026
+# against 19 for "South Texas Export Pawnee - Spruce".
 TEXAS_AREAS = {"BEARKT": "Bearkat", "CULBSN": "Culberson", "EASTEX": "East Texas", "MCCAMY": "McCamey", "NELRIO": "Nelson Sharpe to Rio Hondo",
                "NE_LOB": "North Edinburg to Lobo", "N_TO_H": "North to Houston", "PIGSOL": "Pigcreek to Solstice", "PNHNDL": "Panhandle", "REDTAP": "Red Tap",
                "RV_RH": "Raymondville to Rio Hondo", "TRDWEL": "Treadwell", "VALEXP": "Valley Export", "WESTEX": "West Texas Export", "WHARTN": "Wharton County",
-               "WILBRN": "Williamson to Burnet"}
+               "WILBRN": "Williamson to Burnet",
+               "E_PASP": "South Texas Export (Pawnee to Spruce)", "E_PATA": "South Texas Export (Pawnee to Tango)", "HMLTN": "Hamilton County",
+               "I_FW_N": "North to Far West", "I_FW_S": "South to Far West", "I_KALO": "South Texas Import (Katoen to Lon Hill)",
+               "I_PASP": "South Texas Import (Pawnee to Spruce)", "KINNEY": "Kinney", "SAMSW": "Sam Switch", "UVALDE": "Uvalde", "ZAPSTR": "Zapata to Starr"}
 PATH_26 = re.compile(r"6410_CP(\d+)_NG")
 
 # What is on the other side of a tie into California ISO's market, by the start of the limit's name. The first ones are
@@ -219,7 +247,61 @@ PLAIN = {
         "33932_MELONES _115_33500_MELNS JA_115_BR_1": "a smaller line in the Sierra foothills",
         "7820_TL 230S_OVERLOAD_NG": "a limit near the Mexican border that raises prices in San Diego",
     },
-    "ercot": {},
+    # The monitor's reports say what the lines around Houston and into San Antonio do. The rest are placed by the town a station is
+    # named for, or by the utility that owns it: Austin Energy, CenterPoint in Houston, CPS in San Antonio and Lubbock Power & Light.
+    "ercot": {
+        "N_TO_H": "the limit on power flowing into Houston from the north",
+        "260_A_1 JEWET 345 SNG 345": "one of the lines that bring power to Houston from the north",
+        "240__A JEWET 345 SNG 345": "one of the lines that bring power to Houston from the north",
+        "STPWAP39_1 STP 345 WAP 345": "a line from the South Texas nuclear plant toward Houston",
+        "CKT_3124_1 STP 345 HLJ 345": "a line inland from the South Texas nuclear plant",
+        "HLJSTP64_A STP 345 HLJ 345": "a line inland from the South Texas nuclear plant",
+        "STPELM27_1 STP 345 ELMCREEK 345": "a line from the South Texas nuclear plant toward San Antonio",
+        "PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345": "a line into San Antonio from the southeast",
+        "E_PASP": "a limit on power leaving South Texas", "E_PATA": "a limit on power leaving South Texas",
+        "I_KALO": "a limit on power flowing into South Texas", "I_PASP": "a limit on power flowing into South Texas",
+        "WESTEX": "the limit on power leaving West Texas",
+        "MCN_MCN_1 MCNEIL_ 138 MCNEIL 138": "a short link between two stations just north of Austin",
+        "211T147_1 GILLCR 138 MCNEIL_ 138": "a line just north of Austin",
+        "1660__C HUTTO 138 RRNES 138": "a line just north of Austin",
+        "1661__A RRNES 138 RNDRK 138": "a line just north of Austin",
+        "1661__B HUTTO 138 RRNES 138": "a line just north of Austin",
+        "1680__A RRWES 138 GEORSO 138": "a line just north of Austin",
+        "1710__C BELCNTY 138 SALSW 138": "a line between Austin and Waco",
+        "315__A TMPSW 345 TMPCR 345": "a line between Austin and Waco",
+        "KLNSW_MR2H KLNSW 345 KLNSW 1": "a transformer at Killeen, north of Austin",
+        "CKT_1027_1 DUNLAP 138 DECKER 138": "a line on the east side of Austin",
+        "CKT_979_1 MAGPLANT 138 NORTHLAN 138": "a line in Austin",
+        "CKT_943_1 LYTTON_S 138 PILOT 138": "a line southeast of Austin",
+        "GARFIELD_AT2 GARFIELD 345 GARFIELD 138": "a transformer southeast of Austin",
+        "608T608_1 GIDEON 138 BASTCI 138": "a line near Bastrop, east of Austin",
+        "CKT_3136_1 HOLMAN 345 CISTERN 345": "a line between Austin and Houston",
+        "F1_O9_1 F1 138 SUTHRLND 138": "a line southeast of San Antonio",
+        "255T279_1 PIPECR 138 MEDILA 138": "a line northwest of San Antonio",
+        "ASHERT_CATARI1_1 ASHERTON 138 CATARINA 138": "a line southwest of San Antonio",
+        "LASCRU_MILO1_1 LASCRUCE 138 MILO 138": "a line in Laredo",
+        "DEL_MA_LAREDO1_1 LAREDO 138 DEL_MAR 138": "a line in Laredo",
+        "BURNS_RIOHONDO_1 RIOHONDO 138 MV_BURNS 138": "a line in the Rio Grande Valley",
+        "RINCON_WHITE_2_1 WHITE_PT 138 RINCON 138": "a line across the bay from Corpus Christi",
+        "MAGRUD_VICTOR2_1 VICTORIA 138 MAGRUDER 138": "a line at Victoria, near the coast",
+        "BLESSI_LOLITA1_1 LOLITA 138 BLESSING 138": "a line along the coast southwest of Houston",
+        "DOWOAS18_A DOW 345 OAS 345": "a line on the coast south of Houston",
+        "DOWOAS27_A DOW 345 OAS 345": "a line on the coast south of Houston",
+        "OB_WAP98_A WAP 345 OB 345": "a line southwest of Houston",
+        "OB_WAP99_A WAP 345 OB 345": "a line southwest of Houston",
+        "PT_TWM25_A PT 138 TWM 138": "a line west of Houston",
+        "MSNPET04_A PET 138 MSN 138": "a line in the Houston area",
+        "50__A JEWET 345 BBSES 345": "a line between Dallas and Houston",
+        "RYSSW_FMR2 RYSSW 138 RYSSW 69": "a transformer northeast of Dallas",
+        "RNKSW_MR1L RNKSW 1 RNKSW 138": "a transformer north of Fort Worth",
+        "RNKSW_MR2L RNKSW 1 RNKSW 138": "a transformer north of Fort Worth",
+        "MDSSW_MR1L MDSSW 1 MDSSW 138": "a transformer in the Midland and Odessa area",
+        "6051__A QALSW 345 ODEHV 345": "a line at Odessa, in West Texas",
+        "6144__A BSPRW 138 STASW 138": "a line northeast of Midland, in West Texas",
+        "6471__A MGSES 138 MCDLD 138": "a line in West Texas",
+        "HARGRO_TWINBU1_1 TWINBU 138 HARGROVE 138": "a line near San Angelo, in West Texas",
+        "LPLMK_LPLNE_1 LPLMK 115 LPLNE 115": "a line in Lubbock",
+    },
 }
 FOR_AN_OUTAGE = "a limit set for an outage"         # what is said of one of these when nothing else is known of it
 
