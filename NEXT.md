@@ -27,7 +27,7 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 - 28 of the 50 biggest events were market-wide where prices rose the most, 15 were both and 7 were local. At the typical location, a count set in advance, it is 40, 9 and 1.
 - Winter Storm Uri is the biggest: $1,028,606 more than usual for one megawatt in LCRA's zone over 168 spike hours. ERCOT's reliability adder was $560,705 of that.
 - Reserve prices were unusually high at the peak of 31 of 49 events, and in 17 of those they were under 5% of the price of power.
-- From June 10 to November 30, 2023, ERCOT's charge for scarce reserves was 3% of the rise in the shared part over 17 events. In the 22 before, without Uri, it was 20%. The monitor's own account is that most of the price spikes of June, August and September 2023 did not reflect true shortages.
+- From June 10 to November 30, 2023, ERCOT's charge for scarce reserves was 3% of the rise in the shared part over 17 events. The monitor's own account is that most of the price spikes of June, August and September 2023 did not reflect true shortages. The small charge fits that and is thin support for it: it was 7% in 2021 after the storm, 2% in early 2023 and 4% from December 2023 on. Only 2022 stands out, at 23%, after the charge was reset that January to start earlier.
 - The monitor gives a cause for 12 events and 8 are scored. The kind agrees in 4, or 6 at the typical location, and calling every event market-wide would get 6.
 - The table that splits the prices was built before the answer key was settled. No event had been looked up in it. The plan's log and the methods page both say so.
 

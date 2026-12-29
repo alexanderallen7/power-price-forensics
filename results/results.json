@@ -2,14 +2,14 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "58",
-  "value": 58
+  "text": "59",
+  "value": 59
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "32",
-  "value": 32
+  "text": "33",
+  "value": 33
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "9,653",
-  "value": 9653
+  "text": "9,662",
+  "value": 9662
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -11618,23 +11618,77 @@
   "text": "42%",
   "value": 0.4199438202247191
  },
- "causes.ercot.charge.before.most": {
+ "causes.ercot.charge.2021.most": {
+  "note": "the largest such share in any one of them",
+  "source": "ppf.causes_report.register",
+  "text": "11%",
+  "value": 0.10953603439841697
+ },
+ "causes.ercot.charge.2021.n": {
+  "note": "events on the list that began from February 21, 2021 to December 31, 2021",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
+ },
+ "causes.ercot.charge.2021.share": {
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "source": "ppf.causes_report.register",
+  "text": "7%",
+  "value": 0.07202969557453544
+ },
+ "causes.ercot.charge.2022.most": {
   "note": "the largest such share in any one of them",
   "source": "ppf.causes_report.register",
   "text": "55%",
   "value": 0.553377670988991
  },
- "causes.ercot.charge.before.n": {
-  "note": "events on the list that began before June 10, 2023, without the February 2021 storm",
+ "causes.ercot.charge.2022.n": {
+  "note": "events on the list that began from January 1, 2022 to December 31, 2022",
   "source": "ppf.causes_report.register",
-  "text": "22",
-  "value": 22
+  "text": "15",
+  "value": 15
  },
- "causes.ercot.charge.before.share": {
+ "causes.ercot.charge.2022.share": {
   "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
   "source": "ppf.causes_report.register",
-  "text": "20%",
-  "value": 0.20177131346074834
+  "text": "23%",
+  "value": 0.2290773308376293
+ },
+ "causes.ercot.charge.early_2023.most": {
+  "note": "the largest such share in any one of them",
+  "source": "ppf.causes_report.register",
+  "text": "4%",
+  "value": 0.03646924000174634
+ },
+ "causes.ercot.charge.early_2023.n": {
+  "note": "events on the list that began from January 1, 2023 to June 9, 2023",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
+ },
+ "causes.ercot.charge.early_2023.share": {
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "source": "ppf.causes_report.register",
+  "text": "2%",
+  "value": 0.019804068537158034
+ },
+ "causes.ercot.charge.later.most": {
+  "note": "the largest such share in any one of them",
+  "source": "ppf.causes_report.register",
+  "text": "7%",
+  "value": 0.06946450921985882
+ },
+ "causes.ercot.charge.later.n": {
+  "note": "events on the list that began from December 1, 2023 to December 4, 2025",
+  "source": "ppf.causes_report.register",
+  "text": "6",
+  "value": 6
+ },
+ "causes.ercot.charge.later.share": {
+  "note": "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+  "source": "ppf.causes_report.register",
+  "text": "4%",
+  "value": 0.03558505434500192
  },
  "causes.ercot.charge.new.most": {
   "note": "the largest such share in any one of them",

@@ -13,13 +13,13 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 58 | 58 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 59 | 59 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 32 | 32 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 33 | 33 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
@@ -37,7 +37,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 9,653 | 9653 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 9,662 | 9662 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 

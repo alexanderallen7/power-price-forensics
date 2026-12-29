@@ -375,7 +375,9 @@ def test_the_texas_claims_that_carry_no_number(registry):
     value = lambda name: registry.value(f"causes.ercot.{name}")        # noqa: E731
     assert value("monitor.scored") == value("monitor.with_spike") == value("monitor.whole") == 8 and value("monitor.opposite") == 0
     assert value("monitor.entries") - value("monitor.scored") == sum(x["use"] != "scored" for x in words_of("ercot")["monitor"])
-    assert value("charge.new.most") < value("charge.before.share")       # not one of those months' spikes had as large a charge as the earlier ones had on average
+    charge = {name: (value(f"charge.{name}.n"), value(f"charge.{name}.share")) for name in cr.CHARGE_PERIODS}
+    assert sum(n for n, _ in charge.values()) == 45                       # the storm's 2 events and the 3 after December 4, 2025 are in no period
+    assert charge["2022"][1] > 0.2 and all(share < 0.1 for name, (_, share) in charge.items() if name != "2022")      # "large only in 2022"
     assert value("e01.size") > 20 * value("e02.size") and value("e01.reliability_charge") > value("e01.size") / 2
     assert registry.text("causes.ercot.e01.date") == "February 12 to 19, 2021"
 

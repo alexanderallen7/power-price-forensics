@@ -118,15 +118,16 @@ def test_what_ercot_added_is_summed_over_the_main_locations_spike_hours():
     assert np.isnan(got.loc["ercot-20240716-17", "reserve"]) and got.loc["ercot-20240716-17", "reliability"] == 3.0
 
 
-def test_the_months_of_the_new_reserve_product_are_set_against_the_ones_before_without_the_storm():
-    made = [("ercot-20210212-09", 1000.0, 900.0), ("ercot-20220713-11", 1000.0, 300.0), ("ercot-20230609-14", 1000.0, 100.0), ("ercot-20230610-14", 2000.0, 10.0),
-            ("ercot-20231130-14", 1000.0, 50.0), ("ercot-20231201-14", 1000.0, 999.0)]
+def test_the_reserve_charge_is_counted_by_period_and_the_storm_and_the_new_market_are_in_none():
+    made = [("ercot-20210212-09", 1000.0, 900.0), ("ercot-20210413-14", 1000.0, 80.0), ("ercot-20220101-11", 1000.0, 300.0), ("ercot-20221231-11", 3000.0, 100.0),
+            ("ercot-20230101-14", 1000.0, 20.0), ("ercot-20230609-14", 1000.0, 0.0), ("ercot-20230610-14", 2000.0, 10.0), ("ercot-20231130-14", 1000.0, 50.0),
+            ("ercot-20231201-14", 1000.0, 40.0), ("ercot-20251204-14", 1000.0, 0.0), ("ercot-20251205-14", 1000.0, np.nan)]
     events = pd.DataFrame(made, columns=["event", "shared_above", "reserve"])
     got = {}
     cr.charge_numbers(lambda name, value, note, text=None: got.setdefault(name, value), events.drop(columns="reserve"), events[["event", "reserve"]])
-    assert (got["charge.before.n"], got["charge.new.n"]) == (2, 2)
-    assert got["charge.before.share"] == 0.2 and got["charge.before.most"] == 0.3
-    assert got["charge.new.share"] == 0.02 and got["charge.new.most"] == 0.05
+    share = {name: (got[f"charge.{name}.n"], got[f"charge.{name}.share"]) for name in cr.CHARGE_PERIODS}
+    assert share == {"2021": (1, 0.08), "2022": (2, 0.1), "early_2023": (2, 0.01), "new": (2, 0.02), "later": (2, 0.02)}
+    assert got["charge.new.most"] == 0.05 and got["charge.2022.most"] == 0.3
 
 
 def test_the_saved_runs_are_set_against_the_settled_price_and_the_yearly_files():

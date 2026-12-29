@@ -11,9 +11,18 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `causes.ercot.charge.before.most` | 55% | 0.553378 | `ppf.causes_report.register` | the largest such share in any one of them |
-| `causes.ercot.charge.before.n` | 22 | 22 | `ppf.causes_report.register` | events on the list that began before June 10, 2023, without the February 2021 storm |
-| `causes.ercot.charge.before.share` | 20% | 0.201771 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.2021.most` | 11% | 0.109536 | `ppf.causes_report.register` | the largest such share in any one of them |
+| `causes.ercot.charge.2021.n` | 4 | 4 | `ppf.causes_report.register` | events on the list that began from February 21, 2021 to December 31, 2021 |
+| `causes.ercot.charge.2021.share` | 7% | 0.0720297 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.2022.most` | 55% | 0.553378 | `ppf.causes_report.register` | the largest such share in any one of them |
+| `causes.ercot.charge.2022.n` | 15 | 15 | `ppf.causes_report.register` | events on the list that began from January 1, 2022 to December 31, 2022 |
+| `causes.ercot.charge.2022.share` | 23% | 0.229077 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.early_2023.most` | 4% | 0.0364692 | `ppf.causes_report.register` | the largest such share in any one of them |
+| `causes.ercot.charge.early_2023.n` | 3 | 3 | `ppf.causes_report.register` | events on the list that began from January 1, 2023 to June 9, 2023 |
+| `causes.ercot.charge.early_2023.share` | 2% | 0.0198041 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
+| `causes.ercot.charge.later.most` | 7% | 0.0694645 | `ppf.causes_report.register` | the largest such share in any one of them |
+| `causes.ercot.charge.later.n` | 6 | 6 | `ppf.causes_report.register` | events on the list that began from December 1, 2023 to December 4, 2025 |
+| `causes.ercot.charge.later.share` | 4% | 0.0355851 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |
 | `causes.ercot.charge.new.most` | 9% | 0.0891021 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.new.n` | 17 | 17 | `ppf.causes_report.register` | events on the list that began from June 10, 2023 to November 30, 2023 |
 | `causes.ercot.charge.new.share` | 3% | 0.0295752 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together |

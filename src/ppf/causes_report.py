@@ -58,9 +58,11 @@ AREAS = {"SP-15": "Southern California", "NP-15": "Northern California", "ZP-26"
 UTILITIES = {"LZ_AEN": ("Austin Energy", None), "LZ_CPS": ("CPS Energy", "San Antonio"), "LZ_LCRA": ("LCRA", "central Texas"), "LZ_RAYBN": ("Rayburn", "northeast Texas")}
 CLOSE = 0.02                # dollars the split of a Texas price may leave where nothing is local: the cents of the prices, rounded
 SMALL = 0.05                # a price of reserves below this share of the price of power is counted as small
-# The months for which Texas's monitor puts a cost on ERCOT's new reserve product (2023 report, page 57), and the storm left out of what they are set against.
-NEW_RESERVE = (pd.Timestamp("2023-06-10"), pd.Timestamp("2023-11-30"))
-STORM = (pd.Timestamp("2021-02-10"), pd.Timestamp("2021-02-20"))
+# The periods ERCOT's charge for scarce reserves is summed over, apart from the February 2021 storm. "new" is the months for which
+# the monitor puts a cost on ERCOT's new reserve product (2023 report, page 57). On January 1, 2022 the charge was reset to start
+# while more power is in reserve (2022 report, page 51), and it ended when December 5, 2025 began.
+CHARGE_PERIODS = {"2021": ("2021-02-21", "2021-12-31"), "2022": ("2022-01-01", "2022-12-31"), "early_2023": ("2023-01-01", "2023-06-09"),
+                  "new": ("2023-06-10", "2023-11-30"), "later": ("2023-12-01", "2025-12-04")}
 
 
 def days_text(first: pd.Timestamp, last: pd.Timestamp) -> str:
@@ -317,16 +319,15 @@ def overall(add, market: str, typical: pd.DataFrame | None, least: pd.DataFrame)
 
 
 def charge_numbers(add, events: pd.DataFrame, charges: pd.DataFrame) -> None:
-    """How much of the rise in what every location pays was ERCOT's charge for scarce reserves, in the months of its new
-    reserve product and before them. Added after the results, because the monitor says those months' spikes were mostly
-    not real shortages."""
+    """How much of the rise in what every location pays was ERCOT's charge for scarce reserves, period by period. Added
+    after the results, because the monitor says most spikes in the first months of a new reserve product were not real
+    shortages."""
     rows = events.merge(charges, on="event")
     day = pd.to_datetime(rows["event"].str.split("-").str[1])
-    new = (day >= NEW_RESERVE[0]) & (day <= NEW_RESERVE[1])
-    before = (day < NEW_RESERVE[0]) & ~((day >= STORM[0]) & (day <= STORM[1]))
-    first, last = (f"{d:%B} {d.day}, {d.year}" for d in NEW_RESERVE)
-    for name, group, when in (("new", rows[new], f"from {first} to {last}"), ("before", rows[before], f"before {first}, without the February 2021 storm")):
-        add(f"charge.{name}.n", len(group), f"events on the list that began {when}")
+    for name, period in CHARGE_PERIODS.items():
+        first, last = (pd.Timestamp(d) for d in period)
+        group = rows[(day >= first) & (day <= last)]
+        add(f"charge.{name}.n", len(group), f"events on the list that began from {first:%B} {first.day}, {first.year} to {last:%B} {last.day}, {last.year}")
         add(f"charge.{name}.share", group["reserve"].sum() / group["shared_above"].sum(), "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
             lambda v: fmt_pct(v, 0))
         add(f"charge.{name}.most", float((group["reserve"] / group["shared_above"]).max()), "the largest such share in any one of them", lambda v: fmt_pct(v, 0))
