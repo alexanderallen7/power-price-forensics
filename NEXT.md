@@ -1,6 +1,6 @@
 # Where this stands
 
-The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made the study current, read every source's terms of use, added a second trading run and an exploratory model, and reworked the site for a first-time reader. The repository went public on 2026-12-22 and the site is live. "On GitHub" below says what has run there and what has not. A sixth round began on 2026-12-28 and asks why prices spiked. New York and SPP went public that day. California was added on 2026-12-29. Texas is next.
+The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made the study current, read every source's terms of use, added a second trading run and an exploratory model, and reworked the site for a first-time reader. The repository went public on 2026-12-22 and the site is live. "On GitHub" below says what has run there and what has not. A sixth round began on 2026-12-28 and asks why prices spiked. New York and SPP went public that day. California and Texas were added on 2026-12-29.
 
 ## What changed on 2026-12-29
 
@@ -13,13 +13,35 @@ The four phases were finished on 2026-12-21. A fifth round on 2026-12-22 made th
 - May 12, 2022 alone holds 72% of the squared error in California's fit since 2022. The R-squared is 0.58 with it and 0.88 without. No rule was changed for it, so the 4 events near that day that fail on the fit stay unexplained.
 - A limit on trade over a tie has no dollars here. California ISO puts its cost into the price at the tie, so none of it is in a hub's price.
 
-**The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. It has not run on GitHub.
+**A separate review of California** by a reader who had not seen the work found four things to fix:
 
-**A weekly fact sheet.** `python -m ppf brief --week 2026-12-28` writes one page on the week's three biggest events to `notes/facts`. For SPP and California it needs the 90 days of line costs before the event. Those are stored from June 2026 on, so it can't explain weeks before September 2026.
+- California's demand, wind and solar are now set against the same clock hour. Their forecasts miss by the most at midday, so against all hours no evening could stand out.
+- Its imports now come from Form EIA-930. The ISO's own schedules leave out power traded in the wider western real-time market. Imports went from unusually low at the peak of 12 of 50 events to 2 of 48.
+- "Every location paid more" is printed only when the least affected location's rise is above zero. For New York's June 8, 2022 event it was not true, and the live causes and home pages said it of all 27 market-wide events until this round was published.
+- California ISO's own table of causes is shown next to this study's answer. It names the same line in 10 of the 12 named events, and names a limit in 12 of the 13 this study can't settle.
+
+One suggestion was not taken: leaving a limit on a line from Utah out of the fit. Hub prices moved with its cost on days when nothing else was at its limit.
+
+**Texas**, from ERCOT's open files. No line is named, because its page keeps what each line's limit cost for seven days and older files need an account. ERCOT's yearly files of system prices, adders and reserve prices need none, and with them the settled price splits into the shared part and the local part back to January 2021.
+
+- 28 of the 50 biggest events were market-wide where prices rose the most, 15 were both and 7 were local. At the typical location, a count set in advance, it is 40, 9 and 1.
+- Winter Storm Uri is the biggest: $1,028,606 more than usual for one megawatt in LCRA's zone over 168 spike hours. ERCOT's reliability adder was $560,705 of that.
+- Reserve prices were unusually high at the peak of 31 of 49 events, and in 17 of those they were under 5% of the price of power.
+- From June 10 to November 30, 2023, ERCOT's charge for scarce reserves was 3% of the rise in the shared part over 17 events. In the 22 before, without Uri, it was 20%. The monitor's own account is that most of the price spikes of June, August and September 2023 did not reflect true shortages.
+- The monitor gives a cause for 12 events and 8 are scored. The kind agrees in 4, or 6 at the typical location, and calling every event market-wide would get 6.
+- The table that splits the prices was built before the answer key was settled. No event had been looked up in it. The plan's log and the methods page both say so.
+
+**The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. For Texas it says whether the highest hour was local or market-wide, from the dispatch runs it already saves. Neither part has run on GitHub.
+
+**A weekly fact sheet.** `python -m ppf brief --week 2026-12-28` writes one page on the week's three biggest events to `notes/facts`. For SPP and California it needs the 90 days of line costs before the event. Those are stored from June 2026 on, so it can't explain weeks before September 2026. Texas's price parts are stored from November 1, 2026 on, and it needs the 30 days before the event to know the usual level.
+
+**A clash in the stylesheet.** The tables of lines on the causes and Long Island pages shared a class name with the home page's "Stack" paragraph, which made them grey and narrow. The table class is now `stacked`.
 
 **Notes.** A Markdown file in `notes/` becomes a note on the site. The page and its place in the menu stay hidden until there is one. `notes/README.md` has the steps.
 
 **Counts.** 39,190,506 rows, 1,254 tests, 8,307 numbers and 49 plan changes, 26 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No earlier number changed.
+
+**If the ERCOT account is set up.** `.env` has three empty lines for it, and git ignores that file. With it, ERCOT's archive should give what each line's limit cost since 2021, and the lines behind the 22 Texas events with a local part could be looked for. That needs a reader for the archive and a run of Q14 for Texas. Use it only from the laptop. The daily job must not need it.
 
 ## What changed on 2026-12-28
 
@@ -111,7 +133,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 13. **A file layout change stops one market.** The parsers refuse a file whose columns they do not know. The market keeps its last day and the run's log names the file. The fix is a new fixture in `tests/fixtures/daily/` and a parser change.
 14. **Page length.** With the toggles closed, the main pages run 600 to 850 words of text and captions. That is closer to three minutes than two at an ordinary reading pace.
 15. **CAISO's evening hours** are the one place the first model's forecast tracked the gap. That was seen after the results and is written up as unconfirmed.
-16. **Texas has no explanations yet.** Its price reports are stored only from December 23, 2026 on, unless older ones are fetched with a free ERCOT account.
+16. **No line is named in Texas.** Its line costs are stored only from December 23, 2026 on, unless older ones are fetched with a free ERCOT account.
 17. **The fit's one setting sits at an end of its list.** In New York and SPP the largest penalty tried, 5,000, had the lowest error on 2021. In New York the error was 1.048 against 1.058 at 1,000, so a larger one might gain a little. In California the smallest, 1, had the lowest. The list was fixed first and was not extended.
 18. **The outage at Astoria before Long Island's record price is not called likely.** Two circuits went out four minutes before it. The plan allows "likely" only when a new outage turns up in at most 20% of ordinary hours, and here it was 21.7%. The page gives both numbers.
 19. **SPP's tables end on December 22, 2026,** the last daily price file on hand when they were read. Running `python -m ppf lines --market spp` again would add later days and change the comparison counts of the daily page.
@@ -123,7 +145,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - **Phase 3.** Model inputs that carry the time they became public, walk-forward LightGBM models, the scoring (Q9) and the paper trading test (Q10). `python -m ppf phase3`. The first run fits every model and takes more than an hour on a 20-thread desktop.
 - **Phase 4.** The daily job, the committed live store in `live/`, the Yesterday page and `.github/workflows/daily-refresh.yml`, which is set to run `python -m ppf refresh` at 15:30 UTC and usually starts some hours later. `python -m ppf phase4`.
 - **Phase 5.** Everything under "What changed on 2026-12-22". `python -m ppf phase5`.
-- **Phase 6.** Why prices spiked (Q13 to Q16), for New York, SPP and California so far. `python -m ppf phase6`, or `python -m ppf phase6 --market caiso` for one market.
+- **Phase 6.** Why prices spiked (Q13 to Q16), for all four markets, though Q14 is not run for Texas. `python -m ppf phase6`, or `python -m ppf phase6 --market caiso` for one market.
 
 `python -m ppf all` runs the study end to end and downloads anything missing first.
 

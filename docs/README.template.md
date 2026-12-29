@@ -20,7 +20,7 @@ Every number here comes from one of three sets of dates, and each section says w
 | | Markets | Dates |
 |---|---|---|
 | Main window | NYISO, ERCOT, SPP and CAISO | {{ r('main.window.start') }} to {{ r('main.window.end') }} |
-| Why prices spiked | NYISO, SPP and CAISO | The main window |
+| Why prices spiked | NYISO, SPP, CAISO and ERCOT | The main window |
 | Second window | Those four plus PJM, MISO and ISO-NE | {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }} |
 | New York study | NYISO's 5-minute prices | 2021 through 2025 |
 
@@ -30,7 +30,7 @@ The main window was added after the seven-market results were known. It uses the
 
 ## How it's built
 
-{% set counted = sources | selectattr('gives', 'equalto', 'rows') | map(attribute='name') | list %}- **{{ r('build.rows_millions') }} million rows** of prices, line costs, load, forecasts and fuel mix from {{ counted[:-1] | join(', ') }} and {{ counted[-1] }}, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes {{ r('build.sources_data') }} public sources of data. A seventh, New York's market monitor, gives facts from its reports. Each source's terms of use are listed under [Sources](#sources).
+{% set counted = sources | selectattr('gives', 'equalto', 'rows') | map(attribute='name') | list %}- **{{ r('build.rows_millions') }} million rows** of prices, line costs, load, forecasts and fuel mix from {{ counted[:-1] | join(', ') }} and {{ counted[-1] }}, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes {{ r('build.sources_data') }} public sources of data. A seventh, Potomac Economics, gives facts from its reports as the market monitor of New York and of Texas. Each source's terms of use are listed under [Sources](#sources).
 - **{{ r('build.tests') }} automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
 - **A registry of {{ r('build.numbers') }} numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
 - **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all {{ r('build.amendments') }} changes since, and the {{ r('build.amendments_after') }} made after seeing a result are labeled that way.
@@ -216,7 +216,7 @@ The day-ahead price ran a day behind. At PJM's Western Hub it averaged {{ r('cas
 
 ![Day-ahead and real-time price by day during Winter Storm Elliott](docs/figures/elliott_day_ahead_by_day.png)
 
-The site replays both storms hour by hour, with every location on a map. What failed and why comes from the joint FERC and NERC reports on [Uri](https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations) and [Elliott](https://www.ferc.gov/news-events/news/ferc-nerc-release-final-report-lessons-winter-storm-elliott). The site's page on why prices spiked takes apart New York's hours of Elliott and SPP's hours of Uri.
+The site replays both storms hour by hour, with every location on a map. What failed and why comes from the joint FERC and NERC reports on [Uri](https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations) and [Elliott](https://www.ferc.gov/news-events/news/ferc-nerc-release-final-report-lessons-winter-storm-elliott). The site's page on why prices spiked takes apart New York's hours of Elliott, and the hours of Uri in Texas and SPP.
 
 ## Findings: New York in detail
 
