@@ -27,5 +27,5 @@ caiso,primary WEIM intertie constraint,CISO_NET_ITC export,"named like every are
 caiso,7820_TL 50002_IV-NG-OUT_SOS,7820_TL 50002_IV-NG-OUT_SOS,same constraint name
 ercot,Pawnee to Calaveras 345 kV Line,PAWNEE_SPRUCE_1,"same two stations, PAWNEE and CALAVERS, and voltage"
 ercot,Fayette Plant to Winchester 345 kV Line,CKT_3132_1,"same two stations, FPPYD1 and WINCHES, and voltage"
-ercot,Carmichael Bend to Decordova Dam 138 kV Line,805__A,"same two stations, CMBSW and DCSES, and voltage"
+ercot,Carmichael Bend to Decordova Dam 138 kV Line,915__E,"same two stations, CMBSW and DCDAM, and voltage"
 ercot,Sandy Creek,SANDCR_AT1,"the 138 to 69 kV transformer of TX-2021-annual page 193, at station SANDCR"
