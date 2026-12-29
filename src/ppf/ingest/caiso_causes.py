@@ -54,7 +54,8 @@ NOTICES = "https://www.caiso.com/documents/grid-emergencies-history-report-1998-
 NOTICES_THROUGH = date(2026, 10, 9)     # the revision that was read
 AREAS = {"iso": ("NP-15", "ZP-26", "SP-15"), "north": ("NP-15", "ZP-26"), "south": ("SP-15",)}     # Path 26 divides north from south
 WHOLE_ISO = "CA ISO-TAC"            # the demand rows for everything California ISO runs
-PAIRS = 5                           # wind and solar at three hubs, less wind at ZP-26, which has none
+HUBS = ("NP15", "ZP26", "SP15")     # how the wind and solar report writes the three hubs. It lists a neighbor too since 2026
+PAIRS = 5                           # wind and solar at the three hubs, less wind at ZP-26: a row since February 2024 that has never reached 100 MW
 DIRECTION = {"I": "import", "E": "export"}
 TIE_ENDINGS = ("_ITC", "_ISL")      # limits on how much may be scheduled over a tie to a neighbor
 OUTAGE_LIMIT = "OMS"                # begins the name of a limit set for an outage, after the ISO's outage system
@@ -89,6 +90,25 @@ def month_days(year: int, month: int, last_day: date) -> tuple[date, date, date 
     return (first, last, None) if last <= last_day else (first, last_day, last_day)
 
 
+def lacking(series: str, year: int, month: int) -> date | None:
+    """The one day of a month that OASIS has no data for. It has no day-ahead forecast of wind and solar for the day
+    before the spring clock change, and it answers any request that takes that day in with nothing at all."""
+    if series != "renewables_ahead" or month != 3:
+        return None
+    return next(date(year, 3, d) for d in range(7, 14) if date(year, 3, d).weekday() == 5)      # clocks change on the second Sunday
+
+
+def month_files(series: str, year: int, month: int, last_day: date) -> list[tuple[str, date, date]]:
+    """The files a month of a series is kept in, each with its first and last day. It is one, or two around a day
+    the service lacks."""
+    first, last, through = month_days(year, month, last_day)
+    whole, gap = month_path(series, year, month, through), lacking(series, year, month)
+    if gap is None or not first <= gap <= last:
+        return [(whole, first, last)]
+    parts = [(first, gap - timedelta(days=1)), (gap + timedelta(days=1), last)]
+    return [(whole.replace(".zip", f"_{a:%d}to{b:%d}.zip"), a, b) for a, b in parts if a <= b]
+
+
 def pull(url: str, get=http.fetch_url, sleep=time.sleep, tries: int = 4) -> bytes:
     """One OASIS answer that really holds rows. The service drops connections now and then, and asks for a pause of
     about five seconds between requests, so every try waits that long first."""
@@ -112,10 +132,7 @@ def ingest(cache, months: list[tuple[int, int]], last_day: date, series=tuple(SE
     wanted = [(s, y, m) for s in series for y, m in months if (y, m) >= KEPT_FROM.get(s, (y, m))]
     jobs = []
     for name, y, m in wanted:
-        first, last, through = month_days(y, m, last_day)
-        rel = month_path(name, y, m, through)
-        if not cache.has(rel):
-            jobs.append((month_url(name, first, last), rel))
+        jobs += [(month_url(name, first, last), rel) for rel, first, last in month_files(name, y, m, last_day) if not cache.has(rel)]
     log(f"  caiso: {len(wanted)} months of files wanted from OASIS, {len(jobs)} to download")
     for n, (url, rel) in enumerate(jobs, 1):
         try:
@@ -225,11 +242,13 @@ def parse_demand(content: bytes) -> pd.DataFrame:
 
 
 def parse_renewables(content: bytes) -> pd.DataFrame:
-    """Hourly rows of (ts_utc, mw, parts): wind and solar together, and how many of the hub and fuel pairs were there."""
+    """Hourly rows of (ts_utc, mw, parts): wind and solar together over the three hubs, and how many of the hub and fuel
+    pairs every hour has to have were there. Wind at ZP-26 counts when it has a row and is not one of those."""
     raw = frame(content)
     rows = pd.DataFrame({"ts_utc": _starts(raw), "hub": raw["TRADING_HUB"], "fuel": raw["RENEWABLE_TYPE"], "mw": pd.to_numeric(raw["MW"], errors="coerce")})
-    rows = rows.dropna(subset=["mw"]).drop_duplicates(["ts_utc", "hub", "fuel"], keep="last")
-    return rows.groupby("ts_utc", as_index=False).agg(mw=("mw", "sum"), parts=("mw", "size"))
+    rows = rows[rows["hub"].isin(HUBS)].dropna(subset=["mw"]).drop_duplicates(["ts_utc", "hub", "fuel"], keep="last")
+    rows["needed"] = ~((rows["hub"] == "ZP26") & (rows["fuel"] == "Wind"))
+    return rows.groupby("ts_utc", as_index=False).agg(mw=("mw", "sum"), parts=("needed", "sum"))
 
 
 def parse_flows(content: bytes) -> pd.DataFrame:

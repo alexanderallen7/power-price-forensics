@@ -521,8 +521,9 @@ def caiso_conditions(workers: int = 8) -> pd.DataFrame:
     """Hourly inputs of the checks in Q15 for California. A column is empty where the ISO's files do not reach. The
     lists of plants on outage are large, so only the days the biggest events look back over are here."""
     def every(series: str, parse) -> pd.DataFrame:
-        files = [_caiso_file(series, y, m) for y, m in months() if (y, m) >= caiso_causes.KEPT_FROM.get(series, (y, m))]
-        return pd.concat([parse(f.read_bytes()) for f in files], ignore_index=True).drop_duplicates("ts_utc", keep="last").set_index("ts_utc")
+        files = [rel for y, m in months() if (y, m) >= caiso_causes.KEPT_FROM.get(series, (y, m))
+                 for rel, _, _ in caiso_causes.month_files(series, y, m, LAST_DATA_DAY)]
+        return pd.concat([parse((config.RAW / rel).read_bytes()) for rel in files], ignore_index=True).drop_duplicates("ts_utc", keep="last").set_index("ts_utc")
 
     mean = lambda rows, col: rows[col].groupby(rows.index.floor("h")).mean()                                # noqa: E731
     whole = lambda rows: rows.loc[rows["parts"] == caiso_causes.PAIRS, "mw"]                                # noqa: E731

@@ -108,6 +108,26 @@ def test_wind_and_solar_are_added_over_the_three_hubs():
     assert rows["parts"].tolist() == [5, 5]
 
 
+def renewables(rows: list[tuple[str, str, float]]) -> bytes:
+    head = "INTERVALSTARTTIME_GMT,TRADING_HUB,RENEWABLE_TYPE,MW\n"
+    return zipped(head + "".join(f"2026-12-05T20:00:00-00:00,{hub},{fuel},{mw}\n" for hub, fuel, mw in rows))
+
+
+def test_an_hour_of_wind_and_solar_is_whole_with_or_without_the_row_added_in_2024():
+    """Wind at ZP-26 has had a row since February 2024. It counts when it is there, and an hour is not less whole without it."""
+    five = [("NP15", "Solar", 400), ("NP15", "Wind", 100), ("SP15", "Solar", 3000), ("SP15", "Wind", 900), ("ZP26", "Solar", 500)]
+    before, after = cc.parse_renewables(renewables(five)).iloc[0], cc.parse_renewables(renewables([*five, ("ZP26", "Wind", 25)])).iloc[0]
+    assert (before["mw"], before["parts"]) == (4900, cc.PAIRS) and (after["mw"], after["parts"]) == (4925, cc.PAIRS)
+    short = cc.parse_renewables(renewables([*five[:3], five[4], ("ZP26", "Wind", 25)])).iloc[0]
+    assert short["parts"] < cc.PAIRS                    # the new row does not stand in for the south's wind
+
+
+def test_a_neighbors_wind_and_solar_are_left_out():
+    five = [("NP15", "Solar", 400), ("NP15", "Wind", 100), ("SP15", "Solar", 3000), ("SP15", "Wind", 900), ("ZP26", "Solar", 500)]
+    got = cc.parse_renewables(renewables([*five, ("AVA_", "Solar", 70)])).iloc[0]
+    assert (got["mw"], got["parts"]) == (4900, cc.PAIRS)
+
+
 def test_imports_are_what_comes_in_less_what_goes_out():
     rows = cc.parse_flows(answer("flows_2021"))
     assert rows["ts_utc"].tolist() == [utc("2021-01-01 08:00"), utc("2021-01-01 08:05")]
@@ -193,6 +213,25 @@ def test_a_month_that_is_not_over_is_kept_under_its_last_day():
     assert cc.month_days(2026, 11, date(2026, 12, 27))[2] is None and cc.month_path("flows", 2026, 11) == "caiso/flows/202611.zip"
 
 
+NOW = date(2026, 12, 27)
+
+
+@pytest.mark.parametrize("year, before, after", [(2024, 8, 10), (2025, 7, 9), (2026, 6, 8)])
+def test_the_wind_and_solar_forecast_is_asked_for_around_the_one_day_oasis_lacks(year, before, after):
+    """It has no such forecast for the day before the spring clock change, and any request that takes it in comes back empty."""
+    folder = f"caiso/renewables_ahead/{year}03"
+    assert cc.month_files("renewables_ahead", year, 3, NOW) == [
+        (f"{folder}_01to{before:02d}.zip", date(year, 3, 1), date(year, 3, before)),
+        (f"{folder}_{after:02d}to31.zip", date(year, 3, after), date(year, 3, 31))]
+
+
+@pytest.mark.parametrize("series, month", [("renewables", 3), ("demand_ahead", 3), ("renewables_ahead", 4), ("renewables_ahead", 11)])
+def test_every_other_month_is_one_file(series, month):
+    first, last, _ = cc.month_days(2025, month, NOW)
+    assert cc.month_files(series, 2025, month, NOW) == [(f"caiso/{series}/2025{month:02d}.zip", first, last)]
+    assert cc.month_files(series, 2026, 12, NOW) == [(f"caiso/{series}/202612_through27.zip", date(2026, 12, 1), NOW)]
+
+
 class Cache:
     """Holds what was fetched, as the real one does on disk."""
     def __init__(self, *held):
@@ -210,6 +249,12 @@ def test_only_months_the_service_keeps_and_the_cache_lacks_are_asked_for():
     cache = Cache("caiso/flows/202308.zip")
     missing = cc.ingest(cache, [(2023, 8), (2023, 9)], date(2026, 12, 27), ("flows", "renewables"), log=lambda *_: None)
     assert cache.asked == ["caiso/flows/202309.zip", "caiso/renewables/202309.zip"] and missing == []
+
+
+def test_both_parts_of_a_split_month_are_asked_for():
+    cache = Cache()
+    cc.ingest(cache, [(2025, 3)], NOW, ("renewables", "renewables_ahead"), log=lambda *_: None)
+    assert cache.asked == ["caiso/renewables/202503.zip", "caiso/renewables_ahead/202503_01to07.zip", "caiso/renewables_ahead/202503_09to31.zip"]
 
 
 def test_plant_lists_are_asked_for_only_from_the_day_they_begin():
