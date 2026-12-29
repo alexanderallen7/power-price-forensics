@@ -146,8 +146,9 @@ def test_a_line_that_ends_in_two_places_is_described_by_both():
     ("EXCSW_MR1L EXCSW 1 EXCSW 138", "EXCSW transformer, 138 kV side"),          # one of its three windings: 1 kV is the middle point of the model
     ("YELWJCKT_PS_1 YELWJCKT 138 YELWJCKT 138", "YELWJCKT, 138 kV"),               # a device at one station
     ("NODEAL_1 AAA 138 BBB 69", "AAA to BBB, 138 to 69 kV"),
-    ("WESTEX", "West Texas Export"),
-    ("ZAPSTR", "ZAPSTR"),
+    ("WESTEX", "West Texas Export, a limit on a group of lines"),
+    ("NE_LOB | BASE CASE", "North Edinburg to Lobo, a limit on a group of lines"),
+    ("I_KALO", "I_KALO, a limit on a group of lines"),          # no source read here spells this one out
 ])
 def test_a_limit_in_texas_reads_as_its_two_ends(name, said):
     assert line_names.label("ercot", name) == said

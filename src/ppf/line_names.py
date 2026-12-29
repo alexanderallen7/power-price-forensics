@@ -115,8 +115,13 @@ INTERFACES = {"CENTRAL EAST - VC": "Central East interface", "CONED - LIPA": "Co
               "SPR/DUN-SOUTH": "Sprain Brook and Dunwoodie South interface",
               "NDEX (several lines)": "NDEX, a limit on several lines", "SPSNMTIES (several lines)": "SPSNMTIES, a limit on several lines",
               "6110_COI_N-S": "California-Oregon Intertie, north to south", "6110_COI_S-N": "California-Oregon Intertie, south to north",
-              "7820_TL 230S_OVERLOAD_NG": "Imperial Valley to El Centro, 230 kV, a limit on several lines",
-              "WESTEX": "West Texas Export", "PNHNDL": "Panhandle", "NE_LOB": "North Edinburg to Lobo"}
+              "7820_TL 230S_OVERLOAD_NG": "Imperial Valley to El Centro, 230 kV, a limit on several lines"}
+# ERCOT's limits on a group of lines, which its files name without a station. The names are from the tables of the monitor's reports
+# on 2021 and 2022, matched by how many times each limit was full in the year: 22,413 of PNHNDL against 22,416 for Panhandle.
+TEXAS_AREAS = {"BEARKT": "Bearkat", "CULBSN": "Culberson", "EASTEX": "East Texas", "MCCAMY": "McCamey", "NELRIO": "Nelson Sharpe to Rio Hondo",
+               "NE_LOB": "North Edinburg to Lobo", "N_TO_H": "North to Houston", "PIGSOL": "Pigcreek to Solstice", "PNHNDL": "Panhandle", "REDTAP": "Red Tap",
+               "RV_RH": "Raymondville to Rio Hondo", "TRDWEL": "Treadwell", "VALEXP": "Valley Export", "WESTEX": "West Texas Export", "WHARTN": "Wharton County",
+               "WILBRN": "Williamson to Burnet"}
 PATH_26 = re.compile(r"6410_CP(\d+)_NG")
 
 # What is on the other side of a tie into California ISO's market, by the start of the limit's name. The first ones are
@@ -324,11 +329,11 @@ def _caiso_label(name: str) -> str:
 
 
 def _ercot_label(name: str) -> str:
-    """The two ends the study puts after ERCOT's own name for a limit, in words. A limit on several lines has none, and keeps
-    ERCOT's name. A transformer with three windings is modeled with a middle point, which the files write as 1 kV."""
+    """The two ends the study puts after ERCOT's own name for a limit, in words. A limit on a group of lines has none. A
+    transformer with three windings is modeled with a middle point, which the files write as 1 kV."""
     found = re.fullmatch(r"\S+ (\S+) ([\d.]+) (\S+) ([\d.]+)", name)
     if not found:
-        return name
+        return f"{TEXAS_AREAS.get(name, name)}, a limit on a group of lines"
     a, kv_a, b, kv_b = found.groups()
     volts = sorted({float(kv_a), float(kv_b)} - {1.0}, reverse=True)
     kv = f"{' to '.join(f'{v:g}' for v in volts)} kV"
