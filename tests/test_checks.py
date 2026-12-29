@@ -105,3 +105,45 @@ def test_the_base_rate_uses_the_same_checks_on_ordinary_days():
 def test_which_log_lines_count(message, kind):
     got = checks.log_entries(pd.DataFrame({"ts_utc": [PEAK], "message": [message]}))["kind"].tolist()
     assert got == ([kind] if kind else [])
+
+
+# --- California -----------------------------------------------------------------------------
+
+def california(**odd):
+    ts = pd.date_range("2022-07-01", "2022-08-31 23:00", freq="h", tz="America/Los_Angeles").tz_convert("UTC")
+    rng = np.random.default_rng(1)
+    df = pd.DataFrame({"ts_utc": ts, **{c: 100 + rng.normal(size=len(ts)) for c in ("held", "demand_miss", "renewable_miss", "plants_out", "imports")}})
+    for col, value in odd.items():
+        df.loc[df["ts_utc"] == west("2022-08-20 17:00"), col] = value
+    notices = pd.DataFrame({"ts_utc": [west("2022-08-20 16:00"), west("2022-08-20 18:30"), west("2022-08-19 13:00"), west("2022-08-12 09:00")],
+                            "end_utc": [west("2022-08-20 21:00"), west("2022-08-20 20:00"), west("2022-08-20 02:00"), west("2022-08-12 12:00")],
+                            "kind": ["Flex Alert", "EEA 2", "transmission emergency", "Warning"],
+                            "zones": [("NP-15", "ZP-26", "SP-15"), ("NP-15", "ZP-26", "SP-15"), ("NP-15", "ZP-26"), ("SP-15",)]})
+    return checks.Conditions("caiso", df, notices)
+
+
+west = lambda s: pd.Timestamp(s, tz="America/Los_Angeles").tz_convert("UTC")
+EVENING = west("2022-08-20 17:00")
+
+
+def test_california_looks_at_reserves_held_and_not_at_their_price():
+    assert california(held=1).seen("held", EVENING) is True and california(held=500).seen("held", EVENING) is False
+    assert "reserves" not in checks.PUBLISHED["caiso"] and "lines_out" not in checks.PUBLISHED["caiso"]
+
+
+def test_a_notice_counts_while_it_is_in_effect_and_only_where_it_applies():
+    """The EEA 2 starts at 6:30 p.m., after the peak hour. The northern emergency of the day before ran until 2 a.m."""
+    m = california()
+    assert m.logged(EVENING, "NP-15")["kind"].tolist() == ["Flex Alert", "transmission emergency"]
+    assert m.logged(EVENING, "SP-15")["kind"].tolist() == ["Flex Alert"]
+    assert m.logged(west("2022-08-20 18:00"), "SP-15")["kind"].tolist() == ["Flex Alert", "EEA 2"]
+    assert m.seen("log", west("2022-08-12 17:00"), zone="SP-15") is True and m.seen("log", west("2022-08-12 17:00"), zone="NP-15") is False
+
+
+def test_ordinary_days_are_checked_at_the_events_own_location():
+    m = california()
+    events = pd.DataFrame({"peak_utc": [EVENING, EVENING], "peak5_utc": [pd.NaT, pd.NaT], "zone": ["SP-15", "NP-15"]})
+    south, north = (checks.base_rate(m, events[events["zone"] == z], {pd.Timestamp("2022-08-20")}).set_index("key").loc["log"] for z in ("SP-15", "NP-15"))
+    assert (south["ordinary_seen"], south["ordinary_n"]) == (1, 30)          # the warning in the south on August 12
+    assert (north["ordinary_seen"], north["ordinary_n"]) == (1, 30)          # the emergency in the north on August 19
+    assert list(checks.base_rate(m, events, set())["key"]) == list(checks.PUBLISHED["caiso"])

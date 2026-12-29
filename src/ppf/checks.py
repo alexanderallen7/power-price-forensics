@@ -36,11 +36,13 @@ CHECKS = {c.key: c for c in (
     Check("renewables", "Wind and solar fell short of the forecast", "renewable_miss", "low"),
     Check("plants", "More plant capacity than usual was out", "plants_out"),
     Check("imports", "Imports were low", "imports", "low"),
+    Check("held", "Operating reserves were low", "held", "low"),
     Check("log", "The operator logged an alert or a step", None),
     Check("lines_out", "A line went out in the hour before", None),
 )}
 PUBLISHED = {"nyiso": ("reserves", "demand", "imports", "log", "lines_out"),
-             "spp": ("reserves", "demand", "renewables", "plants", "imports")}
+             "spp": ("reserves", "demand", "renewables", "plants", "imports"),
+             "caiso": ("held", "demand", "renewables", "plants", "imports", "log")}
 
 # New York's log. What each kind of entry looks like in the two files.
 LOG = {
@@ -64,7 +66,8 @@ def log_entries(*logs: pd.DataFrame) -> pd.DataFrame:
 
 
 class Conditions:
-    """One market's hourly table, log and outages, with the days they fall on worked out once."""
+    """One market's hourly table, log and outages, with the days they fall on worked out once. A log whose
+    entries have an end and hold for part of the market carries `end_utc` and `zones`."""
 
     def __init__(self, market: str, hourly: pd.DataFrame, log: pd.DataFrame | None = None,
                  outages: pd.DataFrame | None = None):
@@ -91,10 +94,14 @@ class Conditions:
             return float(value), np.nan
         return float(value), float(past.quantile(HIGH if check.side == "high" else LOW))
 
-    def logged(self, ts: pd.Timestamp) -> pd.DataFrame:
-        """Log entries of the hour's day, up to the end of the hour."""
-        start = self.day_of(ts).tz_localize(self.tz).tz_convert("UTC")
-        return self.log[(self.log["ts_utc"] >= start) & (self.log["ts_utc"] < ts.floor("h") + HOUR)]
+    def logged(self, ts: pd.Timestamp, zone: str | None = None) -> pd.DataFrame:
+        """Log entries of the hour's day, up to the end of the hour. A notice with an end counts when it was in
+        effect at any moment of that stretch, and one for part of the market counts only there."""
+        start, stop = self.day_of(ts).tz_localize(self.tz).tz_convert("UTC"), ts.floor("h") + HOUR
+        if "end_utc" not in self.log:
+            return self.log[(self.log["ts_utc"] >= start) & (self.log["ts_utc"] < stop)]
+        on = self.log[(self.log["ts_utc"] < stop) & (self.log["end_utc"] > start)]
+        return on if zone is None else on[[zone in zones for zones in on["zones"]]]
 
     def went_out(self, peak: pd.Timestamp) -> pd.DataFrame:
         """Circuits of 138 kV or more that went out in the hour before a moment."""
@@ -107,7 +114,7 @@ class Conditions:
         inside = self.outage_times[(self.outage_times >= start) & (self.outage_times < end)]
         return inside.floor("h").nunique() / ((end - start) / HOUR)
 
-    def seen(self, key: str, ts: pd.Timestamp, peak: pd.Timestamp | None = None) -> bool | None:
+    def seen(self, key: str, ts: pd.Timestamp, peak: pd.Timestamp | None = None, zone: str | None = None) -> bool | None:
         """Whether a check is seen in an hour. None when the files cannot say."""
         check = CHECKS[key]
         if check.column is not None:
@@ -116,11 +123,11 @@ class Conditions:
                 return None
             return bool(value > line) if check.side == "high" else bool(value < line)
         if key == "log":
-            return bool(len(self.logged(ts)))
+            return bool(len(self.logged(ts, zone)))
         return bool(len(self.went_out(peak if peak is not None else ts)))
 
-    def all_seen(self, ts: pd.Timestamp, peak: pd.Timestamp | None = None) -> dict[str, bool | None]:
-        return {key: self.seen(key, ts, peak) for key in PUBLISHED[self.market]}
+    def all_seen(self, ts: pd.Timestamp, peak: pd.Timestamp | None = None, zone: str | None = None) -> dict[str, bool | None]:
+        return {key: self.seen(key, ts, peak, zone) for key in PUBLISHED[self.market]}
 
 
 def ordinary_days(ts: pd.Timestamp, spike_days: set, tz: str) -> list[pd.Timestamp]:
@@ -140,16 +147,16 @@ def ordinary_days(ts: pd.Timestamp, spike_days: set, tz: str) -> list[pd.Timesta
 
 def base_rate(conditions: Conditions, events: pd.DataFrame, spike_days: set) -> pd.DataFrame:
     """How often each check is seen in events and on the ordinary days before them. `events` holds
-    `peak_utc`, the peak hour, and `peak5_utc`, the moment of the highest 5-minute price."""
+    `peak_utc`, the peak hour, `peak5_utc`, the moment of the highest 5-minute price, and may hold `zone`."""
     rows = []
     for e in events.itertuples():
         peak = getattr(e, "peak5_utc", None)
-        peak = None if peak is None or pd.isna(peak) else peak
-        rows += [{"key": k, "when": "event", "seen": v} for k, v in conditions.all_seen(e.peak_utc, peak).items()]
+        peak, zone = None if peak is None or pd.isna(peak) else peak, getattr(e, "zone", None)
+        rows += [{"key": k, "when": "event", "seen": v} for k, v in conditions.all_seen(e.peak_utc, peak, zone).items()]
         lag = None if peak is None else peak - e.peak_utc
         for day in ordinary_days(e.peak_utc, spike_days, conditions.tz):
             rows += [{"key": k, "when": "ordinary", "seen": v}
-                     for k, v in conditions.all_seen(day, None if lag is None else day + lag).items()]
+                     for k, v in conditions.all_seen(day, None if lag is None else day + lag, zone).items()]
     table = pd.DataFrame(rows).dropna(subset=["seen"])
     g = table.assign(seen=table["seen"].astype(bool)).groupby(["key", "when"])["seen"].agg(["sum", "size"])
     out = g.unstack("when")
