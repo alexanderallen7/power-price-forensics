@@ -9,7 +9,8 @@ Two 345 kV cables run from Westchester to Long Island: Dunwoodie to Shore Road, 
 call Y50, and Sprain Brook to East Garden City, called Y49. No name here may read as if there were one.
 
 The places come from the monitors' reports where they name the line, from the owner and voltage in SPP's
-own files, from California ISO's list of the lines it runs, and from the towns the stations are named for.
+own files, from California ISO's list of the lines it runs, and from the towns the stations are named for. Every
+California station name here is in that list, apart from Las Aguilas, which the monitor's reports name.
 """
 from __future__ import annotations
 
@@ -65,9 +66,29 @@ STATIONS = {
         "TEKAMHO": "Tekamah", "T_BRMGHM": "Birmingham", "TOLKSUB": "Tolk", "VIOLA7": "Viola",
     },
     "caiso": {
-        "ADRA TAP": "Adra Tap", "DEVERS": "Devers", "EL CAJON": "El Cajon", "GATES": "Gates", "GATES1": "Gates", "LE GRAND": "Le Grand",
-        "LOSBANOS": "Los Banos", "LUGO": "Lugo", "MALIN": "Malin", "MIDWAY": "Midway", "MIGUEL": "Miguel", "MOSSLD": "Moss Landing",
-        "PANOCHE": "Panoche", "ROUND MT": "Round Mountain", "VINCENT": "Vincent", "WIRLWIND": "Whirlwind",
+        "ADRA TAP": "Adera Tap", "ANTELOPE": "Antelope", "ARVIN": "Arvin", "ATLANTC": "Atlantic", "BARRE": "Barre", "BAY BLVD": "Bay Boulevard",
+        "BELLOTA": "Bellota", "BIG CRK1": "Big Creek 1", "BIG CRK3": "Big Creek 3", "BIG CRK4": "Big Creek 4", "BORDEN": "Borden",
+        "BRDSLDNG": "Birds Landing", "BRIGHTON": "Brighton", "CARBOU M": "Caribou", "CARIBOU": "Caribou", "CHINO": "Chino", "CLER LKE": "Clear Lake",
+        "CLVRDLJT": "Cloverdale Junction", "COBURN": "Coburn", "COLRIVER": "Colorado River", "CONTRL": "Control", "CONTROL": "Control",
+        "CORTINA": "Cortina", "COTTNWD": "Cottonwood", "DAIRYLND": "Dairyland", "DELEVAN": "Delevan", "DEVERS": "Devers", "DIABLO": "Diablo",
+        "DOUBLTTP": "Doublet Tap", "DRUM": "Drum", "DS AMIGO": "Dos Amigos", "EGLE RCK": "Eagle Rock", "EL CAJON": "El Cajon", "ELDORDO": "Eldorado",
+        "ENCINA": "Encina", "ETIWANDA": "Etiwanda", "EXCHEQUR": "Exchequer", "FRIARS": "Friars", "GATES": "Gates", "GATES1": "Gates",
+        "GATES2": "Gates", "GREGG": "Gregg", "HENRETTA": "Henrietta", "HENRIETA": "Henrietta", "HENRITTA": "Henrietta", "HERNDON": "Herndon",
+        "HPLND JT": "Hopland Junction", "IMPRLVLY": "Imperial Valley", "INYO": "Inyo", "INYO SCE": "Inyo", "IVANPAH": "Ivanpah",
+        "J.HINDS": "Julian Hinds", "J.HINDS2": "Julian Hinds", "KINGSBRG": "Kingsburg", "KONOCTI6": "Konocti", "KRAMER": "Kramer",
+        "LAGUBELL": "Laguna Bell", "LASAGUIL": "Las Aguilas", "LE GRAND": "Le Grand", "LOS BANS": "Los Banos", "LOSBANOS": "Los Banos",
+        "LOSBNS": "Los Banos", "LOSCOCHS": "Los Coches", "LS ESTRS": "Los Esteros", "LS PSTAS": "Las Positas", "LUGO": "Lugo", "MAGUNDEN": "Magunden",
+        "MALIN": "Malin", "MANTECA": "Manteca", "MELONES": "Melones", "METCALF": "Metcalf", "MIDWAY": "Midway", "MIGUEL": "Miguel",
+        "MIRAGE": "Mirage", "MIRALOM": "Mira Loma", "MIRALOMA": "Mira Loma", "MONTAVIS": "Monta Vista", "MORAGA": "Moraga", "MORROBAY": "Morro Bay",
+        "MOSSLAND": "Moss Landing", "MOSSLD": "Moss Landing", "MUSTANGS": "Mustang", "N.GILA": "North Gila", "NEENACH": "Neenach", "NEWARK": "Newark",
+        "OLD TOWN": "Old Town", "OTAYMESA": "Otay Mesa", "PANOCHE": "Panoche", "PARDEE": "Pardee", "PASTORIA": "Pastoria", "PEABODY": "Peabody",
+        "PENSQTOS": "Penasquitos", "PITSBRG": "Pittsburg", "PITSBURG": "Pittsburg", "POE": "Poe", "RECTOR": "Rector", "REDBLUFF": "Red Bluff",
+        "RIO OSO": "Rio Oso", "ROUND MT": "Round Mountain", "S.CLARA": "Santa Clara", "S.ONOFRE": "San Onofre", "SANGER": "Sanger",
+        "SANLUSRY": "San Luis Rey", "SERRANO": "Serrano", "SILVERGT": "Silvergate", "SPRINGVL": "Springville", "SUNCREST": "Suncrest",
+        "SYCAMORE": "Sycamore Canyon", "SYLMAR S": "Sylmar", "TABLE MT": "Table Mountain", "TABLMTN": "Table Mountain", "TAFT": "Taft",
+        "TESLA": "Tesla", "TESLA C": "Tesla", "TESLA D": "Tesla", "TESLA E": "Tesla", "TULUCAY": "Tulucay", "VACA-DIX": "Vaca-Dixon",
+        "VALLEYSC": "Valley", "VASONA": "Vasona", "VESTAL": "Vestal", "VICTOR": "Victor", "VICTORVL": "Victorville", "VILLA PK": "Villa Park",
+        "VINCENT": "Vincent", "WARNERVL": "Warnerville", "WILSON": "Wilson", "WINDHUB": "Windhub", "WIRLWIND": "Whirlwind",
     },
 }
 # SPP's line list carries no voltage. These are the ones its files give when the line is a contingency.
