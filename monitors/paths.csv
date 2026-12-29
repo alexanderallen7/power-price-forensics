@@ -17,3 +17,11 @@ nyiso,Capital to Hudson Valley,LEEDS 345 HURLYAVE 345 1,leads from Leeds into th
 spp,RUSERUANOFTS,RUSERUANOFTS,same constraint name
 spp,TEMP92_25953,TEMP92_25953,same constraint name
 spp,TMP307_26438,TMP307_26438,same constraint name
+caiso,Malin-Round Mountain,ML_RM12,CA-2021-Q3 page 51
+caiso,Malin-Round Mountain,ML_RM12_NS,CA-2022-Q3 page 94
+caiso,Malin-Round Mountain,40687_MALIN _500_30005_ROUND MT_500_BR_1 _3,same line
+caiso,Path 66 (COI),6110_COI_N-S,CA-2022-Q3 page 94
+caiso,NOB,NOB_ITC import,"same tie: a tie limit, which gets no weight at a hub"
+caiso,primary WEIM intertie constraint,CISO_NET_ITC import,"named like every area's own net transfer limit, which gets no weight at a hub"
+caiso,primary WEIM intertie constraint,CISO_NET_ITC export,"named like every area's own net transfer limit, which gets no weight at a hub"
+caiso,7820_TL 50002_IV-NG-OUT_SOS,7820_TL 50002_IV-NG-OUT_SOS,same constraint name

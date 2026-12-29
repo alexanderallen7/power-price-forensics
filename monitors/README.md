@@ -110,7 +110,8 @@ text has to say that something was high or short on the day.
 
 Each market's reports were coded twice, by two passes that did not see each other's answers. Both knew
 this project's published numbers on how often prices spike. Neither had seen anything from it on why a
-price spiked, because none of that had been worked out. `coding_1.csv` and `coding_2.csv` hold them as
+price spiked in that market, because none of that had been worked out. New York's and SPP's answers were
+already public when California's reports were coded. `coding_1.csv` and `coding_2.csv` hold the passes as
 they were made.
 
 Two mentions count as the same one when they come from the same report and share a day, a location and
@@ -120,12 +121,14 @@ something said to be high or short. Each is used once, starting with the pairs t
 |---|---|---|---|---|
 | New York | 42 | 45 | 39 | 34 |
 | SPP | 12 | 13 | 11 | 10 |
+| California | 29 | 29 | 29 | 29 |
 
 ## How differences were settled
 
-Every difference was settled from the report's page. `settled_nyiso.csv` and `settled_spp.csv` list each
-mention with the decision and the reason for it, including the four that were dropped. The rules above
-left some cases open, and these were added while settling. No event had been run through the method.
+Every difference was settled from the report's page. `settled_nyiso.csv`, `settled_spp.csv` and
+`settled_caiso.csv` list each mention with the decision and the reason for it, including the six that were
+dropped. The rules above left some cases open, and these were added while settling. No event of the market
+had been run through the method.
 
 - **Charts.** A chart of a named day counts as the report saying so when it shows a statewide reserve
   price of $300 or more, or a cost of $1,000 or more for a named line. Only the days that pass are kept.
@@ -136,10 +139,14 @@ left some cases open, and these were added while settling. No event had been run
 - **Lines at their limit and lines that were out** are kept apart, as `at_limit` and `out`. Only the first
   can be compared with the lines this study names. `paths.csv` says which of the operator's lines sit on
   each path or line a monitor names.
+- **Ramping**, added with California. A report that says a market relaxed its own ramping requirement is
+  saying that ramping ran short, so `ramp_short` is coded.
+- **Short supply**, added with California. When too little supply is the only thing a report says was wrong
+  on a day, `reserves_short` is one of the reasons.
 
 ## The key
 
-`key_nyiso.csv` and `key_spp.csv` are made from the settled mentions. Mentions of the same locations
+`key_nyiso.csv`, `key_spp.csv` and `key_caiso.csv` are made from the settled mentions. Mentions of the same locations
 whose dates overlap are one event, with the dates, reasons and lines of all of them. The `use` column says
 what happens to it:
 

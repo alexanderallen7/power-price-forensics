@@ -4,7 +4,7 @@ import pytest
 
 from ppf import causes, monitors
 
-MARKETS = ("nyiso", "spp")
+MARKETS = ("nyiso", "spp", "caiso")
 
 
 def mention(first, last, zones="K", reasons="line_limits", run="rt", report="R", page="1", effect="congestion", at_limit="", out=""):
@@ -74,7 +74,7 @@ def test_every_entry_follows_the_rules(market):
 
 def test_the_readme_gives_the_agreement_the_files_give():
     text = (monitors.DIR / "README.md").read_text(encoding="utf-8")
-    for market, name in (("nyiso", "New York"), ("spp", "SPP")):
+    for market, name in (("nyiso", "New York"), ("spp", "SPP"), ("caiso", "California")):
         a = monitors.agreement(market)
         assert f"| {name} | {a['first']} | {a['second']} | {a['both']} | {a['same_kind']} |" in text
 
