@@ -235,9 +235,9 @@ def read_stored(market: str, root=None, since: date | None = None) -> Tables:
     return Tables(**out)
 
 
-def held_days(market: str, root=None) -> set[date]:
-    """The operating days the store holds line costs for."""
-    path = live.history_path("hours", market, root)
+def held_days(market: str, root=None, seeded: str = "hours") -> set[date]:
+    """The operating days the store can explain: those in the table it was seeded with, and those stored since."""
+    path = live.history_path(seeded, market, root)
     held = set() if not path.exists() else {d.date() for d in live.local_days(market, _stamped(pd.read_parquet(path))["ts_utc"])}
     return held | {date.fromisoformat(p.stem) for p in live.day_files("hours", market, root)}
 
@@ -548,13 +548,16 @@ def write_texas_history(parts: pd.DataFrame, reserve: pd.Series, root=None) -> N
 def texas_tables(root=None, since: date | None = None) -> Tables:
     """Price parts and reserve prices by hour from a day on, from the saved runs and the hours stored before the first
     of them. The line costs that are saved too are not used: the study has no fit in Texas."""
-    parts, reserve = causes_data.ercot_run_hours(read_ercot(root, ("runs",), since)["runs"])
-    parts = parts[["zone", "ts_utc", "energy", "losses", "congestion"]]
-    hours = reserve.rename("reserve").rename_axis("ts_utc").reset_index()
-    held = {n: _stamped(pd.read_parquet(p)) for n in ("parts", "reserve") if (p := live.history_path(n, "ercot", root)).exists()}
-    if held:
-        parts = pd.concat([held["parts"], parts], ignore_index=True).drop_duplicates(["zone", "ts_utc"], keep="last")
-        hours = pd.concat([held["reserve"], hours], ignore_index=True).drop_duplicates("ts_utc", keep="last")
+    parts, hours = ([_stamped(pd.read_parquet(p))] if (p := live.history_path(n, "ercot", root)).exists() else [] for n in ("parts", "reserve"))
+    runs = read_ercot(root, ("runs",), since)["runs"]
+    if len(runs):
+        split, reserve = causes_data.ercot_run_hours(runs)
+        parts.append(split[["zone", "ts_utc", "energy", "losses", "congestion"]])
+        hours.append(reserve.rename("reserve").rename_axis("ts_utc").reset_index())
+    if not parts:
+        raise daily.NotPosted("no part of a Texas price is stored")
+    parts = pd.concat(parts, ignore_index=True).drop_duplicates(["zone", "ts_utc"], keep="last")
+    hours = pd.concat(hours, ignore_index=True).drop_duplicates("ts_utc", keep="last")
     if since is not None:
         parts, hours = (t[t["ts_utc"] >= daily.day_start("ercot", since)] for t in (parts, hours))
     return Tables(parts.reset_index(drop=True), None, hours.reset_index(drop=True))

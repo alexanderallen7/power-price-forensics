@@ -94,13 +94,22 @@ def test_a_texas_event_gets_its_kind_and_says_that_its_lines_were_not_checked(tm
     store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 14), 7), energy=600.0, west=900.0))
     text = sheet(tmp_path)
     assert "ERCOT, West zone, December 20, 2026" in text and "Both local and market-wide." in text
-    assert "- The line behind it was not checked: ERCOT's line costs have been saved for too few days to weigh them." in text
+    assert "- The line behind it was not checked: ERCOT's open page keeps what each line's limit cost for only seven days." in text
     assert "Not explained by public data" not in text
     left = text.split("## What it could not explain")[1]
-    assert "ERCOT, West zone, December 20, 2026: ERCOT's line costs" in left
+    assert "ERCOT, West zone, December 20, 2026: the line behind it was not checked. ERCOT's open page keeps" in left
 
 
-def test_a_texas_event_from_before_its_runs_were_saved_has_no_explanation(tmp_path):
+def test_a_texas_event_in_the_hours_kept_from_before_its_runs_is_split_too(tmp_path):
+    from ppf import causes_data, live
+    parts, reserve = causes_data.ercot_run_hours(texas_hour(texas_runs(date(2026, 11, 5), 46), energy=600.0, west=900.0))
+    cl.write_texas_history(parts, reserve, tmp_path)
+    live.write_history("prices", "ercot", parts.assign(da=parts["price"], rt=parts["price"])[["zone", "ts_utc", "da", "rt"]], tmp_path)
+    text = sheet(tmp_path)
+    assert "ERCOT, West zone, December 20, 2026" in text and "Both local and market-wide." in text and "No explanation" not in text
+
+
+def test_a_texas_event_whose_price_was_never_split_has_no_explanation(tmp_path):
     store(tmp_path, with_hour(spp(), AT, line=-1900.0), "ercot", {"South Hub": "LZ_SOUTH", "North Hub": "HB_NORTH"})
     text = sheet(tmp_path)
     assert "ERCOT, South zone" in text and "No explanation: the files for these days are not stored, or could not be read." in text
