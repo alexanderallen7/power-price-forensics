@@ -61,7 +61,7 @@
   <div class="prose">
     <p>Numbers on this site come from one of two periods, and each page says which.</p>
     <ul>
-      <li><strong>Four markets, {{ r('main.window.start') }} to {{ r('main.window.end') }}.</strong> NYISO, ERCOT, SPP and CAISO, from each operator's own files. This is the main result. It covers {{ r('main.data.rows') }} location-hours at {{ r('main.data.locations') }} hubs and zones. <a href="causes.html">Why prices spiked</a> uses the same dates, for New York, SPP and California.</li>
+      <li><strong>Four markets, {{ r('main.window.start') }} to {{ r('main.window.end') }}.</strong> NYISO, ERCOT, SPP and CAISO, from each operator's own files. This is the main result. It covers {{ r('main.data.rows') }} location-hours at {{ r('main.data.locations') }} hubs and zones. <a href="causes.html">Why prices spiked</a> uses the same markets and dates.</li>
       <li><strong>Seven markets, {{ r('markets.q6.window_start') }} to {{ r('markets.q6.window_end') }}.</strong> The same four plus PJM, MISO and ISO-NE, which end where the federal copy ends. This was the first comparison made, and it is kept as a second table.</li>
     </ul>
     <p>The model was scored on both. Scoring starts in {{ r('model.settings.first_test') }} in each, since the first year is needed to train. The four-market window was added after the seven-market results had been seen, and it is logged that way. The New York study is separate and covers 2021 through 2025.</p>
@@ -106,13 +106,13 @@
     </ul>
     <p>For the study of why prices spiked:</p>
     <ul>
-      <li>It covers three of the four markets so far. Texas is missing.</li>
+      <li>It names no line in Texas. ERCOT's open page keeps what each line's limit cost for seven days, and older files need an account. So for the {{ r('causes.ercot.list.needs') }} Texas events with a local part, nothing here says which lines were behind it.</li>
       <li>The dollars say how a price was built. They don't say why a line was full or why reserves were short, and the checks can only point at that.</li>
       <li>A line's weight is an estimate. It moves when other lines go out or the grid is rewired, so a fit goes stale.</li>
       <li>The split between the shared part and congestion depends on the reference point each operator picked.</li>
       <li>An operator can correct a price later without correcting the line costs. Those intervals add error.</li>
-      <li>The checks see only what the operators publish. No public file was found of New York's past plant outages or the forecasts for its wind and solar plants, of SPP's line outages or its operators' log, or of California's past line outages.</li>
-      <li>The monitors explain few events with a date, so the comparison with them rests on {{ r('causes.nyiso.monitor.with_spike') }} events in New York and {{ r('causes.spp.monitor.with_spike') }} in SPP.</li>
+      <li>The checks see only what the operators publish. No public file was found of New York's past plant outages or the forecasts for its wind and solar plants, of SPP's line outages or its operators' log, or of California's past line outages. In Texas no open file was found of past plant or line outages, or of past forecasts for wind and solar.</li>
+      <li>The monitors explain few events with a date, so the comparison with them rests on {{ r('causes.nyiso.monitor.with_spike') }} events in New York, {{ r('causes.spp.monitor.with_spike') }} in SPP, {{ r('causes.caiso.monitor.with_spike') }} in California and {{ r('causes.ercot.monitor.with_spike') }} in Texas.</li>
     </ul>
     <p>For the market comparisons and the storms:</p>
     <ul>
