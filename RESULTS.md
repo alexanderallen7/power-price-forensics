@@ -13,55 +13,55 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 49 | 49 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 57 | 57 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 26 | 26 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 31 | 31 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_before` | 23 | 23 | `ppf.facts.register` | of those, changes made before the result they affect |
+| `build.amendments_before` | 26 | 26 | `ppf.facts.register` | of those, changes made before the result they affect |
 
 ## build.datasets
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.datasets` | 43 | 43 | `ppf.facts.register` | datasets in the store |
+| `build.datasets` | 47 | 47 | `ppf.facts.register` | datasets in the store |
 
 ## build.numbers
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 8,307 | 8307 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 8,520 | 8520 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.partitions` | 1,382 | 1382 | `ppf.facts.register` | monthly Parquet files in the store |
+| `build.partitions` | 1,547 | 1547 | `ppf.facts.register` | monthly Parquet files in the store |
 
 ## build.raw_files
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.raw_files` | 16,916 | 16916 | `ppf.facts.register` | source files downloaded and kept with a checksum |
+| `build.raw_files` | 16,934 | 16934 | `ppf.facts.register` | source files downloaded and kept with a checksum |
 
 ## build.rows
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.rows` | 39,190,506 | 39190506 | `ppf.facts.register` | rows of source data parsed into the Parquet store, every dataset |
+| `build.rows` | 40,200,664 | 40200664 | `ppf.facts.register` | rows of source data parsed into the Parquet store, every dataset |
 
 ## build.rows_millions
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.rows_millions` | 39.2 | 39.1905 | `ppf.facts.register` | the same in millions |
+| `build.rows_millions` | 40.2 | 40.2007 | `ppf.facts.register` | the same in millions |
 
 ## build.sources
 
@@ -91,7 +91,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 1,254 | 1254 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,342 | 1342 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 

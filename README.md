@@ -1,6 +1,6 @@
 # Power Price Forensics
 
-A study of U.S. wholesale electricity prices in seven markets, built from 39.2 million rows of free public data, with a site that a scheduled job rebuilds every day.
+A study of U.S. wholesale electricity prices in seven markets, built from 40.2 million rows of free public data, with a site that a scheduled job rebuilds every day.
 
 - **Texas prices spike about three times as often as California's.** From January 2021 to November 2026, the average ERCOT location spent 16.2 of every 1,000 hours at spike level and the average CAISO location spent 5.6.
 - **Where New York prices rose the most, full power lines usually had a part.** Measured there, 41 of the 50 largest spikes from January 2021 to November 2026 came at least partly from lines at their limit, and the line could be named in 28. At the typical zone that spiked, 27 of the 50 were market-wide. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road). In SPP, 28 of the 50 largest were market-wide, and in California 25 of 50.
@@ -30,10 +30,10 @@ The main window was added after the seven-market results were known. It uses the
 
 ## How it's built
 
-- **39.2 million rows** of prices, line costs, load, forecasts and fuel mix from NYISO, ERCOT, SPP, CAISO and EIA, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes 6 public sources of data. A seventh, New York's market monitor, gives facts from its reports. Each source's terms of use are listed under [Sources](#sources).
-- **1,254 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
-- **A registry of 8,307 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
-- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 49 changes since, and the 26 made after seeing a result are labeled that way.
+- **40.2 million rows** of prices, line costs, load, forecasts and fuel mix from NYISO, ERCOT, SPP, CAISO and EIA, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes 6 public sources of data. A seventh, New York's market monitor, gives facts from its reports. Each source's terms of use are listed under [Sources](#sources).
+- **1,342 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
+- **A registry of 8,520 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
+- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 57 changes since, and the 31 made after seeing a result are labeled that way.
 - **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind the day's highest hour in New York, SPP and California, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.
 
@@ -81,7 +81,7 @@ On June 24, 2025 at 5:45 p.m., power on Long Island cost $7,337.77 per megawatt-
 
 ### Most of SPP's were market-wide, and half of California's
 
-In 28 of SPP's 50, every location paid more at once. The other 22 had a local part, and 15 of those have a named line. The same 2 pieces of equipment are behind all of them: a transformer just west of Oklahoma City and the line from Nebraska City toward Omaha.
+In 28 of SPP's 50, most of the rise was in the part of the price that both hubs pay. The other 22 had a local part, and 15 of those have a named line. The same 2 pieces of equipment are behind all of them: a transformer just west of Oklahoma City and the line from Nebraska City toward Omaha.
 
 In California 25 of 50 were market-wide where prices rose the most, and 30 at the typical hub. December 2022 alone holds 9 of them, a month when the ISO's monitor says natural gas prices in the West were extraordinarily high. The other 25 had a local part, and the line could be named in 12. The limit on the lines that bring power in from Oregon carried the most in 6 of those. The biggest event was the heat wave of September 2022. At the hub for Northern California it cost $12,635 more than usual to buy one megawatt through 10 spike hours, and that limit added $4,066.
 
@@ -277,7 +277,7 @@ These are associations in five years of data. Cold days are also high-load days 
 - **Trading test.** Entry threshold, cost, Kelly fraction, caps, bankroll and stop were fixed in the plan. The shuffle test keeps each location's signals in whole days and deals them to random days, 1,000 times with a fixed seed. Three days of the result were recomputed by hand outside the trading code.
 - **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was smoothed or clipped, and no price was estimated. The logs are on the site's New York and seven-market pages.
 - **Daily update.** Hourly prices for four markets are kept in `live/` as one small file per market and day. The job fetches every day since the last complete one, so a missed run is made up by the next. The one built series is New York's hourly real-time price on days NYISO's hourly archive lacks, computed from its 5-minute prices. The live numbers have their own registry, and the job stops before publishing if the tally ever shows the model cutting the day-ahead error by more than 10% over a month or more.
-- **Changes after the plan.** The plan's amendment log lists all 49 changes and whether each was made before or after seeing results. 26 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
+- **Changes after the plan.** The plan's amendment log lists all 57 changes and whether each was made before or after seeing results. 31 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
 - **Numbers.** The analysis code writes every number in this README and on the site to a registry, and [RESULTS.md](RESULTS.md) lists each one with the function that produced it. The README and site builds fail if a page shows a number that is not in the registry.
 
 ## Limitations

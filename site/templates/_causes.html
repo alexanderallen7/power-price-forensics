@@ -6,7 +6,7 @@
   "demand": ("Demand over the forecast from the morning before", "above"),
   "renewables": ("Wind and solar output, minus the forecast", "below"),
   "plants": ("Power plant capacity out of service", "above"),
-  "imports": ("Power scheduled in from other grids, minus power out", "below"),
+  "imports": ("Power in from other grids, minus power out", "below"),
   "log": ("Steps in the operator's log by then", None),
   "lines_out": ("Lines that went out in the hour before", None),
 } %}
@@ -17,12 +17,14 @@
 {% if x.plain %}{{ t(x.plain | cap) }}<span class="under">{{ t(x.label) }}</span>{% else %}{{ t(x.label | cap) }}{% endif %}
 {% endmacro %}
 
+{# California ISO names a limit for some events that this study can't settle. Those say whose answer it is. #}
+{% macro iso_only(e) %}{% if e.verdict == "not explained" and e.get("iso") and e.iso.limits %}yes{% endif %}{% endmacro %}
 {% macro answer(e) %}
-{% if e.kind == "market-wide" %}Every location paid more{% elif e.verdict == "not explained" %}Not explained by public data{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
+{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The part of the price every location pays{% endif %}{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
 {% endmacro %}
 
 {% macro sureness(e) %}
-{% if e.kind == "market-wide" %}none{% elif e.verdict == "not explained" %}no{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
+{% if e.kind == "market-wide" %}none{% elif iso_only(e) | trim %}iso{% elif e.verdict == "not explained" %}no{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
 {% endmacro %}
 
 {# What each line added to the event's congestion charge, and what is left over. #}
@@ -56,12 +58,12 @@
     {% if "close" in e.week_fails %}With the week around each day hidden, the lines add up to {{ r(k ~ "week_predicted") }}, more than {{ r("rules.causes.miss") }} off the charge. {% endif %}
     {% if "fit" in e.week_fails %}With the week around each day hidden, the fit's R-squared here drops to {{ r(k ~ "week_r2") }}, below the {{ r("rules.causes.r2") }} it needs. {% endif %}
     {% if "top" in e.week_fails %}With the week around each day hidden, no line is large enough and clear enough of zero to be named. {% endif %}
-  {% else %}<b>Not explained by public data.</b>{{ " " }}
+  {% else %}<b>{% if iso_only(e) | trim %}Not settled by this study.{% else %}Not explained by public data.{% endif %}</b>{{ " " }}
     {% if "fit" in e.fails %}The fit's R-squared at this location is {{ r(k ~ "r2") }}, below the {{ r("rules.causes.r2") }} it needs. {% endif %}
     {% if "paired" in e.fails %}Only {{ r(k ~ "matched") }} of the event's intervals have usable line costs. {% endif %}
     {% if "close" in e.fails %}The lines add up to {{ r(k ~ "predicted") }}, more than {{ r("rules.causes.miss") }} off the charge{% if r(k ~ "matched_charge") != r(k ~ "congestion") %} of {{ r(k ~ "matched_charge") }} in the intervals with usable line costs{% endif %}. {% endif %}
     {% if "top" in e.fails %}{% if e.top_fail == "share" %}The line with the most dollars carries less than a third of the charge. {% else %}The line with the most dollars has a range that reaches zero. {% endif %}{% endif %}
-    The table shows the numbers anyway.{{ " " }}
+    The table shows the numbers anyway{% if iso_only(e) | trim %}, and California ISO's own answer is below{% endif %}.{{ " " }}
   {% endif %}
   {% if "fit" not in e.fails %}On the other days around it, the fit's R-squared here is {{ r(k ~ "r2") }}. {% endif %}
   {% if r_value(k ~ "matched") < 0.995 and "paired" not in e.fails %}Line costs could be matched to {{ r(k ~ "matched") }} of its intervals, and the rest count as not accounted for.{% endif %}
@@ -92,7 +94,7 @@
 {# Limits that had a cost and that can't be in this location's price. Only California has them. #}
 {% macro tie_limits(k, e) %}
   {% if e.get("ties") %}
-  <p>{% if r_value(k ~ "ties") == 1 %}One limit on power scheduled over a tie to a neighboring grid also had a cost in those hours: {{ t(e.ties[0]) }}. That cost goes into the price at the tie{% else %}{{ r(k ~ "ties") }} limits on power scheduled over ties to neighboring grids also had a cost in those hours. The costliest: {% for x in e.ties %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}. That cost goes into the prices at the ties{% endif %}, so none of it is in the price {{ e.where }}.</p>
+  <p>{% if r_value(k ~ "ties") == 1 %}One limit on power scheduled over a tie to a neighboring grid also had a cost in those hours: {{ t(e.ties[0]) }}. That cost goes into the price at the tie{% else %}{{ r(k ~ "ties") }} limits on power scheduled over ties to neighboring grids also had a cost in those hours. The costliest: {% for x in e.ties %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}. That cost goes into the prices at the ties{% endif %}, so none of it is in the congestion charge {{ e.where }}. A full tie can still raise the part every location shares, because less power gets in.</p>
   {% endif %}
 {% endmacro %}
 
@@ -104,7 +106,16 @@
     {% endfor %}
   </ul>
   {% else %}
-  <p>Its reports give no cause for these dates.</p>
+  <p>Its reports give no dated cause for this one.</p>
+  {% endif %}
+{% endmacro %}
+
+{# What California ISO's own table says about the event's hours. No other market here has such a table. #}
+{% macro iso_said(k, e) %}
+  {% if e.iso %}
+  <p>{% if e.iso.all %}For these hours{% else %}For {{ r(k ~ "iso_hours") }} of these {{ r(k ~ "hours") }} hours{% endif %}, California ISO's own table of causes lists {{ t(e.iso.reasons) }}.{% if e.iso.limits %} The {{ "limit" if e.iso.limits | length == 1 else "limits" }} it names: {% for x in e.iso.limits %}{{ t(x.label) }}{{ "; " if not loop.last }}{% endfor %}. {% if e.iso.same == true %}{% if e.verdict == "not explained" %}The line with the most dollars in this study's fit is {{ "that one" if e.iso.limits | length == 1 else "one of them" }}, without enough evidence to name it here.{% else %}This study's answer is {{ "the same line" if e.iso.limits | length == 1 else "one of them" }}.{% endif %}{% elif e.iso.same == false %}The line with the most dollars in this study's fit is a different one.{% endif %}{% elif e.kind != "market-wide" %} It names no line.{% endif %} {% for x in e.iso.links %}<a href="{{ x }}">{{ "Its report" if loop.first else "the one after it" }}</a>{{ "." if loop.last else " and " }}{% endfor %}</p>
+  {% else %}
+  <p>California ISO's own table of causes has no row for these hours.</p>
   {% endif %}
 {% endmacro %}
 
@@ -123,7 +134,7 @@
 <div class="ev-body">
   <h4>What happened</h4>
   <p>Buying one megawatt {{ e.where }}{% if e.city %}, {{ "the hub for" if m == "caiso" else "around" }} {{ e.city }},{% endif %} {% if r_value(k ~ "hours") == 1 %}in its {{ r(k ~ "hours") }} spike hour{% else %}through its {{ r(k ~ "hours") }} spike hours{% endif %} cost {{ r(k ~ "size") }} more than usual. The highest hour averaged {{ r(k ~ "peak") }} and began {{ r(k ~ "peak_at") }}. The usual price was {{ r(k ~ "usual") }}. {% if has(k ~ "peak5") %}The highest 5-minute price was {{ r(k ~ "peak5") }}, beginning {{ r(k ~ "peak5_at") }}. {% endif %}
-  {% if r_value(k ~ "locations") == total %}{% if total == 2 %}Both hubs spiked.{% else %}All {{ r("causes." ~ m ~ ".places") }} {{ spot }}s spiked.{% endif %}{% elif r_value(k ~ "locations") == 1 %}No other {{ spot }} spiked.{% else %}In all, {{ r(k ~ "locations") }} of the {{ r("causes." ~ m ~ ".places") }} {{ spot }}s spiked.{% endif %}</p>
+  {% if r_value(k ~ "locations") == total %}{% if total == 2 %}Both hubs spiked.{% else %}All {{ r("causes." ~ m ~ ".places") }} {{ spot }}s spiked.{% endif %}{% elif r_value(k ~ "locations") == 1 %}No other {{ spot }} spiked.{% else %}In all, {{ r(k ~ "locations") }} of the {{ r("causes." ~ m ~ ".places") }} {{ spot }}s spiked.{% endif %} At {% if total == 2 %}the other {{ spot }}{% else %}the least affected {{ spot }}{% endif %}, {{ e.least.place }}, the same hours cost {{ r(k ~ "least") }} {{ "more" if e.least.side == "above" else "less" }} than usual.</p>
   {% if case_page %}
   <p><a href="{{ case_page }}">See this one minute by minute</a>. It was studied before the rules were fixed, so it counts in no score.</p>
   {% elif e.worked %}
@@ -156,6 +167,11 @@
 
   <h4>What else was going on in the peak hour</h4>
   {{ checked(k, e) }}
+
+  {% if "iso" in e %}
+  <h4>What California ISO said</h4>
+  {{ iso_said(k, e) }}
+  {% endif %}
 
   <h4>What the market monitor said</h4>
   {{ monitor_notes(e) }}

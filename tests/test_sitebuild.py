@@ -532,10 +532,30 @@ def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages)
     for market, words in ((m, sitebuild.causes_context()["causes"][m]) for m in causes_study.MARKETS):
         for e in words["events"]:
             card = re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', html, re.S).group()
-            assert ("Not explained by public data" in card) == (e["verdict"] == "not explained"), e["id"]
-            assert ("Every location paid more" in card) == (e["kind"] == "market-wide"), e["id"]
+            by_iso = e["verdict"] == "not explained" and bool((e.get("iso") or {}).get("limits"))
+            assert ("Not explained by public data" in card) == (e["verdict"] == "not explained" and not by_iso), e["id"]
+            assert ("Not settled by this study" in card) == ("by California ISO's account" in card) == by_iso, e["id"]
+            assert ("Every location paid more" in card) == (e["kind"] == "market-wide" and e["everywhere"]), e["id"]
+            assert ("The part of the price every location pays" in card) == (e["kind"] == "market-wide" and not e["everywhere"]), e["id"]
             assert ("is a likely trigger" in card) == e["likely"], e["id"]
             assert "What the market monitor said" in card and "How sure this is" in card
+
+
+def test_a_card_says_every_location_paid_more_only_when_the_least_affected_one_did(causes_pages):
+    """The page once said it of all 27 events that are market-wide at New York's typical zone. One of them had a zone well below its usual price."""
+    from ppf import results
+    res, words = results.load_all(), sitebuild.causes_context()["causes"]
+    for market in causes_study.MARKETS:
+        for e in words[market]["events"]:
+            assert e["everywhere"] == (res.value(f"causes.{market}.{e['id']}.least") > 0), (market, e["id"])
+    assert not next(e for e in words["nyiso"]["events"] if res.text(f"causes.nyiso.{e['id']}.date") == "June 8, 2022")["everywhere"]
+
+
+def test_no_page_defines_market_wide_as_every_location_paying_more(whole_site):
+    from ppf import config
+    texts = {**{n: plain_text(h) for n, h in whole_site.items()}, "README.md": (config.ROOT / "README.md").read_text(encoding="utf-8")}
+    for name, text in texts.items():
+        assert "meaning every location paid more" not in text and "every location paying more" not in text, name
 
 
 def test_the_event_the_method_was_built_on_links_to_its_replay_and_counts_in_no_score(causes_pages):

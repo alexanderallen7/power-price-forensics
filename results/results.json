@@ -2,56 +2,56 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "49",
-  "value": 49
+  "text": "57",
+  "value": 57
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "26",
-  "value": 26
+  "text": "31",
+  "value": 31
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
   "source": "ppf.facts.register",
-  "text": "23",
-  "value": 23
+  "text": "26",
+  "value": 26
  },
  "build.datasets": {
   "note": "datasets in the store",
   "source": "ppf.facts.register",
-  "text": "43",
-  "value": 43
+  "text": "47",
+  "value": 47
  },
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "8,307",
-  "value": 8307
+  "text": "8,520",
+  "value": 8520
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
   "source": "ppf.facts.register",
-  "text": "1,382",
-  "value": 1382
+  "text": "1,547",
+  "value": 1547
  },
  "build.raw_files": {
   "note": "source files downloaded and kept with a checksum",
   "source": "ppf.facts.register",
-  "text": "16,916",
-  "value": 16916
+  "text": "16,934",
+  "value": 16934
  },
  "build.rows": {
   "note": "rows of source data parsed into the Parquet store, every dataset",
   "source": "ppf.facts.register",
-  "text": "39,190,506",
-  "value": 39190506
+  "text": "40,200,664",
+  "value": 40200664
  },
  "build.rows_millions": {
   "note": "the same in millions",
   "source": "ppf.facts.register",
-  "text": "39.2",
-  "value": 39.190506
+  "text": "40.2",
+  "value": 40.200664
  },
  "build.sources": {
   "note": "data sources whose terms of use were read",
@@ -80,8 +80,8 @@
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,254",
-  "value": 1254
+  "text": "1,342",
+  "value": 1342
  },
  "cases.elliott.days": {
   "note": "days in the window",
@@ -1442,14 +1442,14 @@
  "causes.caiso.checks.demand.event": {
   "note": "events on the list in which it was seen",
   "source": "ppf.causes_report.register",
-  "text": "1",
-  "value": 1
+  "text": "4",
+  "value": 4
  },
  "causes.caiso.checks.demand.event_share": {
   "note": "the same as a share",
   "source": "ppf.causes_report.register",
-  "text": "2%",
-  "value": 0.02
+  "text": "8%",
+  "value": 0.08
  },
  "causes.caiso.checks.demand.ordinary_n": {
   "note": "ordinary days checked",
@@ -1460,8 +1460,8 @@
  "causes.caiso.checks.demand.ordinary_share": {
   "note": "share of ordinary days on which it was seen at the same hour",
   "source": "ppf.causes_report.register",
-  "text": "2%",
-  "value": 0.015349194167306216
+  "text": "7%",
+  "value": 0.06753645433614736
  },
  "causes.caiso.checks.held.event": {
   "note": "events on the list in which it was seen",
@@ -1490,26 +1490,32 @@
  "causes.caiso.checks.imports.event": {
   "note": "events on the list in which it was seen",
   "source": "ppf.causes_report.register",
-  "text": "12",
-  "value": 12
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.checks.imports.event_n": {
+  "note": "events on the list the operator's files reach",
+  "source": "ppf.causes_report.register",
+  "text": "48",
+  "value": 48
  },
  "causes.caiso.checks.imports.event_share": {
   "note": "the same as a share",
   "source": "ppf.causes_report.register",
-  "text": "24%",
-  "value": 0.24
+  "text": "4%",
+  "value": 0.041666666666666664
  },
  "causes.caiso.checks.imports.ordinary_n": {
   "note": "ordinary days checked",
   "source": "ppf.causes_report.register",
-  "text": "1,298",
-  "value": 1298
+  "text": "1,248",
+  "value": 1248
  },
  "causes.caiso.checks.imports.ordinary_share": {
   "note": "share of ordinary days on which it was seen at the same hour",
   "source": "ppf.causes_report.register",
-  "text": "7%",
-  "value": 0.06702619414483821
+  "text": "3%",
+  "value": 0.03205128205128205
  },
  "causes.caiso.checks.log.event": {
   "note": "events on the list in which it was seen",
@@ -1568,8 +1574,8 @@
  "causes.caiso.checks.renewables.event": {
   "note": "events on the list in which it was seen",
   "source": "ppf.causes_report.register",
-  "text": "0",
-  "value": 0
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.checks.renewables.event_n": {
   "note": "events on the list the operator's files reach",
@@ -1580,8 +1586,8 @@
  "causes.caiso.checks.renewables.event_share": {
   "note": "the same as a share",
   "source": "ppf.causes_report.register",
-  "text": "0%",
-  "value": 0.0
+  "text": "18%",
+  "value": 0.18181818181818182
  },
  "causes.caiso.checks.renewables.ordinary_n": {
   "note": "ordinary days checked",
@@ -1592,8 +1598,8 @@
  "causes.caiso.checks.renewables.ordinary_share": {
   "note": "share of ordinary days on which it was seen at the same hour",
   "source": "ppf.causes_report.register",
-  "text": "5%",
-  "value": 0.045454545454545456
+  "text": "7%",
+  "value": 0.07142857142857142
  },
  "causes.caiso.daily.compared": {
   "note": "of the days that need a line, those with a stored forward prediction for the hour",
@@ -1674,10 +1680,10 @@
   "value": "2022-09-06/2022-09-06"
  },
  "causes.caiso.e01.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "9.5%",
-  "value": 9.491771249825247
+  "text": "2.5%",
+  "value": 2.497766460495819
  },
  "causes.caiso.e01.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -1706,14 +1712,20 @@
  "causes.caiso.e01.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,221 MW",
-  "value": 2220.5085
+  "text": "2,302 MW",
+  "value": 2302.25
  },
  "causes.caiso.e01.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,367 MW",
-  "value": 6366.8325
+  "text": "7,649 MW",
+  "value": 7649.0
+ },
+ "causes.caiso.e01.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
  },
  "causes.caiso.e01.l1.dollars": {
   "note": "California-Oregon Intertie, north to south: dollars of the congestion charge",
@@ -1744,6 +1756,12 @@
    247.74191965896946,
    284.413772535985
   ]
+ },
+ "causes.caiso.e01.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$9,256",
+  "value": 9256.467989166666
  },
  "causes.caiso.e01.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -1878,10 +1896,10 @@
   "value": "2022-12-13/2022-12-14"
  },
  "causes.caiso.e02.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "11.7%",
-  "value": 11.714105407325906
+  "text": "5.1%",
+  "value": 5.0782633349971285
  },
  "causes.caiso.e02.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -1910,14 +1928,26 @@
  "causes.caiso.e02.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,171 MW",
-  "value": 2171.3947500000004
+  "text": "1,363 MW",
+  "value": 1362.8
  },
  "causes.caiso.e02.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "4,356 MW",
-  "value": 4355.943333333334
+  "text": "4,505 MW",
+  "value": 4505.0
+ },
+ "causes.caiso.e02.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "17",
+  "value": 17
+ },
+ "causes.caiso.e02.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$5,209",
+  "value": 5209.354664166666
  },
  "causes.caiso.e02.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -2016,10 +2046,10 @@
   "value": "2021-02-17/2021-02-18"
  },
  "causes.caiso.e03.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.2%",
-  "value": 5.214352075210858
+  "text": "1.2%",
+  "value": 1.1929959957334793
  },
  "causes.caiso.e03.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -2048,14 +2078,20 @@
  "causes.caiso.e03.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "3,709 MW",
-  "value": 3709.4407500000007
+  "text": "2,870 MW",
+  "value": 2870.3
  },
  "causes.caiso.e03.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "7,155 MW",
-  "value": 7154.952499999999
+  "text": "8,190 MW",
+  "value": 8190.0
+ },
+ "causes.caiso.e03.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "8",
+  "value": 8
  },
  "causes.caiso.e03.l1.dollars": {
   "note": "Path 26, Control Point 1: dollars of the congestion charge",
@@ -2086,6 +2122,12 @@
    93.42204333002732,
    104.68748746929163
   ]
+ },
+ "causes.caiso.e03.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$495",
+  "value": 494.6308454166667
  },
  "causes.caiso.e03.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -2220,10 +2262,10 @@
   "value": "2022-12-12/2022-12-13"
  },
  "causes.caiso.e04.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.1%",
-  "value": 12.077271833884287
+  "text": "9.3%",
+  "value": 9.317118192681521
  },
  "causes.caiso.e04.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -2252,14 +2294,26 @@
  "causes.caiso.e04.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,171 MW",
-  "value": 2171.3947500000004
+  "text": "1,258 MW",
+  "value": 1257.9
  },
  "causes.caiso.e04.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,868 MW",
-  "value": 3867.7191666666663
+  "text": "4,094 MW",
+  "value": 4094.0
+ },
+ "causes.caiso.e04.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "18",
+  "value": 18
+ },
+ "causes.caiso.e04.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$4,581",
+  "value": 4580.868298333333
  },
  "causes.caiso.e04.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -2352,10 +2406,10 @@
   "value": "2024-01-15/2024-01-16"
  },
  "causes.caiso.e05.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "16.8%",
-  "value": 16.818459551275115
+  "text": "14.2%",
+  "value": 14.157334923056073
  },
  "causes.caiso.e05.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -2384,14 +2438,26 @@
  "causes.caiso.e05.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,438 MW",
-  "value": -1438.1593333333333
+  "text": "-642 MW",
+  "value": -642.0
  },
  "causes.caiso.e05.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-1,486 MW",
-  "value": -1486.1508333333334
+  "text": "1,445 MW",
+  "value": 1445.0
+ },
+ "causes.caiso.e05.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "7",
+  "value": 7
+ },
+ "causes.caiso.e05.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$3,337",
+  "value": 3337.134936666667
  },
  "causes.caiso.e05.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -2442,10 +2508,10 @@
   "value": 14673.130000000001
  },
  "causes.caiso.e05.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,659 MW",
-  "value": -1659.2590679999996
+  "text": "-2,161 MW",
+  "value": -2161.1279374999995
  },
  "causes.caiso.e05.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -2496,10 +2562,10 @@
   "value": "2022-09-05/2022-09-05"
  },
  "causes.caiso.e06.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "9.5%",
-  "value": 9.491771249825247
+  "text": "2.3%",
+  "value": 2.281816826189453
  },
  "causes.caiso.e06.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -2528,14 +2594,26 @@
  "causes.caiso.e06.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,221 MW",
-  "value": 2220.5085
+  "text": "2,196 MW",
+  "value": 2196.1
  },
  "causes.caiso.e06.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,566 MW",
-  "value": 6566.445833333334
+  "text": "8,997 MW",
+  "value": 8997.0
+ },
+ "causes.caiso.e06.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
+ },
+ "causes.caiso.e06.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$3,733",
+  "value": 3732.7489695833333
  },
  "causes.caiso.e06.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -2628,10 +2706,10 @@
   "value": "2022-12-10/2022-12-10"
  },
  "causes.caiso.e07.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.1%",
-  "value": 12.077271833884287
+  "text": "1.5%",
+  "value": 1.5316721232001607
  },
  "causes.caiso.e07.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -2660,14 +2738,26 @@
  "causes.caiso.e07.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,862 MW",
-  "value": 1862.485
+  "text": "1,065 MW",
+  "value": 1065.15
  },
  "causes.caiso.e07.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "4,280 MW",
-  "value": 4279.605833333333
+  "text": "5,003 MW",
+  "value": 5003.0
+ },
+ "causes.caiso.e07.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "17",
+  "value": 17
+ },
+ "causes.caiso.e07.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$3,319",
+  "value": 3319.06484
  },
  "causes.caiso.e07.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -2766,10 +2856,10 @@
   "value": "2022-03-19/2022-03-20"
  },
  "causes.caiso.e08.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.7%",
-  "value": 5.673718029267917
+  "text": "3.1%",
+  "value": 3.119241459921866
  },
  "causes.caiso.e08.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -2798,14 +2888,20 @@
  "causes.caiso.e08.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,941 MW",
-  "value": 2941.1927499999997
+  "text": "889 MW",
+  "value": 888.6999999999999
  },
  "causes.caiso.e08.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "5,971 MW",
-  "value": 5971.1375
+  "text": "5,999 MW",
+  "value": 5999.0
+ },
+ "causes.caiso.e08.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "7",
+  "value": 7
  },
  "causes.caiso.e08.l1.dollars": {
   "note": "California-Oregon Intertie, north to south: dollars of the congestion charge",
@@ -2821,6 +2917,12 @@
    640.7801131215942,
    2406.294176320701
   ]
+ },
+ "causes.caiso.e08.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,741",
+  "value": 2741.07804
  },
  "causes.caiso.e08.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -2961,10 +3063,10 @@
   "value": "2022-12-11/2022-12-12"
  },
  "causes.caiso.e09.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.1%",
-  "value": 12.077271833884287
+  "text": "5.7%",
+  "value": 5.7372078157880075
  },
  "causes.caiso.e09.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -2993,14 +3095,26 @@
  "causes.caiso.e09.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,972 MW",
-  "value": 1971.513625
+  "text": "1,162 MW",
+  "value": 1161.95
  },
  "causes.caiso.e09.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "4,504 MW",
-  "value": 4503.776666666667
+  "text": "5,293 MW",
+  "value": 5293.0
+ },
+ "causes.caiso.e09.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "16",
+  "value": 16
+ },
+ "causes.caiso.e09.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$3,423",
+  "value": 3422.99531325
  },
  "causes.caiso.e09.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -3093,10 +3207,10 @@
   "value": "2021-07-09/2021-07-09"
  },
  "causes.caiso.e10.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "7.0%",
-  "value": 6.967556563163893
+  "text": "4.1%",
+  "value": 4.136964725437746
  },
  "causes.caiso.e10.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -3125,14 +3239,26 @@
  "causes.caiso.e10.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,766 MW",
-  "value": 1766.1861250000002
+  "text": "2,104 MW",
+  "value": 2103.65
  },
  "causes.caiso.e10.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-221 MW",
-  "value": -221.29833333333326
+  "text": "1,335 MW",
+  "value": 1335.0
+ },
+ "causes.caiso.e10.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "5",
+  "value": 5
+ },
+ "causes.caiso.e10.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$3,326",
+  "value": 3326.0690524999995
  },
  "causes.caiso.e10.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -3225,10 +3351,10 @@
   "value": "2022-12-22/2022-12-22"
  },
  "causes.caiso.e11.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.4%",
-  "value": 12.422854624453905
+  "text": "17.0%",
+  "value": 17.016975716546575
  },
  "causes.caiso.e11.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -3257,14 +3383,26 @@
  "causes.caiso.e11.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,200 MW",
-  "value": 2199.8766666666666
+  "text": "1,683 MW",
+  "value": 1683.45
  },
  "causes.caiso.e11.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "1,001 MW",
-  "value": 1000.7183333333336
+  "text": "3,605 MW",
+  "value": 3605.0
+ },
+ "causes.caiso.e11.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "7",
+  "value": 7
+ },
+ "causes.caiso.e11.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,589",
+  "value": 1589.4906637499998
  },
  "causes.caiso.e11.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -3357,10 +3495,10 @@
   "value": "2022-12-14/2022-12-14"
  },
  "causes.caiso.e12.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "11.7%",
-  "value": 11.714105407325906
+  "text": "1.5%",
+  "value": 1.5320517605816022
  },
  "causes.caiso.e12.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -3389,14 +3527,26 @@
  "causes.caiso.e12.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,171 MW",
-  "value": 2171.3947500000004
+  "text": "1,363 MW",
+  "value": 1362.8
  },
  "causes.caiso.e12.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "5,624 MW",
-  "value": 5624.480833333334
+  "text": "6,369 MW",
+  "value": 6369.0
+ },
+ "causes.caiso.e12.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "9",
+  "value": 9
+ },
+ "causes.caiso.e12.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,768",
+  "value": 2768.445655833333
  },
  "causes.caiso.e12.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -3495,10 +3645,10 @@
   "value": "2021-02-15/2021-02-15"
  },
  "causes.caiso.e13.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.5%",
-  "value": 5.543809433234095
+  "text": "0.7%",
+  "value": 0.7391318003858669
  },
  "causes.caiso.e13.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -3527,14 +3677,26 @@
  "causes.caiso.e13.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "4,089 MW",
-  "value": 4089.155708333333
+  "text": "3,157 MW",
+  "value": 3157.1
  },
  "causes.caiso.e13.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,453 MW",
-  "value": 6452.6225
+  "text": "7,658 MW",
+  "value": 7658.0
+ },
+ "causes.caiso.e13.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "6",
+  "value": 6
+ },
+ "causes.caiso.e13.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$399",
+  "value": 398.53315833333335
  },
  "causes.caiso.e13.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -3657,10 +3819,10 @@
   "value": "2024-01-15/2024-01-15"
  },
  "causes.caiso.e14.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "17.1%",
-  "value": 17.0944941616738
+  "text": "14.2%",
+  "value": 14.157334923056073
  },
  "causes.caiso.e14.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -3689,14 +3851,20 @@
  "causes.caiso.e14.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,115 MW",
-  "value": -1115.4501666666667
+  "text": "-590 MW",
+  "value": -589.9499999999999
  },
  "causes.caiso.e14.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-1,973 MW",
-  "value": -1973.1900000000003
+  "text": "-29 MW",
+  "value": -29.0
+ },
+ "causes.caiso.e14.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "5",
+  "value": 5
  },
  "causes.caiso.e14.l1.dollars": {
   "note": "Gates to Midway, 500 kV: dollars of the congestion charge",
@@ -3712,6 +3880,12 @@
    820.331473388445,
    1005.1151935718883
   ]
+ },
+ "causes.caiso.e14.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$328",
+  "value": 328.4972166666667
  },
  "causes.caiso.e14.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -3798,10 +3972,10 @@
   "value": 1
  },
  "causes.caiso.e14.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,704 MW",
-  "value": -1704.0215990000004
+  "text": "-2,180 MW",
+  "value": -2179.983653
  },
  "causes.caiso.e14.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -3864,10 +4038,10 @@
   "value": "2026-08-26/2026-08-26"
  },
  "causes.caiso.e15.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "33.5%",
-  "value": 33.50348772416275
+  "text": "3.3%",
+  "value": 3.334063439002226
  },
  "causes.caiso.e15.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -3896,14 +4070,26 @@
  "causes.caiso.e15.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,619 MW",
-  "value": -1619.1905833333328
+  "text": "-2,117 MW",
+  "value": -2116.85
  },
  "causes.caiso.e15.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "5,362 MW",
-  "value": 5361.6625
+  "text": "7,984 MW",
+  "value": 7984.0
+ },
+ "causes.caiso.e15.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
+ },
+ "causes.caiso.e15.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$177",
+  "value": -177.01812750000002
  },
  "causes.caiso.e15.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -3984,10 +4170,10 @@
   "value": 0.9575509512823455
  },
  "causes.caiso.e15.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,988 MW",
-  "value": -1987.8025895000012
+  "text": "-1,073 MW",
+  "value": -1072.5993940000003
  },
  "causes.caiso.e15.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -4050,10 +4236,10 @@
   "value": "2021-02-16/2021-02-16"
  },
  "causes.caiso.e16.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.5%",
-  "value": 5.543809433234095
+  "text": "0.7%",
+  "value": 0.6525350515654689
  },
  "causes.caiso.e16.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -4082,14 +4268,20 @@
  "causes.caiso.e16.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "3,832 MW",
-  "value": 3832.0473750000006
+  "text": "2,991 MW",
+  "value": 2991.3
  },
  "causes.caiso.e16.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,968 MW",
-  "value": 6967.874166666666
+  "text": "7,943 MW",
+  "value": 7943.0
+ },
+ "causes.caiso.e16.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "6",
+  "value": 6
  },
  "causes.caiso.e16.l1.dollars": {
   "note": "Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge",
@@ -4105,6 +4297,12 @@
    96.50134509276592,
    103.06553319373654
   ]
+ },
+ "causes.caiso.e16.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$268",
+  "value": 267.62841
  },
  "causes.caiso.e16.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -4221,10 +4419,10 @@
   "value": "2022-09-01/2022-09-01"
  },
  "causes.caiso.e17.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "8.6%",
-  "value": 8.583598292728752
+  "text": "3.1%",
+  "value": 3.069669284224521
  },
  "causes.caiso.e17.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -4253,14 +4451,26 @@
  "causes.caiso.e17.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,336 MW",
-  "value": 2336.3810833333337
+  "text": "2,196 MW",
+  "value": 2196.1
  },
  "causes.caiso.e17.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "4,359 MW",
-  "value": 4358.9991666666665
+  "text": "6,342 MW",
+  "value": 6342.0
+ },
+ "causes.caiso.e17.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "5",
+  "value": 5
+ },
+ "causes.caiso.e17.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,231",
+  "value": 1230.7116549999998
  },
  "causes.caiso.e17.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -4353,10 +4563,10 @@
   "value": "2022-12-22/2022-12-22"
  },
  "causes.caiso.e18.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.4%",
-  "value": 12.422854624453905
+  "text": "1.3%",
+  "value": 1.3488375610516745
  },
  "causes.caiso.e18.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -4385,14 +4595,26 @@
  "causes.caiso.e18.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,200 MW",
-  "value": 2199.8766666666666
+  "text": "1,683 MW",
+  "value": 1683.45
  },
  "causes.caiso.e18.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "497 MW",
-  "value": 496.81083333333305
+  "text": "3,233 MW",
+  "value": 3233.0
+ },
+ "causes.caiso.e18.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "5",
+  "value": 5
+ },
+ "causes.caiso.e18.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,842",
+  "value": 1841.5351245833333
  },
  "causes.caiso.e18.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -4485,10 +4707,10 @@
   "value": "2024-07-23/2024-07-23"
  },
  "causes.caiso.e19.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "18.1%",
-  "value": 18.11492485843446
+  "text": "3.0%",
+  "value": 2.9790898282614537
  },
  "causes.caiso.e19.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -4514,17 +4736,17 @@
   "text": "3",
   "value": 3
  },
- "causes.caiso.e19.imports.line": {
-  "note": "5th percentile of the 30 days before",
+ "causes.caiso.e19.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
   "source": "ppf.causes_report.register",
-  "text": "-518 MW",
-  "value": -517.9403333333332
+  "text": "2",
+  "value": 2
  },
- "causes.caiso.e19.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+ "causes.caiso.e19.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
   "source": "ppf.causes_report.register",
-  "text": "2,520 MW",
-  "value": 2519.5633333333335
+  "text": "$1,636",
+  "value": 1635.762981170635
  },
  "causes.caiso.e19.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -4575,10 +4797,10 @@
   "value": 12641.710000000001
  },
  "causes.caiso.e19.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,848 MW",
-  "value": -1848.3917455000005
+  "text": "-1,062 MW",
+  "value": -1062.2225159999996
  },
  "causes.caiso.e19.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -4635,10 +4857,10 @@
   "value": "2022-08-31/2022-08-31"
  },
  "causes.caiso.e20.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "9.1%",
-  "value": 9.083164080065355
+  "text": "2.7%",
+  "value": 2.6745737564878596
  },
  "causes.caiso.e20.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -4667,14 +4889,20 @@
  "causes.caiso.e20.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,415 MW",
-  "value": 2414.5575833333332
+  "text": "2,196 MW",
+  "value": 2196.1
  },
  "causes.caiso.e20.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "5,974 MW",
-  "value": 5974.0475
+  "text": "6,579 MW",
+  "value": 6579.0
+ },
+ "causes.caiso.e20.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
  },
  "causes.caiso.e20.l1.dollars": {
   "note": "Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge",
@@ -4735,6 +4963,12 @@
    19.450568986574343,
    25.422219470825702
   ]
+ },
+ "causes.caiso.e20.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$357",
+  "value": 356.8981166666666
  },
  "causes.caiso.e20.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -4875,10 +5109,10 @@
   "value": "2021-02-17/2021-02-17"
  },
  "causes.caiso.e21.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.2%",
-  "value": 5.214352075210858
+  "text": "3.1%",
+  "value": 3.1298152873136917
  },
  "causes.caiso.e21.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -4907,14 +5141,20 @@
  "causes.caiso.e21.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "3,709 MW",
-  "value": 3709.4407500000007
+  "text": "2,870 MW",
+  "value": 2870.3
  },
  "causes.caiso.e21.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "5,558 MW",
-  "value": 5558.341666666667
+  "text": "7,085 MW",
+  "value": 7085.0
+ },
+ "causes.caiso.e21.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e21.l1.dollars": {
   "note": "Imperial Valley to El Centro, 230 kV, a limit on several lines: dollars of the congestion charge",
@@ -4930,6 +5170,12 @@
    46.56778742744079,
    52.718468613537745
   ]
+ },
+ "causes.caiso.e21.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$167",
+  "value": 167.0848579166667
  },
  "causes.caiso.e21.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -5052,10 +5298,10 @@
   "value": "2022-03-19/2022-03-19"
  },
  "causes.caiso.e22.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.7%",
-  "value": 5.673718029267917
+  "text": "3.4%",
+  "value": 3.356148894190087
  },
  "causes.caiso.e22.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -5084,14 +5330,20 @@
  "causes.caiso.e22.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,941 MW",
-  "value": 2941.1927499999997
+  "text": "889 MW",
+  "value": 888.6999999999999
  },
  "causes.caiso.e22.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "5,974 MW",
-  "value": 5973.6525
+  "text": "5,551 MW",
+  "value": 5551.0
+ },
+ "causes.caiso.e22.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
  },
  "causes.caiso.e22.l1.dollars": {
   "note": "California-Oregon Intertie, north to south: dollars of the congestion charge",
@@ -5107,6 +5359,12 @@
    218.49317859040565,
    818.8243235121615
   ]
+ },
+ "causes.caiso.e22.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,112",
+  "value": 1112.1962816666667
  },
  "causes.caiso.e22.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -5253,10 +5511,10 @@
   "value": "2024-10-07/2024-10-07"
  },
  "causes.caiso.e23.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "23.2%",
-  "value": 23.2198780452197
+  "text": "0.9%",
+  "value": 0.9211513816355285
  },
  "causes.caiso.e23.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -5282,17 +5540,11 @@
   "text": "4",
   "value": 4
  },
- "causes.caiso.e23.imports.line": {
-  "note": "5th percentile of the 30 days before",
+ "causes.caiso.e23.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
   "source": "ppf.causes_report.register",
-  "text": "2,343 MW",
-  "value": 2343.3848750000006
- },
- "causes.caiso.e23.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
-  "source": "ppf.causes_report.register",
-  "text": "1,934 MW",
-  "value": 1934.0554545454545
+  "text": "3",
+  "value": 3
  },
  "causes.caiso.e23.l1.dollars": {
   "note": "Gates to Midway, 500 kV, circuit 2: dollars of the congestion charge",
@@ -5323,6 +5575,12 @@
    2.059926585390254,
    157.11648005811284
   ]
+ },
+ "causes.caiso.e23.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$165",
+  "value": 164.844445
  },
  "causes.caiso.e23.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -5415,10 +5673,10 @@
   "value": 16
  },
  "causes.caiso.e23.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,520 MW",
-  "value": -1520.3032194999996
+  "text": "-627 MW",
+  "value": -627.3485835000001
  },
  "causes.caiso.e23.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -5481,10 +5739,10 @@
   "value": "2022-09-07/2022-09-07"
  },
  "causes.caiso.e24.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "9.5%",
-  "value": 9.535753737488088
+  "text": "2.5%",
+  "value": 2.497766460495819
  },
  "causes.caiso.e24.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -5513,14 +5771,20 @@
  "causes.caiso.e24.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,226 MW",
-  "value": 2225.8438333333334
+  "text": "2,585 MW",
+  "value": 2585.2
  },
  "causes.caiso.e24.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "7,157 MW",
-  "value": 7156.746666666667
+  "text": "7,706 MW",
+  "value": 7706.0
+ },
+ "causes.caiso.e24.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e24.l1.dollars": {
   "note": "California-Oregon Intertie, north to south: dollars of the congestion charge",
@@ -5551,6 +5815,12 @@
    19.690824598701774,
    30.3098869677588
   ]
+ },
+ "causes.caiso.e24.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,016",
+  "value": 1016.3743141666666
  },
  "causes.caiso.e24.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -5691,10 +5961,10 @@
   "value": "2022-05-25/2022-05-25"
  },
  "causes.caiso.e25.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "8.4%",
-  "value": 8.418864874275489
+  "text": "7.2%",
+  "value": 7.167383099855179
  },
  "causes.caiso.e25.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -5723,14 +5993,20 @@
  "causes.caiso.e25.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "972 MW",
-  "value": 971.6915833333334
+  "text": "-971 MW",
+  "value": -970.8499999999998
  },
  "causes.caiso.e25.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "4,955 MW",
-  "value": 4955.030833333333
+  "text": "4,337 MW",
+  "value": 4337.0
+ },
+ "causes.caiso.e25.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e25.l1.dollars": {
   "note": "Round Mountain to Table Mountain, 500 kV: dollars of the congestion charge",
@@ -5746,6 +6022,12 @@
    137.01396931483652,
    184.69323693951483
   ]
+ },
+ "causes.caiso.e25.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$59",
+  "value": 58.80857750000001
  },
  "causes.caiso.e25.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -5886,10 +6168,10 @@
   "value": "2022-08-30/2022-08-30"
  },
  "causes.caiso.e26.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "9.5%",
-  "value": 9.502686792887586
+  "text": "3.1%",
+  "value": 3.069669284224521
  },
  "causes.caiso.e26.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -5918,14 +6200,26 @@
  "causes.caiso.e26.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,750 MW",
-  "value": 2749.9355
+  "text": "2,483 MW",
+  "value": 2482.85
  },
  "causes.caiso.e26.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "1,266 MW",
-  "value": 1266.2166666666667
+  "text": "2,855 MW",
+  "value": 2855.0
+ },
+ "causes.caiso.e26.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e26.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,164",
+  "value": 1163.8526816666667
  },
  "causes.caiso.e26.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -6024,10 +6318,10 @@
   "value": "2026-07-24/2026-07-24"
  },
  "causes.caiso.e27.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "42.1%",
-  "value": 42.123602741031064
+  "text": "3.9%",
+  "value": 3.911195445079295
  },
  "causes.caiso.e27.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -6056,14 +6350,20 @@
  "causes.caiso.e27.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "171 MW",
-  "value": 170.51316666666662
+  "text": "-1,462 MW",
+  "value": -1462.25
  },
  "causes.caiso.e27.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-2,045 MW",
-  "value": -2044.6741666666667
+  "text": "-2,073 MW",
+  "value": -2073.0
+ },
+ "causes.caiso.e27.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e27.l1.dollars": {
   "note": "Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge",
@@ -6079,6 +6379,12 @@
    311.62902890996287,
    425.8201712450604
   ]
+ },
+ "causes.caiso.e27.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$76",
+  "value": 75.92516499999999
  },
  "causes.caiso.e27.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -6171,10 +6477,10 @@
   "value": 2
  },
  "causes.caiso.e27.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-4,077 MW",
-  "value": -4076.5459765000014
+  "text": "-1,228 MW",
+  "value": -1228.35351
  },
  "causes.caiso.e27.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -6231,10 +6537,10 @@
   "value": "2022-12-20/2022-12-20"
  },
  "causes.caiso.e28.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.2%",
-  "value": 12.213643063003152
+  "text": "6.7%",
+  "value": 6.666570541789003
  },
  "causes.caiso.e28.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -6263,14 +6569,26 @@
  "causes.caiso.e28.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,527 MW",
-  "value": 2526.845375
+  "text": "1,592 MW",
+  "value": 1591.8000000000002
  },
  "causes.caiso.e28.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "1,937 MW",
-  "value": 1936.9983333333337
+  "text": "3,842 MW",
+  "value": 3842.0
+ },
+ "causes.caiso.e28.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e28.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,192",
+  "value": 1191.5967033333334
  },
  "causes.caiso.e28.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -6363,10 +6681,10 @@
   "value": "2026-03-31/2026-03-31"
  },
  "causes.caiso.e29.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "50.0%",
-  "value": 49.96314891844827
+  "text": "8.3%",
+  "value": 8.294563891630796
  },
  "causes.caiso.e29.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -6395,14 +6713,26 @@
  "causes.caiso.e29.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,766 MW",
-  "value": 2765.9226666666664
+  "text": "126 MW",
+  "value": 126.04999999999998
  },
  "causes.caiso.e29.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,639 MW",
-  "value": 3639.013333333334
+  "text": "4,402 MW",
+  "value": 4402.0
+ },
+ "causes.caiso.e29.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e29.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,168",
+  "value": 1167.5690808333334
  },
  "causes.caiso.e29.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -6453,10 +6783,10 @@
   "value": 23518.89
  },
  "causes.caiso.e29.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-5,373 MW",
-  "value": -5373.446550000002
+  "text": "-1,284 MW",
+  "value": -1284.2935180000002
  },
  "causes.caiso.e29.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -6507,10 +6837,10 @@
   "value": "2023-07-20/2023-07-20"
  },
  "causes.caiso.e30.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "11.6%",
-  "value": 11.601011685896127
+  "text": "2.3%",
+  "value": 2.3028891320000207
  },
  "causes.caiso.e30.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -6539,14 +6869,26 @@
  "causes.caiso.e30.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,693 MW",
-  "value": -1693.2196666666666
+  "text": "-4,072 MW",
+  "value": -4071.7
  },
  "causes.caiso.e30.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-200 MW",
-  "value": -200.43000000000043
+  "text": "554 MW",
+  "value": 554.0
+ },
+ "causes.caiso.e30.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e30.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$810",
+  "value": 810.0249375000001
  },
  "causes.caiso.e30.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -6645,10 +6987,10 @@
   "value": "2021-06-15/2021-06-15"
  },
  "causes.caiso.e31.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "6.5%",
-  "value": 6.469448859476017
+  "text": "3.8%",
+  "value": 3.8348423238348186
  },
  "causes.caiso.e31.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -6677,14 +7019,20 @@
  "causes.caiso.e31.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,634 MW",
-  "value": 2633.5509583333337
+  "text": "160 MW",
+  "value": 160.0
  },
  "causes.caiso.e31.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,847 MW",
-  "value": 3847.2391666666667
+  "text": "4,485 MW",
+  "value": 4485.0
+ },
+ "causes.caiso.e31.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
  },
  "causes.caiso.e31.l1.dollars": {
   "note": "Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge",
@@ -6700,6 +7048,12 @@
    226.28840747373866,
    481.99625301611235
   ]
+ },
+ "causes.caiso.e31.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$112",
+  "value": -112.12730916666666
  },
  "causes.caiso.e31.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -6822,10 +7176,10 @@
   "value": "2022-06-22/2022-06-22"
  },
  "causes.caiso.e32.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.0%",
-  "value": 12.038440253434807
+  "text": "9.5%",
+  "value": 9.483926768237453
  },
  "causes.caiso.e32.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -6854,14 +7208,20 @@
  "causes.caiso.e32.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "3,431 MW",
-  "value": 3431.491779761904
+  "text": "1,537 MW",
+  "value": 1537.3500000000001
  },
  "causes.caiso.e32.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,319 MW",
-  "value": 6319.180909090909
+  "text": "4,618 MW",
+  "value": 4618.0
+ },
+ "causes.caiso.e32.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
  },
  "causes.caiso.e32.l1.dollars": {
   "note": "Tracy Pump to Tesla, 230 kV: dollars of the congestion charge",
@@ -6907,6 +7267,12 @@
    5.898617579990101,
    261.3036453427946
   ]
+ },
+ "causes.caiso.e32.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$34",
+  "value": 34.401909787878814
  },
  "causes.caiso.e32.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -7047,10 +7413,10 @@
   "value": "2022-08-16/2022-08-16"
  },
  "causes.caiso.e33.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "8.6%",
-  "value": 8.562651286033601
+  "text": "3.1%",
+  "value": 3.069669284224521
  },
  "causes.caiso.e33.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -7079,14 +7445,20 @@
  "causes.caiso.e33.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,403 MW",
-  "value": 1403.448166666667
+  "text": "1,629 MW",
+  "value": 1628.8
  },
  "causes.caiso.e33.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,196 MW",
-  "value": 6195.988333333334
+  "text": "6,665 MW",
+  "value": 6665.0
+ },
+ "causes.caiso.e33.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "5",
+  "value": 5
  },
  "causes.caiso.e33.l1.dollars": {
   "note": "Moss Landing to Las Aguilas, 230 kV: dollars of the congestion charge",
@@ -7132,6 +7504,12 @@
    45.01286753202784,
    72.82547531489678
   ]
+ },
+ "causes.caiso.e33.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$393",
+  "value": 392.5361441666667
  },
  "causes.caiso.e33.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -7278,10 +7656,10 @@
   "value": "2022-06-05/2022-06-05"
  },
  "causes.caiso.e34.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "11.3%",
-  "value": 11.307035390051634
+  "text": "4.5%",
+  "value": 4.520144894237957
  },
  "causes.caiso.e34.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -7310,14 +7688,20 @@
  "causes.caiso.e34.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,993 MW",
-  "value": 1992.9784583333335
+  "text": "-290 MW",
+  "value": -289.54999999999995
  },
  "causes.caiso.e34.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,962 MW",
-  "value": 6962.261666666666
+  "text": "6,797 MW",
+  "value": 6797.0
+ },
+ "causes.caiso.e34.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e34.l1.dollars": {
   "note": "California-Oregon Intertie, north to south: dollars of the congestion charge",
@@ -7333,6 +7717,12 @@
    414.99897196517577,
    506.97584323867017
   ]
+ },
+ "causes.caiso.e34.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$934",
+  "value": 933.5352391666667
  },
  "causes.caiso.e34.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -7455,10 +7845,10 @@
   "value": "2023-01-30/2023-01-30"
  },
  "causes.caiso.e35.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "14.4%",
-  "value": 14.403981120012954
+  "text": "7.5%",
+  "value": 7.473487859980431
  },
  "causes.caiso.e35.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -7487,14 +7877,26 @@
  "causes.caiso.e35.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,330 MW",
-  "value": 2330.0782083333334
+  "text": "1,318 MW",
+  "value": 1317.65
  },
  "causes.caiso.e35.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-576 MW",
-  "value": -576.0291666666667
+  "text": "1,487 MW",
+  "value": 1487.0
+ },
+ "causes.caiso.e35.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e35.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,026",
+  "value": 1026.4175033333333
  },
  "causes.caiso.e35.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -7587,10 +7989,10 @@
   "value": "2022-12-09/2022-12-09"
  },
  "causes.caiso.e36.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "12.1%",
-  "value": 12.077271833884287
+  "text": "9.3%",
+  "value": 9.317118192681521
  },
  "causes.caiso.e36.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -7619,14 +8021,26 @@
  "causes.caiso.e36.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,862 MW",
-  "value": 1862.485
+  "text": "1,010 MW",
+  "value": 1009.5000000000001
  },
  "causes.caiso.e36.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "4,085 MW",
-  "value": 4085.4249999999997
+  "text": "4,948 MW",
+  "value": 4948.0
+ },
+ "causes.caiso.e36.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "4",
+  "value": 4
+ },
+ "causes.caiso.e36.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,034",
+  "value": 1034.4952691666667
  },
  "causes.caiso.e36.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -7725,10 +8139,10 @@
   "value": "2025-04-25/2025-04-25"
  },
  "causes.caiso.e37.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "38.6%",
-  "value": 38.555685266282275
+  "text": "41.3%",
+  "value": 41.27520561656888
  },
  "causes.caiso.e37.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -7757,14 +8171,26 @@
  "causes.caiso.e37.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-411 MW",
-  "value": -411.3203749999998
+  "text": "-1,642 MW",
+  "value": -1642.1
  },
  "causes.caiso.e37.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "272 MW",
-  "value": 272.23750000000007
+  "text": "2,859 MW",
+  "value": 2859.0
+ },
+ "causes.caiso.e37.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e37.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$53",
+  "value": -52.69568500000001
  },
  "causes.caiso.e37.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -7851,10 +8277,10 @@
   "value": 0.7771919892123775
  },
  "causes.caiso.e37.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-6,126 MW",
-  "value": -6126.009038000002
+  "text": "-6,542 MW",
+  "value": -6541.905880999998
  },
  "causes.caiso.e37.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -7911,10 +8337,10 @@
   "value": "2024-01-13/2024-01-13"
  },
  "causes.caiso.e38.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "16.8%",
-  "value": 16.82175427806564
+  "text": "21.2%",
+  "value": 21.220476151987206
  },
  "causes.caiso.e38.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -7943,14 +8369,26 @@
  "causes.caiso.e38.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,022 MW",
-  "value": 1021.6122500000001
+  "text": "-190 MW",
+  "value": -189.79999999999995
  },
  "causes.caiso.e38.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-1,458 MW",
-  "value": -1457.5391666666667
+  "text": "-88 MW",
+  "value": -88.0
+ },
+ "causes.caiso.e38.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e38.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$92",
+  "value": -91.92599416666665
  },
  "causes.caiso.e38.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -8001,10 +8439,10 @@
   "value": 13733.74
  },
  "causes.caiso.e38.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,631 MW",
-  "value": -1631.446552999999
+  "text": "-1,711 MW",
+  "value": -1710.7622795000002
  },
  "causes.caiso.e38.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -8061,10 +8499,10 @@
   "value": "2022-05-17/2022-05-17"
  },
  "causes.caiso.e39.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "7.0%",
-  "value": 6.954711309899302
+  "text": "3.6%",
+  "value": 3.6362015980342863
  },
  "causes.caiso.e39.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -8093,14 +8531,14 @@
  "causes.caiso.e39.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "734 MW",
-  "value": 734.1440000000001
+  "text": "-1,104 MW",
+  "value": -1103.5499999999997
  },
  "causes.caiso.e39.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "4,457 MW",
-  "value": 4456.770833333333
+  "text": "4,175 MW",
+  "value": 4175.0
  },
  "causes.caiso.e39.l1.dollars": {
   "note": "Melones to MELNS JA, 115 kV: dollars of the congestion charge",
@@ -8116,6 +8554,12 @@
    0.8767222851100361,
    22.17617007836107
   ]
+ },
+ "causes.caiso.e39.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$734",
+  "value": 733.5511491666666
  },
  "causes.caiso.e39.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -8256,10 +8700,10 @@
   "value": "2026-08-20/2026-08-20"
  },
  "causes.caiso.e40.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "32.8%",
-  "value": 32.7826720114161
+  "text": "3.0%",
+  "value": 2.965694468212458
  },
  "causes.caiso.e40.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -8288,14 +8732,26 @@
  "causes.caiso.e40.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-1,764 MW",
-  "value": -1763.9955000000002
+  "text": "-2,299 MW",
+  "value": -2299.0499999999997
  },
  "causes.caiso.e40.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "-649 MW",
-  "value": -649.0591666666668
+  "text": "1,319 MW",
+  "value": 1319.0
+ },
+ "causes.caiso.e40.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
+ },
+ "causes.caiso.e40.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$19",
+  "value": 19.353412916666663
  },
  "causes.caiso.e40.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -8376,10 +8832,10 @@
   "value": 0.9792050150220858
  },
  "causes.caiso.e40.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-2,044 MW",
-  "value": -2044.3682605000017
+  "text": "-759 MW",
+  "value": -759.3402549999993
  },
  "causes.caiso.e40.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -8442,10 +8898,10 @@
   "value": "2021-07-08/2021-07-08"
  },
  "causes.caiso.e41.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "6.8%",
-  "value": 6.7536235626927175
+  "text": "5.9%",
+  "value": 5.909566941262621
  },
  "causes.caiso.e41.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -8474,14 +8930,20 @@
  "causes.caiso.e41.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,766 MW",
-  "value": 1766.1861250000002
+  "text": "2,026 MW",
+  "value": 2025.5000000000002
  },
  "causes.caiso.e41.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,202 MW",
-  "value": 3201.5716666666667
+  "text": "4,532 MW",
+  "value": 4532.0
+ },
+ "causes.caiso.e41.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e41.l1.dollars": {
   "note": "Midway to Whirlwind, 500 kV: dollars of the congestion charge",
@@ -8512,6 +8974,12 @@
    6.162519321457453,
    12.76916324900715
   ]
+ },
+ "causes.caiso.e41.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$4",
+  "value": 3.5206433333333393
  },
  "causes.caiso.e41.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -8640,10 +9108,10 @@
   "value": "2021-11-16/2021-11-16"
  },
  "causes.caiso.e42.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "6.7%",
-  "value": 6.7039846047548535
+  "text": "5.3%",
+  "value": 5.288724451507485
  },
  "causes.caiso.e42.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -8672,14 +9140,20 @@
  "causes.caiso.e42.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "3,510 MW",
-  "value": 3510.0775
+  "text": "2,813 MW",
+  "value": 2813.0
  },
  "causes.caiso.e42.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,576 MW",
-  "value": 6576.375833333333
+  "text": "8,854 MW",
+  "value": 8854.0
+ },
+ "causes.caiso.e42.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$792",
+  "value": 791.6331533333334
  },
  "causes.caiso.e42.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -8778,10 +9252,10 @@
   "value": "2022-07-30/2022-07-30"
  },
  "causes.caiso.e43.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "9.2%",
-  "value": 9.15443882368223
+  "text": "4.3%",
+  "value": 4.254202196117663
  },
  "causes.caiso.e43.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -8810,14 +9284,20 @@
  "causes.caiso.e43.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,329 MW",
-  "value": 1329.2640833333335
+  "text": "1,157 MW",
+  "value": 1157.15
  },
  "causes.caiso.e43.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,385 MW",
-  "value": 3384.6233333333334
+  "text": "4,774 MW",
+  "value": 4774.0
+ },
+ "causes.caiso.e43.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e43.l1.dollars": {
   "note": "Midway to Vincent, 500 kV, circuit 2: dollars of the congestion charge",
@@ -8848,6 +9328,12 @@
    12.253649399360537,
    13.88732343806477
   ]
+ },
+ "causes.caiso.e43.least": {
+  "note": "how far the price at ZP-26, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$156",
+  "value": 156.1904916666667
  },
  "causes.caiso.e43.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -8982,10 +9468,10 @@
   "value": "2022-08-28/2022-08-28"
  },
  "causes.caiso.e44.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "9.5%",
-  "value": 9.51159964336275
+  "text": "3.1%",
+  "value": 3.069669284224521
  },
  "causes.caiso.e44.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -9014,14 +9500,20 @@
  "causes.caiso.e44.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,592 MW",
-  "value": 2591.7355000000002
+  "text": "2,459 MW",
+  "value": 2458.9500000000003
  },
  "causes.caiso.e44.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,066 MW",
-  "value": 6066.4675
+  "text": "5,752 MW",
+  "value": 5752.0
+ },
+ "causes.caiso.e44.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.e44.l1.dollars": {
   "note": "California-Oregon Intertie, north to south: dollars of the congestion charge",
@@ -9052,6 +9544,12 @@
    31.460166644135093,
    42.551709565641644
   ]
+ },
+ "causes.caiso.e44.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$534",
+  "value": 533.877465
  },
  "causes.caiso.e44.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -9174,10 +9672,10 @@
   "value": "2022-11-03/2022-11-03"
  },
  "causes.caiso.e45.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "11.3%",
-  "value": 11.280927497684509
+  "text": "5.7%",
+  "value": 5.714452538185055
  },
  "causes.caiso.e45.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -9206,14 +9704,26 @@
  "causes.caiso.e45.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,583 MW",
-  "value": 2583.3306805555553
+  "text": "1,637 MW",
+  "value": 1637.2500000000002
  },
  "causes.caiso.e45.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "5,033 MW",
-  "value": 5032.5775
+  "text": "6,276 MW",
+  "value": 6276.0
+ },
+ "causes.caiso.e45.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e45.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$725",
+  "value": 725.2905608333333
  },
  "causes.caiso.e45.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -9306,10 +9816,10 @@
   "value": "2021-09-07/2021-09-07"
  },
  "causes.caiso.e46.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "7.7%",
-  "value": 7.680669511161523
+  "text": "4.1%",
+  "value": 4.13272779748251
  },
  "causes.caiso.e46.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -9338,14 +9848,26 @@
  "causes.caiso.e46.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "3,589 MW",
-  "value": 3588.521916666667
+  "text": "3,979 MW",
+  "value": 3979.25
  },
  "causes.caiso.e46.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,724 MW",
-  "value": 3723.9133333333334
+  "text": "5,443 MW",
+  "value": 5443.0
+ },
+ "causes.caiso.e46.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e46.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$691",
+  "value": 691.0638991666666
  },
  "causes.caiso.e46.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -9432,10 +9954,10 @@
   "value": "2025-03-14/2025-03-14"
  },
  "causes.caiso.e47.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "28.9%",
-  "value": 28.891479955689597
+  "text": "25.2%",
+  "value": 25.185790806607983
  },
  "causes.caiso.e47.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -9464,14 +9986,26 @@
  "causes.caiso.e47.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "1,151 MW",
-  "value": 1151.232
+  "text": "-125 MW",
+  "value": -125.29999999999997
  },
  "causes.caiso.e47.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,920 MW",
-  "value": 3920.2741666666666
+  "text": "4,685 MW",
+  "value": 4685.0
+ },
+ "causes.caiso.e47.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e47.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$599",
+  "value": 598.7530800000001
  },
  "causes.caiso.e47.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -9522,10 +10056,10 @@
   "value": 24412.130000000005
  },
  "causes.caiso.e47.renewables.line": {
-  "note": "5th percentile of the 30 days before",
+  "note": "5th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-5,186 MW",
-  "value": -5186.225339999998
+  "text": "-4,755 MW",
+  "value": -4754.5701119999985
  },
  "causes.caiso.e47.renewables.value": {
   "note": "wind and solar output less the forecast, in the peak hour",
@@ -9576,10 +10110,10 @@
   "value": "2021-02-14/2021-02-14"
  },
  "causes.caiso.e48.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.0%",
-  "value": 5.017142230576077
+  "text": "3.3%",
+  "value": 3.3285111481017
  },
  "causes.caiso.e48.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -9608,14 +10142,26 @@
  "causes.caiso.e48.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "4,634 MW",
-  "value": 4633.792875
+  "text": "3,258 MW",
+  "value": 3257.75
  },
  "causes.caiso.e48.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "3,839 MW",
-  "value": 3838.7799999999993
+  "text": "5,109 MW",
+  "value": 5109.0
+ },
+ "causes.caiso.e48.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "2",
+  "value": 2
+ },
+ "causes.caiso.e48.least": {
+  "note": "how far the price at NP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$612",
+  "value": 611.8675833333333
  },
  "causes.caiso.e48.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -9696,10 +10242,10 @@
   "value": "2023-05-13/2023-05-13"
  },
  "causes.caiso.e49.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "16.1%",
-  "value": 16.06510736686404
+  "text": "2.4%",
+  "value": 2.4379923562600614
  },
  "causes.caiso.e49.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -9728,14 +10274,20 @@
  "causes.caiso.e49.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "-767 MW",
-  "value": -766.9677916666668
+  "text": "-2,776 MW",
+  "value": -2775.8
  },
  "causes.caiso.e49.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "6,282 MW",
-  "value": 6281.672500000001
+  "text": "5,539 MW",
+  "value": 5539.0
+ },
+ "causes.caiso.e49.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "1",
+  "value": 1
  },
  "causes.caiso.e49.l1.dollars": {
   "note": "California-Oregon Intertie, north to south: dollars of the congestion charge",
@@ -9751,6 +10303,12 @@
    351.66147797097443,
    461.75513205031564
   ]
+ },
+ "causes.caiso.e49.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$550",
+  "value": 549.5991425
  },
  "causes.caiso.e49.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -9891,10 +10449,10 @@
   "value": "2022-03-28/2022-03-28"
  },
  "causes.caiso.e50.demand.line": {
-  "note": "95th percentile of the 30 days before",
+  "note": "95th percentile of the same clock hour on the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "5.7%",
-  "value": 5.673718029267917
+  "text": "4.5%",
+  "value": 4.4592756063882995
  },
  "causes.caiso.e50.demand.value": {
   "note": "demand above the forecast made the day before, in the peak hour",
@@ -9923,14 +10481,26 @@
  "causes.caiso.e50.imports.line": {
   "note": "5th percentile of the 30 days before",
   "source": "ppf.causes_report.register",
-  "text": "2,920 MW",
-  "value": 2920.2985000000003
+  "text": "100 MW",
+  "value": 100.29999999999998
  },
  "causes.caiso.e50.imports.value": {
-  "note": "imports less exports scheduled over every tie, in the peak hour",
+  "note": "power in less power out over every tie, in the peak hour",
   "source": "ppf.causes_report.register",
-  "text": "7,518 MW",
-  "value": 7518.087142857143
+  "text": "8,030 MW",
+  "value": 8030.0
+ },
+ "causes.caiso.e50.iso_hours": {
+  "note": "of the spike hours, those California ISO's own table gives a cause for",
+  "source": "ppf.causes_report.register",
+  "text": "1",
+  "value": 1
+ },
+ "causes.caiso.e50.least": {
+  "note": "how far the price at SP-15, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$628",
+  "value": 628.2205991666667
  },
  "causes.caiso.e50.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -10388,6 +10958,48 @@
   "text": "72%",
   "value": 0.7219692204151396
  },
+ "causes.caiso.iso.named_row": {
+  "note": "of the events with a line named here, those with a row",
+  "source": "ppf.causes_report.register",
+  "text": "12",
+  "value": 12
+ },
+ "causes.caiso.iso.named_same": {
+  "note": "of those, events for which its table names the same line",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
+ },
+ "causes.caiso.iso.rows": {
+  "note": "events on the list with a row in California ISO's own table of causes",
+  "source": "ppf.causes_report.register",
+  "text": "48",
+  "value": 48
+ },
+ "causes.caiso.iso.unexplained_limit": {
+  "note": "of the events not explained here, those for which its table names a limit",
+  "source": "ppf.causes_report.register",
+  "text": "12",
+  "value": 12
+ },
+ "causes.caiso.iso.unexplained_same": {
+  "note": "of those, events in which that is the line with the most dollars here",
+  "source": "ppf.causes_report.register",
+  "text": "11",
+  "value": 11
+ },
+ "causes.caiso.iso.wide_none": {
+  "note": "of those, events for which it names no limit",
+  "source": "ppf.causes_report.register",
+  "text": "20",
+  "value": 20
+ },
+ "causes.caiso.iso.wide_row": {
+  "note": "of the market-wide events, those with a row",
+  "source": "ppf.causes_report.register",
+  "text": "24",
+  "value": 24
+ },
  "causes.caiso.line.30055_GATES1_500_30060_MIDWAY_500_BR_1_1.dollars": {
   "note": "Gates to Midway, 500 kV: its dollars in those events, added up",
   "source": "ppf.causes_report.register",
@@ -10514,6 +11126,24 @@
   "text": "8",
   "value": 8
  },
+ "causes.caiso.list.gap.both": {
+  "note": "events on the list that would be both by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "10",
+  "value": 10
+ },
+ "causes.caiso.list.gap.local": {
+  "note": "events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "17",
+  "value": 17
+ },
+ "causes.caiso.list.gap.market-wide": {
+  "note": "events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "23",
+  "value": 23
+ },
  "causes.caiso.list.leans": {
   "note": "of those, leans on nearby days",
   "source": "ppf.causes_report.register",
@@ -10597,6 +11227,18 @@
   "source": "ppf.causes_report.register",
   "text": "28",
   "value": 28
+ },
+ "causes.caiso.list.top.north_south": {
+  "note": "events with a local part in which the line with the most dollars, named or not, is one of the three main lines between northern and southern California or the limit set in case two of them trip",
+  "source": "ppf.causes_report.register",
+  "text": "12",
+  "value": 12
+ },
+ "causes.caiso.list.top.oregon": {
+  "note": "events with a local part in which the line with the most dollars, named or not, is the limit on the lines from Oregon",
+  "source": "ppf.causes_report.register",
+  "text": "7",
+  "value": 7
  },
  "causes.caiso.list.typical.both": {
   "note": "events on the list that were both at the typical location, where the local share is the median of those that spiked",
@@ -10685,8 +11327,8 @@
  "causes.caiso.monitor.driver.low_imports.named": {
   "note": "events where the monitor gives low_imports",
   "source": "ppf.causes_report.register",
-  "text": "3",
-  "value": 3
+  "text": "2",
+  "value": 2
  },
  "causes.caiso.monitor.driver.low_imports.seen": {
   "note": "events where the monitor gives low_imports and the check saw it",
@@ -10721,8 +11363,8 @@
  "causes.caiso.monitor.drivers": {
   "note": "drivers the monitor gives that a check here can see",
   "source": "ppf.causes_report.register",
-  "text": "8",
-  "value": 8
+  "text": "7",
+  "value": 7
  },
  "causes.caiso.monitor.drivers_seen": {
   "note": "of those, drivers the checks saw",
@@ -11750,6 +12392,12 @@
    3992.9969920334465
   ]
  },
+ "causes.nyiso.e01.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$13,763",
+  "value": 13763.43
+ },
  "causes.nyiso.e01.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -11905,6 +12553,12 @@
   "source": "ppf.causes_report.register",
   "text": "2,014 MW",
   "value": 2014.2658333333331
+ },
+ "causes.nyiso.e02.least": {
+  "note": "how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$12,353",
+  "value": 12353.295
  },
  "causes.nyiso.e02.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -12085,6 +12739,12 @@
    239.97022918979798,
    1565.6324330376021
   ]
+ },
+ "causes.nyiso.e03.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$4,270",
+  "value": 4269.7
  },
  "causes.nyiso.e03.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -12301,6 +12961,12 @@
    558.2486580043123,
    1571.2811635552084
   ]
+ },
+ "causes.nyiso.e04.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$230",
+  "value": -229.56000000000003
  },
  "causes.nyiso.e04.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -12524,6 +13190,12 @@
    797.025531665176
   ]
  },
+ "causes.nyiso.e05.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$862",
+  "value": 861.69
+ },
  "causes.nyiso.e05.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -12685,6 +13357,12 @@
   "source": "ppf.causes_report.register",
   "text": "4,461 MW",
   "value": 4461.270833333333
+ },
+ "causes.nyiso.e06.least": {
+  "note": "how far the price at Hudson Valley, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,585",
+  "value": 1584.77
  },
  "causes.nyiso.e06.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -12884,6 +13562,12 @@
    2368.1159917509535
   ]
  },
+ "causes.nyiso.e07.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,671",
+  "value": 2670.9137833333334
+ },
  "causes.nyiso.e07.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -13081,6 +13765,12 @@
    304.3839410555731,
    1153.9790663967588
   ]
+ },
+ "causes.nyiso.e08.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,542",
+  "value": 1542.1882305555555
  },
  "causes.nyiso.e08.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -13288,6 +13978,12 @@
    28.47986055620161,
    192.24652072199572
   ]
+ },
+ "causes.nyiso.e09.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,499",
+  "value": 1499.1634416666666
  },
  "causes.nyiso.e09.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -13538,6 +14234,12 @@
    222.27971334480657
   ]
  },
+ "causes.nyiso.e10.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,127",
+  "value": 2126.55
+ },
  "causes.nyiso.e10.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -13721,6 +14423,12 @@
    6206.547187658287
   ]
  },
+ "causes.nyiso.e11.least": {
+  "note": "how far the price at Millwood, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$223",
+  "value": 223.41
+ },
  "causes.nyiso.e11.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -13898,6 +14606,12 @@
    6302.033615304242
   ]
  },
+ "causes.nyiso.e12.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$44",
+  "value": 44.06000000000002
+ },
  "causes.nyiso.e12.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -14048,6 +14762,12 @@
   "text": "2,464 MW",
   "value": 2463.619166666667
  },
+ "causes.nyiso.e13.least": {
+  "note": "how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,766",
+  "value": 2765.8999999999996
+ },
  "causes.nyiso.e13.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -14197,6 +14917,12 @@
    827.297805771738,
    959.0107685837122
   ]
+ },
+ "causes.nyiso.e14.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,029",
+  "value": 1029.26
  },
  "causes.nyiso.e14.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -14387,6 +15113,12 @@
    4635.690955979871
   ]
  },
+ "causes.nyiso.e15.least": {
+  "note": "how far the price at Capital, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$164",
+  "value": 163.74000000000007
+ },
  "causes.nyiso.e15.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -14543,6 +15275,12 @@
   "text": "2,026 MW",
   "value": 2026.1575
  },
+ "causes.nyiso.e16.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$4,037",
+  "value": 4036.715
+ },
  "causes.nyiso.e16.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -14692,6 +15430,12 @@
    845.8201974245402,
    1095.9470030051073
   ]
+ },
+ "causes.nyiso.e17.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,586",
+  "value": 1586.28
  },
  "causes.nyiso.e17.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -14849,6 +15593,12 @@
   "text": "3,161 MW",
   "value": 3160.5718181818183
  },
+ "causes.nyiso.e18.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,861",
+  "value": 1860.95
+ },
  "causes.nyiso.e18.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -14968,6 +15718,12 @@
   "source": "ppf.causes_report.register",
   "text": "2,189 MW",
   "value": 2188.9866666666667
+ },
+ "causes.nyiso.e19.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$425",
+  "value": 424.53000000000003
  },
  "causes.nyiso.e19.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -15146,6 +15902,12 @@
    3568.3230627748203
   ]
  },
+ "causes.nyiso.e20.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$248",
+  "value": -248.43
+ },
  "causes.nyiso.e20.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -15322,6 +16084,12 @@
    49.19179733501728,
    220.047287344376
   ]
+ },
+ "causes.nyiso.e21.least": {
+  "note": "how far the price at Hudson Valley, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$253",
+  "value": 253.39000000000001
  },
  "causes.nyiso.e21.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -15515,6 +16283,12 @@
    463.9983429186912
   ]
  },
+ "causes.nyiso.e22.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2",
+  "value": -1.5400000000000063
+ },
  "causes.nyiso.e22.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -15698,6 +16472,12 @@
    4267.230687877861
   ]
  },
+ "causes.nyiso.e23.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$408",
+  "value": -407.72999999999996
+ },
  "causes.nyiso.e23.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -15868,6 +16648,12 @@
    973.8210587460561,
    979.0341068282238
   ]
+ },
+ "causes.nyiso.e24.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,049",
+  "value": 2048.61
  },
  "causes.nyiso.e24.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -16055,6 +16841,12 @@
    889.9017222290682
   ]
  },
+ "causes.nyiso.e25.least": {
+  "note": "how far the price at Genesee, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$233",
+  "value": 233.44999999999993
+ },
  "causes.nyiso.e25.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -16232,6 +17024,12 @@
    2901.202963599848
   ]
  },
+ "causes.nyiso.e26.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$234",
+  "value": 233.565
+ },
  "causes.nyiso.e26.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -16382,6 +17180,12 @@
   "text": "3,060 MW",
   "value": 3059.7775
  },
+ "causes.nyiso.e27.least": {
+  "note": "how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,574",
+  "value": 1573.8
+ },
  "causes.nyiso.e27.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -16531,6 +17335,12 @@
    221.28127859354058,
    250.43751817314262
   ]
+ },
+ "causes.nyiso.e28.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,989",
+  "value": 1988.9550000000002
  },
  "causes.nyiso.e28.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -16739,6 +17549,12 @@
    210.20906570773118
   ]
  },
+ "causes.nyiso.e29.least": {
+  "note": "how far the price at Capital, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$174",
+  "value": -173.87999999999994
+ },
  "causes.nyiso.e29.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -16895,6 +17711,12 @@
   "text": "1,635 MW",
   "value": 1635.1741666666667
  },
+ "causes.nyiso.e30.least": {
+  "note": "how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,204",
+  "value": 2204.4449999999997
+ },
  "causes.nyiso.e30.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -17026,6 +17848,12 @@
   "source": "ppf.causes_report.register",
   "text": "4,138 MW",
   "value": 4138.419166666667
+ },
+ "causes.nyiso.e31.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,699",
+  "value": 1698.75
  },
  "causes.nyiso.e31.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -17210,6 +18038,12 @@
    2139.278281560175
   ]
  },
+ "causes.nyiso.e32.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,748",
+  "value": 1747.84
+ },
  "causes.nyiso.e32.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -17393,6 +18227,12 @@
    2638.6881468148827
   ]
  },
+ "causes.nyiso.e33.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$285",
+  "value": 285.04999999999995
+ },
  "causes.nyiso.e33.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -17564,6 +18404,12 @@
    1486.4842655221107
   ]
  },
+ "causes.nyiso.e34.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,061",
+  "value": 1060.6999999999998
+ },
  "causes.nyiso.e34.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -17714,6 +18560,12 @@
   "text": "2,836 MW",
   "value": 2835.6558333333337
  },
+ "causes.nyiso.e35.least": {
+  "note": "how far the price at Long Island, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,025",
+  "value": 1025.46
+ },
  "causes.nyiso.e35.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -17848,6 +18700,12 @@
    2072.734814688909,
    2198.2250233257932
   ]
+ },
+ "causes.nyiso.e36.least": {
+  "note": "how far the price at Genesee, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$333",
+  "value": 333.21999999999997
  },
  "causes.nyiso.e36.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -18049,6 +18907,12 @@
    52.13701900183114,
    129.59788769948287
   ]
+ },
+ "causes.nyiso.e37.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$554",
+  "value": -554.46
  },
  "causes.nyiso.e37.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -18299,6 +19163,12 @@
    126.81691152058964
   ]
  },
+ "causes.nyiso.e38.least": {
+  "note": "how far the price at Genesee, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$265",
+  "value": 265.05
+ },
  "causes.nyiso.e38.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -18491,6 +19361,12 @@
    222.8543418035754
   ]
  },
+ "causes.nyiso.e39.least": {
+  "note": "how far the price at Capital, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$480",
+  "value": 479.84
+ },
  "causes.nyiso.e39.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -18653,6 +19529,12 @@
   "text": "1,208 MW",
   "value": 1208.4784615384615
  },
+ "causes.nyiso.e40.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,032",
+  "value": 2032.395
+ },
  "causes.nyiso.e40.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -18802,6 +19684,12 @@
    286.0764469308364,
    288.1531069265809
   ]
+ },
+ "causes.nyiso.e41.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$45",
+  "value": 45.02000000000001
  },
  "causes.nyiso.e41.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -18995,6 +19883,12 @@
    262.01122141820485
   ]
  },
+ "causes.nyiso.e42.least": {
+  "note": "how far the price at Capital, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$66",
+  "value": 65.765
+ },
  "causes.nyiso.e42.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -19181,6 +20075,12 @@
    328.07416014925826
   ]
  },
+ "causes.nyiso.e43.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$67",
+  "value": -66.68
+ },
  "causes.nyiso.e43.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -19354,6 +20254,12 @@
   "source": "ppf.causes_report.register",
   "text": "3,658 MW",
   "value": 3658.129166666667
+ },
+ "causes.nyiso.e44.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$710",
+  "value": 709.525
  },
  "causes.nyiso.e44.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -19541,6 +20447,12 @@
    122.42681798458207
   ]
  },
+ "causes.nyiso.e45.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$569",
+  "value": 568.9949999999999
+ },
  "causes.nyiso.e45.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -19717,6 +20629,12 @@
    1883.5945853954333,
    1899.2542505218673
   ]
+ },
+ "causes.nyiso.e46.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$163",
+  "value": -162.81
  },
  "causes.nyiso.e46.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -19910,6 +20828,12 @@
    339.7414194932451
   ]
  },
+ "causes.nyiso.e47.least": {
+  "note": "how far the price at West, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$75",
+  "value": -74.77000000000001
+ },
  "causes.nyiso.e47.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -20102,6 +21026,12 @@
    134.10517458551567
   ]
  },
+ "causes.nyiso.e48.least": {
+  "note": "how far the price at West, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,378",
+  "value": 1377.66
+ },
  "causes.nyiso.e48.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -20279,6 +21209,12 @@
    2866.0245835916658
   ]
  },
+ "causes.nyiso.e49.least": {
+  "note": "how far the price at North, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$331",
+  "value": -331.11
+ },
  "causes.nyiso.e49.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -20428,6 +21364,12 @@
   "source": "ppf.causes_report.register",
   "text": "4,130 MW",
   "value": 4129.972307692307
+ },
+ "causes.nyiso.e50.least": {
+  "note": "how far the price at North, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,429",
+  "value": 1429.305
  },
  "causes.nyiso.e50.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -21310,6 +22252,24 @@
   "source": "ppf.causes_report.register",
   "text": "24",
   "value": 24
+ },
+ "causes.nyiso.list.gap.both": {
+  "note": "events on the list that would be both by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "20",
+  "value": 20
+ },
+ "causes.nyiso.list.gap.local": {
+  "note": "events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "27",
+  "value": 27
+ },
+ "causes.nyiso.list.gap.market-wide": {
+  "note": "events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "3",
+  "value": 3
  },
  "causes.nyiso.list.leans": {
   "note": "of those, leans on nearby days",
@@ -22730,6 +23690,12 @@
   "text": "4,468 MW",
   "value": 4468.334118652344
  },
+ "causes.spp.e01.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$49,628",
+  "value": 49628.280783333335
+ },
  "causes.spp.e01.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -22850,6 +23816,12 @@
   "text": "4,700 MW",
   "value": 4700.2567952473955
  },
+ "causes.spp.e02.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$25,496",
+  "value": 25496.145379166668
+ },
  "causes.spp.e02.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -22969,6 +23941,12 @@
   "source": "ppf.causes_report.register",
   "text": "2,746 MW",
   "value": 2746.117598470053
+ },
+ "causes.spp.e03.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$6,001",
+  "value": 6000.521333333333
  },
  "causes.spp.e03.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -23125,6 +24103,12 @@
    59.011475419467786,
    106.23657099176494
   ]
+ },
+ "causes.spp.e04.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$135",
+  "value": -134.98850000000002
  },
  "causes.spp.e04.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -23288,6 +24272,12 @@
   "text": "5,694 MW",
   "value": 5693.6393333333335
  },
+ "causes.spp.e05.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$3,288",
+  "value": 3288.3240416666667
+ },
  "causes.spp.e05.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -23407,6 +24397,12 @@
   "source": "ppf.causes_report.register",
   "text": "1,705 MW",
   "value": 1704.72089029948
+ },
+ "causes.spp.e06.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,763",
+  "value": 2763.1659291666665
  },
  "causes.spp.e06.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -23578,6 +24574,12 @@
    8.755193687430934,
    85.24439602492924
   ]
+ },
+ "causes.spp.e07.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$0",
+  "value": 0.4045488636363821
  },
  "causes.spp.e07.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -23807,6 +24809,12 @@
    118.72734214056403
   ]
  },
+ "causes.spp.e08.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$91",
+  "value": 91.01410000000001
+ },
  "causes.spp.e08.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -23968,6 +24976,12 @@
   "source": "ppf.causes_report.register",
   "text": "-3,358 MW",
   "value": -3358.159833333333
+ },
+ "causes.spp.e09.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$2,154",
+  "value": 2154.047
  },
  "causes.spp.e09.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -24169,6 +25183,12 @@
    11.904189302266674,
    149.044902336198
   ]
+ },
+ "causes.spp.e10.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$181",
+  "value": 181.408875
  },
  "causes.spp.e10.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -24410,6 +25430,12 @@
    302.0203520043203
   ]
  },
+ "causes.spp.e11.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$110",
+  "value": 110.47602916666668
+ },
  "causes.spp.e11.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -24638,6 +25664,12 @@
    165.9019806849557
   ]
  },
+ "causes.spp.e12.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$102",
+  "value": 101.97985000000003
+ },
  "causes.spp.e12.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -24800,6 +25832,12 @@
   "text": "4,784 MW",
   "value": 4784.429666666667
  },
+ "causes.spp.e13.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$360",
+  "value": 359.7028291666667
+ },
  "causes.spp.e13.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -24919,6 +25957,12 @@
   "source": "ppf.causes_report.register",
   "text": "2,329 MW",
   "value": 2329.1477010091157
+ },
+ "causes.spp.e14.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,511",
+  "value": 1511.3175791666667
  },
  "causes.spp.e14.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -25040,6 +26084,12 @@
   "text": "-188 MW",
   "value": -188.43933333333334
  },
+ "causes.spp.e15.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,450",
+  "value": 1449.89
+ },
  "causes.spp.e15.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -25160,6 +26210,12 @@
   "text": "4,218 MW",
   "value": 4217.6055
  },
+ "causes.spp.e16.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,169",
+  "value": 1169.2076833333333
+ },
  "causes.spp.e16.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -25279,6 +26335,12 @@
   "source": "ppf.causes_report.register",
   "text": "1,187 MW",
   "value": 1186.8526666666667
+ },
+ "causes.spp.e17.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,268",
+  "value": 1267.8544000000002
  },
  "causes.spp.e17.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -25420,6 +26482,12 @@
    298.16361870518944,
    334.7805645401005
   ]
+ },
+ "causes.spp.e18.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$132",
+  "value": 131.7107
  },
  "causes.spp.e18.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -25583,6 +26651,12 @@
   "text": "134 MW",
   "value": 134.398
  },
+ "causes.spp.e19.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,341",
+  "value": 1340.5358999999999
+ },
  "causes.spp.e19.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -25738,6 +26812,12 @@
    422.9395779029241,
    449.2373293683004
   ]
+ },
+ "causes.spp.e20.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$381",
+  "value": 380.7071041666667
  },
  "causes.spp.e20.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -25895,6 +26975,12 @@
   "text": "-2,035 MW",
   "value": -2035.053396226415
  },
+ "causes.spp.e21.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$841",
+  "value": 840.7228250000001
+ },
  "causes.spp.e21.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -26015,6 +27101,12 @@
   "text": "-523 MW",
   "value": -522.7736666666666
  },
+ "causes.spp.e22.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,386",
+  "value": 1385.99095
+ },
  "causes.spp.e22.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -26134,6 +27226,12 @@
   "source": "ppf.causes_report.register",
   "text": "425 MW",
   "value": 424.888
+ },
+ "causes.spp.e23.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,244",
+  "value": 1243.7842
  },
  "causes.spp.e23.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -26275,6 +27373,12 @@
    165.2608731148613,
    319.7399247403296
   ]
+ },
+ "causes.spp.e24.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$278",
+  "value": 277.6827
  },
  "causes.spp.e24.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -26437,6 +27541,12 @@
   "source": "ppf.causes_report.register",
   "text": "1,546 MW",
   "value": 1545.5288333333333
+ },
+ "causes.spp.e25.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,386",
+  "value": 1385.50335
  },
  "causes.spp.e25.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -26639,6 +27749,12 @@
    48.03259637433184
   ]
  },
+ "causes.spp.e26.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$128",
+  "value": 127.65140000000001
+ },
  "causes.spp.e26.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -26800,6 +27916,12 @@
   "source": "ppf.causes_report.register",
   "text": "-1,594 MW",
   "value": -1594.0266666666669
+ },
+ "causes.spp.e27.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$867",
+  "value": 867.2302
  },
  "causes.spp.e27.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -26986,6 +28108,12 @@
    8.114846001736115,
    18.13438939853764
   ]
+ },
+ "causes.spp.e28.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$872",
+  "value": 872.4490000000001
  },
  "causes.spp.e28.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -27215,6 +28343,12 @@
    45.456477514040074
   ]
  },
+ "causes.spp.e29.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$184",
+  "value": 183.79725000000002
+ },
  "causes.spp.e29.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -27443,6 +28577,12 @@
    79.89890540256569
   ]
  },
+ "causes.spp.e30.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$39",
+  "value": 39.29329166666666
+ },
  "causes.spp.e30.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -27599,6 +28739,12 @@
   "text": "660 MW",
   "value": 659.8675000000001
  },
+ "causes.spp.e31.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,304",
+  "value": 1303.7141083333333
+ },
  "causes.spp.e31.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -27718,6 +28864,12 @@
   "source": "ppf.causes_report.register",
   "text": "-295 MW",
   "value": -294.845
+ },
+ "causes.spp.e32.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,294",
+  "value": 1294.1908
  },
  "causes.spp.e32.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -27874,6 +29026,12 @@
    108.9805736317696,
    179.35582207143023
   ]
+ },
+ "causes.spp.e33.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$725",
+  "value": 725.0865958333334
  },
  "causes.spp.e33.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -28064,6 +29222,12 @@
    936.8998883942529
   ]
  },
+ "causes.spp.e34.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$103",
+  "value": 103.47230833333333
+ },
  "causes.spp.e34.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -28226,6 +29390,12 @@
   "text": "2,575 MW",
   "value": 2575.0026666666668
  },
+ "causes.spp.e35.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,221",
+  "value": 1220.8019
+ },
  "causes.spp.e35.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -28346,6 +29516,12 @@
   "text": "672 MW",
   "value": 672.0525
  },
+ "causes.spp.e36.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,173",
+  "value": 1173.2611
+ },
  "causes.spp.e36.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -28465,6 +29641,12 @@
   "source": "ppf.causes_report.register",
   "text": "-1,071 MW",
   "value": -1070.7886666666666
+ },
+ "causes.spp.e37.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,030",
+  "value": 1030.1168
  },
  "causes.spp.e37.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -28637,6 +29819,12 @@
    94.13584227368456
   ]
  },
+ "causes.spp.e38.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$3",
+  "value": 3.4396583333333375
+ },
  "causes.spp.e38.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -28799,6 +29987,12 @@
   "text": "-2,682 MW",
   "value": -2681.8596666666663
  },
+ "causes.spp.e39.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$891",
+  "value": 890.83485
+ },
  "causes.spp.e39.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -28918,6 +30112,12 @@
   "source": "ppf.causes_report.register",
   "text": "3,859 MW",
   "value": 3858.5456666666664
+ },
+ "causes.spp.e40.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$596",
+  "value": 595.6987
  },
  "causes.spp.e40.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -29090,6 +30290,12 @@
    24.86931855368892
   ]
  },
+ "causes.spp.e41.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$545",
+  "value": 544.5229
+ },
  "causes.spp.e41.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -29257,6 +30463,12 @@
   "source": "ppf.causes_report.register",
   "text": "-219 MW",
   "value": -219.45683333333332
+ },
+ "causes.spp.e42.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$937",
+  "value": 936.5604
  },
  "causes.spp.e42.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -29459,6 +30671,12 @@
    23.2133827342483
   ]
  },
+ "causes.spp.e43.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$14",
+  "value": 14.082525
+ },
  "causes.spp.e43.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -29620,6 +30838,12 @@
   "source": "ppf.causes_report.register",
   "text": "468 MW",
   "value": 468.39183333333335
+ },
+ "causes.spp.e44.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$1,094",
+  "value": 1093.5648083333335
  },
  "causes.spp.e44.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -29791,6 +31015,12 @@
    8.306716758311888,
    18.48102868587882
   ]
+ },
+ "causes.spp.e45.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$630",
+  "value": 629.5723583333333
  },
  "causes.spp.e45.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -30071,6 +31301,12 @@
    18.166667791585322
   ]
  },
+ "causes.spp.e46.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood below its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$194",
+  "value": -194.11621250000002
+ },
  "causes.spp.e46.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -30254,6 +31490,12 @@
    714.2479149193596
   ]
  },
+ "causes.spp.e47.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$15",
+  "value": 14.849658333333334
+ },
  "causes.spp.e47.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -30416,6 +31658,12 @@
   "text": "-2,995 MW",
   "value": -2994.6943333333334
  },
+ "causes.spp.e48.least": {
+  "note": "how far the price at South Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$993",
+  "value": 992.81305
+ },
  "causes.spp.e48.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
   "source": "ppf.causes_report.register",
@@ -30571,6 +31819,12 @@
    84.17025457654766,
    151.4153916721481
   ]
+ },
+ "causes.spp.e49.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$4",
+  "value": 3.992579166666669
  },
  "causes.spp.e49.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -30733,6 +31987,12 @@
   "source": "ppf.causes_report.register",
   "text": "319 MW",
   "value": 319.33433333333335
+ },
+ "causes.spp.e50.least": {
+  "note": "how far the price at North Hub, the location that rose the least, stood above its usual price over the same hours, added up",
+  "source": "ppf.causes_report.register",
+  "text": "$845",
+  "value": 845.1430488095237
  },
  "causes.spp.e50.local_share": {
   "note": "congestion above usual as a share of both parts above usual",
@@ -31243,6 +32503,24 @@
   "source": "ppf.causes_report.register",
   "text": "14",
   "value": 14
+ },
+ "causes.spp.list.gap.both": {
+  "note": "events on the list that would be both by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "12",
+  "value": 12
+ },
+ "causes.spp.list.gap.local": {
+  "note": "events on the list that would be local by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "19",
+  "value": 19
+ },
+ "causes.spp.list.gap.market-wide": {
+  "note": "events on the list that would be market-wide by the share of the rise that the least affected location was spared, which needs no reference point",
+  "source": "ppf.causes_report.register",
+  "text": "19",
+  "value": 19
  },
  "causes.spp.list.leans": {
   "note": "of those, leans on nearby days",
