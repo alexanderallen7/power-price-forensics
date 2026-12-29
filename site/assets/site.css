@@ -103,6 +103,7 @@ h3 { font-size: 1.2rem; margin-top: 2rem; margin-bottom: 0.45rem; }
 .in-short-label { font-family: var(--head); font-weight: 700; font-size: 0.98rem; margin: 0 0 0.3rem; }
 .in-short p { margin: 0 0 0.55rem; font-size: 1.1rem; line-height: 1.5; }
 .in-short p:last-child { margin-bottom: 0; }
+.in-short + .prose { margin-top: 1.4rem; }
 .window { font-family: var(--head); font-size: 0.95rem; color: var(--ink-2); margin: 0.9rem 0 0; max-width: 40rem; }
 .window b { color: var(--ink); }
 

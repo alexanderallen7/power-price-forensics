@@ -54,7 +54,7 @@ Splitting a spike into these parts tells you what kind of event it was. If energ
 
 Operators publish prices for thousands of individual points and for larger areas called zones and hubs. This project uses zones and hubs. New York has eleven zones, lettered A through K, from Buffalo in the west to Long Island in the southeast.
 
-## Two markets: day-ahead and real-time
+## Two markets: <span class="nowrap">day-ahead</span> and real-time
 
 Each morning the operator runs an auction for every hour of the next day. This is the **day-ahead** market. Most power is bought and sold here, and it gives plants time to plan.
 
@@ -90,7 +90,7 @@ These are wholesale prices, what utilities and large buyers pay. Most households
 <dt>Energy, congestion, losses</dt>
 <dd>The three parts of a price, described above.</dd>
 <dt>Cost of a full line</dt>
-<dd>What one more megawatt of room on a line at its limit would have saved the market. The industry calls it a shadow price, and operators publish it every five minutes. In some markets a rule sets it once the line is over its limit. It is not the amount the line added to any one place's price.</dd>
+<dd>What one more megawatt of room on a line at its limit would have saved the market. The industry calls it a shadow price, and operators publish it every five minutes. Once a line is over its limit, a rule can set the figure instead. It is not the amount the line added to any one place's price.</dd>
 <dt>Reserves</dt>
 <dd>Plants paid to stand by in case something breaks. When there are too few, prices rise everywhere.</dd>
 <dt>System-wide spike</dt>
