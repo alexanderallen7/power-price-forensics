@@ -313,8 +313,7 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
     peak_actual = np.nan
     rare: dict[int, float] = {}
     links: list[tuple[int, int]] = []
-    paired = predicted = 0.0
-    n_paired = 0
+    paired = predicted = n_paired = 0.0
     quality_a, quality_p = [], []
     for day in local.unique():
         a, p = fits.around(day, kind, z)
@@ -323,17 +322,20 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
         if day not in panel.where:
             continue
         d = panel.days[panel.where[day]]
-        inside = np.isin(d.stamps.floor("h"), wanted[local == day])
+        mine = wanted[local == day]
+        held = weights.counted(d, mine, fits.per_hour)
+        inside = held > 0
         if not inside.any():
             continue
-        n_paired += int(inside.sum())
-        paired += float(d.Y[inside, z].sum())
-        top_hour = inside & np.asarray(d.stamps.floor("h") == peak) if peak is not None else np.zeros(len(inside), dtype=bool)
+        n_paired += held.sum()
+        paired += float((d.Y[inside, z] * held[inside]).sum())
+        at_top = weights.counted(d, mine[mine == peak], fits.per_hour)
+        top_hour = at_top > 0
         if top_hour.any():
-            peak_actual = float(d.Y[top_hour, z].sum()) / fits.per_hour
-        peak_cost = d.X[top_hour].sum(axis=0)
+            peak_actual = float((d.Y[top_hour, z] * at_top[top_hour]).sum()) / fits.per_hour
+        peak_cost = (d.X[top_hour] * at_top[top_hour, None]).sum(axis=0)
         fitted = weights.fit(panel, windows[day], fits.penalty)
-        cost = d.X[inside].sum(axis=0)              # a line's dollars are its weight times its summed cost
+        cost = (d.X[inside] * held[inside, None]).sum(axis=0)       # a line's dollars are its weight times its summed cost
         known = fitted.knows(d)
         w = fitted.on(d)[:, z]
         predicted += float(cost @ w)

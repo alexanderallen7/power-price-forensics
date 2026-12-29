@@ -24,6 +24,7 @@ FORWARD = 90                # days before the day, in the fit that sees nothing 
 TOGETHER = 0.95             # constraints whose costs correlate this closely are one entry
 RESAMPLES = 1000
 SEED = 20261228
+HOUR = np.timedelta64(3600, "s")
 
 
 @dataclass
@@ -34,6 +35,7 @@ class Day:
     Y: np.ndarray                   # intervals x locations
     cols: np.ndarray                # which constraints had a cost that day
     X: np.ndarray                   # intervals x those constraints
+    until: np.ndarray | None = None         # when each interval ended, in a market where they are not all as long
     G: np.ndarray = field(init=False)       # X'X
     C: np.ndarray = field(init=False)       # X'Y
     count: np.ndarray = field(init=False)   # intervals with a cost, by constraint
@@ -70,7 +72,10 @@ def one_spelling(names: pd.Series) -> pd.Series:
 
 def build_panel(congestion: pd.DataFrame, costs: pd.DataFrame, local_day: pd.Series) -> Panel:
     """`congestion`: interval by location, only intervals that can be used. `costs`: rows of
-    (stamp, constraint, cost), nonzero only. `local_day`: the operating day of each interval."""
+    (stamp, constraint, cost), nonzero only. `local_day`: the operating day of each interval. When the
+    intervals are not all as long, `congestion` also has the end of each one, as `until_utc`."""
+    until = None if "until_utc" not in congestion else pd.DatetimeIndex(congestion["until_utc"]).as_unit("ns").values
+    congestion = congestion.drop(columns="until_utc", errors="ignore")
     costs = costs.assign(constraint=one_spelling(costs["constraint"]))
     names = pd.Index(sorted(costs["constraint"].unique()))
     pos = congestion.index.get_indexer(costs["stamp"])
@@ -91,8 +96,18 @@ def build_panel(congestion: pd.DataFrame, costs: pd.DataFrame, local_day: pd.Ser
             cols, inverse = np.unique(mine["col"], return_inverse=True)
             X = np.zeros((len(at), len(cols)))
             np.add.at(X, (np.searchsorted(at, mine["row"]), inverse), mine["cost"])         # two spellings can share an interval
-        days.append(Day(pd.Timestamp(day), congestion.index[at], values[at], cols, X))
+        days.append(Day(pd.Timestamp(day), congestion.index[at], values[at], cols, X, None if until is None else until[at]))
     return Panel(list(congestion.columns), names, days)
+
+
+def counted(day: Day, hours: pd.DatetimeIndex, per_hour: float) -> np.ndarray:
+    """How much each of a day's intervals counts in these hours, in intervals of the market's usual length. Where all are
+    as long, one counts once in its own hour. One with an end of its own counts by how long it was in force in them."""
+    if day.until is None:
+        return np.isin(day.stamps.floor("h"), hours).astype(float)
+    first = pd.DatetimeIndex(hours).as_unit("ns").values[None, :]
+    inside = np.minimum(day.until[:, None], first + HOUR) - np.maximum(day.stamps.as_unit("ns").values[:, None], first)
+    return np.clip(inside / HOUR, 0, None).sum(axis=1) * per_hour
 
 
 @dataclass

@@ -139,3 +139,37 @@ def test_a_day_with_no_line_at_its_limit_predicts_zero():
     p = weights.build_panel(y, costs, days)
     pred = weights.predictions(p, 50)[p.where[quiet]]
     assert pred.shape == (24, 2) and not pred.any()
+
+
+# --- intervals that are not all as long, as ERCOT's dispatch runs ------------------------------
+
+def one_day(stamps, until=None):
+    at = pd.DatetimeIndex(stamps, tz="UTC")
+    y = pd.DataFrame({"X": np.arange(len(at), dtype=float)}, index=at)
+    if until is not None:
+        y["until_utc"] = pd.DatetimeIndex(until, tz="UTC")
+    costs = pd.DataFrame({"stamp": at[:1], "constraint": "cable", "cost": [2.0]})
+    return weights.build_panel(y, costs, pd.Series(at.tz_localize(None).normalize(), index=at)).days[0]
+
+
+def test_an_interval_counts_once_in_its_own_hour():
+    day = one_day(["2021-06-01 16:55", "2021-06-01 17:00", "2021-06-01 17:05", "2021-06-01 18:00"])
+    assert weights.counted(day, pd.DatetimeIndex(["2021-06-01 17:00"], tz="UTC"), 12).tolist() == [0, 1, 1, 0]
+    assert weights.counted(day, pd.DatetimeIndex(["2021-06-01 16:00", "2021-06-01 18:00"], tz="UTC"), 12).tolist() == [1, 0, 0, 1]
+
+
+def test_a_dispatch_run_counts_by_how_long_it_was_in_force_in_the_hours():
+    """Twelve runs of five minutes make an hour, so a run in force for a minute counts for a fifth of one."""
+    day = one_day(["2021-06-01 16:55:15", "2021-06-01 17:00:15", "2021-06-01 17:01:15", "2021-06-01 17:59:00"],
+                  ["2021-06-01 17:00:15", "2021-06-01 17:01:15", "2021-06-01 17:06:15", "2021-06-01 18:04:00"])
+    five = pd.DatetimeIndex(["2021-06-01 17:00"], tz="UTC")
+    assert weights.counted(day, five, 12) == pytest.approx([15 / 300, 60 / 300, 1.0, 60 / 300])
+    both = pd.DatetimeIndex(["2021-06-01 17:00", "2021-06-01 18:00"], tz="UTC")
+    assert weights.counted(day, both, 12) == pytest.approx([15 / 300, 60 / 300, 1.0, 1.0])
+    assert day.Y.shape == (4, 1)                                         # when a run ended is not a location
+
+
+def test_a_run_in_force_for_more_than_an_hour_fills_every_hour_it_covers():
+    day = one_day(["2021-06-01 16:30"], ["2021-06-01 18:15"])
+    counted = lambda *hours: weights.counted(day, pd.DatetimeIndex([f"2021-06-01 {h}:00" for h in hours], tz="UTC"), 12).item()       # noqa: E731
+    assert (counted(16), counted(17), counted(18), counted(16, 17, 18)) == pytest.approx((6, 12, 3, 21))

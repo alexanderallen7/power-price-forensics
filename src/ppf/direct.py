@@ -22,12 +22,13 @@ PER_WEIGHT = 4          # intervals the event needs for each weight that only th
 PULL = 0.1              # keeps the solution unique when two costs move together
 
 
-def rows(panel: weights.Panel, days: list[int], zone: int, hours: pd.DatetimeIndex | None = None) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
-    """The usable intervals of some days: their costs as (interval, constraint, cost), and each interval's charge and day."""
+def rows(panel: weights.Panel, days: list[int], zone: int, held: dict[int, np.ndarray] | None = None) -> tuple[pd.DataFrame, np.ndarray, np.ndarray]:
+    """The usable intervals of some days: their costs as (interval, constraint, cost), and each interval's charge and day.
+    `held` is how much each interval of a day counts, and one that counts for nothing is left out."""
     at, col, cost, charge, day, n = [], [], [], [], [], 0
     for i in days:
         d = panel.days[i]
-        keep = np.ones(len(d.stamps), dtype=bool) if hours is None else np.isin(d.stamps.floor("h"), hours)
+        keep = np.ones(len(d.stamps), dtype=bool) if held is None else held[i] > 0
         x = d.X[keep]
         a, b = np.nonzero(x)
         at, col, cost = at + [a + n], col + [d.cols[b]], cost + [x[a, b]]
@@ -68,16 +69,18 @@ def read(fits: causes.Fits, zone: str, hours: pd.DatetimeIndex) -> dict | None:
     panel, z, wanted = fits.panel, fits.panel.zones.index(zone), pd.DatetimeIndex(hours)
     days = wanted.tz_convert(markets.MARKETS[fits.market].tz).tz_localize(None).normalize().unique()
     own = [panel.where[d] for d in days if d in panel.where]
-    costs, charge, _ = rows(panel, own, z, wanted)
+    held_in = {i: weights.counted(panel.days[i], wanted, fits.per_hour) for i in own}
+    costs, charge, _ = rows(panel, own, z, held_in)
     if not len(charge):
         return None
+    share = np.concatenate([h[h > 0] for h in held_in.values()])
     known = alone(*rows(panel, sorted(set().union(*(weights.days_used(panel, d) for d in days)) - set(own)), z))
     cols = np.unique(costs["constraint"])
     X = np.zeros((len(charge), len(cols)))
     X[costs["interval"], np.searchsorted(cols, costs["constraint"])] = costs["cost"]
     line = np.array([causes.split_name(panel.names[c])[0] for c in cols], dtype=object)
     elsewhere, given = np.array([c in known for c in cols], dtype=bool), np.array([known.get(c, 0.0) for c in cols])
-    odd, total = np.arange(len(charge)) % 2 == 1, X.sum(axis=0) / fits.per_hour
+    odd, total = np.arange(len(charge)) % 2 == 1, (X * share[:, None]).sum(axis=0) / fits.per_hour
 
     def solved(at: np.ndarray, use: np.ndarray) -> np.ndarray:
         w = np.where(use, given, 0.0)
@@ -90,20 +93,20 @@ def read(fits: causes.Fits, zone: str, hours: pd.DatetimeIndex) -> dict | None:
         """The weights from each half, and how well they give the other half's charge."""
         halves = [solved(odd, use), solved(~odd, use)]
         guess = np.where(odd, X @ halves[1], X @ halves[0])
-        held = float(guess.sum()) / fits.per_hour
+        held = float((guess * share).sum()) / fits.per_hour
         return halves, {"held": held, "r2": weights.score(charge[:, None], guess[:, None])["r2"], "close": abs(held - paid) <= causes.WITHIN * abs(paid)}
 
     def by_line(w: np.ndarray) -> pd.Series:
         return pd.Series(w * total, index=line, dtype=float).groupby(level=0).sum().sort_values(ascending=False, kind="stable")
 
-    paid, everything = float(charge.sum()) / fits.per_hour, np.ones(len(cols), dtype=bool)
+    paid, everything = float((charge * share).sum()) / fits.per_hour, np.ones(len(cols), dtype=bool)
     halves, got = tried(everything)
     dollars, off = by_line(solved(np.ones(len(charge), dtype=bool), everything)), {x: bool(elsewhere[line == x].all()) for x in set(line)}
     top = dollars.index[0] if len(dollars) else None
     _, less = tried(line != top)
     checks = {"fit": got["r2"] >= causes.MIN_R2, "close": got["close"], "top": top is not None and dollars.iloc[0] >= causes.TOP_SHARE * paid,
               "same": top is not None and all(by_line(w).index[0] == top for w in halves), "enough": len(charge) >= PER_WEIGHT * int((~elsewhere).sum()),
-              "paired": len(charge) >= causes.MIN_PAIRED * len(wanted) * fits.per_hour,
+              "paired": share.sum() >= causes.MIN_PAIRED * len(wanted) * fits.per_hour,
               "needed": top is not None and (off[top] or not (less["r2"] >= causes.MIN_R2 and less["close"]))}
     return {"lines": [{"line": x, "dollars": float(v), "read": off[x]} for x, v in dollars.items()], "charge": paid, "held": got["held"], "r2": got["r2"],
             "n": len(charge), "unknown": int((~elsewhere).sum()), "fails": [k for k, ok in checks.items() if not ok], "settled": all(checks.values())}

@@ -98,3 +98,19 @@ def test_a_line_whose_weight_changes_from_day_to_day_is_not_read():
 
 def test_an_event_without_a_usable_interval_has_no_reading():
     assert direct.read(grid(), "LONGIL", pd.DatetimeIndex(["2023-01-05 21:00"], tz="UTC")) is None
+
+
+def test_dispatch_runs_are_added_up_by_how_long_they_were_in_force():
+    """Every second run is cut short after a minute, and the one after it starts early."""
+    fits = grid()
+    even = direct.read(fits, "LONGIL", SPIKE)
+    for d in fits.panel.days:
+        at, odd = d.stamps, np.arange(len(d.stamps)) % 2 == 1
+        d.stamps = pd.DatetimeIndex(np.where(odd, (at - pd.Timedelta(minutes=4)).values, at.values), tz="UTC")
+        d.until = np.append(d.stamps.values[1:], (at[-1:] + pd.Timedelta(minutes=5)).values)
+    out = direct.read(fits, "LONGIL", SPIKE)
+    d = fits.panel.days[fits.panel.where[pd.Timestamp("2022-06-24")]]
+    inside, minutes = np.isin(d.stamps.floor("h"), SPIKE), (d.until - d.stamps.values) / np.timedelta64(1, "m")
+    assert sorted(set(minutes[inside])) == [1.0, 9.0]
+    assert out["charge"] == pytest.approx(float((d.Y[inside, 0] * minutes[inside]).sum()) / 60) and out["charge"] != pytest.approx(even["charge"], rel=1e-3)
+    assert out["settled"] and sum(x["dollars"] for x in out["lines"]) == pytest.approx(out["charge"]) == pytest.approx(out["held"])

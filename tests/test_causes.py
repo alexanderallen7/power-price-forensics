@@ -399,3 +399,40 @@ def test_scores_come_by_location_and_year_and_leave_out_days_outside_the_window(
     s = causes.location_scores(f, "main").set_index(["span", "zone"])
     assert s.loc[("2022", "LONGIL"), "share"] > 0.9
     assert s.loc[("2022 on", "all"), "n"] == sum(len(d.stamps) for d in f.panel.days)
+
+
+# --- dispatch runs that are not all as long ---------------------------------------------------
+
+def uneven(f):
+    """The same made-up grid with its half hours cut where ERCOT might cut them: the first is in force for 50 minutes of each hour."""
+    for d in f.panel.days:
+        late = np.arange(len(d.stamps)) % 2 == 1
+        hour = d.stamps.floor("h")
+        d.stamps = pd.DatetimeIndex(np.where(late, (hour + pd.Timedelta(minutes=50)).values, hour.values), tz="UTC")
+        d.until = np.where(late, (hour + pd.Timedelta(hours=1)).values, (hour + pd.Timedelta(minutes=50)).values)
+    return f
+
+
+def test_an_hours_dollars_are_averaged_by_how_long_each_run_was_in_force():
+    f, spike, _ = fits(noise=2.0)
+    f = uneven(f)
+    d = f.panel.days[f.panel.where[pd.Timestamp("2022-06-24")]]
+    at = d.stamps.floor("h") == spike[0]
+    cable = list(f.panel.names[d.cols]).index("CABLE | 1 | BASE CASE")
+    long, short = np.flatnonzero(at)                                     # in force for 50 minutes and for 10
+    d.X[long, cable], d.Y[long, 0] = 4000.0, 4000 * 0.9 + 50 + 30
+    out = causes.explain_lines(f, "LONGIL", spike[:1], 0.0, resamples=50, peak=spike[0])
+    assert out["actual_paired"] == pytest.approx((50 * 3680 + 10 * d.Y[short, 0]) / 60) and out["peak_actual"] == pytest.approx(out["actual_paired"])
+    assert out["top"]["dollars"] == pytest.approx((50 * 3600 + 10 * 900) / 60, rel=0.02) and out["top"]["peak"] == pytest.approx(out["top"]["dollars"])
+    assert out["share_paired"] == pytest.approx(1.0) and out["checks"]["paired"]
+
+
+def test_a_missing_run_is_missed_for_as_long_as_it_was_in_force():
+    f, spike, actual = fits(noise=2.0)
+    f = uneven(f)
+    d = f.panel.days[f.panel.where[pd.Timestamp("2022-06-24")]]
+    first = np.flatnonzero(d.stamps.floor("h") == spike[0])[0]
+    keep = np.arange(len(d.stamps)) != first
+    d.stamps, d.until, d.Y, d.X = d.stamps[keep], d.until[keep], d.Y[keep], d.X[keep]
+    out = causes.explain_lines(f, "LONGIL", spike[:1], actual, resamples=50)
+    assert out["share_paired"] == pytest.approx(10 / 60) and not out["checks"]["paired"]
