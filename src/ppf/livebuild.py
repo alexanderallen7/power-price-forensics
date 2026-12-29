@@ -36,6 +36,7 @@ NYISO_FILL_SPAN = (date(2026, 1, 1), extend.LAST_DAY)       # the span the built
 KEEP_AS_DAY_FILES = live.LOOK_BACK + 1      # the newest days stay as day files, where a final price can still replace one
 # What the study's tables hold of the days the daily explanation reads, for the markets it reads from the store.
 CAUSES_SEED = {"spp": (date(2026, 6, 1), date(2026, 12, 22)), "caiso": (date(2026, 6, 1), date(2026, 12, 27))}
+TEXAS_SEED = (date(2026, 11, 1), date(2026, 12, 22))        # up to the day before the first one whose runs were saved
 
 
 def agreement(mine: pd.DataFrame, theirs: pd.DataFrame, tolerance: float = TOLERANCE) -> dict:
@@ -118,6 +119,16 @@ def seed_causes(market: str, first: date, last: date, root=None) -> int:
     t = causes_live.study_tables(market).between(daily.day_start(market, first), daily.day_start(market, last + timedelta(days=1)))
     causes_live.write_history(market, causes_live.Tables(*(None if x is None else x.round(4) for x in (t.parts, t.lines, t.hours, t.congestion))), root)
     return len(t.hours)
+
+
+def seed_texas(root=None) -> int:
+    """Start Texas's store with hourly parts and reserve prices from the study's tables, for the usual levels of the days
+    since. Returns the location-hours seeded."""
+    from . import causes_live
+    first, last = daily.day_start("ercot", TEXAS_SEED[0]), daily.day_start("ercot", TEXAS_SEED[1] + timedelta(days=1))
+    parts, hours = (t[(t["ts_utc"] >= first) & (t["ts_utc"] < last)] for t in (store.read_table("causes_ercot_parts"), store.read_table("causes_ercot_conditions")))
+    causes_live.write_texas_history(parts, hours.set_index("ts_utc")["reserve"], root)
+    return len(parts)
 
 
 def overlap(market: str, study: pd.DataFrame, files, fetch=daily.fetch_days) -> dict:
@@ -292,6 +303,7 @@ def build_causes(root=None, now: pd.Timestamp | None = None, log=print, only: li
         for day in causes_live.collect(market, daily.Files(http.Cache(config.RAW)), root, now, log):
             log(f"  {market}: line costs and price parts stored for {day}")
     if not only or "ercot" in only:
+        log(f"  ercot: {seed_texas(root):,} location-hours of price parts from the study")
         causes_live.collect_ercot(ercot_reports.SavedFiles(), root, now, log)
 
 

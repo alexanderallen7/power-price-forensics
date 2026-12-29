@@ -68,6 +68,10 @@ def week_in(market: str, first: date, last: date, root=None) -> tuple[pd.DataFra
 
 
 def _tables(market: str, first: date, last: date, files, root, now: pd.Timestamp) -> causes_live.Tables:
+    if market == "ercot":
+        if not {d.date() for d in pd.date_range(first, last)} <= causes_live.ercot_days(root):
+            raise daily.NotPosted("the dispatch runs of these days are not stored")
+        return causes_live.texas_tables(root, first - timedelta(days=causes_live.TEXAS_BACK))
     if market not in causes_live.STORED:
         return causes_live.nyiso_tables(files, pd.Timestamp(last), now)
     held = causes_live.held_days(market, root)
@@ -83,8 +87,7 @@ def explained(market: str, event, hours: pd.DataFrame, files, root, now: pd.Time
     days = clean.local_parts(mine["ts_utc"], markets.MARKETS[market].tz)["local_date"]
     t = _tables(market, days.min().date(), days.max().date(), files, root, now)
     return causes_live.explain_hours(market, t, event.zone, mine[["ts_utc", "rt", "baseline"]].reset_index(drop=True),
-                                     float(study.value(f"causes.{market}.fit.penalty")),
-                                     study.value(f"causes.{market}.fit.forward.2022_on.all.r2") >= causes.MIN_R2, resamples)
+                                     *causes_live.fit_rules(market, study), resamples)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -125,7 +128,7 @@ def links(market: str, first: date, last: date, files=None) -> list[tuple[str, s
                     out.append((f"{what}, in the folder {d:%Y/%m}/By_Interval/{d:%d}", f"https://portal.spp.org/pages/{spp_causes.FOLDER[series]}"))
         return out
     return [(f"{what} ({code})", f"https://www.ercot.com/mp/data-products/data-product-details?id={code}") for what, code in
-            (("prices", "NP6-905-CD"), ("line limits", "NP6-86-CD"))]
+            (("prices", "NP6-905-CD"), ("the price every location shares", "NP6-322-CD"), ("line limits", "NP6-86-CD"))]
 
 
 def _gap(value: float) -> str:
@@ -145,6 +148,8 @@ def _reserves(market: str, a: dict) -> str:
 def _why_not(a: dict) -> str:
     """The one reason the page would give, the plainest first."""
     reason = next(r for r in causes_live.REASONS if r in a["fails"])
+    if reason == "files":
+        return "ERCOT's line costs have been saved for too few days to weigh them"
     return {"paired": f"usable line costs cover only {fmt_pct(a['matched'], 0)} of its hours",
             "close": f"the lines at their limit add up to {usd(a['predicted'])} against a congestion charge of {usd(a['matched_charge'])}",
             "fit": f"the line costs have not explained this location's prices well over the 90 days before (R-squared {fmt_num(a['r2'], 2)})",
@@ -173,6 +178,9 @@ def _event(n: int, market: str, event, a: dict | None, trouble: str | None, file
             lines.append(f"- {names[0].upper() + names[1:]}: {usd(x['dollars'])} of the congestion charge, with a range of {usd(x['low'])} to {usd(x['high'])}.")
         if a["named"]:
             lines.append(f"- Not accounted for by any line: {usd(a['unexplained'])} of the {usd(a['congestion'])} congestion charge.")
+        elif "files" in a["fails"]:
+            lines.append(f"- The line behind it was not checked: {_why_not(a)}.")
+            left = f"{title}: {_why_not(a)}."
         elif a["kind"] != "market-wide":
             lines.append(f"- Not explained by public data: {_why_not(a)}.")
             left = f"{title}: {_why_not(a)}."
@@ -209,7 +217,7 @@ def make(day: date, files=None, root=None, now: pd.Timestamp | None = None, stud
                 answer = explained(market, e, hours[market], files, root, now, study, resamples)
             except Exception as exc:                # one market's files must not cost the whole sheet
                 log(f"  {market}: {type(exc).__name__}: {exc}")
-                trouble = "No explanation: the line costs for these days are not stored, or could not be read."
+                trouble = "No explanation: the files for these days are not stored, or could not be read."
         part, open_ = _event(n, market, e, answer, trouble, files)
         text += part
         left += [open_] if open_ else []

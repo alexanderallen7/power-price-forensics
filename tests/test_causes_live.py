@@ -275,7 +275,7 @@ def test_the_day_shown_without_its_line_costs_is_not_explained_from_an_older_day
 
 def told(tmp_path, answer: dict, market="spp") -> tuple[dict, dict]:
     res = Results(tmp_path / "live.json")
-    words = cl.register(res, market, {"day": "2026-12-20", "status": "explained", **answer}, "South Hub" if market == "spp" else "LONGIL", True)
+    words = cl.register(res, market, {"day": "2026-12-20", "status": "explained", **answer}, {"spp": "South Hub", "ercot": "LZ_WEST"}.get(market, "LONGIL"), True)
     return words, {k.removeprefix(f"live.{market}.why."): v["text"] for k, v in res.entries.items()}
 
 
@@ -327,8 +327,8 @@ def test_days_with_nothing_to_explain_register_no_number(tmp_path):
     assert cl.register(res, "spp", {"day": "2026-12-20", "status": "quiet"}, "South Hub", False) == {"status": "quiet"}
     assert cl.register(res, "spp", {"day": "2026-12-20", "status": "no files"}, "South Hub", True) == {"status": "no files"}
     assert cl.register(res, "spp", None, "South Hub", True) == {"status": "no files"}
-    assert cl.register(res, "ercot", None, "HB_NORTH", True) == {"status": "not covered"}
-    assert cl.register(res, "ercot", None, "HB_NORTH", False) == {"status": "quiet"}
+    assert cl.register(res, "ercot", None, "HB_NORTH", True) == {"status": "no files"}
+    assert cl.register(res, "pjm", None, "WESTERN HUB", True) == {"status": "not covered"}
     assert res.entries == {}
 
 
@@ -540,3 +540,96 @@ def test_texas_failing_is_noted_and_goes_no_further(tmp_path):
 
     assert cl.collect_ercot(Down(), tmp_path, utc("2026-12-21 15:30"), quiet) == []
     assert "403" in json.loads((tmp_path / "status.json").read_text())["ercot"]["why_error"]
+
+
+# --- Texas's highest hour ----------------------------------------------------------------------
+
+TX_AT = utc("2026-12-20 23:00")         # 5 p.m. Central on December 20
+WEST = "LZ_WEST"
+
+
+def texas_runs(first, days: int, **change) -> pd.DataFrame:
+    """A run every five minutes for whole days. Every location pays $25 and the West zone $2 more."""
+    start, end = daily.day_start("ercot", first), daily.day_start("ercot", (pd.Timestamp(first) + pd.Timedelta(days=days)).date())
+    at = pd.date_range(start, end, freq="5min", inclusive="left").as_unit("ns")
+    return pd.DataFrame({"run_utc": at, "energy": 25.0, "adder": 0.0, "reserve": 3.0, **{z: 25.0 for z in daily.LOCATIONS["ercot"]}, WEST: 27.0, **change})
+
+
+def store_texas(root, runs: pd.DataFrame, history_days: int = 40) -> None:
+    """The store as it is after some days of runs: the study's hours before them, then a file a day."""
+    from ppf import causes_data
+    first = runs["run_utc"].iloc[0].tz_convert(TZ).date()
+    before = texas_runs((pd.Timestamp(first) - pd.Timedelta(days=history_days)).date(), history_days)
+    parts, reserve = causes_data.ercot_run_hours(before)
+    cl.write_texas_history(parts, reserve, root)
+    for day, rows in runs.groupby(runs["run_utc"].dt.tz_convert(TZ).dt.date):
+        cl.write_packed("runs", "ercot", day, rows, root)
+        cl._save(pd.DataFrame({"ts_utc": rows["run_utc"].iloc[:1], "load": 1.0}), live.day_path("hours", "ercot", day, root))
+    long = causes_data.ercot_run_hours(pd.concat([before, runs], ignore_index=True))[0]
+    live.write_history("prices", "ercot", long.assign(da=long["price"], rt=long["price"])[["zone", "ts_utc", "da", "rt"]], root)
+
+
+def texas_hour(runs: pd.DataFrame, energy: float = 0.0, west: float = 0.0, reserve: float = 3.0) -> pd.DataFrame:
+    """One hour in which every location pays more, the West zone pays more again, or both."""
+    inside = runs["run_utc"].dt.floor("h") == TX_AT
+    out = runs.copy()
+    out.loc[inside, ["energy", *daily.LOCATIONS["ercot"]]] += energy
+    out.loc[inside, WEST] += west
+    out.loc[inside, "reserve"] = reserve
+    return out
+
+
+def texas_run(root, source=None, **kwargs) -> dict:
+    return cl.run(None, root, utc("2026-12-21 15:30"), Study, quiet, only=["ercot"], texas=source, **kwargs)["ercot"]
+
+
+def test_the_highest_hour_in_texas_is_classed_from_the_saved_runs_and_no_line_is_named(tmp_path):
+    store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 18), 3), energy=5.0, west=900.0))
+    got = texas_run(tmp_path, collecting=False)
+    assert got["status"] == "explained" and got["day"] == "2026-12-20" and got["kind"] == "local"
+    assert round(got["congestion_above"]) == 900 and round(got["shared_above"]) == 5
+    assert got["named"] is False and got["lines"] == [] and got["fails"] == ["files"]
+
+
+def test_a_market_wide_hour_in_texas_says_whether_reserves_were_dear(tmp_path):
+    store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 18), 3), energy=900.0, reserve=250.0))
+    got = texas_run(tmp_path, collecting=False)
+    assert got["kind"] == "market-wide" and got["fails"] == [] and got["reserves"] is True and got["reserve"] == 250.0
+
+
+def test_the_day_is_collected_before_it_is_explained(tmp_path):
+    runs = texas_hour(texas_runs(date(2026, 12, 18), 3), west=900.0)
+    last = runs["run_utc"].dt.tz_convert(TZ).dt.date == date(2026, 12, 20)
+    store_texas(tmp_path, runs)
+    for table in ("runs", "hours"):
+        for path in (tmp_path / table / "ercot").glob("*/2026-12-20*"):
+            path.unlink()
+    asked = []
+
+    def read_day(day, source, partial=False, listed=None):
+        asked.append(day)
+        if day != date(2026, 12, 20):
+            raise daily.NotPosted("gone")
+        return {"runs": runs[last], "lines": pd.DataFrame({"run_utc": runs["run_utc"][last][:1], "name": "A", "contingency": "B", "cost": 5.0}),
+                "hours": pd.DataFrame({"ts_utc": runs["run_utc"][last][:1], "load": 1.0})}
+
+    source = type("S", (), {"list": staticmethod(lambda report: [])})
+    assert texas_run(tmp_path, collecting=False) == {"day": "2026-12-20", "status": "no files"}
+    assert texas_run(tmp_path, source, read_texas=read_day)["kind"] == "local" and date(2026, 12, 20) in asked
+
+
+def test_an_error_on_ercots_page_stays_in_the_status_when_the_day_was_already_held(tmp_path):
+    class Down:
+        def list(self, report):
+            raise RuntimeError("403 for https://www.ercot.com")
+
+    store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 18), 3), west=900.0))
+    assert texas_run(tmp_path, Down())["status"] == "explained"
+    assert "403" in live.read_status(tmp_path)["ercot"]["why_error"]
+    assert texas_run(tmp_path, collecting=False)["status"] == "explained"
+
+
+def test_texas_is_told_without_a_line_or_a_verdict_on_one(tmp_path):
+    words, texts = told(tmp_path, {"kind": "both", "shared_above": 300.0, "congestion_above": 280.0, "congestion": 281.0, "reserves": False,
+                                   "named": False, "lines": [], "fails": ["files"], "top_fail": None}, "ercot")
+    assert words["reason"] == "files" and words["named"] is False and set(texts) == {"shared", "congestion"}

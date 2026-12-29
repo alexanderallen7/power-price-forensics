@@ -2,7 +2,8 @@
 
 `fit` picks the penalty on 2021 and stores every day's out-of-sample prediction from each kind of fit.
 `explain` takes the 50 biggest events and says what kind each was, which lines carried its congestion,
-what else the operator's files show, and what the market's monitor said about it.
+what else the operator's files show, and what the market's monitor said about it. Texas has no fit, because its
+older line costs need an account at ERCOT, so its events get everything but the lines.
 """
 from __future__ import annotations
 
@@ -14,8 +15,10 @@ import pandas as pd
 
 from . import causes, causes_data, checks, clean, config, markets, monitors, spikes, store, weights
 
-MARKETS = ("nyiso", "spp", "caiso")
-TYPICAL = ("nyiso", "caiso")                # markets with a second count at the typical location. SPP has two hubs
+MARKETS = ("nyiso", "spp", "caiso", "ercot")
+LINED = ("nyiso", "spp", "caiso")           # markets whose line costs the study has read
+TYPICAL = ("nyiso", "caiso", "ercot")       # markets with a second count at the typical location. SPP has two hubs
+NOT_CHECKED = "lines not checked"           # the verdict on a local part in a market without line costs
 PER_HOUR = {"nyiso": 12, "spp": 1, "caiso": 12}      # intervals in an hour of each market's line costs
 FITS = {"main": ("main", 45), "week": ("week", 45), "forward": ("forward", 45),
         "main30": ("main", 30), "main90": ("main", 90)}
@@ -26,12 +29,14 @@ DRIVERS = {"reserves_short": "reserves", "ramp_short": "reserves", "local_shorta
            "demand_over_forecast": "demand", "low_imports": "imports", "plant_outages": "plants",
            "low_wind": "renewables", "line_outages": "lines_out", "operator_action": "log",
            "thunderstorm_alert": "log"}
-# California publishes the reserves it held and not, for these years, their price. Nothing it publishes shows short ramping
-# or a shortage in one area.
-INSTEAD = {"caiso": {"reserves_short": "held", "ramp_short": None, "local_shortage": None, "thunderstorm_alert": None}}
+# California publishes the reserves it held and not, for these years, their price. Nothing it or ERCOT publishes shows short
+# ramping or a shortage in one area.
+INSTEAD = {"caiso": {"reserves_short": "held", "ramp_short": None, "local_shortage": None, "thunderstorm_alert": None},
+           "ercot": {"ramp_short": None, "local_shortage": None, "thunderstorm_alert": None}}
 # the entries of each market's log that answer a reason
 LOGGED = {"nyiso": {"operator_action": {"demand response", "emergency purchase", "reserve pickup"}, "thunderstorm_alert": {"thunderstorm alert"}},
-          "caiso": {"operator_action": {"Warning", "EEA 2", "EEA 3", "Stage 2 emergency"}}}
+          "caiso": {"operator_action": {"Warning", "EEA 2", "EEA 3", "Stage 2 emergency"}},
+          "ercot": {"operator_action": {"demand response"}}}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -164,8 +169,9 @@ def highest_five(study: Study, zone: str, hours: pd.DatetimeIndex) -> tuple[floa
     return float(top["lbmp"]), top["ts_utc"]
 
 
-def explain_run(study: Study, fits: causes.Fits, zone: str, run: int, resamples: int = weights.RESAMPLES) -> dict:
-    """The answer for one run of spike hours at one location."""
+def explain_run(study: Study, fits: causes.Fits | None, zone: str, run: int, resamples: int = weights.RESAMPLES) -> dict:
+    """The answer for one run of spike hours at one location. Without fits, a local part is left at that: no line was
+    looked for, which is not the same as finding none."""
     rows = study.events.hours[study.events.hours["run"] == run]
     hours = pd.DatetimeIndex(rows["ts_utc"])
     split = study.splits.loc[run]
@@ -173,7 +179,9 @@ def explain_run(study: Study, fits: causes.Fits, zone: str, run: int, resamples:
     five, five_at = highest_five(study, zone, hours)
     out = {"zone": zone, "run": run, "hours": hours, "split": split, "peak": float(top["rt"]), "peak_utc": top["ts_utc"],
            "peak5": five, "peak5_utc": five_at, "main": None, "week": None, "verdict": "no line needed"}
-    if split["kind"] in ("local", "both"):
+    if split["kind"] in ("local", "both") and fits is None:
+        out["verdict"] = NOT_CHECKED
+    elif split["kind"] in ("local", "both"):
         out["main"] = causes.explain_lines(fits, zone, hours, float(split["congestion"]), "main", resamples)
         out["week"] = causes.explain_lines(fits, zone, hours, float(split["congestion"]), "week", resamples)
         out["verdict"] = causes.verdict(out["main"], out["week"])
@@ -194,7 +202,7 @@ def at_the_ties(ties: pd.DataFrame | None, hours: pd.DatetimeIndex) -> list[str]
     return inside["cost"].abs().groupby(inside["line"]).sum().sort_values(ascending=False, kind="stable").index.tolist()
 
 
-def listed(study: Study, fits: causes.Fits, resamples: int = weights.RESAMPLES, log=print) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+def listed(study: Study, fits: causes.Fits | None, resamples: int = weights.RESAMPLES, log=print) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """The 50 biggest events: one table of events, one of lines and one of checks."""
     heads = study.events.hours[study.events.hours["headline"]].drop_duplicates("event").set_index("event")["run"]
     table, lines, seen = [], [], []
@@ -303,7 +311,7 @@ def driver_seen(study: Study, reason: str, a: dict) -> bool | None:
     return study.conditions.seen(check, a["peak_utc"], a["peak5_utc"])
 
 
-def against_monitor(study: Study, fits: causes.Fits, resamples: int = weights.RESAMPLES) -> pd.DataFrame:
+def against_monitor(study: Study, fits: causes.Fits | None, resamples: int = weights.RESAMPLES) -> pd.DataFrame:
     """Every entry of the key next to this study's answer for the same place and dates."""
     paths, rows = monitors.paths(study.market), []
     for entry in monitors.key(study.market).itertuples():
@@ -372,7 +380,22 @@ def tally_typical(table: pd.DataFrame, typical: pd.DataFrame, whole: set[str]) -
 
 
 def explain(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
-    """Everything that is read off the stored fits, saved as tables."""
+    """Everything the pages say about a market's events, saved as tables."""
+    fits = fitted(market, log) if market in LINED else None
+    study = load(market)
+    log(f"{market}: {len(study.events.table):,} events")
+    events, lines, seen = listed(study, fits, resamples, log)
+    everything = study.events.table.merge(causes.kinds(study.events, study.parts), on="event")
+    rates = checks.base_rate(study.conditions, events[["peak_utc", "peak5_utc", "zone"]], study.spike_days)
+    made = {"events": events, "checks": seen, "all": everything, "rates": rates, "monitor": against_monitor(study, fits, resamples)}
+    for name, t in (made if fits is None else {**made, "lines": lines}).items():
+        store.write_table(f"causes_{market}_{name}", t)
+    if fits is not None:
+        daily(market, resamples, log)
+
+
+def fitted(market: str, log=print) -> causes.Fits:
+    """The stored fits of a market, with how good they are saved as tables."""
     fits = load_fits(market)
     table = scores(fits)
     overall = table[(table["fit"] == "main") & (table["span"] == "2022 on") & (table["zone"] == "all")].iloc[0]
@@ -381,15 +404,7 @@ def explain(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
     log(f"{market}: R2 {overall['r2']:.3f}, share accounted for {overall['share']:.3f}; the forward fit beats the main fit in {ahead} of {total} location-years")
     store.write_table(f"causes_{market}_scores", table)
     store.write_table(f"causes_{market}_shortcut", causes.shortcut(fits))
-    study = load(market)
-    log(f"{market}: {len(study.events.table):,} events")
-    events, lines, seen = listed(study, fits, resamples, log)
-    everything = study.events.table.merge(causes.kinds(study.events, study.parts), on="event")
-    rates = checks.base_rate(study.conditions, events[["peak_utc", "peak5_utc", "zone"]], study.spike_days)
-    for name, t in (("events", events), ("lines", lines), ("checks", seen), ("all", everything), ("rates", rates),
-                    ("monitor", against_monitor(study, fits, resamples))):
-        store.write_table(f"causes_{market}_{name}", t)
-    daily(market, resamples, log)
+    return fits
 
 
 def stored_prediction(days: pd.DataFrame, forward: pd.DataFrame, per_hour: int) -> pd.Series:

@@ -101,3 +101,19 @@ def test_a_quarter_hour_missing_a_location_is_not_called_level():
     at = quarters("2021-06-01 00:00", 1)
     rows = pd.DataFrame({"zone": ["HB_WEST"], "ts_utc": at, "price": [30.0]})
     assert causes_data.level_quarters(rows, pd.DataFrame({"ts_utc": at, "shared": [30.0]}), places=2).empty
+
+
+# --- the runs the daily job saves ---------------------------------------------------------------
+
+def saved_runs(start: str, n: int, **change) -> pd.DataFrame:
+    """Dispatch runs as the store keeps them. The price at a location has no adder in it."""
+    at = pd.date_range(utc(start), periods=n, freq="5min").as_unit("ns")
+    return pd.DataFrame({"run_utc": at, "energy": 20.0, "adder": 0.0, "reserve": 4.0, "HB_WEST": 20.0, "LZ_WEST": 26.0}).assign(**change)
+
+
+def test_saved_runs_make_the_same_parts_as_the_yearly_files():
+    parts, reserve = causes_data.ercot_run_hours(saved_runs("2026-12-23 06:00", 25, adder=1.5))
+    west = parts[parts["zone"] == "LZ_WEST"].iloc[0]
+    assert len(parts) == 4 and west["price"] == 27.5 and west["shared"] == 21.5 and west["congestion"] == 6.0      # two hours at two places
+    assert parts.loc[parts["zone"] == "HB_WEST", "congestion"].eq(0).all()
+    assert reserve.to_dict() == {utc("2026-12-23 06:00"): 4.0, utc("2026-12-23 07:00"): 4.0}

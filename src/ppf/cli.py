@@ -147,7 +147,7 @@ def cmd_daily(args) -> None:
     from .results import Results
     files, study = daily.Files(http.Cache(config.RAW)), Results.load()
     live.update(files=files)
-    why = causes_live.run(files, study=study)
+    why = causes_live.run(files, study=study, texas=ercot_reports.PublicPage())
     for market in live.MARKETS:
         made = live.forecast(market)
         if made:
@@ -156,7 +156,6 @@ def cmd_daily(args) -> None:
     res = Results(config.LIVE_JSON)
     yesterday.run(res, study=study, why=why)
     res.save()
-    causes_live.collect_ercot(ercot_reports.PublicPage())       # last, since no page depends on it yet
 
 
 def cmd_brief(args) -> None:
@@ -183,7 +182,8 @@ def cmd_lines(args) -> None:
 def cmd_linefit(args) -> None:
     from . import causes_study
     for market in _causes_markets(args):
-        causes_study.fit(market)
+        if market in causes_study.LINED:                        # Texas has no line costs to fit
+            causes_study.fit(market)
 
 
 def cmd_explain(args) -> None:

@@ -281,3 +281,17 @@ def test_days_before_the_first_live_day_and_hours_without_both_prices_do_not_cou
     assert got["n"] == 12 * len(ZONES)
     assert got["hours_share"] == pytest.approx(12 / 36)
     assert got["error_share"] == pytest.approx(12 * 9 / (24 * 1 + 12 * 9))
+
+
+def test_texas_is_seeded_with_the_hours_before_its_first_saved_run(tmp_path, monkeypatch):
+    from ppf import causes_live, livebuild, store
+    ts = pd.date_range("2026-10-30", "2026-12-26", freq="h", tz="America/Chicago").tz_convert("UTC").as_unit("ns")
+    parts = pd.DataFrame({"zone": "LZ_WEST", "ts_utc": ts, "price": 30.0, "energy": 25.0, "losses": 0.0, "shared": 25.0, "congestion": 5.0})
+    conditions = pd.DataFrame({"ts_utc": ts, "reserve": 2.0, "load": 1.0})
+    monkeypatch.setattr(store, "read_table", lambda name: {"causes_ercot_parts": parts, "causes_ercot_conditions": conditions}[name])
+    n = livebuild.seed_texas(tmp_path)
+    held = pd.read_parquet(tmp_path / "history" / "ercot_parts.parquet")
+    days = held["ts_utc"].dt.tz_convert("America/Chicago").dt.date
+    assert n == len(held) and (days.min(), days.max()) == livebuild.TEXAS_SEED and list(held.columns) == ["zone", "ts_utc", "energy", "losses", "congestion"]
+    reserve = pd.read_parquet(tmp_path / "history" / "ercot_reserve.parquet")
+    assert len(reserve) == len(held) and reserve["reserve"].eq(2.0).all()

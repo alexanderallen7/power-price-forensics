@@ -30,6 +30,7 @@ _NAMES = {"system": ("RTM_ORDC_REL_DPLY_PRC_ADDR_RSRV_{}", "HIST_RT_SCED_PRC_ADD
 TOGETHER = pd.Timestamp("2025-12-05")                       # the first day of reserves and energy in one run
 CALLED = ("RTDNCLR", "RTDERS")                              # load resources and emergency response service, in megawatts
 QUARTER = pd.Timedelta(minutes=15)
+HOLE = pd.Timedelta(hours=2)                                # runs come every five minutes, and the longest real gap in these files is 63
 
 
 def names(series: str) -> list[str]:
@@ -143,9 +144,9 @@ PARSE = {"system": parse_system, "adders": parse_adders, "reserve_prices": parse
 
 
 def quarter_hours(runs: pd.DataFrame) -> pd.DataFrame:
-    """The price every location shares in each 15-minute interval, as ERCOT's protocols (6.6.1.2) settle it: each run's
-    price counts for as long as the run was in force, which is until the next one. An interval that starts before the
-    first run, or ends after the last one, is left out."""
+    """What each column of a table of dispatch runs comes to in every 15-minute interval, as ERCOT's protocols (6.6.1.2)
+    settle a price: a run counts for as long as it was in force, which is until the next one. An interval that starts
+    before the first run, or ends after the last one, is left out, and so is one that falls in a hole in the table."""
     runs = runs.sort_values("run_utc", kind="stable")
     begins = pd.DatetimeIndex(runs["run_utc"]).as_unit("ns")
     first, last = begins[0].ceil(QUARTER), begins[-1].floor(QUARTER)
@@ -153,6 +154,11 @@ def quarter_hours(runs: pd.DataFrame) -> pd.DataFrame:
     edges = edges[(edges >= first) & (edges <= last)]
     seconds = np.diff(edges.asi8) / 1e9
     run = np.searchsorted(begins.asi8, edges[:-1].asi8, side="right") - 1
-    held = pd.DataFrame({"ts_utc": edges[:-1].floor(QUARTER), "seconds": seconds, "dollars": seconds * runs["energy"].to_numpy()[run]})
-    whole = held.groupby("ts_utc")[["seconds", "dollars"]].sum(min_count=1)
-    return (whole["dollars"] / whole["seconds"]).rename("energy").reset_index()
+    interval = edges[:-1].floor(QUARTER)
+    whole = pd.Series(np.diff(begins.asi8)[run] <= HOLE.value).groupby(interval).all()
+    out = {}
+    for name in runs.columns.drop("run_utc"):
+        value = runs[name].to_numpy(dtype=np.float64)[run]
+        held = pd.DataFrame({"dollars": seconds * value, "seconds": np.where(np.isnan(value), 0.0, seconds)}).groupby(interval).sum()
+        out[name] = held["dollars"] / held["seconds"].where(held["seconds"] > 0)
+    return pd.DataFrame(out)[whole].rename_axis("ts_utc").reset_index()

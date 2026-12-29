@@ -8,7 +8,7 @@ import pytest
 
 from ppf import brief, causes_live as cl, live, notes
 from ppf.results import Results
-from test_causes_live import AT, Study, prices_of, quiet, spp, utc, with_hour
+from test_causes_live import AT, Study, prices_of, quiet, spp, store_texas, texas_hour, texas_runs, utc, with_hour
 
 NOW = utc("2026-12-22 15:30")
 WEEK = (date(2026, 12, 14), date(2026, 12, 20))
@@ -90,10 +90,20 @@ def test_the_three_biggest_are_kept_across_markets_and_the_rest_are_counted(tmp_
     assert "SPP had 1 more" in text
 
 
-def test_an_event_in_a_market_that_is_not_explained_yet_says_so(tmp_path):
+def test_a_texas_event_gets_its_kind_and_says_that_its_lines_were_not_checked(tmp_path):
+    store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 14), 7), energy=600.0, west=900.0))
+    text = sheet(tmp_path)
+    assert "ERCOT, West zone, December 20, 2026" in text and "Both local and market-wide." in text
+    assert "- The line behind it was not checked: ERCOT's line costs have been saved for too few days to weigh them." in text
+    assert "Not explained by public data" not in text
+    left = text.split("## What it could not explain")[1]
+    assert "ERCOT, West zone, December 20, 2026: ERCOT's line costs" in left
+
+
+def test_a_texas_event_from_before_its_runs_were_saved_has_no_explanation(tmp_path):
     store(tmp_path, with_hour(spp(), AT, line=-1900.0), "ercot", {"South Hub": "LZ_SOUTH", "North Hub": "HB_NORTH"})
     text = sheet(tmp_path)
-    assert "ERCOT" in text and "This project does not explain ERCOT's prices yet." in text
+    assert "ERCOT, South zone" in text and "No explanation: the files for these days are not stored, or could not be read." in text
 
 
 def test_an_event_that_misses_the_bar_is_listed_under_what_could_not_be_explained(tmp_path):
@@ -132,7 +142,7 @@ def test_a_week_with_no_spike_is_a_short_sheet(tmp_path):
 def test_a_day_whose_files_are_not_stored_is_named_and_the_sheet_is_still_made(tmp_path):
     t = with_hour(spp(), AT, line=-900.0)
     live.write_history("prices", "spp", prices_of(t), tmp_path)
-    assert "line costs for these days are not stored" in sheet(tmp_path)
+    assert "the files for these days are not stored" in sheet(tmp_path)
 
 
 def test_a_note_can_use_any_number_on_the_sheet(tmp_path):

@@ -44,12 +44,18 @@ MEANS = {"reserves": "highest price of any reserve or regulation product, mean o
          "renewables": "wind and solar output less the forecast",
          "plants": "plant capacity on outage", "imports": "scheduled flow in, net",
          "held": "operating reserves held, in percent of demand, mean over the hour"}
-OWN_MEANS = {"caiso": {"demand": "demand above the forecast made the day before", "imports": "imports less exports scheduled over every tie"}}
+OWN_MEANS = {"caiso": {"demand": "demand above the forecast made the day before", "imports": "imports less exports scheduled over every tie"},
+             "ercot": {"reserves": "price of reserves, mean over the hour: ERCOT's adder for them through December 4, 2025, and the highest price of any reserve or regulation product since",
+                       "demand": "demand above the forecast made the day before", "imports": "power in less power out over ERCOT's ties"}}
+SHARED_IS = {"ercot": "the system price and what ERCOT adds to it"}          # the part every location pays. Elsewhere it is energy and losses
 # California's alerts from the mildest to the most serious. Notices use one set of names through 2021 and another from 2022 on.
 ALERTS = {"Flex Alert": "Flex Alert", "transmission emergency": "transmission emergency", "Alert": "grid alert", "EEA Watch": "energy emergency watch",
           "Warning": "grid warning", "EEA 1": "energy emergency alert 1", "EEA 2": "energy emergency alert 2",
           "Stage 2 emergency": "stage 2 emergency", "EEA 3": "energy emergency alert 3"}
 AREAS = {"SP-15": "Southern California", "NP-15": "Northern California", "ZP-26": "central California"}      # what each hub is the price for
+# Texas's load zones that are named after the utility they serve, and where that is
+UTILITIES = {"LZ_AEN": ("Austin Energy", None), "LZ_CPS": ("CPS Energy", "San Antonio"), "LZ_LCRA": ("LCRA", "central Texas"), "LZ_RAYBN": ("Rayburn", "northeast Texas")}
+CLOSE = 0.02                # dollars the split of a Texas price may leave where nothing is local: the cents of the prices, rounded
 
 
 def days_text(first: pd.Timestamp, last: pd.Timestamp) -> str:
@@ -68,8 +74,12 @@ def place(market: str, zone: str) -> str:
 
 def whereabouts(market: str, zone: str) -> dict:
     """A location for a sentence: its name, the words that put something there, and the city it is around. For
-    one of California's hubs it is the part of the state."""
+    one of California's hubs, or a Texas utility's zone, it is the part of the state."""
     name = place(market, zone)
+    if zone in UTILITIES:
+        return {"place": name, "where": f"in {UTILITIES[zone][0]}'s zone", "city": UTILITIES[zone][1]}
+    if market == "ercot" and zone.startswith("LZ_"):
+        return {"place": name, "where": f"in the {name}", "city": None}
     if market == "caiso":
         return {"place": name, "where": f"at {name}", "city": AREAS[zone]}
     if market != "nyiso":
@@ -133,7 +143,7 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
         ("usual", e.usual, fmt_usd(e.usual), f"median price of the 30 days before the peak's day, {per}"),
         ("locations", int(e.locations), fmt_int(e.locations), "locations of the market that spiked during the event"),
         ("local_share", e.local_share, fmt_pct(e.local_share, 0), "congestion above usual as a share of both parts above usual"),
-        ("shared_above", e.shared_above, usd(e.shared_above), "energy and losses above their usual level, added up over the spike hours"),
+        ("shared_above", e.shared_above, usd(e.shared_above), f"{SHARED_IS.get(market, 'energy and losses')} above their usual level, added up over the spike hours"),
         ("congestion_above", e.congestion_above, usd(e.congestion_above), "congestion above its usual level, added up over the spike hours"),
     ]
     if e.peak5 is not None and not pd.isna(e.peak5):
@@ -148,7 +158,9 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
     if typical is not None:
         numbers.append(("typical_share", typical[0], fmt_pct(typical[0], 0), "the same share at the typical location: the median across the locations that spiked, each over its own spike hours"))
         words["typical"] = typical[1]
-    if e.kind in ("local", "both"):
+    if e.verdict == causes_study.NOT_CHECKED:
+        numbers.append(("congestion", e.congestion, usd(e.congestion), "the part of the price that belongs to the location, added up over the spike hours"))
+    elif e.kind in ("local", "both"):
         weighed, rare = lines[~lines["rare"]], lines[lines["rare"]]
         listed = shown(lines, e.actual_paired)
         numbers += [
@@ -215,9 +227,9 @@ def wilson(k: int, n: int) -> tuple[float, float]:
 
 
 def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
-    """The market's own numbers: its events, its fits and its checks."""
-    table = lambda name: store.read_table(f"causes_{market}_{name}")        # noqa: E731
-    everything, events, lines = table("all"), table("events"), table("lines")
+    """The market's own numbers: its events, its fits and its checks. Without line costs there are no lines and no
+    fits, and the split of the price is checked instead."""
+    everything, events = (store.read_table(f"causes_{market}_{name}") for name in ("all", "events"))
     kinds = everything["kind"].value_counts()
     add("places", len(markets.MARKETS[market].locations), "hubs or zones of the market in this study")
     add("events.total", len(everything), "spike events in the window")
@@ -249,8 +261,28 @@ def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
     for q2, n in events["q2_class"].value_counts().items():
         add(f"list.q2.{q2}", int(n), f"events on the list whose spike hours Q2 mostly classes as {q2}")
     needs = events[events["verdict"] != "no line needed"]
-    verdicts = needs["verdict"].value_counts()
     add("list.needs", len(needs), "events on the list with a local part to explain")
+    order = []
+    if market in causes_study.LINED:
+        order = lines_named(add, market, needs)
+        fit_numbers(add, market)
+    else:
+        split_numbers(add, market)
+
+    for c in store.read_table(f"causes_{market}_rates").itertuples():
+        add(f"checks.{c.key}.event", int(c.event_seen), "events on the list in which it was seen")
+        if c.event_n < len(events):
+            add(f"checks.{c.key}.event_n", int(c.event_n), "events on the list the operator's files reach")
+        add(f"checks.{c.key}.event_share", c.event_seen / c.event_n, "the same as a share", lambda v: fmt_pct(v, 0))
+        add(f"checks.{c.key}.ordinary_share", c.ordinary_seen / c.ordinary_n, "share of ordinary days on which it was seen at the same hour", lambda v: fmt_pct(v, 0))
+        add(f"checks.{c.key}.ordinary_n", int(c.ordinary_n), "ordinary days checked")
+    return {"lines": [{"name": slug(n), "plain": line_names.plain(market, n, after=True), "label": line_names.label(market, n)} for n in order],
+            "checks": list(checks.PUBLISHED[market])}
+
+
+def lines_named(add, market: str, needs: pd.DataFrame) -> list[str]:
+    """What came of looking for lines in the events with a local part. Returns the lines that carried the most."""
+    lines, verdicts = store.read_table(f"causes_{market}_lines"), needs["verdict"].value_counts()
     named = needs[needs["verdict"] != "not explained"]
     add("list.named", len(named), "of those, events with a line named")
     for name, verdict in (("firm", "firm"), ("leans", "leans on nearby days"), ("unexplained", "not explained")):
@@ -274,7 +306,12 @@ def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
         add(f"line.{slug(name)}.in", seen_in[name], f"{words}: named events in which it is listed")
         add(f"line.{slug(name)}.dollars", dollars[name], f"{words}: its dollars in those events, added up", usd)
     add("line.count", len(order), "different lines that carried the most in a named event")
+    return order
 
+
+def fit_numbers(add, market: str) -> None:
+    """How good the fits are, how the daily page's rule did, and how many intervals could be used."""
+    table = lambda name: store.read_table(f"causes_{market}_{name}")        # noqa: E731
     penalty = table("penalty").sort_values("mae")
     add("fit.penalty", causes_study.penalty_of(market), "penalty picked on 2021 alone", fmt_int)
     add("fit.penalty_error", penalty["mae"].iloc[0], "mean absolute error at that penalty in 2021", fmt_usd)
@@ -321,15 +358,17 @@ def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
     add("data.used", int(used.sum()), "of those, intervals with a price and usable line costs")
     add("data.used_share", float(used.mean()), "the same as a share", fmt_pct)
 
-    for c in table("rates").itertuples():
-        add(f"checks.{c.key}.event", int(c.event_seen), "events on the list in which it was seen")
-        if c.event_n < len(events):
-            add(f"checks.{c.key}.event_n", int(c.event_n), "events on the list the operator's files reach")
-        add(f"checks.{c.key}.event_share", c.event_seen / c.event_n, "the same as a share", lambda v: fmt_pct(v, 0))
-        add(f"checks.{c.key}.ordinary_share", c.ordinary_seen / c.ordinary_n, "share of ordinary days on which it was seen at the same hour", lambda v: fmt_pct(v, 0))
-        add(f"checks.{c.key}.ordinary_n", int(c.ordinary_n), "ordinary days checked")
-    return {"lines": [{"name": slug(n), "plain": line_names.plain(market, n, after=True), "label": line_names.label(market, n)} for n in order],
-            "checks": list(checks.PUBLISHED[market])}
+
+def split_numbers(add, market: str) -> None:
+    """How good the split of a Texas price is, read where every location paid the same and so nothing was local."""
+    tz = markets.MARKETS[market].tz
+    parts, level = (store.read_table(f"causes_{market}_{name}") for name in ("parts", "level"))
+    left = level.loc[causes_study.in_window(level["ts_utc"], tz), "left"]
+    add("split.hours", int(causes_study.in_window(parts["ts_utc"], tz).sum()), "hours at one location split into the part every location pays and the rest")
+    add("split.level", len(left), "quarter hours in which every location paid the same price")
+    add("split.level_close", float((left <= CLOSE).mean()), "share of those in which the split leaves at most two cents at every location", fmt_pct)
+    add("split.level_over", int((left > 1).sum()), "of those, quarter hours in which it leaves more than a dollar somewhere")
+    add("split.level_most", float(left.max()), "the most it leaves in any of them, dollars per megawatt-hour", fmt_usd)
 
 
 def comparison(add, market: str, typical: pd.DataFrame | None) -> list[dict]:
@@ -348,7 +387,8 @@ def comparison(add, market: str, typical: pd.DataFrame | None) -> list[dict]:
                        ("on_path", "of those, events where a named line is on the monitor's path"),
                        ("largest_on_path", "events with a path where the line with the most dollars, named or not, is on it"),
                        ("drivers", "drivers the monitor gives that a check here can see"), ("drivers_seen", "of those, drivers the checks saw")):
-        add(f"monitor.{name}", t[name], note)
+        if market in causes_study.LINED or name not in ("answered", "on_path", "largest_on_path"):
+            add(f"monitor.{name}", t[name], note)
     add("monitor.partial", t["with_spike"] - t["agree"] - t["opposite"], "events where one gives both kinds and the other gives only one of them")
     if t["with_spike"] >= ENOUGH:
         low, high = wilson(t["agree"], t["with_spike"])
@@ -456,5 +496,5 @@ def score_table(market: str) -> dict:
 def write(words: dict[str, dict], drawn: dict[str, dict], out: Path | None = None) -> None:
     """The words the pages print next to registered numbers, and what their charts draw."""
     out = Path(out or config.SITE_SRC / "data") / "causes"
-    for name, content in {**words, **drawn, "scores": {m: score_table(m) for m in words}}.items():
+    for name, content in {**words, **drawn, "scores": {m: score_table(m) for m in words if m in causes_study.LINED}}.items():
         sitedata.dump(out / f"{name}.json", content)

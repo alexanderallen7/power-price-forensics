@@ -32,17 +32,16 @@ def test_the_scheduled_refresh_uses_only_what_is_in_the_repository():
     assert not set(steps) & needs_study_tables
 
 
-def test_the_daily_run_explains_after_the_prices_are_in_and_saves_texas_last(monkeypatch, tmp_path):
+def test_the_daily_run_explains_after_the_prices_are_in_and_reads_texas_from_its_public_page(monkeypatch, tmp_path):
     from ppf import causes_live, config, live, yesterday
     ran = []
     monkeypatch.setattr(config, "LIVE_JSON", tmp_path / "live.json")
     monkeypatch.setattr(live, "update", lambda **kw: ran.append("prices"))
-    monkeypatch.setattr(causes_live, "run", lambda files, **kw: ran.append("why") or {"spp": "answer"})
+    monkeypatch.setattr(causes_live, "run", lambda files, texas, **kw: ran.append(("why", type(texas).__name__)) or {"spp": "answer"})
     monkeypatch.setattr(live, "forecast", lambda market: ran.append("forecast") if market == "nyiso" else None)
     monkeypatch.setattr(yesterday, "run", lambda res, study, why: ran.append(("page", why)))
-    monkeypatch.setattr(causes_live, "collect_ercot", lambda source: ran.append(type(source).__name__))
     cli.cmd_daily(None)
-    assert ran == ["prices", "why", "forecast", ("page", {"spp": "answer"}), "PublicPage"]
+    assert ran == ["prices", ("why", "PublicPage"), "forecast", ("page", {"spp": "answer"})]
 
 
 def test_the_daily_job_needs_no_key():
@@ -62,7 +61,10 @@ def test_the_study_of_causes_can_be_run_for_one_market(monkeypatch):
     assert ran == [("lines", "caiso"), ("fit", "caiso"), ("explain", "caiso")]
     ran.clear()
     cli.main(["linefit"])
-    assert ran == [("fit", m) for m in causes_study.MARKETS]
+    assert ran == [("fit", m) for m in causes_study.LINED]
+    ran.clear()
+    cli.main(["phase6", "--market", "ercot"])
+    assert ran == [("lines", "ercot"), ("explain", "ercot")]            # Texas has no line costs to fit
 
 
 def test_one_markets_store_can_be_seeded_without_the_others(monkeypatch):
@@ -70,6 +72,7 @@ def test_one_markets_store_can_be_seeded_without_the_others(monkeypatch):
     from ppf.ingest import ercot_reports
     did = []
     monkeypatch.setattr(livebuild, "seed_causes", lambda market, first, last, root=None: did.append(market) or 1)
+    monkeypatch.setattr(livebuild, "seed_texas", lambda root=None: did.append("ercot's hours") or 1)
     monkeypatch.setattr(causes_live, "collect", lambda market, *a, **k: [])
     monkeypatch.setattr(causes_live, "collect_ercot", lambda *a, **k: did.append("ercot"))
     monkeypatch.setattr(ercot_reports, "SavedFiles", lambda: None)
@@ -77,7 +80,7 @@ def test_one_markets_store_can_be_seeded_without_the_others(monkeypatch):
     assert did == ["caiso"]
     did.clear()
     cli.main(["linestore"])
-    assert did == ["spp", "caiso", "ercot"]
+    assert did == ["spp", "caiso", "ercot's hours", "ercot"]
 
 
 def test_the_fact_sheet_takes_a_day_and_refuses_anything_else(monkeypatch, capsys):

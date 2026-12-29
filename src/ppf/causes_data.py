@@ -632,7 +632,7 @@ def ercot_shared(system: pd.DataFrame, adders: pd.DataFrame) -> pd.DataFrame:
     """Rows of (ts_utc, shared): what every location pays in each 15 minutes, which is the system price and what ERCOT
     adds to it. Through December 4, 2025 that was the price of reserves and the reliability adder, and since then it is
     the reliability adder alone."""
-    both = ercot_years.quarter_hours(system).merge(adders, on="ts_utc").dropna()
+    both = ercot_years.quarter_hours(system[["run_utc", "energy"]]).merge(adders, on="ts_utc").dropna()
     return pd.DataFrame({"ts_utc": both["ts_utc"], "shared": both["energy"] + both["reserve"] + both["reliability"]})
 
 
@@ -644,6 +644,17 @@ def ercot_hours(prices: pd.DataFrame, shared: pd.DataFrame) -> pd.DataFrame:
     out = g[["price", "shared"]].mean()[g.size() >= 2].reset_index()
     out["congestion"] = out["price"] - out["shared"]
     return out.assign(energy=out["shared"], losses=0.0)[["zone", "ts_utc", "price", "energy", "losses", "shared", "congestion"]]
+
+
+def ercot_run_hours(runs: pd.DataFrame) -> tuple[pd.DataFrame, pd.Series]:
+    """Hourly price parts and the hourly price of reserves, from the dispatch runs the daily job saves. A run's price at a
+    location holds no adder, so the settled price is that price and the adder, and what it has above the system price is
+    local."""
+    at = ercot_years.quarter_hours(runs)
+    long = at.melt(["ts_utc", "energy", "adder", "reserve"], var_name="zone", value_name="price")
+    long["price"] += long["adder"]
+    parts = ercot_hours(long[["zone", "ts_utc", "price"]], at[["ts_utc"]].assign(shared=at["energy"] + at["adder"]))
+    return parts, at["reserve"].groupby(at["ts_utc"].dt.floor("h")).mean()
 
 
 def level_quarters(prices: pd.DataFrame, shared: pd.DataFrame, places: int = 13) -> pd.DataFrame:

@@ -5,8 +5,8 @@ The highest hour of the latest finished day in New York, SPP and California is e
 code and its forward fit, which sees the 90 days before the day and nothing later. New York keeps its files for
 good and they are small, so each run reads the last months again. SPP's and California's are large or slow to
 ask for, so their price parts, what they held or paid for reserves, and the lines with a cost are stored here one
-day at a time. Texas deletes its files within a week, so each finished day is cut down and stored as well, for
-when Texas is explained too.
+day at a time. Texas deletes its files within a week, so each finished day is cut down and stored as well. Its
+highest hour is classed as local or market-wide from those, and no line is named, because the study has no fit there.
 
 A market whose files cannot be read gets no explanation that day. Its prices, and the other markets, do not
 depend on them.
@@ -23,16 +23,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from . import causes, causes_data, checks, clean, drivers, line_names, live, markets, store, weights, yesterday
+from . import causes, causes_data, causes_study, checks, clean, drivers, line_names, live, markets, store, weights, yesterday
 from .ingest import caiso_causes, daily, ercot_causes, nyiso_causes, spp_causes
 from .results import Results, fmt_num, fmt_pct
 
-EXPLAINED = ("nyiso", "spp", "caiso")
+EXPLAINED = ("nyiso", "spp", "caiso", "ercot")
 PER_HOUR = {"nyiso": 12, "spp": 1, "caiso": 12}                             # intervals in an hour of each market's line costs
-RESERVES = {"nyiso": "reserves", "spp": "reserves", "caiso": "held"}        # the check on reserves each market's files allow
+RESERVES = {"nyiso": "reserves", "spp": "reserves", "caiso": "held", "ercot": "reserves"}       # the check on reserves each market's files allow
 WINDOW = 2 * weights.FORWARD                # days before the day that are read: 90 for its fit, and 90 more for theirs
 SHOWN = 0.03                                # a line is listed when it carried at least this share of the charge
 ERCOT_PAGE_DAYS = 7                         # how far back ERCOT's page is asked for a day
+TEXAS_BACK = checks.DAYS + 10               # days of Texas's runs that are read: 30 for the usual levels, and some to spare
 HOUR = pd.Timedelta(hours=1)
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 SPP_KEYS = ["name", "facility", "contingency"]
@@ -46,7 +47,7 @@ ENOUGH = 0.95                               # share of a day's intervals Califor
 class Tables:
     """What an explanation is read from."""
     parts: pd.DataFrame                     # zone, ts_utc, energy, losses, congestion by hour
-    lines: pd.DataFrame                     # SPP: ts_utc, name, facility, contingency, cost. The others: ts_utc, constraint, cost
+    lines: pd.DataFrame | None              # Texas: none. SPP: ts_utc, name, facility, contingency, cost. The others: ts_utc, constraint, cost
     hours: pd.DataFrame                     # ts_utc, and reserve or held; for SPP also how many of the hour's intervals the line file covers
     congestion: pd.DataFrame | None = None  # New York and California: the 5-minute intervals whose line costs can be used
 
@@ -347,6 +348,8 @@ def explain_hours(market: str, t: Tables, zone: str, hours: pd.DataFrame, penalt
            "reserve_line": _number(line), "named": False, "lines": [], "fails": [], "top_fail": None}
     if split["kind"] == "market-wide":
         return out
+    if t.lines is None:
+        return out | {"fails": ["files"]}
     p = panel(market, t)
     before = [first - pd.Timedelta(days=weights.FORWARD), day - pd.Timedelta(days=1)]
     fits = causes.Fits(market, p, penalty, {"forward": weights.predictions(p, penalty, "forward", first=before[0], last=before[1])},
@@ -362,10 +365,18 @@ def explain_hours(market: str, t: Tables, zone: str, hours: pd.DataFrame, penalt
     return out
 
 
+def fit_rules(market: str, study) -> tuple[float | None, bool]:
+    """The penalty of a market's fit, and whether its forward fits have been good enough to name a line. Texas has none."""
+    if market not in causes_study.LINED:
+        return None, False
+    return float(study.value(f"causes.{market}.fit.penalty")), study.value(f"causes.{market}.fit.forward.2022_on.all.r2") >= causes.MIN_R2
+
+
 def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print, only: list[str] | None = None,
-        fetch=None, resamples: int = weights.RESAMPLES, collecting: bool = True) -> dict[str, dict]:
+        fetch=None, resamples: int = weights.RESAMPLES, collecting: bool = True, texas=None, read_texas=ercot_causes.read_day) -> dict[str, dict]:
     """The explanation of each market's latest finished day. The fit is run on quiet days too, so a file that
-    has moved is noticed before the first day that needs it. `fetch` reads a day in place of the market's own reader."""
+    has moved is noticed before the first day that needs it. `fetch` reads a day in place of the market's own reader.
+    `texas` is where ERCOT's reports are read from: its public page, or the copies saved from it."""
     now, out = now or pd.Timestamp.now(tz="UTC"), {}
     for market in only or EXPLAINED:
         prices = live.read("prices", market, root)
@@ -375,7 +386,13 @@ def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print
             continue
         answer, error, top = None, None, yesterday.day_summary(market, hourly, day)
         try:
-            if market in STORED:
+            if market == "ercot":
+                if collecting:
+                    collect_ercot(texas, root, now, log, read_texas)
+                if day.date() not in ercot_days(root):
+                    raise daily.NotPosted(f"ERCOT's files for {day:%Y-%m-%d} are not in yet")
+                tables = texas_tables(root, (day - pd.Timedelta(days=TEXAS_BACK)).date())
+            elif market in STORED:
                 for added in collect(market, files, root, now, log, fetch) if collecting else []:
                     log(f"  {market}: line costs and price parts stored for {added}")
                 if day.date() not in held_days(market, root):
@@ -383,8 +400,7 @@ def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print
                 tables = read_stored(market, root, (day - pd.Timedelta(days=WINDOW)).date())
             else:
                 tables = nyiso_tables(files, day, now)
-            answer = explain(market, tables, top, float(study.value(f"causes.{market}.fit.penalty")),
-                             study.value(f"causes.{market}.fit.forward.2022_on.all.r2") >= causes.MIN_R2, resamples)
+            answer = explain(market, tables, top, *fit_rules(market, study), resamples)
         except Exception as exc:            # one market's files must never take the page down
             error = f"{type(exc).__name__}: {exc}"[:300]
             log(f"  {market}: no explanation. {error}")
@@ -393,21 +409,23 @@ def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print
             out[market] = found | {"status": "quiet"}
         else:
             out[market] = found | ({"status": "no files"} if answer is None else {"status": "explained", **answer})
-        _note(market, error, root)
+        if error or market != "ercot" or not collecting:        # what went wrong on ERCOT's page has been noted already
+            _note(market, error, root)
         log(f"  {market}: {day:%Y-%m-%d} " + (out[market]["status"] if answer is None or not top["top_is_spike"] else
                                               f"{answer['kind']}" + (f", {answer['lines'][0]['line']}" if answer["lines"] else "")))
     return out
 
 
-# The one reason the page gives when a day misses the bar, the plainest first. The last is about the market and not the day.
-REASONS = ("paired", "close", "fit", "top", "market")
+# The one reason the page gives when a day misses the bar, the plainest first. The first and the last are about the market
+# and not the day.
+REASONS = ("files", "paired", "close", "fit", "top", "market")
 NAMED_AT_MOST = 2           # lines named in a market's sentence
 
 
 def register(res: Results, market: str, answer: dict | None, zone: str, is_spike: bool) -> dict:
     """A market's explanation as registered numbers, and the words the page prints around them. A day with
     nothing to explain registers none."""
-    from .causes_report import usd, whereabouts
+    from .causes_report import SHARED_IS, usd, whereabouts
     if not is_spike:
         return {"status": "quiet"}
     if market not in EXPLAINED:
@@ -426,7 +444,7 @@ def register(res: Results, market: str, answer: dict | None, zone: str, is_spike
              "congestion": side(a["congestion_above"]), "reserves": a["reserves"], "named": a["named"], "lines": [],
              "reason": next((r for r in REASONS if r in a["fails"]), None), "top_fail": a["top_fail"],
              "partly": a.get("matched", 1.0) < 0.995}
-    for key, what in (("shared", "energy and losses"), ("congestion", "congestion")):
+    for key, what in (("shared", SHARED_IS.get(market, "energy and losses")), ("congestion", "congestion")):
         gap = a[f"{key}_above"]
         add(key, abs(gap), usd(abs(gap)), f"how far {what} stood {'above' if gap >= 0 else 'below'} the usual level")
     if a["named"]:
@@ -499,17 +517,42 @@ def collect_ercot(source, root=None, now: pd.Timestamp | None = None, log=print,
             _save(got["hours"], live.day_path("hours", "ercot", day, root))        # last, since it marks the day as held
             added.append(day)
             log(f"  ercot: {len(got['runs'])} dispatch runs and {len(got['lines'])} line costs stored for {day}")
-    except Exception as exc:                # nothing on the page depends on Texas's line files yet
+    except Exception as exc:                # a day already held can still be explained
         error = f"{type(exc).__name__}: {exc}"[:300]
         log(f"  ercot: line files could not be read. {error}")
     _note("ercot", error, root)
     return added
 
 
-def read_ercot(root=None) -> dict[str, pd.DataFrame]:
+def write_texas_history(parts: pd.DataFrame, reserve: pd.Series, root=None) -> None:
+    """The hours before the first saved run, from the study's tables: what the first weeks' usual levels are read from."""
+    for name, table in (("parts", parts[["zone", "ts_utc", "energy", "losses", "congestion"]].round(4)), ("reserve", reserve.round(4).rename("reserve").rename_axis("ts_utc").reset_index())):
+        path = live.history_path(name, "ercot", root)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        table.reset_index(drop=True).to_parquet(path, compression="zstd", index=False)
+
+
+def texas_tables(root=None, since: date | None = None) -> Tables:
+    """Price parts and reserve prices by hour from a day on, from the saved runs and the hours stored before the first
+    of them. The line costs that are saved too are not used: the study has no fit in Texas."""
+    parts, reserve = causes_data.ercot_run_hours(read_ercot(root, ("runs",), since)["runs"])
+    parts = parts[["zone", "ts_utc", "energy", "losses", "congestion"]]
+    hours = reserve.rename("reserve").rename_axis("ts_utc").reset_index()
+    held = {n: _stamped(pd.read_parquet(p)) for n in ("parts", "reserve") if (p := live.history_path(n, "ercot", root)).exists()}
+    if held:
+        parts = pd.concat([held["parts"], parts], ignore_index=True).drop_duplicates(["zone", "ts_utc"], keep="last")
+        hours = pd.concat([held["reserve"], hours], ignore_index=True).drop_duplicates("ts_utc", keep="last")
+    if since is not None:
+        parts, hours = (t[t["ts_utc"] >= daily.day_start("ercot", since)] for t in (parts, hours))
+    return Tables(parts.reset_index(drop=True), None, hours.reset_index(drop=True))
+
+
+def read_ercot(root=None, tables=("runs", "lines", "hours"), since: date | None = None) -> dict[str, pd.DataFrame]:
     base, out = live._root(root), {}
     for table, stamp in (("runs", "run_utc"), ("lines", "run_utc"), ("hours", "ts_utc")):
-        paths = sorted((base / table / "ercot").glob("*/*.csv*"))
+        if table not in tables:
+            continue
+        paths = [p for p in sorted((base / table / "ercot").glob("*/*.csv*")) if since is None or date.fromisoformat(p.name[:10]) >= since]
         out[table] = pd.concat([_stamped(pd.read_csv(p, float_precision="round_trip", keep_default_na=table != "lines", na_values=[""]), stamp)
                                 for p in paths], ignore_index=True) if paths else pd.DataFrame()
     return out

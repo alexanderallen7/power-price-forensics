@@ -125,3 +125,19 @@ def test_a_run_counts_for_as_long_as_it_was_in_force():
 def test_a_quarter_hour_cut_off_by_the_first_or_last_run_is_left_out():
     runs = pd.DataFrame({"run_utc": [utc("2021-01-01 00:00:16"), utc("2021-01-01 00:15:14"), utc("2021-01-01 00:40:00")], "energy": [1.0, 2.0, 3.0]})
     assert ey.quarter_hours(runs)["ts_utc"].tolist() == [utc("2021-01-01 00:15")]
+
+
+def test_every_column_is_averaged_and_a_run_without_a_figure_does_not_count():
+    runs = pd.DataFrame({"run_utc": [utc("2021-01-01 00:00"), utc("2021-01-01 00:05"), utc("2021-01-01 00:15")],
+                         "energy": [10.0, 40.0, 7.0], "reserve": [6.0, None, 1.0]})
+    out = ey.quarter_hours(runs)
+    assert len(out) == 1 and out["energy"].iloc[0] == pytest.approx(30.0) and out["reserve"].iloc[0] == 6.0
+
+
+def test_a_missing_day_is_a_hole_and_not_one_long_run():
+    """Runs come every five minutes. The longest real gap in the yearly files is 63 minutes."""
+    runs = pd.DataFrame({"run_utc": [utc("2021-01-01 00:00"), utc("2021-01-01 00:15"), utc("2021-01-02 00:00"), utc("2021-01-02 00:15")],
+                         "energy": [10.0, 40.0, 7.0, 8.0]})
+    assert ey.quarter_hours(runs)["ts_utc"].tolist() == [utc("2021-01-01 00:00"), utc("2021-01-02 00:00")]
+    slow = runs.assign(run_utc=[utc("2021-01-01 00:00"), utc("2021-01-01 01:03"), utc("2021-01-01 01:15"), utc("2021-01-01 01:20")])
+    assert len(ey.quarter_hours(slow)) == 5
