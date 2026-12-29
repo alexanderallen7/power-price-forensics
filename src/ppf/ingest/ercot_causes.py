@@ -107,11 +107,13 @@ def parse_load_forecast(raw: pd.DataFrame) -> pd.DataFrame:
 
 
 def parse_renewables(raw: pd.DataFrame, kind: str) -> pd.DataFrame:
-    """Wind or solar by hour: what ran, what could have run, and ERCOT's forecast of it."""
+    """Wind or solar by hour: what ran, what could have run, and ERCOT's forecast of it. Older files call what ran
+    `ACTUAL_SYSTEM_WIDE` and have no column for what could have."""
     forecast = {"wind": "STWPF_SYSTEM_WIDE", "solar": "STPPF_SYSTEM_WIDE"}[kind]
+    ran = "SYSTEM_WIDE_GEN" if "SYSTEM_WIDE_GEN" in raw else "ACTUAL_SYSTEM_WIDE"
     number = lambda c: pd.to_numeric(raw[c], errors="coerce").to_numpy(dtype=np.float64)        # noqa: E731
-    return _hourly(raw, "DELIVERY_DATE", "HOUR_ENDING", "DSTFlag",
-                   {kind: number("SYSTEM_WIDE_GEN"), f"{kind}_could": number("SYSTEM_WIDE_HSL"), f"{kind}_forecast": number(forecast)})
+    could = number("SYSTEM_WIDE_HSL") if "SYSTEM_WIDE_HSL" in raw else np.full(len(raw), np.nan)
+    return _hourly(raw, "DELIVERY_DATE", "HOUR_ENDING", "DSTFlag", {kind: number(ran), f"{kind}_could": could, f"{kind}_forecast": number(forecast)})
 
 
 def parse_outages(raw: pd.DataFrame) -> pd.DataFrame:
