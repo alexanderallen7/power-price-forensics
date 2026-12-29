@@ -31,8 +31,8 @@ The main window was added after the seven-market results were known. It uses the
 ## How it's built
 
 - **40.2 million rows** of prices, line costs, load, forecasts and fuel mix from NYISO, ERCOT, SPP, CAISO and EIA, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes 6 public sources of data. A seventh, Potomac Economics, gives facts from its reports as the market monitor of New York and of Texas. Each source's terms of use are listed under [Sources](#sources).
-- **1,386 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
-- **A registry of 9,823 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
+- **1,389 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
+- **A registry of 9,824 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
 - **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 65 changes since, and the 39 made after seeing a result are labeled that way.
 - **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind each one's highest hour of the day, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.

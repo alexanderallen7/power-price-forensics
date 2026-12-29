@@ -37,7 +37,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 9,823 | 9823 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 9,824 | 9824 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
@@ -91,7 +91,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 1,386 | 1386 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,389 | 1389 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 

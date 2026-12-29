@@ -25,11 +25,22 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 **Texas**, from ERCOT's open files. No line is named, because its page keeps what each line's limit cost for seven days and older files need an account. ERCOT's yearly files of system prices, adders and reserve prices need none, and with them the settled price splits into the shared part and the local part back to January 2021.
 
 - 28 of the 50 biggest events were market-wide where prices rose the most, 15 were both and 7 were local. At the typical location, a count set in advance, it is 40, 9 and 1.
-- Winter Storm Uri is the biggest: $1,028,606 more than usual for one megawatt in LCRA's zone over 168 spike hours. ERCOT's reliability adder was $560,705 of that.
+- Winter Storm Uri is the biggest: $1,028,606 more than usual for one megawatt in LCRA's zone over 168 spike hours. ERCOT's reliability adder was $560,705 of that, and $273,714 of the adder came after the last order to cut customers off had been called back.
 - Reserve prices were unusually high at the peak of 31 of 49 events, and in 17 of those they were under 5% of the price of power.
 - From June 10 to November 30, 2023, ERCOT's charge for scarce reserves was 3% of the rise in the shared part over 17 events. The monitor's own account is that most of the price spikes of June, August and September 2023 did not reflect true shortages. The small charge fits that and is thin support for it: it was 7% in 2021 after the storm, 2% in early 2023 and 4% from December 2023 on. Only 2022 stands out, at 23%, after the charge was reset that January to start earlier.
 - The monitor gives a cause for 12 events and 8 are scored. The kind agrees in 4, or 6 at the typical location, and calling every event market-wide would get 6.
 - The table that splits the prices was built before the answer key was settled. No event had been looked up in it. The plan's log and the methods page both say so.
+
+**A separate review of Texas** by a reader who had not seen the work rebuilt all 50 events from the raw files. The counts, the split, the answer key and the citations held, and it found no use of later information. These were fixed:
+
+- In SPP, California and Texas the shared part of a price behaves like an average over the whole market. When one big area spikes alone, some of its own rise gets counted as shared. None of the 30 Texas events that hit only Houston comes out local. So the first count leans toward market-wide there, and each market now has a third row that goes by the least affected location: 19 market-wide in SPP, 23 in California, 15 in Texas and 3 in New York. The planned counts and scores stand.
+- The page had put the whole February 2021 adder down to customers ERCOT had cut off. Nearly half of it came after the last of those cuts, while the price stayed at the cap for another 33 hours. The Uri page said something similar and is fixed too.
+- ERCOT's charge for scarce reserves drops away when the price of power is at its cap, so a small charge in those hours says nothing about reserves. The page says so.
+- A call on customers that ran past midnight had counted for a spike the next evening. The check went from 6 events to 5.
+- The monitor's yearly reports do say what drove congestion in some months. Those passages are printed on 10 events, in `monitors/context_ercot.csv`. They are not in the key and score nothing.
+- ERCOT's price pages were read in row order, and now they are read by their time labels.
+
+**Some ERCOT hours in the published study are misdated.** ERCOT's real-time page skips a quarter hour now and then, and the study took its rows in order. So 1,117 location-hours on 9 days of 2026 are stored 15 or 30 minutes early, and are off by up to $37.73. With them put right, 5 of the 195 numbers in the four-market comparison would print differently, each by one in the last digit. ERCOT would have 10,919 spike hours in place of 10,918, and its 2026 rate would be 9.3 in place of 9.2. The 16.2 per 1,000 hours and the $1.86 average gap hold. The model's scores used the same hours and can't be restated without fitting it again. Nothing was rerun, and `live/history/ercot_prices.parquet` still holds those hours as they were. The methods page says all of this. Rerunning would change published numbers, so it is left as a decision.
 
 **The daily job** has a part for California. For each day it asks OASIS for five files, about 25 seconds in all, and explaining an hour takes about 3 seconds. Run on December 24 and 27, 2026, it stored the same line costs and congestion as the study's own tables. For Texas it says whether the highest hour was local or market-wide, from the dispatch runs it already saves. Neither part has run on GitHub.
 
@@ -39,13 +50,13 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 
 **Notes.** A Markdown file in `notes/` becomes a note on the site. The page and its place in the menu stay hidden until there is one. `notes/README.md` has the steps.
 
-**Counts.** 39,190,506 rows, 1,254 tests, 8,307 numbers and 49 plan changes, 26 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No earlier number changed.
+**Counts.** 40,200,664 rows, 1,389 tests, 9,824 numbers and 65 plan changes, 39 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No earlier number changed.
 
 **If the ERCOT account is set up.** `.env` has three empty lines for it, and git ignores that file. With it, ERCOT's archive should give what each line's limit cost since 2021, and the lines behind the 22 Texas events with a local part could be looked for. That needs a reader for the archive and a run of Q14 for Texas. Use it only from the laptop. The daily job must not need it.
 
 ## What changed on 2026-12-28
 
-**Why prices spiked.** Section 10 of `docs/plan.md` has the rules, written before any spike was explained apart from the worked examples it lists. For the 50 biggest events in each market from January 2021 to November 2026, the price is split into the part every location shares and congestion, and congestion is put in dollars by power line. The operators publish what each full line's limit cost and not how much it counts at each location, so that part is estimated.
+**Why prices spiked.** Section 10 of `docs/plan.md` has the rules, written before any spike was explained apart from the worked examples it lists. For the 50 biggest events in each market from January 2021 to November 2026, the price is split into a shared part and congestion, and congestion is put in dollars by power line. The operators publish what each full line's limit cost and not how much it counts at each location, so that part is estimated.
 
 - New York: 41 of the 50 came at least partly from full lines, measured where prices rose the most, and the line could be named in 28. One of the two cables from Westchester to Long Island (Dunwoodie to Shore Road) leads the most, 9.
 - New York at the typical zone that spiked: 17 local, 6 both and 27 market-wide. This second count was added after seeing the first, 23, 18 and 9, and is printed next to it.
@@ -136,7 +147,8 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 16. **No line is named in Texas.** Its line costs are stored only from December 23, 2026 on, unless older ones are fetched with a free ERCOT account.
 17. **The fit's one setting sits at an end of its list.** In New York and SPP the largest penalty tried, 5,000, had the lowest error on 2021. In New York the error was 1.048 against 1.058 at 1,000, so a larger one might gain a little. In California the smallest, 1, had the lowest. The list was fixed first and was not extended.
 18. **The outage at Astoria before Long Island's record price is not called likely.** Two circuits went out four minutes before it. The plan allows "likely" only when a new outage turns up in at most 20% of ordinary hours, and here it was 21.7%. The page gives both numbers.
-19. **SPP's tables end on December 22, 2026,** the last daily price file on hand when they were read. Running `python -m ppf lines --market spp` again would add later days and change the comparison counts of the daily page.
+19. **ERCOT's misdated hours of 2026** stay in the four-market window until someone decides to run it again. See December 29 above.
+20. **SPP's tables end on December 22, 2026,** the last daily price file on hand when they were read. Running `python -m ppf lines --market spp` again would add later days and change the comparison counts of the daily page.
 
 ## What each phase delivered
 

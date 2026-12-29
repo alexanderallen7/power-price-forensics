@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "9,823",
-  "value": 9823
+  "text": "9,824",
+  "value": 9824
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -80,8 +80,8 @@
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,386",
-  "value": 1386
+  "text": "1,389",
+  "value": 1389
  },
  "cases.elliott.days": {
   "note": "days in the window",

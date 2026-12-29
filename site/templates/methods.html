@@ -121,7 +121,7 @@
       <li>EIA's copy of MISO's real-time prices has {{ r('markets.copy.miso.repeat_hours') }} hours, on {{ r('markets.copy.miso.repeat_days') }} days, in which every hub's price is the same as the hour before, to the cent. {{ r('markets.copy.miso.repeat_last_hours') }} of them are the last hour of a day, and those include June 18 to June 22, 2025, the last five days of the file. Prices at every hub do not all stand still at once, so these are faults in the copy. They are {{ r('markets.copy.miso.repeat_share') }} of MISO's real-time location-hours. MISO's own file would replace them, and its terms do not allow that use, so the seven-market numbers include them as EIA published them.</li>
       <li>Markets have different numbers of locations, from {{ r('markets.q6.spp.locations') }} in SPP to {{ r('markets.q6.pjm.locations') }} in PJM, and each market's number weights its locations equally.</li>
       <li>Price caps differ by market and have changed over time. ERCOT's was {{ r('cases.uri.offer_cap') }} during Uri and was lowered afterward, so the highest price ERCOT can reach is lower in the later years.</li>
-      <li>ERCOT prices have no separate losses part. Scarce reserves raised them through a separate charge until December 4, 2025, and have done so inside the price of power since. The comparison uses the full price everywhere and does not split it.</li>
+      <li>ERCOT prices have no separate losses part. Through December 4, 2025 scarce reserves raised them by a separate charge, and since then they do it inside the price of power. The comparison uses the full price everywhere and does not split it.</li>
       <li>A hub is a set of nodes with no single address. Maps draw each hub at a representative point.</li>
       <li>Two storms are two events. The pages describe them and do not generalize from them.</li>
     </ul>
@@ -265,7 +265,7 @@
     </ul>
     <p>An answer is firm when it also holds with the week around each day hidden and the same line comes out on top.</p>
     <h3>What else was going on</h3>
-    <p>Each check looks at the event's peak hour. High means above the level that {{ r('rules.causes.unusual') }} of the hours in the {{ r('plan.baseline_days') }} days before stayed under, and low means below the level that {{ r('rules.causes.unusual') }} stayed over. The same check is run at the same clock hour on each of those days that had no spike, so every check has an ordinary rate next to it. California's demand and its wind and solar are set against the same clock hour only. Their forecasts miss by the most at midday on nearly every day, and set against all hours no evening could ever stand out.</p>
+    <p>Each check looks at the event's peak hour. High means above the level that {{ r('rules.causes.unusual') }} of the hours in the {{ r('plan.baseline_days') }} days before stayed under, and low means below the level that {{ r('rules.causes.unusual') }} stayed over. The same check is run at the same clock hour on each of those days that had no spike, so every check has an ordinary rate next to it. Demand is the power that was served, so it falls when customers are cut off. California's demand and its wind and solar are set against the same clock hour only. Their forecasts miss by the most at midday on nearly every day, and set against all hours no evening could ever stand out.</p>
   </div>
   <div class="table-wrap">
     <table>
