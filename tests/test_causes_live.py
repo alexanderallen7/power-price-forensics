@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 from ppf import causes, causes_live as cl, live, markets, weights
-from ppf.ingest import daily
+from ppf.ingest import daily, spp_causes
 from ppf.results import Results
 
 utc = lambda s: pd.Timestamp(s, tz="UTC")
@@ -149,7 +149,7 @@ def test_an_hour_whose_line_file_is_short_is_not_used():
     t = with_hour(spp(), AT, line=-900.0)
     t.hours.loc[t.hours["ts_utc"] == AT, "line_intervals"] = 11
     got = explained(t)
-    assert not got["named"] and "paired" in got["fails"]
+    assert got["kind"] == "local" and not got["named"] and "paired" in got["fails"]              # the split still stands
 
 
 # --- the store --------------------------------------------------------------------------------
@@ -204,6 +204,72 @@ def test_days_already_stored_are_not_asked_for_again(tmp_path):
     assert cl.collect("spp", None, tmp_path, now, quiet, fetch) == [date(2026, 12, n) for n in (15, 16, 17, 19, 20)]
     asked.clear()
     assert cl.collect("spp", None, tmp_path, now, quiet, fetch) == [] and asked == [date(2026, 12, 18)]
+
+
+# --- a day of SPP from its files --------------------------------------------------------------
+
+class Portal:
+    """SPP's file pages for one day: a line with a cost in every 5-minute interval, and prices whose congestion is -0.4 times it.
+    `gone` are intervals, counted from midnight, that a series never got."""
+
+    def __init__(self, day=DAY, gone=(), series=("lines", "prices", "reserves"), alone=("lines",)):
+        starts = pd.date_range(daily.day_start("spp", day.date()), periods=12 * daily.expected_hours("spp", day.date()), freq="5min")
+        self.alone, self.asked = alone, []              # the series that have one file for the whole day. The rest have one for each interval
+        self.ends = {s: [t for n, t in enumerate(starts + pd.Timedelta(minutes=5)) if not (s in series and n in gone)] for s in spp_causes.FOLDER}
+
+    def rows(self, series, ends) -> bytes:
+        stamp = lambda t: f"{t.tz_convert(TZ):%m/%d/%Y %H:%M:%S},{t:%m/%d/%Y %H:%M:%S}"          # noqa: E731
+        head, each = {"lines": ("Interval,GMTIntervalEnd,Constraint Name,State,Shadow Price,Monitored Facility,Contingent Facility",
+                                ["BIG1,BINDING,-50.0,LN AAA - BBB,OUT"]),
+                      "prices": ("Interval,GMTIntervalEnd,Settlement Location,Pnode,LMP,MLC,MCC,MEC",
+                                 ["SPPSOUTH_HUB,SPPSOUTH_H,51.0,1.0,20.0,30.0", "SPPNORTH_HUB,SPPNORTH_H,27.0,1.0,-4.0,30.0"]),
+                      "reserves": ("Interval,GMTIntervalEnd,Reserve Zone,RegUPService,Spin", ["1,6.0,4.0"])}[series]
+        return "\n".join([head] + [f"{stamp(t)},{r}" for t in ends for r in each]).encode()
+
+    def _series(self, url):
+        return next(s for s, folder in spp_causes.FOLDER.items() if f"/{folder}?" in url or url.endswith(f"/{folder}"))
+
+    def raw(self, url):
+        series = next(s for s in ("prices", "reserves", "lines") if spp_causes.FOLDER[s] in url)
+        return json.dumps([{"type": "file", "path": f"/one/{t:%Y%m%d%H%M}.csv"} for t in self.ends[series]]).encode()
+
+    def read(self, url, rel, parse, pause=0.0):
+        series, name = self._series(url), rel.rsplit("/", 1)[-1]
+        if "%2Fone%2F" in url:
+            return parse(self.rows(series, [pd.to_datetime(name[:12], format="%Y%m%d%H%M", utc=True)]))
+        if series not in self.alone:
+            raise daily.NotPosted(url)
+        return parse(self.rows(series, self.ends[series]))
+
+
+def test_a_day_of_spp_is_read_from_single_files_and_from_interval_files():
+    for alone in (("lines",), ("lines", "prices", "reserves")):
+        got = cl.spp_day(Portal(alone=alone), DAY.date())
+        assert len(got.hours) == 24 and set(got.hours["line_intervals"]) == {12} and got.hours["reserve"].tolist() == pytest.approx([6.0] * 24)
+        assert len(got.parts) == 48 and len(got.lines) == 24 and got.lines["cost"].tolist() == pytest.approx([-50.0] * 24)
+        assert got.parts.query("zone == 'South Hub'")["congestion"].tolist() == pytest.approx([20.0] * 24)
+
+
+def test_an_interval_spp_never_posts_costs_its_hour_and_not_the_day():
+    """SPP leaves at least one 5-minute interval out of its files on about one day in four."""
+    got = cl.spp_day(Portal(gone=(125, 187)), DAY.date())                                        # 10:25 a.m. and 3:35 p.m.
+    short = got.hours[got.hours["line_intervals"] < 12]
+    assert short["ts_utc"].dt.tz_convert(TZ).dt.hour.tolist() == [10, 15] and len(got.hours) == 24
+    assert len(got.parts) == 48 and got.parts.query("zone == 'North Hub'")["congestion"].tolist() == pytest.approx([-4.0] * 24)
+    assert got.hours["reserve"].notna().all()
+
+
+def test_an_hour_spp_priced_less_than_half_of_has_no_split():
+    got = cl.spp_day(Portal(gone=range(120, 127)), DAY.date())                                   # seven of the twelve from 10 a.m.
+    assert len(got.parts) == 46 and 10 not in set(got.parts["ts_utc"].dt.tz_convert(TZ).dt.hour)
+
+
+@pytest.mark.parametrize("series", ["lines", "prices", "reserves"])
+@pytest.mark.parametrize("gone", [range(286, 288), range(100, 116)])                             # the end of the day, and a long gap
+def test_a_day_of_spp_that_is_not_all_there_waits_unless_it_is_old(series, gone):
+    with pytest.raises(daily.NotPosted):
+        cl.spp_day(Portal(gone=gone, series=(series,)), DAY.date())
+    assert len(cl.spp_day(Portal(gone=gone, series=(series,)), DAY.date(), partial=True).parts) > 40
 
 
 # --- one run ----------------------------------------------------------------------------------

@@ -38,7 +38,7 @@ SPP_KEYS = ["name", "facility", "contingency"]
 # What is stored of a market whose files are not read again on every run, and what tells the rows of each table apart.
 STORED = {"spp": {"parts": ["zone", "ts_utc"], "lines": ["name", "ts_utc"], "hours": ["ts_utc"]},
           "caiso": {"parts": ["zone", "ts_utc"], "lines": ["constraint", "ts_utc"], "congestion": ["ts_utc"], "hours": ["ts_utc"]}}
-ENOUGH = 0.95                               # share of a day's intervals California's line costs must account for before it is stored
+ENOUGH = 0.95                               # share of a day's intervals SPP's files, and California's line costs, must cover before it is stored
 
 
 class NoRise(daily.NotPosted):
@@ -84,8 +84,15 @@ def _spp_intervals(files: daily.Files, series: str, day: date, folder: str, pars
 
 
 def spp_day(files: daily.Files, day: date, partial: bool = False) -> Tables:
-    """One operating day of SPP as the store keeps it. Raises NotPosted when a file is missing or short."""
+    """One operating day of SPP as the store keeps it. Raises NotPosted when a file is missing or short. SPP never posts
+    an interval or more on about one day in four, so a day waits only when over 5% of them or its last one is missing."""
     text = lambda content: content.decode("utf-8-sig", errors="replace")            # noqa: E731
+    slots = pd.date_range(daily.day_start("spp", day), periods=12 * daily.expected_hours("spp", day), freq="5min").as_unit("ns")
+
+    def short_of(stamps) -> bool:
+        seen = slots.isin(pd.DatetimeIndex(stamps))
+        return seen.mean() < ENOUGH or not seen[-1]
+
     stamp, folder = f"{day:%Y%m%d}", f"/{day:%Y}/{day:%m}/By_Day"
 
     def single_or_many(series, name, rel, many, parse):
@@ -94,26 +101,27 @@ def spp_day(files: daily.Files, day: date, partial: bool = False) -> Tables:
         except daily.NotPosted:
             return _spp_intervals(files, series, day, many, parse)
 
-    lines = files.read(spp_causes.file_url("lines", f"{folder}/RTBM-DAILY-BC-{stamp}.csv"), f"live/spp/lines/{day:%Y}/{stamp}.csv",
-                       lambda c: spp_causes.hourly_lines(spp_causes.parse_lines(spp_causes._frame(text(c)))))
+    costs = files.read(spp_causes.file_url("lines", f"{folder}/RTBM-DAILY-BC-{stamp}.csv"), f"live/spp/lines/{day:%Y}/{stamp}.csv",
+                       lambda c: spp_causes.parse_lines(spp_causes._frame(text(c))))
+    lines = spp_causes.hourly_lines(costs)
     # the daily update has just read the same price files, so these come from its cache
     five = single_or_many("prices", f"RTBM-LMP-DAILY-SL-{stamp}.csv", f"live/spp/rt/{day:%Y}/RTBM-LMP-DAILY-SL-{stamp}.csv",
                           "live/spp/rt_interval", lambda c: spp_causes.parse_parts_day(text(c)))
     reserve = single_or_many("reserves", f"RTBM-MCP-DAILY-{stamp}.csv", f"live/spp/reserves/{day:%Y}/{stamp}.csv", "live/spp/reserve_interval",
                              lambda c: spp_causes.parse_reserves(spp_causes._frame(text(c), dtype={"Reserve Zone": str})))
-    five = five.drop_duplicates(["zone", "ts_utc"], keep="last").assign(ts_utc=lambda d: d["ts_utc"].dt.floor("h"))
-    g = five.groupby(["zone", "ts_utc"])
-    parts = g[["energy", "losses", "congestion"]].mean()[g.size() == 12].reset_index()
+    five = five.drop_duplicates(["zone", "ts_utc"], keep="last")
+    waiting = [w for w, stamps in (("prices", five["ts_utc"]), ("line costs", costs["ts_utc"]), ("reserve prices", reserve["ts_utc"])) if short_of(stamps)]
+    # an hour's parts are the mean of the intervals it has, as its price is, and it needs half of them
+    g = five.assign(ts_utc=five["ts_utc"].dt.floor("h")).groupby(["zone", "ts_utc"])
+    parts = g[["energy", "losses", "congestion"]].mean()[g.size() >= 6].reset_index()
     covered = lines[lines["name"] == ""].set_index("ts_utc")["n"]
     hours = pd.DataFrame({"ts_utc": pd.date_range(daily.day_start("spp", day), periods=daily.expected_hours("spp", day), freq="h").as_unit("ns")})
     hours["reserve"] = hours["ts_utc"].map(reserve.groupby(reserve["ts_utc"].dt.floor("h"))["price"].mean())
     hours["line_intervals"] = hours["ts_utc"].map(covered).fillna(0).astype(int)
     inside = lambda t: t[t["ts_utc"].isin(hours["ts_utc"])].reset_index(drop=True)          # noqa: E731
     out = Tables(inside(parts), inside(lines[lines["name"] != ""])[["ts_utc"] + SPP_KEYS + ["cost"]], hours)
-    short = [w for w, bad in (("prices", len(out.parts) < 2 * len(hours)), ("line costs", (hours["line_intervals"] < 12).any()),
-                              ("reserve prices", hours["reserve"].isna().any())) if bad]
-    if short and not partial:
-        raise daily.NotPosted(f"SPP's {' and '.join(short)} for {day} are not complete yet")
+    if waiting and not partial:
+        raise daily.NotPosted(f"SPP's {' and '.join(waiting)} for {day} are not complete yet")
     return out
 
 

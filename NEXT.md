@@ -202,7 +202,7 @@ The repository is `github.com/alexanderallen7/power-price-forensics` and the sit
 - EIA's copy of SPP shows 5-minute prices near $53,000 in February 2021 that SPP later repriced to about $4,300. The repriced values are applied on top of EIA's, latest revision first.
 - MISO runs on Eastern Standard Time all year. Its operating day and local hour follow that clock.
 - ERCOT and SPP hours are the plain mean of their settlement intervals. CAISO uses the 5-minute market, not the 15-minute one.
-- SPP posts its real-time day file about five days late, so the job reads yesterday's 288 five-minute files.
+- SPP posts its real-time day file about five days late, so the job reads yesterday's 288 five-minute files. On about one day in four it never posts one or more of them. A day's line costs and price parts are stored once each series covers 95% of the intervals, the last one included. An hour with a gap keeps its split and never gets a named line.
 - NYISO keeps a daily price file for about ten days. Older days come out of its monthly zip, and a day that zip lacks is built from the 5-minute zip. New York's real-time prices for 19 days of July 2026 were built that way.
 - Registered text rounds exact halves away from zero so a page table and RESULTS.md never disagree in the last digit. The site's market tables are formatted in the browser from full-precision JSON for the same reason.
 - `live.*` numbers change every day, so they stay out of the README. CI checks that the committed README matches its template.
