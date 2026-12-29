@@ -20,16 +20,17 @@
 {% if x.plain %}{{ t(x.plain | cap) }}<span class="under">{{ t(x.label) }}</span>{% else %}{{ t(x.label | cap) }}{% endif %}
 {% endmacro %}
 
-{# The second reading was added after the results, so an event that only it settles says so. #}
+{# The second reading isn't part of the bar a line is named by, so an event that only it settles says so. It was added after the
+   results for New York and California, and set before them for Texas. #}
 {% macro by_second(e) %}{% if e.verdict == "not explained" and e.second and e.second.settled %}yes{% endif %}{% endmacro %}
 {# California ISO names a limit for some events that neither reading settles. Those say whose answer it is. #}
 {% macro iso_only(e) %}{% if e.verdict == "not explained" and not by_second(e) | trim and e.get("iso") and e.iso.limits %}yes{% endif %}{% endmacro %}
 {% macro answer(e) %}
-{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The shared part of the price{% endif %}{% elif by_second(e) | trim %}{{ t((e.second.plain or e.second.label) | cap) }}, by a second reading{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% elif e.verdict == "lines not checked" %}Lines not checked{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
+{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The shared part of the price{% endif %}{% elif by_second(e) | trim %}{{ t((e.second.plain or e.second.label) | cap) }}, by a second reading{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
 {% endmacro %}
 
 {% macro sureness(e) %}
-{% if e.kind == "market-wide" %}none{% elif by_second(e) | trim %}second{% elif iso_only(e) | trim %}iso{% elif e.verdict == "not explained" %}no{% elif e.verdict == "lines not checked" %}unchecked{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
+{% if e.kind == "market-wide" %}none{% elif by_second(e) | trim %}second{% elif iso_only(e) | trim %}iso{% elif e.verdict == "not explained" %}no{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
 {% endmacro %}
 
 {# What each line added to the event's congestion charge, and what is left over. #}
@@ -60,10 +61,12 @@
 {% endmacro %}
 
 {% macro how_sure(k, e) %}
-  <p>{% if k.split(".")[1] == "ercot" %}The split is this study's own arithmetic. ERCOT publishes the system price and what it adds to it, and whatever else a location paid counts as local. {% if e.kind == "market-wide" %}No line has to be estimated.{% else %}It says how much of the rise was local. It can't say which line was behind it.{% endif %}
-  {% elif e.kind == "market-wide" %}The split comes straight from the operator's published prices, and no line has to be estimated.
+  {% if k.split(".")[1] == "ercot" %}
+  <p>The split is this study's own arithmetic. ERCOT publishes the system price and what it adds to it, and whatever else a location paid counts as local.{% if e.kind == "market-wide" %} No line has to be estimated.{% endif %}</p>
+  {% endif %}
+  {% if e.kind == "market-wide" %}{% if k.split(".")[1] != "ercot" %}<p>The split comes straight from the operator's published prices, and no line has to be estimated.</p>{% endif %}
   {% else %}
-  {% if e.verdict == "firm" %}<b>Firm.</b> The same line comes out on top when the week around each day is hidden from the fit.{{ " " }}
+  <p>{% if e.verdict == "firm" %}<b>Firm.</b> The same line comes out on top when the week around each day is hidden from the fit.{{ " " }}
   {% elif e.verdict == "leans on nearby days" %}<b>Leans on nearby days.</b>{{ " " }}
     {% if "close" in e.week_fails %}With the week around each day hidden, the lines add up to {{ r(k ~ "week_predicted") }}, more than {{ r("rules.causes.miss") }} off the charge. {% endif %}
     {% if "fit" in e.week_fails %}With the week around each day hidden, the fit's R-squared here drops to {{ r(k ~ "week_r2") }}, below the {{ r("rules.causes.r2") }} it needs. {% endif %}
@@ -78,10 +81,10 @@
   {% if e.verdict != "not explained" %}The days of the fit were drawn again {{ r("rules.causes.resamples") }} times. It had the most dollars in {{ r(k ~ "lead") }} of them. {% endif %}
   {% if e.peak_line %}In the highest hour itself another line led. Of that hour's {{ r(k ~ "peak_charge") }} of congestion, the fit puts {{ r(k ~ "peak_first") }} on {{ t(e.peak_line.plain or e.peak_line.label) }} and {{ r(k ~ "peak_named") }} on the line named here. {% if e.peak_line.unsure %}The first of those has a range that reaches zero there. {% endif %}{% endif %}
   {% if "fit" not in e.fails %}On the other days around it, the fit's R-squared here is {{ r(k ~ "r2") }}. {% endif %}
-  {% if r_value(k ~ "matched") < 0.995 and "paired" not in e.fails %}Line costs could be matched to {{ r(k ~ "matched") }} of its intervals, and the rest count as not accounted for.{% endif %}
-  {% endif %}</p>
+  {% if r_value(k ~ "matched") < 0.995 and "paired" not in e.fails %}Line costs could be matched to {{ r(k ~ "matched") }} of its intervals, and the rest count as not accounted for.{% endif %}</p>
+  {% endif %}
   {% if e.second %}
-  <p>A <a href="methods.html#second">second reading</a> of the same files, added after the results,{{ " " }}
+  <p>A <a href="methods.html#second">second reading</a> of the same files, {{ "set before Texas's results" if k.split(".")[1] == "ercot" else "added after the results" }},{{ " " }}
     {%- if not e.second.settled %}{% if e.verdict == "not explained" %}settles on no line either.{% else %}couldn't settle on a line here.{% endif %}
     {%- elif e.verdict == "not explained" %}does settle on one: {{ t(e.second.plain or e.second.label) }}. It puts {{ r(k ~ "second.dollars") }} on that line, against a charge of {{ r(k ~ "second.charge") }}.
     {%- elif e.second.same %}puts the same line first, at {{ r(k ~ "second.dollars") }} against a charge of {{ r(k ~ "second.charge") }}.
@@ -158,7 +161,7 @@
   <span class="ev-place">{{ e.place }}{% if e.city %} ({{ e.city }}){% endif %}</span>
   <span class="ev-size">{{ r(k ~ "size") }}</span>
   <span class="ev-kind">{{ e.kind | cap }}</span>
-  <span class="ev-answer{{ ' quiet' if (sureness(e) | trim) in ('none', 'no', 'unchecked') }}">{{ answer(e) }}</span>
+  <span class="ev-answer{{ ' quiet' if (sureness(e) | trim) in ('none', 'no') }}">{{ answer(e) }}</span>
 </summary>
 <div class="ev-body">
   <h4>What happened</h4>
@@ -194,10 +197,7 @@
   <p>Measured against {{ e.least.place }}, the {{ "other" if total == 2 else "least affected" }} {{ spot }}, {% if r_value(k ~ "gap") > 1 %}all{% else %}{{ r(k ~ "gap") }}{% endif %} of the rise was local, and that would count as {{ e.against_least }}. <a href="#kinds">Why the counts differ</a></p>
   {% endif %}
 
-  {% if e.verdict == "lines not checked" %}
-  <h4>Which lines</h4>
-  <p>Not checked. ERCOT's open page keeps what each line's limit cost for seven days, and older files need an account. The congestion charge {{ e.where }} through those hours came to {{ r(k ~ "congestion") }}.</p>
-  {% elif e.kind != "market-wide" %}
+  {% if e.kind != "market-wide" %}
   <h4>Which lines, in dollars</h4>
   {{ dollars(k, e) }}
   {% if e.lines | selectattr("outage", "defined") | list %}
