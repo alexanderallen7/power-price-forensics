@@ -1,11 +1,12 @@
 """Why the latest day's highest price was what it was, and the store that needs (docs/plan.md, section 10,
 "The daily page").
 
-The highest hour of the latest finished day in New York and SPP is explained with the study's own code and
-its forward fit, which sees the 90 days before the day and nothing later. New York keeps its files for good
-and they are small, so each run reads the last months again. SPP's are large, so its hourly price parts, its
-reserve price and the lines with a cost are stored here one day at a time. Texas deletes its files within a
-week, so each finished day is cut down and stored as well, for when Texas is explained too.
+The highest hour of the latest finished day in New York, SPP and California is explained with the study's own
+code and its forward fit, which sees the 90 days before the day and nothing later. New York keeps its files for
+good and they are small, so each run reads the last months again. SPP's and California's are large or slow to
+ask for, so their price parts, what they held or paid for reserves, and the lines with a cost are stored here one
+day at a time. Texas deletes its files within a week, so each finished day is cut down and stored as well, for
+when Texas is explained too.
 
 A market whose files cannot be read gets no explanation that day. Its prices, and the other markets, do not
 depend on them.
@@ -23,26 +24,31 @@ import numpy as np
 import pandas as pd
 
 from . import causes, causes_data, checks, clean, drivers, line_names, live, markets, store, weights, yesterday
-from .ingest import daily, ercot_causes, nyiso_causes, spp_causes
+from .ingest import caiso_causes, daily, ercot_causes, nyiso_causes, spp_causes
 from .results import Results, fmt_num, fmt_pct
 
-EXPLAINED = ("nyiso", "spp")
-PER_HOUR = {"nyiso": 12, "spp": 1}          # intervals in an hour of each market's line costs
+EXPLAINED = ("nyiso", "spp", "caiso")
+PER_HOUR = {"nyiso": 12, "spp": 1, "caiso": 12}                             # intervals in an hour of each market's line costs
+RESERVES = {"nyiso": "reserves", "spp": "reserves", "caiso": "held"}        # the check on reserves each market's files allow
 WINDOW = 2 * weights.FORWARD                # days before the day that are read: 90 for its fit, and 90 more for theirs
 SHOWN = 0.03                                # a line is listed when it carried at least this share of the charge
 ERCOT_PAGE_DAYS = 7                         # how far back ERCOT's page is asked for a day
 HOUR = pd.Timedelta(hours=1)
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 SPP_KEYS = ["name", "facility", "contingency"]
+# What is stored of a market whose files are not read again on every run, and what tells the rows of each table apart.
+STORED = {"spp": {"parts": ["zone", "ts_utc"], "lines": ["name", "ts_utc"], "hours": ["ts_utc"]},
+          "caiso": {"parts": ["zone", "ts_utc"], "lines": ["constraint", "ts_utc"], "congestion": ["ts_utc"], "hours": ["ts_utc"]}}
+ENOUGH = 0.95                               # share of a day's intervals California's line costs must account for before it is stored
 
 
 @dataclass
 class Tables:
     """What an explanation is read from."""
     parts: pd.DataFrame                     # zone, ts_utc, energy, losses, congestion by hour
-    lines: pd.DataFrame                     # SPP: ts_utc, name, facility, contingency, cost. New York: ts_utc, constraint, cost
-    hours: pd.DataFrame                     # ts_utc, reserve; for SPP also how many of the hour's intervals the line file covers
-    congestion: pd.DataFrame | None = None  # New York: the 5-minute intervals whose line costs could be matched
+    lines: pd.DataFrame                     # SPP: ts_utc, name, facility, contingency, cost. The others: ts_utc, constraint, cost
+    hours: pd.DataFrame                     # ts_utc, and reserve or held; for SPP also how many of the hour's intervals the line file covers
+    congestion: pd.DataFrame | None = None  # New York and California: the 5-minute intervals whose line costs can be used
 
     def between(self, start: pd.Timestamp | None, end: pd.Timestamp) -> "Tables":
         """The same tables from `start` up to `end`, with nothing from `end` on."""
@@ -60,7 +66,7 @@ def _day_after(market: str, day) -> pd.Timestamp:
 
 
 # ---------------------------------------------------------------------------------------------
-# SPP: one day from its files, and the store
+# One day from the operator's files
 # ---------------------------------------------------------------------------------------------
 
 def _spp_intervals(files: daily.Files, series: str, day: date, folder: str, parse, workers: int = 8) -> pd.DataFrame:
@@ -108,13 +114,65 @@ def spp_day(files: daily.Files, day: date, partial: bool = False) -> Tables:
     return out
 
 
-def _save(frame: pd.DataFrame, path: Path) -> Path:
-    path.parent.mkdir(parents=True, exist_ok=True)
+def caiso_day(files: daily.Files, day: date, partial: bool = False) -> Tables:
+    """One operating day of California as the store keeps it, from four answers of OASIS. Raises NotPosted when one is
+    missing or short."""
+    def read(series, parse):
+        return files.read(caiso_causes.month_url(series, day, day), f"live/caiso/{series}/{day:%Y}/{day:%Y%m%d}.zip", parse, pause=daily.OASIS_PAUSE)
+
+    def costs_in(series):
+        try:
+            return read(series, caiso_causes.parse_lines)
+        except daily.NotPosted:             # on 3 of the 2,279 days read for the study one of the two reports was empty
+            if not partial:
+                raise
+            return pd.DataFrame({"ts_utc": pd.DatetimeIndex([], tz="UTC"), "line": [], "contingency": [], "cost": []})
+
+    # the daily update has just read the same price file, so this comes from its cache
+    five = files.read(daily.caiso_url("rt", day, day), daily.caiso_path("rt", day, day), caiso_causes.parse_prices, pause=daily.OASIS_PAUSE)
+    lines = pd.concat([costs_in(series) for series in caiso_causes.LINES], ignore_index=True)
+    held = read("reserves", caiso_causes.parse_reserves)
+    five = five.dropna().drop_duplicates(["zone", "ts_utc"], keep="last")
+    if five["zone"].nunique() < len(daily.LOCATIONS["caiso"]):
+        raise daily.NotPosted(f"California's price parts for {day} do not cover every hub")
+    congestion, costs, _, _ = causes_data.pair_caiso(five, lines)
+    hours = pd.DataFrame({"ts_utc": pd.date_range(daily.day_start("caiso", day), periods=daily.expected_hours("caiso", day), freq="h").as_unit("ns")})
+    hours["held"] = hours["ts_utc"].map(held.groupby(held["ts_utc"].dt.floor("h"))["held"].mean())
+    parts = causes_data.caiso_hours(five, five.head(0))[["zone", "ts_utc", "energy", "losses", "congestion"]]
+    out = Tables(parts[parts["ts_utc"].isin(hours["ts_utc"])].reset_index(drop=True), costs, hours, congestion.rename_axis(columns=None))
+    short = [w for w, bad in (("prices", len(five) < ENOUGH * 36 * len(hours) or len(out.parts) < 3 * len(hours)),
+                              ("line costs", len(congestion) < ENOUGH * five["ts_utc"].nunique()), ("reserves", hours["held"].isna().any())) if bad]
+    if short and not partial:
+        raise daily.NotPosted(f"California's {' and '.join(short)} for {day} are not complete yet")
+    return out
+
+
+DAY_OF = {"spp": spp_day, "caiso": caiso_day}
+
+
+# ---------------------------------------------------------------------------------------------
+# The store
+# ---------------------------------------------------------------------------------------------
+
+def _text(frame: pd.DataFrame) -> str:
     out = frame.copy()
     for col in out.columns:
         if isinstance(out[col].dtype, pd.DatetimeTZDtype):
             out[col] = out[col].dt.strftime(STAMP)
-    out.to_csv(path, index=False, lineterminator="\n")
+    return out.to_csv(index=False, lineterminator="\n")
+
+
+def _save(frame: pd.DataFrame, path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(_text(frame), encoding="utf-8", newline="\n")
+    return path
+
+
+def write_packed(table: str, market: str, day: date, frame: pd.DataFrame, root=None) -> Path:
+    """A table with a row for every interval, compressed. The same rows always make the same bytes."""
+    path = live.day_path(table, market, day, root).with_suffix(".csv.gz")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(gzip.compress(_text(frame).encode("utf-8"), mtime=0))
     return path
 
 
@@ -123,54 +181,66 @@ def _stamped(frame: pd.DataFrame, col: str = "ts_utc") -> pd.DataFrame:
     return frame
 
 
-def write_spp(day: date, t: Tables, root=None) -> None:
-    """Three small files. A line's day is one row, with a column for each hour counted from midnight."""
-    _save(t.parts[["zone", "ts_utc", "energy", "losses", "congestion"]].round(4), live.day_path("parts", "spp", day, root))
-    _save(t.hours.round(4), live.day_path("hours", "spp", day, root))
-    hour = ((t.lines["ts_utc"] - daily.day_start("spp", day)) / HOUR).round().astype(int)
-    wide = t.lines.assign(hour=hour, cost=t.lines["cost"].round(4)).pivot(index=SPP_KEYS, columns="hour", values="cost")
-    wide = wide.reindex(columns=range(daily.expected_hours("spp", day))).reset_index()
-    _save(wide, live.day_path("lines", "spp", day, root))
+def write_day(market: str, day: date, t: Tables, root=None) -> None:
+    """A day's tables, as one small file each. A line of SPP's is one row, with a column for each hour counted from
+    midnight. California's have a row for every interval and are compressed. The hours come last, since that file
+    marks the day as held."""
+    parts = t.parts[["zone", "ts_utc", "energy", "losses", "congestion"]].round(4)
+    if market == "spp":
+        _save(parts, live.day_path("parts", market, day, root))
+        hour = ((t.lines["ts_utc"] - daily.day_start(market, day)) / HOUR).round().astype(int)
+        wide = t.lines.assign(hour=hour, cost=t.lines["cost"].round(4)).pivot(index=SPP_KEYS, columns="hour", values="cost")
+        wide = wide.reindex(columns=range(daily.expected_hours(market, day))).reset_index()
+        _save(wide, live.day_path("lines", market, day, root))
+    else:
+        write_packed("parts", market, day, parts, root)
+        write_packed("lines", market, day, t.lines.round(4).sort_values(["constraint", "ts_utc"], kind="stable")[["constraint", "ts_utc", "cost"]], root)
+        write_packed("congestion", market, day, t.congestion.rename_axis("ts_utc").round(4).reset_index(), root)
+    _save(t.hours.round(4), live.day_path("hours", market, day, root))
 
 
-def write_spp_history(t: Tables, root=None) -> None:
-    for name in ("parts", "lines", "hours"):
-        path = live.history_path(name, "spp", root)
+def write_history(market: str, t: Tables, root=None) -> None:
+    for name in STORED[market]:
+        path, table = live.history_path(name, market, root), getattr(t, name)
         path.parent.mkdir(parents=True, exist_ok=True)
-        getattr(t, name).reset_index(drop=True).to_parquet(path, compression="zstd", index=False)
+        table = table.rename_axis("ts_utc").reset_index() if name == "congestion" else table.reset_index(drop=True)
+        table.to_parquet(path, compression="zstd", index=False)
 
 
-def read_spp(root=None, since: date | None = None) -> Tables:
-    """What is stored for SPP, from a day on. A day file is read in place of the same hours in the history file."""
+def read_stored(market: str, root=None, since: date | None = None) -> Tables:
+    """What is stored for a market, from a day on. A day file is read in place of the same hours in the history file."""
     out = {}
-    for name, keys in (("parts", ["zone", "ts_utc"]), ("lines", ["name", "ts_utc"]), ("hours", ["ts_utc"])):
-        parts = [_stamped(pd.read_parquet(p)) for p in [live.history_path(name, "spp", root)] if p.exists()]
-        for path in live.day_files(name, "spp", root):
-            if since is not None and date.fromisoformat(path.stem) < since:
+    for name, keys in STORED[market].items():
+        parts = [_stamped(pd.read_parquet(p)) for p in [live.history_path(name, market, root)] if p.exists()]
+        for path in sorted((live._root(root) / name / market).glob("*/*.csv*")):
+            day = date.fromisoformat(path.name[:10])
+            if since is not None and day < since:
                 continue
             rows = pd.read_csv(path, float_precision="round_trip", keep_default_na=name != "lines", na_values=[""])
-            if name == "lines":
-                start = daily.day_start("spp", date.fromisoformat(path.stem))
+            if name == "lines" and market == "spp":
                 rows = rows.melt(id_vars=SPP_KEYS, var_name="hour", value_name="cost").dropna(subset=["cost"])
-                rows["ts_utc"] = start + pd.to_timedelta(rows.pop("hour").astype(int), unit="h")
+                rows["ts_utc"] = daily.day_start(market, day) + pd.to_timedelta(rows.pop("hour").astype(int), unit="h")
             parts.append(_stamped(rows))
         if not parts:
-            raise daily.NotPosted("nothing is stored for SPP yet")
+            raise daily.NotPosted(f"nothing is stored for {markets.MARKETS[market].name} yet")
         rows = pd.concat(parts, ignore_index=True).drop_duplicates(keys, keep="last")
-        out[name] = rows[rows["ts_utc"] >= daily.day_start("spp", since)].reset_index(drop=True) if since else rows.reset_index(drop=True)
+        out[name] = rows[rows["ts_utc"] >= daily.day_start(market, since)].reset_index(drop=True) if since else rows.reset_index(drop=True)
+    if "congestion" in out:
+        out["congestion"] = out["congestion"].set_index("ts_utc").sort_index()
     return Tables(**out)
 
 
-def spp_days(root=None) -> set[date]:
+def held_days(market: str, root=None) -> set[date]:
     """The operating days the store holds line costs for."""
-    path = live.history_path("hours", "spp", root)
-    held = set() if not path.exists() else {d.date() for d in live.local_days("spp", _stamped(pd.read_parquet(path))["ts_utc"])}
-    return held | {date.fromisoformat(p.stem) for p in live.day_files("hours", "spp", root)}
+    path = live.history_path("hours", market, root)
+    held = set() if not path.exists() else {d.date() for d in live.local_days(market, _stamped(pd.read_parquet(path))["ts_utc"])}
+    return held | {date.fromisoformat(p.stem) for p in live.day_files("hours", market, root)}
 
 
-def collect_spp(files, root=None, now: pd.Timestamp | None = None, log=print, fetch=spp_day) -> list[date]:
+def collect(market: str, files, root=None, now: pd.Timestamp | None = None, log=print, fetch=None) -> list[date]:
     """Store every finished day that is not held yet. Returns the days added."""
-    today, held, added = live.today("spp", now or pd.Timestamp.now(tz="UTC")), spp_days(root), []
+    fetch = fetch or DAY_OF[market]
+    today, held, added = live.today(market, now or pd.Timestamp.now(tz="UTC")), held_days(market, root), []
     first = today - timedelta(days=live.LOOK_BACK)
     if held:
         first = min(first, max(held) + timedelta(days=1))
@@ -178,9 +248,9 @@ def collect_spp(files, root=None, now: pd.Timestamp | None = None, log=print, fe
         if day in held:
             continue
         try:
-            write_spp(day, fetch(files, day, partial=day < today - timedelta(days=live.SETTLE_DAYS)), root)
+            write_day(market, day, fetch(files, day, partial=day < today - timedelta(days=live.SETTLE_DAYS)), root)
         except daily.NotPosted as exc:
-            log(f"  spp: {exc}")
+            log(f"  {market}: {exc}")
             continue
         added.append(day)
     return added
@@ -190,9 +260,9 @@ def study_tables(market: str) -> Tables:
     """The same tables from the study's store, which reaches back to 2020. An hour of SPP's the study left out, such
     as one SPP priced again afterwards, is marked as having no line costs."""
     parts = store.read_table(f"causes_{market}_parts")[["zone", "ts_utc", "energy", "losses", "congestion"]]
-    hours = store.read_table(f"causes_{market}_conditions")[["ts_utc", "reserve"]]
-    if market == "nyiso":
-        return Tables(parts, store.read_table("causes_nyiso_costs"), hours, store.read_table("causes_nyiso_congestion").set_index("ts_utc"))
+    hours = store.read_table(f"causes_{market}_conditions")[["ts_utc", checks.CHECKS[RESERVES[market]].column]]
+    if market != "spp":
+        return Tables(parts, store.read_table(f"causes_{market}_costs"), hours, store.read_table(f"causes_{market}_congestion").set_index("ts_utc"))
     lines = store.read("spp", "lines_hourly")
     how = store.read_table("causes_spp_paired").set_index("ts_utc")["how"]
     hours = hours.assign(line_intervals=np.where(hours["ts_utc"].map(how).eq("exact"), 12, 0))
@@ -235,7 +305,7 @@ def nyiso_tables(files: daily.Files, day: pd.Timestamp, now: pd.Timestamp) -> Ta
 # ---------------------------------------------------------------------------------------------
 
 def panel(market: str, t: Tables) -> weights.Panel:
-    if market == "nyiso":
+    if market != "spp":
         congestion, costs = t.congestion, t.lines
     else:
         wide = t.parts.pivot(index="ts_utc", columns="zone", values="congestion").reindex(columns=daily.LOCATIONS[market]).dropna()
@@ -260,10 +330,11 @@ def explain(market: str, t: Tables, top: dict, penalty: float, names_lines: bool
     split = causes.split(row, parts).iloc[0]
     if split["kind"] == "unknown":
         raise daily.NotPosted(f"{market} has no price parts for the highest hour of {day:%Y-%m-%d}")
-    conditions = checks.Conditions(market, t.hours[["ts_utc", "reserve"]])
-    reserve, line = conditions.level(checks.CHECKS["reserves"], at)
+    check = checks.CHECKS[RESERVES[market]]
+    conditions = checks.Conditions(market, t.hours[["ts_utc", check.column]])
+    reserve, line = conditions.level(check, at)
     out = {"kind": split["kind"], "shared_above": float(split["shared_above"]), "congestion_above": float(split["congestion_above"]),
-           "congestion": float(split["congestion"]), "reserves": conditions.seen("reserves", at), "reserve": _number(reserve),
+           "congestion": float(split["congestion"]), "reserves": conditions.seen(check.key, at), "reserve": _number(reserve),
            "reserve_line": _number(line), "named": False, "lines": [], "fails": [], "top_fail": None}
     if split["kind"] == "market-wide":
         return out
@@ -283,9 +354,9 @@ def explain(market: str, t: Tables, top: dict, penalty: float, names_lines: bool
 
 
 def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print, only: list[str] | None = None,
-        fetch=spp_day, resamples: int = weights.RESAMPLES) -> dict[str, dict]:
+        fetch=None, resamples: int = weights.RESAMPLES, collecting: bool = True) -> dict[str, dict]:
     """The explanation of each market's latest finished day. The fit is run on quiet days too, so a file that
-    has moved is noticed before the first day that needs it."""
+    has moved is noticed before the first day that needs it. `fetch` reads a day in place of the market's own reader."""
     now, out = now or pd.Timestamp.now(tz="UTC"), {}
     for market in only or EXPLAINED:
         prices = live.read("prices", market, root)
@@ -295,13 +366,12 @@ def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print
             continue
         answer, error, top = None, None, yesterday.day_summary(market, hourly, day)
         try:
-            if market == "spp" and fetch is not None:
-                for added in collect_spp(files, root, now, log, fetch):
-                    log(f"  spp: line costs and price parts stored for {added}")
-            if market == "spp":
-                if day.date() not in spp_days(root):
-                    raise daily.NotPosted(f"SPP's files for {day:%Y-%m-%d} are not in yet")
-                tables = read_spp(root, (day - pd.Timedelta(days=WINDOW)).date())
+            if market in STORED:
+                for added in collect(market, files, root, now, log, fetch) if collecting else []:
+                    log(f"  {market}: line costs and price parts stored for {added}")
+                if day.date() not in held_days(market, root):
+                    raise daily.NotPosted(f"{markets.MARKETS[market].name}'s files for {day:%Y-%m-%d} are not in yet")
+                tables = read_stored(market, root, (day - pd.Timedelta(days=WINDOW)).date())
             else:
                 tables = nyiso_tables(files, day, now)
             answer = explain(market, tables, top, float(study.value(f"causes.{market}.fit.penalty")),
@@ -397,17 +467,6 @@ def _note(market: str, error: str | None, root=None) -> None:
 # ---------------------------------------------------------------------------------------------
 
 PACKED = ("runs", "lines")          # tables of a row per dispatch run, stored compressed
-
-
-def write_packed(table: str, market: str, day: date, frame: pd.DataFrame, root=None) -> Path:
-    path = live.day_path(table, market, day, root).with_suffix(".csv.gz")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    out = frame.copy()
-    for col in out.columns:
-        if isinstance(out[col].dtype, pd.DatetimeTZDtype):
-            out[col] = out[col].dt.strftime(STAMP)
-    path.write_bytes(gzip.compress(out.to_csv(index=False, lineterminator="\n").encode("utf-8"), mtime=0))
-    return path
 
 
 def ercot_days(root=None) -> set[date]:

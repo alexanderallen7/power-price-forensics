@@ -9,11 +9,13 @@ Two 345 kV cables run from Westchester to Long Island: Dunwoodie to Shore Road, 
 call Y50, and Sprain Brook to East Garden City, called Y49. No name here may read as if there were one.
 
 The places come from the monitors' reports where they name the line, from the owner and voltage in SPP's
-own files, and from the towns the stations are named for.
+own files, from California ISO's list of the lines it runs, and from the towns the stations are named for.
 """
 from __future__ import annotations
 
 import re
+
+from .ingest.caiso_causes import set_for_outage
 
 STATIONS = {
     "nyiso": {
@@ -62,6 +64,11 @@ STATIONS = {
         "SUB1226": "Sub 1226", "SUB1263": "Sub 1263", "SUB1280": "Sub 1280", "SUB3456": "Sub 3456", "SWEETW4": "Sweetwater",
         "TEKAMHO": "Tekamah", "T_BRMGHM": "Birmingham", "TOLKSUB": "Tolk", "VIOLA7": "Viola",
     },
+    "caiso": {
+        "ADRA TAP": "Adra Tap", "DEVERS": "Devers", "EL CAJON": "El Cajon", "GATES": "Gates", "GATES1": "Gates", "LE GRAND": "Le Grand",
+        "LOSBANOS": "Los Banos", "LUGO": "Lugo", "MALIN": "Malin", "MIDWAY": "Midway", "MIGUEL": "Miguel", "MOSSLD": "Moss Landing",
+        "PANOCHE": "Panoche", "ROUND MT": "Round Mountain", "VINCENT": "Vincent", "WIRLWIND": "Whirlwind",
+    },
 }
 # SPP's line list carries no voltage. These are the ones its files give when the line is a contingency.
 SPP_KV = {
@@ -75,7 +82,8 @@ SPP_KV = {
 }
 INTERFACES = {"CENTRAL EAST - VC": "Central East interface", "CONED - LIPA": "ConEd to LIPA interface",
               "SPR/DUN-SOUTH": "Sprain Brook and Dunwoodie South interface",
-              "NDEX (several lines)": "NDEX, a limit on several lines", "SPSNMTIES (several lines)": "SPSNMTIES, a limit on several lines"}
+              "NDEX (several lines)": "NDEX, a limit on several lines", "SPSNMTIES (several lines)": "SPSNMTIES, a limit on several lines",
+              "6110_COI_N-S": "California-Oregon Intertie, north to south"}
 
 PLAIN = {
     "nyiso": {
@@ -134,7 +142,9 @@ PLAIN = {
         "LN HOYT - JEFF": "a line in northeast Kansas",
         "LN MULGRE2 - SPERVI1": "a line in western Kansas",
     },
+    "caiso": {},
 }
+FOR_AN_OUTAGE = "a limit set for an outage"         # what is said of one of these when nothing else is known of it
 
 # What the same lines are called once a page has said which cable it means.
 CABLE = "DUNWODIE 345 SHORE_RD 345 1"
@@ -147,7 +157,13 @@ AFTER = {
         "LAKSUCSS 138 SHORE_RD 138 1": "a line inland from where the Dunwoodie cable lands",
     },
     "spp": {},
+    "caiso": {},
 }
+
+# California's files write a line as "30790_PANOCHE _230_30900_GATES _230_BR_2 _1": each end's number, name and voltage,
+# then the circuit and the section of it. A few are written "MIDWAY-KERNPP_230_BR_3_1".
+CAISO_LONG = re.compile(r"(?:\d+_)?(.+?) *_ *([\d.]+)_(?:\d+_)?(.+?) *_ *([\d.]+)_(BR|XF)_(\w+?)(?: ?_(\w+))?")
+CAISO_SHORT = re.compile(r"(?:\d+- ?\d+ )?(\S+?)-(\S+?)_([\d.]+)_BR_(\w+?)_(\w+)")
 
 
 def bare(name: str) -> str:
@@ -175,6 +191,8 @@ def label(market: str, name: str) -> str:
         if a == b:
             return f"{a}, {kv_a} kV{again}"
         return f"{a} to {b}, {kv_a} kV{again}"
+    if market == "caiso":
+        return _caiso_label(name)
     found = re.fullmatch(r"(LN|XFMR) (\S+) - (\S+)", name)
     if not found:
         return name
@@ -185,10 +203,27 @@ def label(market: str, name: str) -> str:
     return f"{_station(market, a)} to {_station(market, b)}{kv}"
 
 
+def _caiso_label(name: str) -> str:
+    long, short = CAISO_LONG.fullmatch(name), CAISO_SHORT.fullmatch(name)
+    if long:
+        a, kv_a, b, kv_b, what, number, _ = long.groups()
+    elif short:
+        a, b, kv_a, number, _ = short.groups()
+        kv_b, what = kv_a, "BR"
+    else:
+        return name                                     # a limit on several lines, which the tables name when it matters
+    if what == "BR":
+        return f"{_station('caiso', a)} to {_station('caiso', b)}, {float(kv_a):g} kV{'' if number == '1' else f', circuit {number}'}"
+    # a transformer with three windings is modeled with a middle point, which the files write as a 1 kV station
+    volts = sorted({float(kv_a), float(kv_b)} - {1.0}, reverse=True)
+    high = a if float(kv_a) >= float(kv_b) else b
+    return f"{_station('caiso', high)} transformer, {' to '.join(f'{v:g}' for v in volts)} kV{'' if number == '1' else f', bank {number}'}"
+
+
 def plain(market: str, name: str, after: bool = False) -> str:
     """What the line is, in words that need no knowledge of the grid. Empty when it is not in the table.
     `after` is for a page or a sentence that has already said which cable from Westchester it means."""
-    words = PLAIN[market].get(bare(name), "")
+    words = PLAIN[market].get(bare(name), FOR_AN_OUTAGE if market == "caiso" and set_for_outage(bare(name)) else "")
     return AFTER[market].get(bare(name), words) if after else words
 
 

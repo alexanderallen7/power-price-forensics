@@ -12,6 +12,15 @@ from ppf import line_names
     ("spp", "XFMR CIMARRON - CIMARRON", "Cimarron transformer, 345 to 138 kV"),
     ("spp", "LN NEBRCTY - SUB3456", "Nebraska City to Sub 3456, 345 kV"),
     ("spp", "LN ARENDS - FOSTRACB", "Arends to FOSTRACB"),
+    ("caiso", "30055_GATES1 _500_30060_MIDWAY _500_BR_1 _1 | Base Case", "Gates to Midway, 500 kV"),
+    ("caiso", "30790_PANOCHE _230_30900_GATES _230_BR_2 _1", "Panoche to Gates, 230 kV, circuit 2"),
+    ("caiso", "22208_EL CAJON_69.0_22408_NOWHERE_69.0_BR_1_1", "El Cajon to NOWHERE, 69 kV"),
+    ("caiso", "MIDWAY-KERNPP_230_BR_3_1", "Midway to KERNPP, 230 kV, circuit 3"),
+    ("caiso", "24801_DEVERS _500_24804_DEVERS _230_XF_1 _P", "Devers transformer, 500 to 230 kV"),
+    ("caiso", "30900_GATES _230_30055_GATES1 _500_XF_12_P", "Gates transformer, 500 to 230 kV, bank 12"),
+    ("caiso", "22468_MIGUEL _500_22472_MIGUELMP_ 1.0_XF_80", "Miguel transformer, 500 kV, bank 80"),
+    ("caiso", "6110_COI_N-S | Base Case", "California-Oregon Intertie, north to south"),
+    ("caiso", "OMS 9076082 ELD-MHV_NG", "OMS 9076082 ELD-MHV_NG"),
 ])
 def test_an_operators_name_is_put_in_words(market, name, said):
     assert line_names.label(market, name) == said
@@ -59,6 +68,18 @@ def test_every_plain_name_belongs_to_a_line_the_table_can_also_name():
         for name, words in names.items():
             assert line_names.label(market, name) != name, name
             assert words.split()[0] in ("a", "one", "the", "equipment"), name
+
+
+def test_a_limit_set_for_an_outage_is_called_that_and_the_outage_is_not_blamed():
+    assert line_names.plain("caiso", "OMS_19695948_DEV_RDB_ALIS | Base Case") == "a limit set for an outage"
+    assert line_names.full("caiso", "OMS_19695948_DEV_RDB_ALIS") == "a limit set for an outage (OMS_19695948_DEV_RDB_ALIS)"
+    assert line_names.plain("caiso", "30790_PANOCHE _230_30900_GATES _230_BR_2 _1") != "a limit set for an outage"
+
+
+def test_every_market_that_is_explained_has_its_tables():
+    from ppf import causes_study
+    for market in causes_study.MARKETS:
+        assert market in line_names.STATIONS and market in line_names.PLAIN and market in line_names.AFTER
 
 
 def test_a_circuit_from_the_outage_file_reads_as_its_two_ends_and_number():

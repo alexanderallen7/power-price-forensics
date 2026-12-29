@@ -338,6 +338,10 @@ def spp_month_url(kind: str, year: int, month: int) -> str:
     return f"{spp.API}/download/{SPP_FOLDER[kind]}?path=%2F{year:04d}%2F{month:02d}%2F{name}"
 
 
+def caiso_path(kind: str, first: date, last: date) -> str:
+    return f"live/caiso/{kind}/{first:%Y}/{first:%Y%m%d}_{last:%Y%m%d}.zip"
+
+
 def caiso_url(kind: str, first: date, last: date) -> str:
     query, version, run = OASIS_QUERY[kind]
     start = day_start("caiso", first)
@@ -409,8 +413,7 @@ def fetch_caiso(kind: str, first: date, last: date, files: Files) -> pd.DataFram
     if (last - first).days >= OASIS_MAX_DAYS:
         raise ValueError("too many days for one OASIS request")
     url = caiso_url(kind, first, last)
-    rel = f"live/caiso/{kind}/{first:%Y}/{first:%Y%m%d}_{last:%Y%m%d}.zip"
-    return files.read(url, rel, lambda c: parse_caiso(c, kind), pause=OASIS_PAUSE)
+    return files.read(url, caiso_path(kind, first, last), lambda c: parse_caiso(c, kind), pause=OASIS_PAUSE)
 
 
 def fetch_spp_month(kind: str, year: int, month: int, files: Files) -> pd.DataFrame:

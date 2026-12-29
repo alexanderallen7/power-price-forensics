@@ -1,5 +1,7 @@
 """The daily page's explanations: the store behind them, what they may see, and what happens when a file fails."""
+import io
 import json
+import zipfile
 from datetime import date
 
 import numpy as np
@@ -137,17 +139,17 @@ def test_an_hour_whose_line_file_is_short_is_not_used():
 
 # --- the store --------------------------------------------------------------------------------
 
-def day_of(t: cl.Tables, day) -> cl.Tables:
-    start, end = (daily.day_start("spp", (pd.Timestamp(day) + pd.Timedelta(days=n)).date()) for n in (0, 1))
-    cut = lambda df: df[(df["ts_utc"] >= start) & (df["ts_utc"] < end)].reset_index(drop=True)
-    return cl.Tables(cut(t.parts), cut(t.lines), cut(t.hours))
+def day_of(t: cl.Tables, day, market="spp") -> cl.Tables:
+    start, end = (daily.day_start(market, (pd.Timestamp(day) + pd.Timedelta(days=n)).date()) for n in (0, 1))
+    one = t.between(start, end)
+    return cl.Tables(*(getattr(one, n).reset_index(drop=True) for n in ("parts", "lines", "hours")), one.congestion)
 
 
 @pytest.mark.parametrize("day", ["2026-12-20", "2026-03-08", "2026-11-01"])         # an ordinary day and both clock changes
 def test_a_stored_day_reads_back_as_it_was(tmp_path, day):
     t = day_of(spp(days=3, last=pd.Timestamp(day) + pd.Timedelta(days=1)), day)
-    cl.write_spp(pd.Timestamp(day).date(), t, tmp_path)
-    back = cl.read_spp(tmp_path)
+    cl.write_day("spp", pd.Timestamp(day).date(), t, tmp_path)
+    back = cl.read_stored("spp", tmp_path)
     keys = {"parts": ["zone", "ts_utc"], "lines": ["name", "ts_utc"], "hours": ["ts_utc"]}
     for name, by in keys.items():
         want = getattr(t, name).sort_values(by, ignore_index=True)
@@ -156,18 +158,18 @@ def test_a_stored_day_reads_back_as_it_was(tmp_path, day):
 
 def test_the_store_keeps_a_line_only_when_it_has_a_cost(tmp_path):
     t = day_of(spp(days=1), DAY)
-    cl.write_spp(DAY.date(), t, tmp_path)
+    cl.write_day("spp", DAY.date(), t, tmp_path)
     text = live.day_path("lines", "spp", DAY.date(), tmp_path).read_text(encoding="utf-8")
     assert len(text.splitlines()) == 1 + t.lines["name"].nunique()
-    assert (cl.read_spp(tmp_path).lines["cost"] != 0).all()
+    assert (cl.read_stored("spp", tmp_path).lines["cost"] != 0).all()
 
 
 def test_day_files_go_on_top_of_the_history_file(tmp_path):
     t = spp(days=4)
     early = cl.Tables(*(getattr(t, n)[getattr(t, n)["ts_utc"] < daily.day_start("spp", DAY.date())] for n in ("parts", "lines", "hours")))
-    cl.write_spp_history(early, tmp_path)
-    cl.write_spp(DAY.date(), day_of(t, DAY), tmp_path)
-    back = cl.read_spp(tmp_path)
+    cl.write_history("spp", early, tmp_path)
+    cl.write_day("spp", DAY.date(), day_of(t, DAY), tmp_path)
+    back = cl.read_stored("spp", tmp_path)
     assert len(back.hours) == len(t.hours) and back.hours["ts_utc"].is_unique
     assert len(back.lines) == len(t.lines) and len(back.parts) == len(t.parts)
     assert live.stored_markets(tmp_path) == {"spp"}
@@ -183,10 +185,10 @@ def test_days_already_stored_are_not_asked_for_again(tmp_path):
         return day_of(spp(days=12), day)
 
     now = utc("2026-12-21 15:30")
-    cl.write_spp_history(cl.Tables(*(getattr(spp(days=8, last="2026-12-14"), n) for n in ("parts", "lines", "hours"))), tmp_path)
-    assert cl.collect_spp(None, tmp_path, now, quiet, fetch) == [date(2026, 12, n) for n in (15, 16, 17, 19, 20)]
+    cl.write_history("spp", cl.Tables(*(getattr(spp(days=8, last="2026-12-14"), n) for n in ("parts", "lines", "hours"))), tmp_path)
+    assert cl.collect("spp", None, tmp_path, now, quiet, fetch) == [date(2026, 12, n) for n in (15, 16, 17, 19, 20)]
     asked.clear()
-    assert cl.collect_spp(None, tmp_path, now, quiet, fetch) == [] and asked == [date(2026, 12, 18)]
+    assert cl.collect("spp", None, tmp_path, now, quiet, fetch) == [] and asked == [date(2026, 12, 18)]
 
 
 # --- one run ----------------------------------------------------------------------------------
@@ -211,8 +213,8 @@ def store_prices(t, root):
 def test_a_run_explains_the_highest_hour_of_the_latest_day(tmp_path):
     t = with_hour(spp(), AT, line=-900.0)
     store_prices(t, tmp_path)
-    cl.write_spp_history(t, tmp_path)
-    got = cl.run(None, tmp_path, utc("2026-12-21 15:30"), Study, quiet, only=["spp"], fetch=None, resamples=200)["spp"]
+    cl.write_history("spp", t, tmp_path)
+    got = cl.run(None, tmp_path, utc("2026-12-21 15:30"), Study, quiet, only=["spp"], collecting=False, resamples=200)["spp"]
     assert got["status"] == "explained" and got["day"] == "2026-12-20" and got["kind"] == "local" and got["named"]
     assert live.read_status(tmp_path)["spp"]["why_error"] is None
 
@@ -220,15 +222,15 @@ def test_a_run_explains_the_highest_hour_of_the_latest_day(tmp_path):
 def test_a_quiet_day_is_reported_as_quiet(tmp_path):
     t = spp()
     store_prices(t, tmp_path)
-    cl.write_spp_history(t, tmp_path)
-    got = cl.run(None, tmp_path, utc("2026-12-21 15:30"), Study, quiet, only=["spp"], fetch=None, resamples=50)["spp"]
+    cl.write_history("spp", t, tmp_path)
+    got = cl.run(None, tmp_path, utc("2026-12-21 15:30"), Study, quiet, only=["spp"], collecting=False, resamples=50)["spp"]
     assert got == {"day": "2026-12-20", "status": "quiet"}
 
 
 def test_a_market_whose_files_fail_gets_no_explanation_and_the_others_do(tmp_path, monkeypatch):
     t = with_hour(spp(), AT, line=-900.0)
     store_prices(t, tmp_path)
-    cl.write_spp_history(t, tmp_path)
+    cl.write_history("spp", t, tmp_path)
     live.write_history("prices", "nyiso", prices_of(t).assign(zone=lambda d: d["zone"].map({"South Hub": "HUD VL", "North Hub": "LONGIL"})), tmp_path)
 
     def broken(*args, **kwargs):
@@ -236,7 +238,7 @@ def test_a_market_whose_files_fail_gets_no_explanation_and_the_others_do(tmp_pat
 
     monkeypatch.setattr(cl, "nyiso_tables", broken)
     said = []
-    got = cl.run(None, tmp_path, utc("2026-12-21 15:30"), Study, said.append, fetch=None, resamples=200)
+    got = cl.run(None, tmp_path, utc("2026-12-21 15:30"), Study, said.append, collecting=False, resamples=200)
     assert got["nyiso"]["status"] == "no files" and got["spp"]["status"] == "explained"
     assert "503" in live.read_status(tmp_path)["nyiso"]["why_error"] and any("503" in s for s in said)
 
@@ -245,7 +247,7 @@ def test_the_day_shown_without_its_line_costs_is_not_explained_from_an_older_day
     t = with_hour(spp(), AT, line=-900.0)
     store_prices(t, tmp_path)
     early = cl.Tables(*(getattr(t, n)[getattr(t, n)["ts_utc"] < daily.day_start("spp", DAY.date())] for n in ("parts", "lines", "hours")))
-    cl.write_spp_history(early, tmp_path)
+    cl.write_history("spp", early, tmp_path)
 
     def nothing_new(files, day, partial=False):
         raise daily.NotPosted("SPP has not posted it")
@@ -313,6 +315,175 @@ def test_days_with_nothing_to_explain_register_no_number(tmp_path):
     assert cl.register(res, "ercot", None, "HB_NORTH", True) == {"status": "not covered"}
     assert cl.register(res, "ercot", None, "HB_NORTH", False) == {"status": "quiet"}
     assert res.entries == {}
+
+
+# --- California ------------------------------------------------------------------------------
+
+PACIFIC = "America/Los_Angeles"
+CA_AT = utc("2026-12-21 02:00")         # 6 p.m. Pacific on December 20
+FIVE = pd.Timedelta(minutes=5)
+
+
+def california(days: int = 185, last=DAY, seed: int = 7) -> cl.Tables:
+    """5-minute line costs and congestion in which SP-15's congestion is half the cost of one line plus a little of
+    another, and the two hubs north of Path 26 move the other way."""
+    rng = np.random.default_rng(seed)
+    start, end = ((pd.Timestamp(last) + pd.Timedelta(days=n)).tz_localize(PACIFIC).tz_convert("UTC") for n in (1 - days, 1))
+    hours = pd.date_range(start, end, freq="h", inclusive="left").as_unit("ns")
+    ts = pd.date_range(start, end, freq="5min", inclusive="left").as_unit("ns")
+    big, small = (np.repeat(np.where(rng.random(len(hours)) < share, rng.uniform(5, top, len(hours)), 0.0), 12) for share, top in ((0.3, 120), (0.2, 40)))
+    south = 0.5 * big + 0.05 * small + np.where(big + small > 0, rng.normal(0, 0.3, len(ts)), 0.0)
+    congestion = pd.DataFrame({"NP-15": -0.4 * south, "SP-15": south, "ZP-26": -0.2 * south}, index=ts.rename("ts_utc"))
+    each = congestion.groupby(congestion.index.floor("h")).mean()
+    energy = rng.uniform(20, 40, len(hours))
+    parts = pd.concat([pd.DataFrame({"zone": z, "ts_utc": hours, "energy": energy, "losses": 1.0, "congestion": each[z].to_numpy()}) for z in congestion.columns], ignore_index=True)
+    costs = pd.concat([pd.DataFrame({"ts_utc": ts, "constraint": n, "cost": c}) for n, c in (("LUGO _500_VINCENT _500_BR_2 _1 | LINE OUT", big), ("6410_CP5_NG | Base Case", small))])
+    return cl.Tables(parts, costs[costs["cost"] != 0].reset_index(drop=True), pd.DataFrame({"ts_utc": hours, "held": rng.uniform(8, 14, len(hours))}), congestion)
+
+
+def ca_hour(t: cl.Tables, at, energy=None, line=None, held=None) -> cl.Tables:
+    """The same tables with one hour made extreme."""
+    parts, costs, hours, congestion = t.parts.copy(), t.lines.copy(), t.hours.copy(), t.congestion.copy()
+    five = pd.date_range(at, periods=12, freq="5min")
+    if energy is not None:
+        parts.loc[parts["ts_utc"] == at, "energy"] = energy
+    if line is not None:
+        costs = costs[~costs["ts_utc"].isin(five)]
+        costs = pd.concat([costs, pd.DataFrame({"ts_utc": five, "constraint": "LUGO _500_VINCENT _500_BR_2 _1 | LINE OUT", "cost": line})], ignore_index=True)
+        congestion.loc[five, ["NP-15", "SP-15", "ZP-26"]] = [-0.2 * line, 0.5 * line, -0.1 * line]
+        for zone in congestion.columns:
+            parts.loc[(parts["ts_utc"] == at) & (parts["zone"] == zone), "congestion"] = congestion.loc[at, zone]
+    if held is not None:
+        hours.loc[hours["ts_utc"] == at, "held"] = held
+    return cl.Tables(parts, costs, hours, congestion)
+
+
+def ca_explained(t: cl.Tables, zone="SP-15") -> dict:
+    return cl.explain("caiso", t, top(t, CA_AT, zone), penalty=50, resamples=200)
+
+
+def test_a_local_spike_in_california_names_its_line_with_its_dollars():
+    got = ca_explained(ca_hour(california(), CA_AT, line=900.0))
+    assert got["kind"] == "local" and got["named"] and got["fails"] == []
+    assert got["lines"][0]["line"] == "LUGO _500_VINCENT _500_BR_2 _1" and got["lines"][0]["dollars"] == pytest.approx(450, rel=0.03)
+    assert got["congestion"] == pytest.approx(450) and got["r2"] > 0.9
+
+
+def test_a_market_wide_spike_in_california_says_whether_reserves_held_were_low():
+    base = california()
+    assert ca_explained(ca_hour(base, CA_AT, energy=900.0, held=5.0))["reserves"] is True
+    calm = ca_explained(ca_hour(base, CA_AT, energy=900.0, held=12.0))
+    assert calm["kind"] == "market-wide" and calm["reserves"] is False and calm["lines"] == []
+
+
+def oasis(rows: pd.DataFrame) -> bytes:
+    """Rows the way OASIS sends them: one CSV in a zip."""
+    out = io.BytesIO()
+    with zipfile.ZipFile(out, "w") as z:
+        z.writestr("rows.csv", rows.to_csv(index=False))
+    return out.getvalue()
+
+
+class Oasis:
+    """OASIS for one day of the tables above, and a count of what was asked for."""
+
+    def __init__(self, t: cl.Tables, short: str = ""):
+        start = lambda d: d["ts_utc"].dt.strftime("%Y-%m-%dT%H:%M:%S-00:00")                       # noqa: E731
+        nodes = {v: k for k, v in daily.CAISO_HUBS.items()}
+        five = t.congestion.rename_axis(columns="zone").stack().rename("MCC").reset_index()
+        hourly = t.parts.set_index(["zone", "ts_utc"])
+        at = pd.MultiIndex.from_arrays([five["zone"], five["ts_utc"].dt.floor("h")])
+        five["MCE"], five["MCL"], five["MGHG"] = hourly["energy"].reindex(at).to_numpy() - 5, hourly["losses"].reindex(at).to_numpy(), 5.0
+        five["LMP"] = five[["MCC", "MCE", "MCL", "MGHG"]].sum(axis=1)
+        prices = five.melt(id_vars=["ts_utc", "zone"], var_name="LMP_TYPE", value_name="VALUE")
+        prices = prices.assign(INTERVALSTARTTIME_GMT=start(prices), NODE=prices["zone"].map(nodes))
+        two = t.lines["constraint"].str.split(" | ", regex=False, expand=True)
+        lines = pd.DataFrame({"INTERVALSTARTTIME_GMT": start(t.lines), "NOMOGRAM_ID": two[0], "CONSTRAINT_CAUSE": two[1], "PRC": t.lines["cost"]})
+        ties = pd.DataFrame({"INTERVALSTARTTIME_GMT": start(t.hours), "TI_ID": "MALIN500_ISL", "TI_DIRECTION": "I", "CONSTRAINT_CAUSE": "Base Case", "PRC": -9.5})
+        held = t.congestion.index.to_frame(index=False)
+        held["MW"] = t.hours.set_index("ts_utc")["held"].reindex(held["ts_utc"].dt.floor("h")).to_numpy()
+        self.sent = {"PRC_INTVL_LMP": prices, "PRC_RTM_NOMOGRAM": lines, "PRC_RTM_FLOWGATE": ties, "AS_OP_RSRV": held.assign(INTERVALSTARTTIME_GMT=start(held))}
+        if short:
+            rows = self.sent[short].sort_values("INTERVALSTARTTIME_GMT", kind="stable")
+            self.sent[short] = rows.iloc[: len(rows) // 2]                                          # the first half of the day
+        self.asked, self.pauses = [], []
+
+    def read(self, url, rel, parse, pause=0.0):
+        query = url.split("queryname=")[1].split("&")[0]
+        self.asked.append((query, rel))
+        self.pauses.append(pause)
+        if self.sent[query] is None:
+            raise daily.NotPosted("OASIS sent no data")
+        return parse(oasis(self.sent[query]))
+
+
+def test_a_day_of_california_is_read_from_four_answers_and_keeps_no_limit_at_a_tie():
+    t = day_of(california(days=3), DAY, "caiso")
+    source = Oasis(t)
+    got = cl.caiso_day(source, DAY.date())
+    pd.testing.assert_frame_equal(got.congestion[t.congestion.columns], t.congestion, check_freq=False, check_names=False)
+    assert set(got.lines["constraint"]) == set(t.lines["constraint"]) and len(got.lines) == len(t.lines)
+    want = t.parts.sort_values(["zone", "ts_utc"], ignore_index=True)
+    pd.testing.assert_frame_equal(got.parts.sort_values(["zone", "ts_utc"], ignore_index=True)[want.columns], want)      # greenhouse costs count with energy
+    assert got.hours["held"].tolist() == pytest.approx(t.hours["held"].tolist()) and len(got.hours) == 24
+    assert len(source.asked) == 4 and min(source.pauses) >= 5                           # OASIS turns away requests that come closer together
+    assert ("PRC_INTVL_LMP", "live/caiso/rt/2026/20261220_20261220.zip") in source.asked     # the file the price update has just saved
+
+
+@pytest.mark.parametrize("short", ["PRC_INTVL_LMP", "PRC_RTM_NOMOGRAM", "AS_OP_RSRV"])
+def test_a_day_of_california_that_is_not_all_there_waits_unless_it_is_old(short):
+    t = day_of(ca_hour(california(days=3), CA_AT, line=900.0), DAY, "caiso")
+    with pytest.raises(daily.NotPosted):
+        cl.caiso_day(Oasis(t, short), DAY.date())
+    assert len(cl.caiso_day(Oasis(t, short), DAY.date(), partial=True).parts) > 0
+
+
+def test_a_day_of_california_without_one_of_its_hubs_is_never_stored():
+    t = day_of(california(days=3), DAY, "caiso")
+    source = Oasis(t)
+    source.sent["PRC_INTVL_LMP"] = source.sent["PRC_INTVL_LMP"].query("zone != 'ZP-26'")
+    with pytest.raises(daily.NotPosted):
+        cl.caiso_day(source, DAY.date(), partial=True)
+
+
+def test_an_empty_report_on_line_costs_holds_up_a_new_day_and_not_an_old_one():
+    t = day_of(california(days=3), DAY, "caiso")
+    source = Oasis(t)
+    source.sent["PRC_RTM_FLOWGATE"] = None
+    with pytest.raises(daily.NotPosted):
+        cl.caiso_day(source, DAY.date())
+    assert len(cl.caiso_day(source, DAY.date(), partial=True).lines) == len(t.lines)
+
+
+@pytest.mark.parametrize("day", ["2026-12-20", "2026-03-08", "2026-11-01"])         # an ordinary day and both clock changes
+def test_a_stored_day_of_california_reads_back_as_it_was(tmp_path, day):
+    t = day_of(california(days=3, last=pd.Timestamp(day) + pd.Timedelta(days=1)), day, "caiso")
+    cl.write_day("caiso", pd.Timestamp(day).date(), t, tmp_path)
+    back = cl.read_stored("caiso", tmp_path)
+    for name, by in (("parts", ["zone", "ts_utc"]), ("lines", ["constraint", "ts_utc"]), ("hours", ["ts_utc"])):
+        want = getattr(t, name).sort_values(by, ignore_index=True)
+        pd.testing.assert_frame_equal(getattr(back, name).sort_values(by, ignore_index=True)[want.columns], want, atol=1e-4, rtol=0, check_dtype=False)
+    pd.testing.assert_frame_equal(back.congestion, t.congestion, atol=1e-4, rtol=0, check_freq=False, check_names=False)
+    assert cl.held_days("caiso", tmp_path) == {pd.Timestamp(day).date()}
+
+
+def test_a_stored_day_of_california_goes_on_top_of_its_history(tmp_path):
+    t = california(days=4)
+    cl.write_history("caiso", t.between(None, daily.day_start("caiso", DAY.date())), tmp_path)
+    cl.write_day("caiso", DAY.date(), day_of(t, DAY, "caiso"), tmp_path)
+    back = cl.read_stored("caiso", tmp_path)
+    assert [len(getattr(back, n)) for n in ("parts", "lines", "hours", "congestion")] == [len(getattr(t, n)) for n in ("parts", "lines", "hours", "congestion")]
+    since = cl.read_stored("caiso", tmp_path, since=date(2026, 12, 19))
+    assert since.congestion.index.min() == daily.day_start("caiso", date(2026, 12, 19)) and len(since.hours) == 48
+
+
+def test_a_run_explains_california_from_its_store(tmp_path):
+    t = ca_hour(california(), CA_AT, line=900.0)
+    live.write_history("prices", "caiso", prices_of(t), tmp_path)
+    cl.write_history("caiso", t, tmp_path)
+    study = type("S", (), {"value": staticmethod({"causes.caiso.fit.penalty": 50.0, "causes.caiso.fit.forward.2022_on.all.r2": 0.8}.__getitem__)})
+    got = cl.run(None, tmp_path, utc("2026-12-21 15:30"), study, quiet, only=["caiso"], collecting=False, resamples=200)["caiso"]
+    assert got["status"] == "explained" and got["day"] == "2026-12-20" and got["kind"] == "local" and got["named"]
 
 
 # --- Texas -----------------------------------------------------------------------------------
