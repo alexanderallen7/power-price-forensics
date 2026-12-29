@@ -437,14 +437,19 @@ def spp_labels(costs: pd.DataFrame) -> pd.Series:
     return pd.Series(line, index=texts.index, dtype=object) + SEP + texts.index + ": " + texts["contingency"]
 
 
-def spp_lines() -> tuple[pd.DataFrame, pd.Series]:
-    """Hourly line costs with one label per constraint, and how many of each hour's twelve intervals
-    the line file covers."""
+def spp_hourly() -> tuple[pd.DataFrame, pd.Series]:
+    """SPP's hourly line costs as its files name them, and how many of each hour's twelve intervals the files cover.
+    The monthly tables end with SPP's last yearly file, and each day since is in a file of its own."""
     rows = [store.read("spp", "lines_hourly")]
     rows += [store._utc_ns(pd.read_parquet(p)) for p in sorted((config.LAKE / "spp" / "lines_hourly_day").glob("*.parquet"))]
     rows = pd.concat(rows, ignore_index=True)
-    covered = rows[rows["name"] == ""].groupby("ts_utc")["n"].sum()
-    costs = rows[rows["name"] != ""]
+    return rows[rows["name"] != ""], rows[rows["name"] == ""].groupby("ts_utc")["n"].sum()
+
+
+def spp_lines() -> tuple[pd.DataFrame, pd.Series]:
+    """Hourly line costs with one label per constraint, and how many of each hour's twelve intervals
+    the line file covers."""
+    costs, covered = spp_hourly()
     return costs.assign(constraint=costs["name"].map(spp_labels(costs)))[["ts_utc", "constraint", "cost"]], covered
 
 

@@ -274,10 +274,14 @@ def study_tables(market: str) -> Tables:
     hours = store.read_table(f"causes_{market}_conditions")[["ts_utc", checks.CHECKS[RESERVES[market]].column]]
     if market != "spp":
         return Tables(parts, store.read_table(f"causes_{market}_costs"), hours, store.read_table(f"causes_{market}_congestion").set_index("ts_utc"))
-    lines = store.read("spp", "lines_hourly")
+    lines, covered = causes_data.spp_hourly()
     how = store.read_table("causes_spp_paired").set_index("ts_utc")["how"]
     hours = hours.assign(line_intervals=np.where(hours["ts_utc"].map(how).eq("exact"), 12, 0))
-    return Tables(parts, lines[lines["name"] != ""][["ts_utc"] + SPP_KEYS + ["cost"]].reset_index(drop=True), hours)
+    lost = hours.loc[(hours["line_intervals"] == 12) & (hours["ts_utc"].map(covered) != 12), "ts_utc"]
+    if len(lost):           # an hour counted as covered with no costs reads as one with no line at its limit
+        raise ValueError(f"SPP's line costs are missing for {len(lost)} hours the study counts as covered, the last on "
+                         f"{lost.max().tz_convert(markets.MARKETS['spp'].tz):%Y-%m-%d}")
+    return Tables(parts, lines[["ts_utc"] + SPP_KEYS + ["cost"]].reset_index(drop=True), hours)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -382,7 +386,7 @@ def fit_rules(market: str, study) -> tuple[float, bool]:
 
 def run(files, root=None, now: pd.Timestamp | None = None, study=None, log=print, only: list[str] | None = None,
         fetch=None, resamples: int = weights.RESAMPLES, collecting: bool = True, texas=None, read_texas=ercot_causes.read_day) -> dict[str, dict]:
-    """The explanation of each market's latest finished day. The fit is run on quiet days too, so a file that
+    """The explanation of each market's latest finished day. It is worked out on quiet days too, so a file that
     has moved is noticed before the first day that needs it. `fetch` reads a day in place of the market's own reader.
     `texas` is where ERCOT's reports are read from: its public page, or the copies saved from it."""
     now, out = now or pd.Timestamp.now(tz="UTC"), {}

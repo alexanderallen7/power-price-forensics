@@ -9,7 +9,7 @@ import pandas as pd
 import pytest
 
 import synth
-from ppf import extend, live, livebuild
+from ppf import config, extend, live, livebuild, store
 from ppf.ingest import daily
 
 ZONES = tuple(daily.LOCATIONS["spp"])
@@ -304,3 +304,49 @@ def test_texas_is_seeded_with_the_hours_and_the_runs_before_its_first_saved_day(
         days = t["run_utc"].dt.tz_convert("America/Chicago").dt.date
         assert (days.min(), days.max()) == livebuild.TEXAS_RUNS and len(t) == t["run_utc"].nunique()
         assert "cap" not in t and (name == "lines" or list(t.columns) == ["run_utc", "energy", *daily.LOCATIONS["ercot"]])
+
+
+def spp_study(tmp_path, monkeypatch, day_files) -> None:
+    """SPP's study tables for November 29 to December 2, 2026. November's line costs are in the monthly table and
+    December's have a file per day, of which only `day_files` are there."""
+    monkeypatch.setattr(config, "LAKE", tmp_path / "lake")
+    monkeypatch.setattr(config, "DERIVED", tmp_path / "derived")
+    ts = pd.date_range("2026-11-29", "2026-12-03", freq="h", tz="America/Chicago", inclusive="left").tz_convert("UTC").as_unit("ns")
+    rows = pd.concat([pd.DataFrame({"ts_utc": ts, "name": n, "cost": c, "n": 12, "facility": f, "contingency": f})
+                      for n, c, f in (("", 0.0, ""), ("BIG1", -50.0, "LN AAA - BBB"))], ignore_index=True)
+    local = rows["ts_utc"].dt.tz_convert("America/Chicago")
+    store.write_partition("spp", "lines_hourly", 2026, 11, rows[local.dt.month == 11])
+    folder = tmp_path / "lake" / "spp" / "lines_hourly_day"
+    folder.mkdir(parents=True)
+    for day in day_files:
+        rows[local.dt.date == day].to_parquet(folder / f"{day:%Y%m%d}.parquet", index=False)
+    store.write_table("causes_spp_parts", pd.concat([pd.DataFrame({"zone": z, "ts_utc": ts, "energy": 25.0, "losses": 1.0, "congestion": 20.0}) for z in ZONES]))
+    store.write_table("causes_spp_conditions", pd.DataFrame({"ts_utc": ts, "reserve": 2.0, "load": 1.0}))
+    store.write_table("causes_spp_paired", pd.DataFrame({"ts_utc": ts, "how": "exact"}))
+
+
+def test_spp_is_seeded_with_the_days_after_its_last_monthly_table(tmp_path, monkeypatch):
+    """The newest days are in files of their own. Left out, they look to the daily fit like days with no line at its limit."""
+    spp_study(tmp_path, monkeypatch, [date(2026, 12, 1), date(2026, 12, 2)])
+    livebuild.seed_causes("spp", date(2026, 11, 30), date(2026, 12, 2), tmp_path / "live")
+    hours, lines = (pd.read_parquet(live.history_path(name, "spp", tmp_path / "live")) for name in ("hours", "lines"))
+    assert len(hours) == 72 and hours["line_intervals"].eq(12).all()
+    assert sorted(lines["ts_utc"]) == sorted(hours["ts_utc"]) and lines["cost"].eq(-50.0).all()
+
+
+def test_spps_tables_are_refused_when_a_covered_hour_is_in_no_line_file(tmp_path, monkeypatch):
+    from ppf import causes_live
+    spp_study(tmp_path, monkeypatch, [date(2026, 12, 1)])
+    with pytest.raises(ValueError, match="24 hours .* 2026-12-02"):
+        causes_live.study_tables("spp")
+
+
+def test_every_day_the_committed_history_covers_has_line_costs():
+    """The files in this repository. Each of these markets has lines at their limit every day, so a day without any was lost."""
+    from ppf import markets
+    for market, table, stamp in (("spp", "hours", "ts_utc"), ("caiso", "congestion", "ts_utc"), ("ercot", "runs", "run_utc")):
+        covered, lines = (pd.read_parquet(live.history_path(name, market)) for name in (table, "lines"))
+        if market == "spp":
+            covered = covered[covered["line_intervals"] == 12]
+        days = [set(t[stamp].dt.tz_convert(markets.MARKETS[market].tz).dt.date) for t in (covered, lines)]
+        assert len(days[0]) > 200 and sorted(days[0] - days[1]) == [], market
