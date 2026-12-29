@@ -171,6 +171,7 @@ def test_a_limit_in_texas_reads_as_its_two_ends(name, said):
     ("MCN_MCN_1 MCNEIL_ 138 MCNEIL 138", "McNeil to McNeil (Austin Energy), 138 kV"),      # two substations with one name
     ("915__E CMBSW 138 DCDAM 138", "Carmichael Bend to Decordova Dam, 138 kV"),            # the line the monitor names in February 2021
     ("805__A DCSES 138 CMBSW 138", "Decordova to Carmichael Bend, 138 kV"),                # and the one beside it, at the plant
+    ("BENTS_FRTER_1B_1 FRONTERA 138 S_MISSIN 138", "Frontera to South Mission, 138 kV"),
     ("E_PASP", "South Texas Export (Pawnee to Spruce), a limit on a group of lines"),
     ("I_KALO", "South Texas Import (Katoen to Lon Hill), a limit on a group of lines"),
     ("ZAPSTR", "Zapata to Starr, a limit on a group of lines"),

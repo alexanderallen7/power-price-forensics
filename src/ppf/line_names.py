@@ -107,7 +107,7 @@ STATIONS = {
         "DCDAM": "Decordova Dam", "DCSES": "Decordova",             # the plant beside the dam is a station of its own
         "DECKER": "Decker", "DEL_MAR": "Del Mar", "DOW": "Dow Chemical", "DUNLAP": "Dunlap", "ELMCREEK": "Elmcreek",
         "F1": "Stockdale",                                          # "Stckdale" in ERCOT's reports
-        "FMRVL": "Farmersville", "FPPYD1": "Fayette Plant", "GARFIELD": "Garfield", "GEORSO": "Georgetown South", "GIDEON": "Sim Gideon",
+        "FMRVL": "Farmersville", "FPPYD1": "Fayette Plant", "FRONTERA": "Frontera", "GARFIELD": "Garfield", "GEORSO": "Georgetown South", "GIDEON": "Sim Gideon",
         "GILLCR": "Gilleland Creek", "HARGROVE": "Hargrove", "HCKSW": "Hicks Switch", "HLJ": "Hillje", "HOLMAN": "Holman", "HUTTO": "Hutto Switch", "JEWET": "Jewett",
         "KLNSW": "Killeen Switch", "KNAPP": "Knapp", "KOCHTAP": "Koch Tap", "LAREDO": "Laredo Plant", "LASCRUCE": "Las Cruces", "LOLITA": "Lolita", "LOYOLA": "Loyola",
         "LPLMK": "Mackenzie", "LPLNE": "Northeast", "LWSVH": "Highlands", "LYTTON_S": "Lytton Springs", "MAGPLANT": "Magnesium Plant",
@@ -122,7 +122,8 @@ STATIONS = {
         "RRNES": "Round Rock Northeast", "RRWES": "Round Rock Westinghouse", "RYSSW": "Royse Switch", "SALSW": "Salado Switch",
         "SANDCR": "Sandy Creek", "SARGNTS": "Sargent", "SCRCV": "Scurry Chevron", "SEADRFTC": "Sea Drift Coke", "SEMINOLE": "Seminole",
         "SJNSW": "St. Johns Switch", "SMIDLAND": "South Midland", "SNG": "Singleton", "STASW": "Stanton East",
-        "STEWART": "Stewart Road", "STP": "South Texas Project", "SUTHRLND": "Sutherland Springs", "TKWSW": "Tonkawa Switch",
+        "STEWART": "Stewart Road", "STP": "South Texas Project", "SUTHRLND": "Sutherland Springs", "S_MISSIN": "South Mission",
+        "TKWSW": "Tonkawa Switch",
         "TMPCR": "Temple Pecan Creek",
         "TMPSW": "Temple Switch", "TURNER": "Turnersville", "TWINBU": "Twin Buttes", "TWM": "Twinwood Mobile", "VALYVIEW": "Valley View",
         "VEALMOOR": "Vealmoor",
