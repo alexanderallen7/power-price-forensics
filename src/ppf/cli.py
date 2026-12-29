@@ -141,6 +141,14 @@ def cmd_collect(args) -> None:
     ercot_reports.collect()
 
 
+def cmd_archive(args) -> None:
+    from .ingest import ercot_archive
+    try:
+        ercot_archive.survey(ercot_archive.Archive(ercot_archive.account()))
+    except (ercot_archive.NotSetUp, ercot_archive.Refused) as exc:
+        raise SystemExit(str(exc))
+
+
 def cmd_daily(args) -> None:
     from . import causes_live, live, yesterday
     from .ingest import daily, ercot_reports, http
@@ -270,6 +278,7 @@ COMMANDS = {
     "livecheck": (cmd_livecheck, "check the operators' daily files against the study's copy and register the numbers"),
     "linestore": (cmd_linestore, "build what the daily explanations read: SPP's and California's line costs since June 2026 and the Texas days saved here"),
     "collect": (cmd_collect, "save ERCOT's reports on each dispatch run before its public page drops them"),
+    "archive": (cmd_archive, "sign in to ERCOT's archive with the account in .env and say how far back its reports go"),
     "brief": (cmd_brief, "write a one-page fact sheet for a week to notes/facts: its three biggest events and what can be said about them"),
     "daily": (cmd_daily, "fetch the newest days, explain the highest hour, store today's forecast and recompute the live numbers"),
     "facts": (cmd_facts, "count the rows, files, tests and plan amendments the home page reports, and register them"),

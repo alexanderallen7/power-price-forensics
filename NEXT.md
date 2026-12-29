@@ -52,7 +52,7 @@ One suggestion was not taken: leaving a limit on a line from Utah out of the fit
 
 **Counts.** 40,200,664 rows, 1,389 tests, 9,824 numbers and 65 plan changes, 39 of them after a result. California's line costs added 2,994,863 rows, so CAISO is now one of the sources the README names for the row count. No earlier number changed.
 
-**If the ERCOT account is set up.** `.env` has three empty lines for it, and git ignores that file. With it, ERCOT's archive should give what each line's limit cost since 2021, and the lines behind the 22 Texas events with a local part could be looked for. That needs a reader for the archive and a run of Q14 for Texas. Use it only from the laptop. The daily job must not need it.
+**If the ERCOT account is set up.** `.env` has three empty lines for it, and git ignores that file. `python -m ppf archive` then signs in and says how far back the monthly files of each report go. ERCOT's release notes say it has offered monthly files since December 2024, so what each line's limit cost since 2021 should be about 71 files for each report. Then the lines behind the 22 Texas events with a local part can be looked for, by the rules at the end of the Texas part of section 10. That still needs the monthly files to be read and a run of Q14 for Texas. The sign-in is tested against made-up replies only. Use it only from the laptop. Nothing that runs every day reads the account, and a test checks that.
 
 ## What changed on 2026-12-28
 
