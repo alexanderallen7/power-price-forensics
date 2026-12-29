@@ -91,7 +91,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 1,597 | 1597 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,600 | 1600 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 
