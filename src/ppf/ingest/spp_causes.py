@@ -215,6 +215,17 @@ def parse_lines(raw: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([out, seen], ignore_index=True).sort_values(["ts_utc", "name"], kind="stable").reset_index(drop=True)
 
 
+def by_state(raw: pd.DataFrame) -> pd.DataFrame:
+    """The size of every cost, with SPP's own mark for whether the line was at its limit (BINDING) or over it (BREACHED)
+    and whether the limit is SPP's own (FG) or one it shares with MISO (M2M)."""
+    raw = east(raw)
+    out = pd.DataFrame({"ts_utc": _gmt(raw["GMTIntervalEnd"], FIVE), "name": raw["Constraint Name"].str.strip().to_numpy(),
+                        "state": raw["State"].str.strip().to_numpy(), "kind": raw["Constraint Type"].str.strip().to_numpy(),
+                        "cost": raw["Shadow Price"].abs().to_numpy(dtype=np.float64)})
+    out = out[out["cost"] != 0].sort_values(["ts_utc", "name", "cost"], kind="stable").drop_duplicates(["ts_utc", "name"], keep="last")
+    return out.sort_values(["state", "kind", "cost"], kind="stable").reset_index(drop=True)
+
+
 def hourly_lines(rows: pd.DataFrame) -> pd.DataFrame:
     """Hourly costs: the mean of an hour's twelve 5-minute costs, an interval without one as zero. The
     rows with an empty name carry how many of the twelve intervals the file covers."""

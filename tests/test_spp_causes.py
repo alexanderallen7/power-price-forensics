@@ -43,6 +43,16 @@ def test_repeated_rows_count_once_even_with_the_lines_ends_swapped():
     assert named.loc[named["ts_utc"] == utc("2024-01-02 00:15"), "cost"].tolist() == [-1386.9651]
 
 
+def test_what_a_line_cost_is_added_up_by_whether_it_was_at_its_limit_or_over_it():
+    """SPP marks each row. The two repeated rows count once here too, and only the eastern grid does."""
+    rows = sc.by_state(frame("lines_2024_repeats.csv"))
+    assert rows[["state", "kind", "cost"]].values.tolist() == [["BINDING", "FG", 203.3786], ["BREACHED", "FG", 1386.9651],
+                                                                ["BREACHED", "M2M", 274.31], ["BREACHED", "M2M", 431.23]]
+    assert "ECKEYUNYUWRA" not in set(sc.by_state(frame("lines_two_grids.csv"))["name"])
+    hour = sc.by_state(frame("lines_20261213_hour.csv"))
+    assert set(hour["state"]) == {"BINDING", "BREACHED"} and len(hour) == (sc.parse_lines(frame("lines_20261213_hour.csv"))["name"] != "").sum()
+
+
 def test_only_the_eastern_grid_is_read():
     rows = sc.parse_lines(frame("lines_two_grids.csv"))
     assert "ECKEYUNYUWRA" not in set(rows["name"]) and len(rows[rows["name"] != ""]) == 4

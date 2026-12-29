@@ -70,9 +70,17 @@ def drawn(name):
 def test_the_record_price_splits_the_way_the_operator_published_it(text):
     at = lambda name: text(f"nyiso.case.record.{name}")        # noqa: E731
     assert (at("price"), at("energy"), at("losses"), at("congestion")) == ("$7,337.77", "$1,914.92", "$275.81", "$5,147.04")
-    assert (at("at"), at("until")) == ("5:45 p.m.", "5:55 p.m.")
-    assert text("nyiso.case.reserve.before") == "$1,434.53" and text("nyiso.case.reserve.during") == "$2,865.00"
-    assert text("nyiso.case.dayahead") == "$370.00"
+    assert (at("at"), at("until")) == ("5:49 p.m.", "5:55 p.m.")
+    assert text("nyiso.case.reserve.during") == "$2,535.77" and text("nyiso.case.dayahead") == "$370.00"
+
+
+def test_reserve_prices_jumped_when_the_operator_called_on_reserves_and_the_record_came_as_it_stopped(text):
+    """New York stamps a price when its interval ends. Read that way, its two extra dispatches that evening began in
+    the minutes in which its log has the reserve pickup starting and stopping."""
+    at = lambda name: text(f"nyiso.case.{name}")        # noqa: E731
+    assert at("jump.at") == at("log.pickup") == "5:43 p.m." and at("record.at") == at("log.pickup_end") == "5:49 p.m."
+    assert (at("jump.reserve_before"), at("jump.reserve"), at("jump.price")) == ("$1,431.74", "$2,865.00", "$6,879.35")
+    assert (at("log.jump_gap"), at("log.gap")) == ("2", "8")
 
 
 def test_new_yorks_files_have_nothing_on_the_other_cable_that_day(text):
@@ -92,6 +100,28 @@ def test_the_spp_jump_was_the_energy_price_at_both_hubs(text):
     assert at("north.price") == "$1,488.78" and at("south.price") == "$1,505.92"
     assert at("regulation.before") == "$11.99" and at("regulation.during") == "$625.77"
     assert at("lines.at_peak") == "$1,101.34"
+
+
+def test_the_shortage_of_reserves_explains_less_than_half_of_the_spp_jump():
+    """The page says both things: that fast reserves were short, and that this isn't enough to explain the price."""
+    value = lambda name: results.Results.load().value(f"causes.spp.case.{name}")        # noqa: E731
+    assert value("regulation.over_spin") == value("regulation.cap") == 600                       # the most SPP charges for a shortage of them
+    assert value("regulation.during") + value("ramp.during") < value("north.energy") / 2
+
+
+def test_the_change_in_output_is_set_against_the_steps_of_the_month_before():
+    """The page once said that none of it was unusual for the month."""
+    at = pd.Timestamp("2026-12-14T02:10Z")
+    minutes = pd.date_range(at - pd.Timedelta(minutes=30), at, freq="5min")
+    mix = pd.Series([100.0, 110.0, 105.0, 125.0, 126.0, 120.0, 140.0], index=minutes)
+    assert cc.step(mix, at, pd.Timedelta(minutes=5)) == (20.0, 1 / 5)                            # one of the five steps before was as big a rise
+    assert cc.step(mix.drop(minutes[2]), at, pd.Timedelta(minutes=5)) == (20.0, 0.0)             # a gap in the file makes no step
+    assert cc.step(-mix, at, pd.Timedelta(minutes=5)) == (-20.0, 1 / 5)                          # and a fall is held against falls
+
+
+def test_the_costly_lines_of_the_evening_were_mostly_over_their_limit(text):
+    assert (text("spp.case.lines.high"), text("spp.case.lines.high_over")) == ("19", "17")
+    assert text("spp.case.lines.top") == "$1,500.00" and text("spp.breached.cap") == "$1,500"
 
 
 @pytest.mark.parametrize("name,steps", [("longisland", 144), ("spp1213", 60)])

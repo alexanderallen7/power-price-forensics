@@ -27,6 +27,7 @@ OTHER_CABLE = r"SPRNBRK.*(?:EGRDNCTR|UNIONHBS)|_345_Y49"
 SPP_DAY = pd.Timestamp("2026-12-13")
 SPP_HOURS = (17, 22)                # the evening its page covers
 COSTLY = 1000.0                     # a line this costly is counted on SPP's page
+REGULATION_CAP = 600.0
 GRID_FUELS = {"wind": "Wind", "gas": "Natural Gas", "coal": "Coal", "hydro": "Hydro"}
 
 
@@ -42,6 +43,11 @@ def local(day: pd.Timestamp, hour: float, tz: str) -> pd.Timestamp:
 def on_grid(values: pd.Series, grid: pd.DatetimeIndex, decimals: int = 2) -> list:
     """A series on the chart's five-minute steps. A step without a value is null."""
     return [None if pd.isna(v) else round(float(v), decimals) for v in values.reindex(grid)]
+
+
+def covering(values: pd.Series, at: pd.Timestamp) -> float:
+    """The value in force at a moment, from a series stamped when each interval ends."""
+    return float(values.iloc[values.index.searchsorted(at, side="right")])
 
 
 # ---------------------------------------------------------------------------------------------
@@ -119,11 +125,11 @@ def long_island(res: Results, resamples: int = weights.RESAMPLES) -> dict:
     def add(name: str, value, text: str, note: str) -> None:
         res.add(prefix + name, value, text, SRC, note)
 
-    prices = causes_data.nyiso_prices()
-    prices = prices[~prices["off_grid"].astype(bool)].assign(zone=lambda d: d["zone"].astype(str))
+    every = causes_data.nyiso_prices()
+    prices = causes_data.with_start(every)
     window = causes_study.in_window(prices["ts_utc"], tz)
     top = prices.loc[prices.loc[window, "lbmp"].idxmax()]
-    record = top["ts_utc"]
+    record, began = top["ts_utc"], top["began_utc"]         # its place on the five-minute grid, and the moment it took effect
     if top["zone"] != NY_ZONE or record.tz_convert(tz).tz_localize(None).normalize() != NY_DAY:
         raise ValueError(f"the highest price is at {top['zone']} on {record}, not the one the page is about")
     start, end = local(NY_DAY, NY_FROM, tz), local(NY_DAY, 24, tz)
@@ -137,7 +143,7 @@ def long_island(res: Results, resamples: int = weights.RESAMPLES) -> dict:
         last += FIVE
 
     add("record.price", float(top["lbmp"]), fmt_usd(top["lbmp"]), "Long Island's price in the record interval, dollars per megawatt-hour")
-    add("record.at", str(record), clock(record, tz), "when the record price began, Eastern time")
+    add("record.at", str(began), clock(began, tz), "when the record price began, Eastern time")
     add("record.until", str(last + FIVE), clock(last + FIVE, tz), "when it ended")
     for name, value in (("energy", energy[record]), ("losses", mine["losses"][record]), ("congestion", mine["congestion"][record])):
         add(f"record.{name}", float(value), fmt_usd(value), f"the {name} part of that price")
@@ -184,15 +190,25 @@ def long_island(res: Results, resamples: int = weights.RESAMPLES) -> dict:
     add("realtime", float(hourly.loc[hour, "rt"]), fmt_usd(hourly.loc[hour, "rt"]), "real-time price of that hour")
     add("dayahead_high", float(hourly["da"].max()), fmt_usd(hourly["da"].max()), "highest day-ahead price of the afternoon and evening")
     reserve = store.read("nyiso", "reserve_prices").set_index("run_utc")["price"].sort_index()
-    before, during = float(reserve.asof(record - FIVE)), float(reserve.asof(record))
-    add("reserve.before", before, fmt_usd(before), "highest reserve price five minutes before the record")
-    add("reserve.during", during, fmt_usd(during), "highest reserve price as the record began")
+    add("reserve.during", covering(reserve, began), fmt_usd(covering(reserve, began)), "highest reserve price in the state as the record began")
+    # the largest rise in the reserve price in the hour before, which took effect where the row before it ends
+    near = reserve[(reserve.index > began - HOUR) & (reserve.index <= began)]
+    jump = near.index[near.index.get_loc(near.diff().idxmax()) - 1]
+    here = every[(every["zone"].astype(str) == NY_ZONE) & every["ts_utc"].between(start, end)]
+    here = here.assign(end=here["ts_utc"] + pd.to_timedelta(here["interval_min"], unit="min")).set_index("end")["lbmp"].sort_index()
+    add("jump.at", str(jump), clock(jump, tz), "when the highest reserve price in the state rose the most in the hour before the record")
+    add("jump.reserve_before", near[jump], fmt_usd(near[jump]), "highest reserve price just before that")
+    add("jump.reserve", covering(reserve, jump), fmt_usd(covering(reserve, jump)), "highest reserve price from that moment")
+    add("jump.price", covering(here, jump), fmt_usd(covering(here, jump)), "Long Island's price from that moment")
 
-    when = ny_timeline(NY_DAY, record)
+    when = ny_timeline(NY_DAY, began)
     for name, ts in when.items():
         add(f"log.{name}", str(ts), clock(ts, tz), f"New York's own files: {name.replace('_', ' ')}, Eastern time")
-    add("log.gap", (record - when["out"]) / pd.Timedelta(minutes=1), fmt_int((record - when["out"]) / pd.Timedelta(minutes=1)),
-        "minutes from the two circuits going out to the start of the record price")
+    for name, moment, words in (("gap", began, "the start of the record price"), ("jump_gap", jump, "the jump in reserve prices before it")):
+        minutes = (moment - when["out"]) / pd.Timedelta(minutes=1)
+        add(f"log.{name}", minutes, fmt_int(minutes), f"minutes from the two circuits going out to {words}")
+    same = causes_data.conditions("nyiso").outage_hours(record, kv=checks.MIN_KV)
+    add("out_share_same", same, fmt_pct(same), "share of the previous 30 days' hours in which a circuit of 138 kV, the voltage of those two, went out")
     message = store.read("nyiso", "messages")
     bought = message[(message["ts_utc"] >= start) & (message["ts_utc"] < end) & message["message"].str.contains("^NYISO Emergency transaction added", regex=True)]
     first = int(bought["message"].iloc[0].split(" added ")[1].split()[0])
@@ -209,15 +225,15 @@ def long_island(res: Results, resamples: int = weights.RESAMPLES) -> dict:
     named = list(spike.sum().sort_values(ascending=False).index[:NY_LINES])
     payload = {
         "case": "longisland", "clock": "Eastern", "minutes": 5, "start": f"{NY_DAY + NY_FROM * HOUR:%Y-%m-%dT%H:%M}", "steps": len(grid),
-        "peak": int((record - start) / FIVE), "threshold": float(spikes.threshold(np.array([hourly.loc[hour, "baseline"]]))[0]),
+        "peak": int((last - start) / FIVE), "threshold": float(spikes.threshold(np.array([hourly.loc[hour, "baseline"]]))[0]),
         "zones": [{"id": config.zone_letter(z), "label": label[z], "price": on_grid(wide["lbmp"][z], grid)} for z in config.NYISO_ZONE_ORDER],
         "at": config.zone_letter(NY_ZONE), "shared": on_grid(energy + mine["losses"], grid), "congestion": on_grid(mine["congestion"], grid),
         "lines": [{"label": line_names.plain("nyiso", n, after=True), "name": line_names.label("nyiso", n), "values": on_grid(by_line[n], grid)} for n in named]
                  + [{"label": "all other lines", "name": "", "values": on_grid(by_line.drop(columns=named).sum(axis=1), grid)}],
-        "reserve": [None if pd.isna(v) else round(float(v), 2) for v in (reserve.asof(t) for t in grid)],
+        "reserve": on_grid(reserve, grid + FIVE),
         "dayahead": [round(float(hourly["da"].get(t.floor("h"))), 2) for t in grid],
         "log": [{"key": k, "step": round((ts - start) / FIVE, 3)} for k, ts in when.items() if ts >= start],
-        "record": {"at": clock(record, tz), "actual": round(total["actual"], 2), "predicted": round(total["predicted"], 2), "rows": rows}}
+        "record": {"at": clock(began, tz), "actual": round(total["actual"], 2), "predicted": round(total["predicted"], 2), "rows": rows}}
     return payload
 
 
@@ -233,13 +249,23 @@ def spp_files(day: pd.Timestamp) -> dict[str, pd.DataFrame]:
     lines.columns = [c.strip() for c in lines.columns]
     reserves = spp_causes.east(spp_causes._frame((raw / f"spp/reserves/{day:%Y}/{day:%Y%m%d}.csv").read_text(encoding="utf-8-sig"), dtype={"Reserve Zone": str}))
     stamps = spp_causes._gmt(reserves["GMTIntervalEnd"], FIVE)
-    products = reserves[["RegUPService", "RampUP"]].apply(pd.to_numeric, errors="coerce").groupby(stamps).max()
+    products = reserves[["RegUPService", "RampUP", "Spin"]].apply(pd.to_numeric, errors="coerce").groupby(stamps).max()
     mix = pd.read_csv(sorted((raw / "spp/mix").glob(f"GenMix_{day:%Y}*.csv"))[-1])
     mix.columns = [c.strip() for c in mix.columns]
     made = pd.DataFrame({key: sum(pd.to_numeric(mix[f"{fuel} {how}"], errors="coerce").fillna(0) for how in ("Market", "Self"))
                          for key, fuel in GRID_FUELS.items()})
     made.index = pd.DatetimeIndex(pd.to_datetime(mix["GMT MKT Interval"], utc=True)) - FIVE     # the file marks an interval by its end
-    return {"prices": prices, "lines": spp_causes.parse_lines(lines), "reserves": products, "mix": made[~made.index.duplicated()].sort_index()}
+    return {"prices": prices, "lines": spp_causes.parse_lines(lines), "states": spp_causes.by_state(lines), "reserves": products,
+            "mix": made[~made.index.duplicated()].sort_index()}
+
+
+def step(output: pd.Series, at: pd.Timestamp, back: pd.Timedelta) -> tuple[float, float]:
+    """How much output changed over the time before a moment, and the share of the month's steps of that length that
+    went at least as far the same way. A step across a gap in the file isn't one."""
+    before = output.reindex(output.index - back)
+    change = pd.Series(output.to_numpy() - before.to_numpy(), index=output.index).dropna()
+    here, month = float(change[at]), change[(change.index >= at - pd.Timedelta(days=config.BASELINE_DAYS)) & (change.index < at)]
+    return here, float((month >= here).mean() if here > 0 else (month <= here).mean())
 
 
 def spp(res: Results) -> dict:
@@ -270,6 +296,10 @@ def spp(res: Results) -> dict:
     calm = next(t for t in pd.date_range(second.idxmax(), end - FIVE, freq=FIVE) if up[t] < 2 * up[at - FIVE])
     for name, ts, note in (("before", at - FIVE, "five minutes before"), ("during", at, "in that interval"), ("calm", calm, "once it had settled")):
         add(f"regulation.{name}", float(up[ts]), fmt_usd(up[ts]), f"highest regulation-up price in any reserve zone, {note}")
+    spin, ramp = float(files["reserves"]["Spin"][at]), float(files["reserves"]["RampUP"][at])
+    add("regulation.over_spin", round(float(up[at]) - spin, 2), fmt_usd(float(up[at]) - spin), "how far that is above the price of spinning reserve, a slower kind, in that interval")
+    add("regulation.cap", REGULATION_CAP, fmt_usd(REGULATION_CAP, 0), "the most SPP charges for a shortage of regulation (its market monitor's report on 2025, page 106)")
+    add("ramp.during", ramp, fmt_usd(ramp), "highest price of ramp capability in that interval")
     add("regulation.calm_at", str(calm), clock(calm, tz), "start of the first interval after the second jump with regulation-up below twice what it was before")
 
     # the costly lines of the evening
@@ -280,6 +310,9 @@ def spp(res: Results) -> dict:
     add("lines.intervals", len(grid), fmt_int(len(grid)), "5-minute intervals from 5 to 10 p.m.")
     add("lines.costly", len(costly), fmt_int(len(costly)), "of those, intervals in which some line cost $1,000 or more")
     add("lines.level", COSTLY, fmt_usd(COSTLY, 0), "the cost that counts as high here")
+    high = files["states"][files["states"]["ts_utc"].isin(grid) & (files["states"]["cost"] >= COSTLY)]
+    add("lines.high", len(high), fmt_int(len(high)), "line costs of $1,000 or more in those intervals")
+    add("lines.high_over", int((high["state"] == "BREACHED").sum()), fmt_int(int((high["state"] == "BREACHED").sum())), "of those, costs on lines SPP marks as over their limit")
     most = wide["congestion"].loc[costly].abs().max(axis=1)
     add("lines.congestion", float(most.max()), fmt_usd(most.max()), "most congestion at either hub in those intervals, without the sign")
     peak = top["size"].idxmax()
@@ -321,6 +354,11 @@ def spp(res: Results) -> dict:
     for fuel in GRID_FUELS:
         for name, ts in (("hour_ago", at - HOUR), ("before", at - FIVE), ("during", at)):
             add(f"mix.{fuel}.{name}", float(mix[fuel][ts]), fmt_int(mix[fuel][ts]), f"megawatts of {GRID_FUELS[fuel].lower()} output, {name.replace('_', ' ')}")
+    for name, output, back, words in (("plants", mix["coal"] + mix["gas"], FIVE, "coal and gas output together over the five minutes to the peak"),
+                                      ("hydro", mix["hydro"], FIVE, "hydro output over the same five minutes"), ("wind", mix["wind"], HOUR, "wind output over the hour to the peak")):
+        change, share = step(output, at, back)
+        add(f"step.{name}", change, fmt_int(abs(change)), f"megawatts of change in {words}, without the sign")
+        add(f"step.{name}_share", share, fmt_pct(share), "share of the previous 30 days' steps of that length that went at least as far the same way")
 
     return {"case": "spp1213", "clock": "Central", "minutes": 5, "start": f"{SPP_DAY + SPP_HOURS[0] * HOUR:%Y-%m-%dT%H:%M}", "steps": len(grid),
             "peak": int((at - start) / FIVE), "threshold": config.SPIKE_FLOOR,
