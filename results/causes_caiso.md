@@ -7,6 +7,15 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 `m` are the entries of the market monitor's key.
 
 
+## causes.caiso.capped
+
+| Key | Shown as | Exact value | Produced by | Note |
+|---|---|---|---|---|
+| `causes.caiso.capped.dollars` | 12% | 0.120619 | `ppf.causes_report.register` | share of its line-cost dollars those hold |
+| `causes.caiso.capped.higher` | $2,000 | 2000 | `ppf.causes_report.register` | the higher cap, used in its place on days when that one applies, dollars |
+| `causes.caiso.capped.rows` | 2% | 0.0162851 | `ppf.causes_report.register` | share of California ISO's line costs that are exactly $1,000 or $2,000 |
+| `causes.caiso.capped.usual` | $1,000 | 1000 | `ppf.causes_report.register` | California ISO's cap on offers, which is what a line it lets go over its limit costs, dollars |
+
 ## causes.caiso.checks
 
 | Key | Shown as | Exact value | Produced by | Note |
@@ -44,9 +53,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.caiso.context.dated` | 13 | 13 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
-| `causes.caiso.context.events` | 26 | 26 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
-| `causes.caiso.context.local` | 14 | 14 | `ppf.causes_report.register` | of those, the ones with a local part |
-| `causes.caiso.context.none` | 11 | 11 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.caiso.context.events` | 36 | 36 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.caiso.context.local` | 16 | 16 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.caiso.context.none` | 1 | 1 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
 | `causes.caiso.context.unread` | 0 | 0 | `ppf.causes_report.register` | listed events later than the last report |
 
 ## causes.caiso.daily

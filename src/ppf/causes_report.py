@@ -68,10 +68,15 @@ STEPS, STEPS_FROM = (200.0, 350.0, 600.0, 1500.0, 2500.0, 4000.0), pd.Timestamp(
 # ERCOT's highest price cap, $9,000 through 2021 and $5,000 from January 1, 2022 (2022 report, page 51)
 CAP, CAP_CUT = (9000.0, 5000.0), pd.Timestamp("2022-01-01", tz="America/Chicago")
 # The periods ERCOT's charge for scarce reserves is summed over, apart from the February 2021 storm. "new" is the months for which
-# the monitor puts a cost on ERCOT's new reserve product (2023 report, page 57). On January 1, 2022 the charge was reset to start
-# while more power is in reserve (2022 report, page 51), and it ended when December 5, 2025 began.
+# the monitor puts a cost on ERCOT's new reserve product (2023 report, page 57). On January 1, 2022 the charge was changed to rise
+# sooner as reserves run down, and its top was cut (2022 report, page 51). It ended when December 5, 2025 began.
 CHARGE_PERIODS = {"2021": ("2021-02-21", "2021-12-31"), "2022": ("2022-01-01", "2022-12-31"), "early_2023": ("2023-01-01", "2023-06-09"),
                   "new": ("2023-06-10", "2023-11-30"), "later": ("2023-12-01", "2025-12-04")}
+# The months of 2022 whose charges the monitor puts mainly down to shortages (2022 report, page 51)
+SHORT_MONTHS = ("2022-02", "2022-07")
+# What a line that California ISO lets go over its limit costs: its cap on offers (tariff, section 27.4.3.2.2), or twice that on days
+# when its higher cap applies (its training on Order 831, April 28, 2021, page 34)
+RELAXED = (1000.0, 2000.0)
 
 
 def days_text(first: pd.Timestamp, last: pd.Timestamp) -> str:
@@ -163,13 +168,21 @@ def cited(m, reports: pd.DataFrame) -> dict:
     return {"note": m.note, "source": f"{report['monitor']}, {report_title(report['title'])}", "page": int(m.page), "link": f"{report['link']}#page={m.page}"}
 
 
-def passages(market: str, hours: pd.DataFrame, table: pd.DataFrame, reports: pd.DataFrame, kind: str) -> list[dict]:
-    """The passages of monitors.context whose dates and area hold one of these spike hours. A market-wide event gets
-    only the ones about the whole market."""
+def passages(market: str, hours: pd.DataFrame, table: pd.DataFrame, reports: pd.DataFrame, kind: str, top: set[str] = frozenset()) -> list[dict]:
+    """The passages of monitors.context whose dates and area hold one of these spike hours. A market-wide event gets the
+    ones about the whole market, and the ones about its area only if there are none. `same` marks a passage that names
+    the line with the most dollars here, whose names are in `top`."""
     days = clean.local_parts(hours["ts_utc"], markets.MARKETS[market].tz)["local_date"].to_numpy()
     zones = hours["zone"].to_numpy()
-    return [cited(m, reports) for m in table.itertuples() if (kind != "market-wide" or m.about == "market")
-            and (np.isin(zones, causes_study.zone_codes(market, m.zones)) & (days >= m.first_day) & (days <= m.last_day)).any()]
+    near = [m for m in table.itertuples() if (np.isin(zones, causes_study.zone_codes(market, m.zones)) & (days >= m.first_day) & (days <= m.last_day)).any()]
+    wide = [m for m in near if m.about == "market"]
+    return [{**cited(m, reports), "about": m.about, "same": not top.isdisjoint(m.lines)} for m in (wide if kind == "market-wide" and wide else near)]
+
+
+def top_names(lines: pd.DataFrame, event: str) -> set[str]:
+    """ERCOT's name for the line with the most dollars in an event, or for each line of a pair."""
+    mine = lines[(lines["event"] == event) & ~lines["rare"].astype(bool)].sort_values("order")
+    return {x.split()[0] for x in mine.iloc[0]["lines"]} if len(mine) else set()
 
 
 def said_by_iso(account: dict | None, lines: pd.DataFrame | None, hours: int) -> dict | None:
@@ -192,9 +205,8 @@ def ercot_months(events: pd.DataFrame, lines: pd.DataFrame) -> dict[str, dict]:
         named = table[table["month"] == month]
         if named.empty:
             raise ValueError(f"ERCOT's report on {month} was not read")
-        mine = lines[(lines["event"] == e.event) & ~lines["rare"].astype(bool)].sort_values("order")
-        ids, top = {x.split()[0] for x in named["line"]}, mine.iloc[0]["lines"] if len(mine) else []
-        out[e.event] = {"same": any(x.split()[0] in ids for x in top), "page": int(named["page"].iloc[0]), "link": named["link"].iloc[0],
+        ids = {x.split()[0] for x in named["line"]}
+        out[e.event] = {"same": not ids.isdisjoint(top_names(lines, e.event)), "page": int(named["page"].iloc[0]), "link": named["link"].iloc[0],
                         "limits": [{"plain": line_names.plain("ercot", x), "label": line_names.label("ercot", x)} for x in named["line"]]}
     return out
 
@@ -440,6 +452,8 @@ def charge_numbers(add, events: pd.DataFrame, charges: pd.DataFrame) -> None:
         add(f"charge.{name}.share", group["reserve"].sum() / group["shared_above"].sum(), "ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together",
             lambda v: fmt_pct(v, 0))
         add(f"charge.{name}.most", float((group["reserve"] / group["shared_above"]).max()), "the largest such share in any one of them", lambda v: fmt_pct(v, 0))
+    year, short = rows[day.dt.year == 2022]["reserve"].sum(), rows[day.dt.strftime("%Y-%m").isin(SHORT_MONTHS)]["reserve"].sum()
+    add("charge.2022.short", short / year if year else 0.0, "of ERCOT's charge for scarce reserves in the events of 2022, the share in those that began in February or July", lambda v: fmt_pct(v, 0))
 
 
 def step_numbers(add, lines: pd.DataFrame) -> None:
@@ -487,6 +501,18 @@ def limit_cap_numbers(add, lines: pd.DataFrame) -> None:
     add("capped.rows", float(at.mean()), "share of ERCOT's line costs that are exactly the most the limit may cost", lambda v: fmt_pct(v, 0))
     add("capped.dollars", float(rows.loc[at, "cost"].sum() / rows["cost"].sum()), "share of its line-cost dollars those hold", lambda v: fmt_pct(v, 0))
     add("capped.most", float(rows["cost"].max()), "the highest cost of any limit in one dispatch run, dollars", usd)
+
+
+def relaxed_numbers(add, lines: pd.DataFrame) -> None:
+    """How much of California's line costs is a figure the ISO's rules set for a line over its limit. `lines` has one row
+    per limit and interval, with ts_utc and cost."""
+    rows = lines[causes_study.in_window(lines["ts_utc"], markets.MARKETS["caiso"].tz)]
+    size = rows["cost"].abs()
+    at = np.logical_or.reduce([np.isclose(size, x, rtol=0, atol=0.005) for x in RELAXED])
+    add("capped.usual", RELAXED[0], "California ISO's cap on offers, which is what a line it lets go over its limit costs, dollars", usd)
+    add("capped.higher", RELAXED[1], "the higher cap, used in its place on days when that one applies, dollars", usd)
+    add("capped.rows", float(at.mean()), "share of California ISO's line costs that are exactly $1,000 or $2,000", lambda v: fmt_pct(v, 0))
+    add("capped.dollars", float(size[at].sum() / size.sum()), "share of its line-cost dollars those hold", lambda v: fmt_pct(v, 0))
 
 
 def cap_numbers(add, quarters: pd.DataFrame) -> None:
@@ -846,6 +872,8 @@ def report(res: Results, market: str) -> dict:
         outage_numbers(add, causes_data.conditions(market), events)
     if market == "spp":
         breach_numbers(add, store.read_table("causes_spp_states"))
+    if market == "caiso":
+        relaxed_numbers(add, store.read_table("causes_caiso_costs"))
     settled, context, reports, read_through = monitors.settled(market), monitors.context(market), monitors.reports().set_index("report"), monitors.read_through(market)
     words["events"] = []
     for e in events.itertuples():
@@ -857,9 +885,11 @@ def report(res: Results, market: str) -> dict:
         said = mentions(market, hours[hours["event"] == e.event], settled, reports)
         words["events"].append({"id": key, **card_words, "monitor": said} | ({"month": told[e.event]} if e.event in told else {}))
         here = hours[hours["headline"] & (hours["event"] == e.event)]
-        month = [] if said else passages(market, here, context, reports, e.kind)
+        month = passages(market, here, context, reports, e.kind, top_names(lines, e.event) if e.kind != "market-wide" else set())
+        if said:            # the dated cause comes first, and a passage only follows it to say that it names the same line
+            month = [x for x in month if x["same"]]
         if month:
-            words["events"][-1]["context"] = month
+            words["events"][-1]["also" if said else "context"] = month
         elif not said and clean.local_parts(here["ts_utc"], markets.MARKETS[market].tz)["local_date"].min() > read_through:
             words["events"][-1]["unread"] = True
     left = [e for e in words["events"] if e["verdict"] == "not explained" and not (e["second"] or {}).get("settled")]
@@ -872,6 +902,10 @@ def report(res: Results, market: str) -> dict:
     add("context.local", sum(m and e["kind"] != "market-wide" for m, e in zip(month, words["events"])), "of those, the ones with a local part")
     add("context.unread", sum(unread), "listed events later than the last report")
     add("context.none", len(dated) - sum(dated) - sum(month) - sum(unread), "listed events for which nothing was found in the reports")
+    if context["lines"].map(len).any():
+        same = [any(x["same"] for x in [*e.get("context", []), *e.get("also", [])]) for e in words["events"]]
+        add("context.same", sum(same), "events with a local part in which the line with the most dollars, named or not, is one that a passage about that month or year names")
+        add("context.named_same", sum(s and e["verdict"] != "not explained" for s, e in zip(same, words["events"])), "of those, the events with a line named here")
     return words
 
 

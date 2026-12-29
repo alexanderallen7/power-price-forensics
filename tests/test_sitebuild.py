@@ -526,11 +526,11 @@ def test_an_events_card_gives_its_typical_zone_when_more_than_one_spiked(causes_
         assert told == (res.value(f"causes.{market}.list.several") if market in causes_study.TYPICAL else 0)
 
 
-def cards(html: str, market: str):
+def cards(html: str, market: str, text=plain_text):
     """Each event of a market's list with the text of its card."""
     import re
     for e in sitebuild.causes_context()["causes"][market]["events"]:
-        yield e, plain_text(re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', html, re.S).group())
+        yield e, text(re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', html, re.S).group())
 
 
 def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages):
@@ -732,23 +732,36 @@ def test_a_check_with_too_few_earlier_days_gives_its_value_and_no_verdict(causes
 
 
 @pytest.mark.parametrize("market", ["nyiso", "spp", "caiso", "ercot"])
-def test_a_passage_about_a_month_is_printed_with_its_page_and_only_where_there_is_no_dated_cause(causes_pages, market):
-    import re
+def test_a_card_gives_the_dated_cause_or_a_passage_about_those_days_and_says_so_when_there_is_neither(causes_pages, market):
     from ppf import results
-    events, value = sitebuild.causes_context()["causes"][market]["events"], lambda x: results.load_all().value(f"causes.{market}.context.{x}")
-    kinds = {"dated": 0, "events": 0, "unread": 0, "none": 0}
-    for e in events:
-        card = re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group()
+    value, kinds = lambda x: results.load_all().value(f"causes.{market}.context.{x}"), {"dated": 0, "events": 0, "unread": 0, "none": 0}
+    listed = list(cards(causes_pages["causes.html"], market, str))
+    for e, card in listed:
         said = "dated" if e["monitor"] else "events" if "context" in e else "unread" if e.get("unread") else "none"
         kinds[said] += 1
-        assert not ("context" in e and (e["monitor"] or e.get("unread"))), e["id"]
-        assert ("This is what they say about that month or season:" in card) == (said == "events"), e["id"]
+        area = said == "events" and e["kind"] == "market-wide" and e["context"][0]["about"] == "area"
+        assert not ("context" in e and (e["monitor"] or e.get("unread"))) and ("also" not in e or e["monitor"]), e["id"]
+        assert ("This is what they say about the days, month, season or year around them:" in card) == (said == "events" and not area), e["id"]
+        assert ("This is what they say about lines in its area around then, though this study counts the spike as market-wide:" in card) == area, e["id"]
         assert ("was out when these were read" in card) == (said == "unread"), e["id"]
-        assert ("This study found nothing about these hours in its reports." in card) == (said == "none"), e["id"]
-        assert all(x["link"] in card for x in [*e["monitor"], *e.get("context", [])]), e["id"]
-        assert "give no dated cause for this one" not in card
+        assert ("This study found nothing in its reports on why prices rose in these hours." in card) == (said == "none"), e["id"]
+        shown = [*e.get("context", []), *e.get("also", [])]
+        assert all(x["link"] in card for x in [*e["monitor"], *shown]), e["id"]
+        assert card.count("It names the line with the most dollars here.") == sum(x["same"] for x in shown), e["id"]
+        assert "found nothing about these hours" not in card
     assert kinds == {k: value(k) for k in kinds} and sum(kinds.values()) == 50
-    assert value("local") == sum("context" in e and e["kind"] != "market-wide" for e in events)
+    assert value("local") == sum("context" in e and e["kind"] != "market-wide" for e, _ in listed)
+
+
+def test_the_lines_the_texas_monitor_names_in_passages_are_counted_on_the_cards(causes_pages):
+    from ppf import results
+    res, page = results.load_all(), plain_text(causes_pages["causes.html"])
+    same = [e for e, card in cards(causes_pages["causes.html"], "ercot") if "It names the line with the most dollars here." in card]
+    assert all(e["kind"] != "market-wide" for e in same) and any("also" in e for e in same)
+    assert res.value("causes.ercot.context.same") == len(same)
+    assert res.value("causes.ercot.context.named_same") == sum(e["verdict"] != "not explained" for e in same)
+    assert f"For {res.text('causes.ercot.context.named_same')} of the {res.text('causes.ercot.list.named')} events with a named line, a passage about that month or that year names the same one" in page
+    assert "the monitor's reports can't say whether" not in page
 
 
 def test_no_page_defines_market_wide_as_every_location_paying_more(whole_site):

@@ -2,14 +2,14 @@
  "build.amendments": {
   "note": "entries in the plan's amendment log",
   "source": "ppf.facts.register",
-  "text": "86",
-  "value": 86
+  "text": "89",
+  "value": 89
  },
  "build.amendments_after": {
   "note": "of those, changes made after seeing a result",
   "source": "ppf.facts.register",
-  "text": "57",
-  "value": 57
+  "text": "60",
+  "value": 60
  },
  "build.amendments_before": {
   "note": "of those, changes made before the result they affect",
@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "10,992",
-  "value": 10992
+  "text": "10,999",
+  "value": 10999
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -80,8 +80,8 @@
  "build.tests": {
   "note": "automated tests in the suite",
   "source": "ppf.facts.register",
-  "text": "1,572",
-  "value": 1572
+  "text": "1,587",
+  "value": 1587
  },
  "cases.elliott.days": {
   "note": "days in the window",
@@ -1439,6 +1439,30 @@
   "text": "February 16 at 5:00 a.m.",
   "value": "2021-02-16 11:00:00+00:00"
  },
+ "causes.caiso.capped.dollars": {
+  "note": "share of its line-cost dollars those hold",
+  "source": "ppf.causes_report.register",
+  "text": "12%",
+  "value": 0.1206191619559961
+ },
+ "causes.caiso.capped.higher": {
+  "note": "the higher cap, used in its place on days when that one applies, dollars",
+  "source": "ppf.causes_report.register",
+  "text": "$2,000",
+  "value": 2000.0
+ },
+ "causes.caiso.capped.rows": {
+  "note": "share of California ISO's line costs that are exactly $1,000 or $2,000",
+  "source": "ppf.causes_report.register",
+  "text": "2%",
+  "value": 0.01628506296482087
+ },
+ "causes.caiso.capped.usual": {
+  "note": "California ISO's cap on offers, which is what a line it lets go over its limit costs, dollars",
+  "source": "ppf.causes_report.register",
+  "text": "$1,000",
+  "value": 1000.0
+ },
  "causes.caiso.checks.demand.event": {
   "note": "events on the list in which it was seen",
   "source": "ppf.causes_report.register",
@@ -1610,20 +1634,20 @@
  "causes.caiso.context.events": {
   "note": "listed events with no dated cause for which the reports have a passage about the month, the season or the day",
   "source": "ppf.causes_report.register",
-  "text": "26",
-  "value": 26
+  "text": "36",
+  "value": 36
  },
  "causes.caiso.context.local": {
   "note": "of those, the ones with a local part",
   "source": "ppf.causes_report.register",
-  "text": "14",
-  "value": 14
+  "text": "16",
+  "value": 16
  },
  "causes.caiso.context.none": {
   "note": "listed events for which nothing was found in the reports",
   "source": "ppf.causes_report.register",
-  "text": "11",
-  "value": 11
+  "text": "1",
+  "value": 1
  },
  "causes.caiso.context.unread": {
   "note": "listed events later than the last report",
@@ -12722,6 +12746,12 @@
   "text": "23%",
   "value": 0.2290773308376293
  },
+ "causes.ercot.charge.2022.short": {
+  "note": "of ERCOT's charge for scarce reserves in the events of 2022, the share in those that began in February or July",
+  "source": "ppf.causes_report.register",
+  "text": "74%",
+  "value": 0.7365163446310877
+ },
  "causes.ercot.charge.cap.most": {
   "note": "the largest charge for scarce reserves in any of them, dollars per megawatt-hour",
   "source": "ppf.causes_report.register",
@@ -12977,20 +13007,32 @@
  "causes.ercot.context.events": {
   "note": "listed events with no dated cause for which the reports have a passage about the month, the season or the day",
   "source": "ppf.causes_report.register",
-  "text": "28",
-  "value": 28
+  "text": "36",
+  "value": 36
  },
  "causes.ercot.context.local": {
   "note": "of those, the ones with a local part",
   "source": "ppf.causes_report.register",
-  "text": "13",
-  "value": 13
+  "text": "17",
+  "value": 17
+ },
+ "causes.ercot.context.named_same": {
+  "note": "of those, the events with a line named here",
+  "source": "ppf.causes_report.register",
+  "text": "8",
+  "value": 8
  },
  "causes.ercot.context.none": {
   "note": "listed events for which nothing was found in the reports",
   "source": "ppf.causes_report.register",
-  "text": "12",
-  "value": 12
+  "text": "4",
+  "value": 4
+ },
+ "causes.ercot.context.same": {
+  "note": "events with a local part in which the line with the most dollars, named or not, is one that a passage about that month or year names",
+  "source": "ppf.causes_report.register",
+  "text": "11",
+  "value": 11
  },
  "causes.ercot.context.unread": {
   "note": "listed events later than the last report",
@@ -24872,20 +24914,20 @@
  "causes.nyiso.context.events": {
   "note": "listed events with no dated cause for which the reports have a passage about the month, the season or the day",
   "source": "ppf.causes_report.register",
-  "text": "25",
-  "value": 25
+  "text": "28",
+  "value": 28
  },
  "causes.nyiso.context.local": {
   "note": "of those, the ones with a local part",
   "source": "ppf.causes_report.register",
-  "text": "19",
-  "value": 19
+  "text": "22",
+  "value": 22
  },
  "causes.nyiso.context.none": {
   "note": "listed events for which nothing was found in the reports",
   "source": "ppf.causes_report.register",
-  "text": "3",
-  "value": 3
+  "text": "0",
+  "value": 0
  },
  "causes.nyiso.context.unread": {
   "note": "listed events later than the last report",
@@ -37937,20 +37979,20 @@
  "causes.spp.context.events": {
   "note": "listed events with no dated cause for which the reports have a passage about the month, the season or the day",
   "source": "ppf.causes_report.register",
-  "text": "21",
-  "value": 21
+  "text": "30",
+  "value": 30
  },
  "causes.spp.context.local": {
   "note": "of those, the ones with a local part",
   "source": "ppf.causes_report.register",
-  "text": "17",
-  "value": 17
+  "text": "20",
+  "value": 20
  },
  "causes.spp.context.none": {
   "note": "listed events for which nothing was found in the reports",
   "source": "ppf.causes_report.register",
-  "text": "9",
-  "value": 9
+  "text": "0",
+  "value": 0
  },
  "causes.spp.context.unread": {
   "note": "listed events later than the last report",

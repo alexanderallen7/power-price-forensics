@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ppf import causes, causes_report as cr, causes_study as cs, checks, clean, compare, weights
+from ppf import causes, causes_report as cr, causes_study as cs, checks, clean, compare, monitors, weights
 
 utc = lambda s: pd.Timestamp(s, tz="UTC")
 
@@ -174,11 +174,29 @@ def test_the_reserve_charge_is_counted_by_period_and_the_storm_and_the_new_marke
     assert got["charge.new.most"] == 0.05 and got["charge.2022.most"] == 0.3
 
 
+def test_the_part_of_2022s_charge_in_the_months_the_monitor_calls_short():
+    """Its report puts the charges of February and July 2022 mainly down to shortages, and the other months' to a change in the charge."""
+    made = [("ercot-20210413-14", 500.0), ("ercot-20220223-21", 300.0), ("ercot-20220509-11", 100.0), ("ercot-20220713-11", 450.0), ("ercot-20221222-17", 150.0),
+            ("ercot-20230205-11", 700.0), ("ercot-20230715-11", 900.0), ("ercot-20240715-11", 80.0)]
+    events = pd.DataFrame({"event": [e for e, _ in made], "shared_above": 1000.0})
+    got = {}
+    cr.charge_numbers(lambda name, value, note, text=None: got.setdefault(name, value), events, pd.DataFrame(made, columns=["event", "reserve"]))
+    assert got["charge.2022.short"] == 0.75
+
+
 def test_the_share_of_line_costs_that_are_at_ercots_cap():
     at = [utc("2024-07-15 22:00"), utc("2024-07-15 22:05"), utc("2024-07-15 22:10"), utc("2026-12-02 22:00")]
     lines, got = pd.DataFrame({"run_utc": at, "cost": [3499.9999, 100.0, 400.0, 5251.0], "cap": [3500.0, 3500.0, 4500.0, 5251.0]}), {}
     cr.limit_cap_numbers(lambda name, value, note, text=None: got.setdefault(name, value), lines)            # the last one is after the window
     assert got == {"capped.rows": pytest.approx(1 / 3), "capped.dollars": pytest.approx(0.875), "capped.most": pytest.approx(3500.0)}
+
+
+def test_the_share_of_californias_line_costs_that_a_rule_sets():
+    """A line over its limit costs what the cap on offers is: $1,000, or $2,000 on days when the higher cap applies."""
+    at = [utc("2022-09-06 22:00"), utc("2022-09-06 22:05"), utc("2022-09-06 22:10"), utc("2022-09-06 22:15"), utc("2026-12-02 22:00")]
+    lines, got = pd.DataFrame({"ts_utc": at, "constraint": "A | B", "cost": [1000.0, -2000.0, 999.98, 1000.02, 1000.0]}), {}
+    cr.relaxed_numbers(lambda name, value, note, text=None: got.setdefault(name, value), lines)              # the last one is after the window
+    assert got == {"capped.usual": 1000.0, "capped.higher": 2000.0, "capped.rows": 0.5, "capped.dollars": pytest.approx(0.6)}
 
 
 def test_the_charge_from_the_runs_is_set_against_the_settled_one_hour_by_hour():
@@ -238,19 +256,43 @@ def test_texas_also_registers_how_good_the_split_of_its_prices_is(monkeypatch):
 
 # --- the monitor on a whole month, and the February 2021 storm ----------------------------------
 
+def passage(about="area", lines=(), zones=("HB_WEST", "LZ_WEST"), note="Outages in the west."):
+    return {"report": "TX-2022-annual", "page": "85", "first_day": pd.Timestamp("2024-07-01"), "last_day": pd.Timestamp("2024-07-31"),
+            "zones": zones, "about": about, "lines": lines, "note": note}
+
+
+CITED = pd.DataFrame({"report": ["TX-2022-annual"], "monitor": ["Potomac Economics"], "title": ["2022 State of the Market Report"], "link": ["https://x/y.pdf"]}).set_index("report")
+
+
+def spike(day, zone="LZ_WEST"):
+    return pd.DataFrame({"zone": [zone], "ts_utc": [utc(day)]})
+
+
 def test_a_passage_about_a_month_goes_to_the_events_in_its_area_and_month():
-    table = pd.DataFrame([{"report": "TX-2022-annual", "page": "85", "first_day": pd.Timestamp("2024-07-01"), "last_day": pd.Timestamp("2024-07-31"),
-                           "zones": ("HB_WEST", "LZ_WEST"), "about": "area", "note": "Outages in the west."}])
-    reports = pd.DataFrame({"report": ["TX-2022-annual"], "monitor": ["Potomac Economics"], "title": ["2022 State of the Market Report"], "link": ["https://x/y.pdf"]}).set_index("report")
-    hours = lambda day, zone: pd.DataFrame({"zone": [zone], "ts_utc": [utc(day)]})        # noqa: E731
-    got = cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports, "both")
-    assert got == [{"note": "Outages in the west.", "source": "Potomac Economics, 2022 State of the Market Report", "page": 85, "link": "https://x/y.pdf#page=85"}]
-    assert not cr.passages("ercot", hours("2024-07-15 22:00", "LZ_HOUSTON"), table, reports, "both")
-    assert cr.passages("ercot", hours("2024-08-01 04:00", "LZ_WEST"), table, reports, "local") == got  # still July in Texas
-    assert not cr.passages("ercot", hours("2024-08-01 05:00", "LZ_WEST"), table, reports, "both")
-    assert not cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports, "market-wide")                 # about an area, so not for an event every location shares
-    table["about"] = "market"
-    assert cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports, "market-wide") == got
+    table = pd.DataFrame([passage()])
+    got = cr.passages("ercot", spike("2024-07-15 22:00"), table, CITED, "both")
+    assert got == [{"note": "Outages in the west.", "source": "Potomac Economics, 2022 State of the Market Report", "page": 85, "link": "https://x/y.pdf#page=85", "about": "area", "same": False}]
+    assert not cr.passages("ercot", spike("2024-07-15 22:00", "LZ_HOUSTON"), table, CITED, "both")
+    assert cr.passages("ercot", spike("2024-08-01 04:00"), table, CITED, "local") == got                 # still July in Texas
+    assert not cr.passages("ercot", spike("2024-08-01 05:00"), table, CITED, "both")
+
+
+def test_a_market_wide_event_gets_passages_about_its_area_only_when_none_is_about_the_whole_market():
+    area, wide = passage(), passage("market", zones=tuple(monitors.LOCATIONS["ercot"]), note="A hot month.")
+    notes = lambda rows, kind: [x["note"] for x in cr.passages("ercot", spike("2024-07-15 22:00"), pd.DataFrame(rows), CITED, kind)]        # noqa: E731
+    assert notes([area], "market-wide") == ["Outages in the west."]
+    assert notes([area, wide], "market-wide") == ["A hot month."]
+    assert notes([area, wide], "both") == ["Outages in the west.", "A hot month."]
+
+
+def test_a_passage_that_names_the_line_with_the_most_dollars_is_marked():
+    lines = pd.DataFrame({"event": ["a", "a", "a", "b"], "order": [0, 2, 1, 1], "rare": [True, False, False, False],
+                          "lines": [["RARE_1 X 138 Y 138"], ["OTHER_1 X 138 Y 138"], ["N_TO_H", "STPWAP39_1 STP 345 WAP 345"], ["CKT_1 X 138 Y 138"]]})
+    assert cr.top_names(lines, "a") == {"N_TO_H", "STPWAP39_1"} and cr.top_names(lines, "b") == {"CKT_1"} and cr.top_names(lines, "c") == set()
+    table = pd.DataFrame([passage(lines=("STPWAP39_1", "DOWOAS18_A")), passage(lines=("OTHER_1",), note="Another line."), passage(note="No line.")])
+    got = cr.passages("ercot", spike("2024-07-15 22:00"), table, CITED, "both", cr.top_names(lines, "a"))
+    assert [x["same"] for x in got] == [True, False, False]
+    assert not any(x["same"] for x in cr.passages("ercot", spike("2024-07-15 22:00"), table, CITED, "both"))
 
 
 def test_the_reserve_charge_is_read_where_the_price_of_power_is_at_its_cap():

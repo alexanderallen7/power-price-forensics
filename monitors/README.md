@@ -196,18 +196,25 @@ of ten days or less, so a cable that was out for eight months isn't in it, and n
 gas. The cards used to say that the reports give no dated cause and stop there. Separate reviews, of Texas's
 results and then of New York's, pointed out how much that leaves out.
 
-There are 17 for New York, 10 for SPP, 15 for California and 10 for Texas, each in our own words with its page.
-They were looked up after the results. They're printed on events that have no entry in the key, and they score
-nothing. The `about` column says whether a passage is about the whole `market` or about an `area` or a line in
-it. A market-wide event gets only the first kind.
+There are 20 for New York, 20 for SPP, 24 for California and 21 for Texas, each in our own words with its page.
+They were looked up after the results and they score nothing. The first search went by the dates of the events
+and the lines named for them. A later review found cards that said nothing was found over a report that did
+describe the month or the season, so the reports were searched again for every event with nothing. One event in
+California and four in Texas still have nothing.
 
-The search went by the dates of the events on the list and the lines named for them, so the files don't hold
-everything the reports say about those months. "Central Texas" is read as Austin Energy and LCRA.
+They're printed on events that have no entry in the key. The `about` column says whether a passage is about the
+whole `market` or about an `area` or a line in it. A market-wide event gets the first kind, and the second only
+when there is none of the first. "Central Texas" is read as Austin Energy and LCRA. The search was for the
+events on the list, so the files don't hold everything the reports say about those months.
+
+Texas's file has one more column, `lines`, with ERCOT's names for the lines a passage is about. When one of them
+is the line with the most dollars in an event, the card says so, and it prints that passage next to a dated
+cause too. That supports an answer and doesn't test it, because the monitor works from the same line costs.
 
 ## ERCOT's own report on a month
 
-The monitor names a line for only one Texas event that had a spike, so its reports can't say much about the
-lines this study names there. ERCOT puts out a Monthly Operational Overview that gives the limits behind most
+The monitor gives a dated cause that names a line for only one Texas event that had a spike, so the score can't
+say much about the lines this study names there. ERCOT puts out a Monthly Operational Overview that gives the limits behind most
 of the congestion in the areas where it cost the most. `months_ercot.csv` holds what those reports name, for
 the 17 months that have a Texas event with a local part: the month, the page, ERCOT's area, its name for the
 limit in the file of line costs, and the link. Two of the reports name only the line that would be lost, and

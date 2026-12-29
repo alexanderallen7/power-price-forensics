@@ -138,9 +138,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.nyiso.context.dated` | 22 | 22 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
-| `causes.nyiso.context.events` | 25 | 25 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
-| `causes.nyiso.context.local` | 19 | 19 | `ppf.causes_report.register` | of those, the ones with a local part |
-| `causes.nyiso.context.none` | 3 | 3 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.nyiso.context.events` | 28 | 28 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.nyiso.context.local` | 22 | 22 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.nyiso.context.none` | 0 | 0 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
 | `causes.nyiso.context.unread` | 0 | 0 | `ppf.causes_report.register` | listed events later than the last report |
 
 ## causes.nyiso.daily

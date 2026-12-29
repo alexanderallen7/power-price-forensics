@@ -123,9 +123,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.spp.context.dated` | 15 | 15 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
-| `causes.spp.context.events` | 21 | 21 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
-| `causes.spp.context.local` | 17 | 17 | `ppf.causes_report.register` | of those, the ones with a local part |
-| `causes.spp.context.none` | 9 | 9 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.spp.context.events` | 30 | 30 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.spp.context.local` | 20 | 20 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.spp.context.none` | 0 | 0 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
 | `causes.spp.context.unread` | 5 | 5 | `ppf.causes_report.register` | listed events later than the last report |
 
 ## causes.spp.daily

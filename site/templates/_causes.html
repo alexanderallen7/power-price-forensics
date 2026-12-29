@@ -125,6 +125,14 @@
   {% endif %}
 {% endmacro %}
 
+{% macro passage_list(passages) %}
+  <ul class="ev-notes">
+    {% for x in passages %}
+    <li>{{ t(x.note) }}{{ " It names the line with the most dollars here." if x.same }} <a href="{{ x.link }}">{{ t(x.source) }}, page {{ x.page }}</a></li>
+    {% endfor %}
+  </ul>
+{% endmacro %}
+
 {% macro monitor_notes(e) %}
   {% if e.monitor %}
   <ul class="ev-notes">
@@ -132,17 +140,17 @@
     <li>{{ t(x.note) }}{{ " (About the day-ahead market.)" if x.day_ahead }} <a href="{{ x.link }}">{{ t(x.source) }}, page {{ x.page }}</a></li>
     {% endfor %}
   </ul>
+  {% if e.get("also") %}
+  <p>{{ "A passage" if e.also | length == 1 else "Passages" }} about that month or year:</p>
+  {{ passage_list(e.also) }}
+  {% endif %}
   {% elif e.get("context") %}
-  <p>This study found no cause for these hours in its reports. This is what they say about that month or season:</p>
-  <ul class="ev-notes">
-    {% for x in e.context %}
-    <li>{{ t(x.note) }} <a href="{{ x.link }}">{{ t(x.source) }}, page {{ x.page }}</a></li>
-    {% endfor %}
-  </ul>
+  <p>This study found no cause for these hours in its reports. {% if e.kind == "market-wide" and e.context[0].about == "area" %}This is what they say about lines in its area around then, though this study counts the spike as market-wide:{% else %}This is what they say about the days, month, season or year around them:{% endif %}</p>
+  {{ passage_list(e.context) }}
   {% elif e.get("unread") %}
   <p>No report on those days was out when these were read.</p>
   {% else %}
-  <p>This study found nothing about these hours in its reports.</p>
+  <p>This study found nothing in its reports on why prices rose in these hours.</p>
   {% endif %}
 {% endmacro %}
 

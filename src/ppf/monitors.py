@@ -68,8 +68,9 @@ def settled(market: str) -> pd.DataFrame:
 def context(market: str) -> pd.DataFrame:
     """Passages about a month, a season or a long outage, or about a day the report gives no cause for. They were looked
     up after the results, so they are printed and are not in the key. `about` tells one about the whole market from one
-    about an area or a line."""
-    return _of(_read(DIR / f"context_{market}.csv"), market)
+    about an area or a line. `lines` holds ERCOT's names for the lines a passage is about, and only Texas's file has it."""
+    table = _of(_read(DIR / f"context_{market}.csv"), market)
+    return table if "lines" in table else table.assign(lines=[()] * len(table))
 
 
 def months(market: str) -> pd.DataFrame | None:

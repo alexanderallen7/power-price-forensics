@@ -227,6 +227,9 @@ def causes_context(src: Path | None = None) -> dict:
 
 # New York's rules for its markets. Section 2.18 names the reference point of its prices and 17.1.4 sets what a line over its limit costs.
 NY_TARIFF = "https://nyisoviewer.etariff.biz/ViewerDocLibrary/MasterTariffs/9FullTariffNYISOMST.pdf"
+# California's. The tariff's section 27.4.3.2.2 sets what a line let over its limit costs, and the ISO's training on Order 831 says when that doubles.
+CA_TARIFF = "https://www.caiso.com/documents/section-27-california-iso-markets-and-processes-as-of-may-1-2026.pdf#page=15"
+CA_HIGHER_CAP = "https://www.caiso.com/documents/presentation-ferc-order-831-import-bidding-market-parameters-training-apr-28-2021.pdf#page=34"
 
 
 def report_page(report: str, page: int) -> str:
@@ -246,7 +249,8 @@ def environment(res: Results, src: Path) -> Environment:
                        terms_read_again=facts.TERMS_READ_AGAIN,
                        keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
                        ordered=lambda prefix, first: ordered_keys(res, prefix, first),
-                       r_value=res.value, t=term_span, report_page=report_page, tariff=NY_TARIFF)
+                       r_value=res.value, t=term_span, report_page=report_page, tariff=NY_TARIFF, ca_tariff=CA_TARIFF,
+                       ca_higher_cap=CA_HIGHER_CAP)
     env.filters["cap"] = lambda text: Markup(capital(text)) if isinstance(text, Markup) else capital(text)
     return env
 

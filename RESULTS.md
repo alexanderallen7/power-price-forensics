@@ -13,13 +13,13 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments` | 86 | 86 | `ppf.facts.register` | entries in the plan's amendment log |
+| `build.amendments` | 89 | 89 | `ppf.facts.register` | entries in the plan's amendment log |
 
 ## build.amendments_after
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.amendments_after` | 57 | 57 | `ppf.facts.register` | of those, changes made after seeing a result |
+| `build.amendments_after` | 60 | 60 | `ppf.facts.register` | of those, changes made after seeing a result |
 
 ## build.amendments_before
 
@@ -37,7 +37,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.numbers` | 10,992 | 10992 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
+| `build.numbers` | 10,999 | 10999 | `ppf.facts.register` | study numbers in this registry, not counting the daily ones or these counts |
 
 ## build.partitions
 
@@ -91,7 +91,7 @@ Keys that start with `causes.` say why prices spiked. There are thousands, so th
 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
-| `build.tests` | 1,572 | 1572 | `ppf.facts.register` | automated tests in the suite |
+| `build.tests` | 1,587 | 1587 | `ppf.facts.register` | automated tests in the suite |
 
 ## cases.elliott
 

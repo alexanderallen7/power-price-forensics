@@ -108,6 +108,7 @@ def test_passages_about_a_month_keep_to_the_reports_and_out_of_the_key(market):
     assert set(table["about"]) <= {"market", "area"} and (table["note"].str.split().str.len() <= 40).all() and table["note"].is_unique
     assert all(z == tuple(monitors.LOCATIONS[market]) for z, about in zip(table["zones"], table["about"]) if about == "market")
     assert all(first <= (monitors.last_day(r) or first) for r, first in zip(table["report"], table["first_day"]))
+    assert all(isinstance(x, tuple) for x in table["lines"]) and (market == "ercot" or not table["lines"].map(len).any())        # only Texas's are matched by name
     readme = (monitors.DIR / "README.md").read_text(encoding="utf-8")
     assert f"`context_{market}.csv`" in readme and f"{len(table)} for" in readme
 

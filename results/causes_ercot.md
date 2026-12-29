@@ -25,6 +25,7 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.ercot.charge.2022.most` | 55% | 0.553378 | `ppf.causes_report.register` | the largest such share in any one of them |
 | `causes.ercot.charge.2022.n` | 15 | 15 | `ppf.causes_report.register` | events on the list that began from January 1, 2022 to December 31, 2022 |
 | `causes.ercot.charge.2022.share` | 23% | 0.229077 | `ppf.causes_report.register` | ERCOT's charge for scarce reserves as a share of the rise in the shared part of the price, over those events together |
+| `causes.ercot.charge.2022.short` | 74% | 0.736516 | `ppf.causes_report.register` | of ERCOT's charge for scarce reserves in the events of 2022, the share in those that began in February or July |
 | `causes.ercot.charge.cap.most` | $0.97 | 0.97 | `ppf.causes_report.register` | the largest charge for scarce reserves in any of them, dollars per megawatt-hour |
 | `causes.ercot.charge.cap.n` | 45 | 45 | `ppf.causes_report.register` | quarter hours from January 1, 2021 to December 4, 2025 in which ERCOT's system price was within a dollar of its highest cap |
 | `causes.ercot.charge.early_2023.most` | 4% | 0.0364692 | `ppf.causes_report.register` | the largest such share in any one of them |
@@ -82,9 +83,11 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.ercot.context.dated` | 9 | 9 | `ppf.causes_report.register` | listed events with a dated cause in the monitor's reports |
-| `causes.ercot.context.events` | 28 | 28 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
-| `causes.ercot.context.local` | 13 | 13 | `ppf.causes_report.register` | of those, the ones with a local part |
-| `causes.ercot.context.none` | 12 | 12 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.ercot.context.events` | 36 | 36 | `ppf.causes_report.register` | listed events with no dated cause for which the reports have a passage about the month, the season or the day |
+| `causes.ercot.context.local` | 17 | 17 | `ppf.causes_report.register` | of those, the ones with a local part |
+| `causes.ercot.context.named_same` | 8 | 8 | `ppf.causes_report.register` | of those, the events with a line named here |
+| `causes.ercot.context.none` | 4 | 4 | `ppf.causes_report.register` | listed events for which nothing was found in the reports |
+| `causes.ercot.context.same` | 11 | 11 | `ppf.causes_report.register` | events with a local part in which the line with the most dollars, named or not, is one that a passage about that month or year names |
 | `causes.ercot.context.unread` | 1 | 1 | `ppf.causes_report.register` | listed events later than the last report |
 
 ## causes.ercot.daily
