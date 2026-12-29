@@ -188,6 +188,13 @@ def test_texas_lines_say_where_they_run():
         assert line_names.plain("ercot", one) == line_names.plain("ercot", other) != ""
 
 
+def test_texass_lines_around_houston_and_austin_are_counted_together():
+    group = lambda name: line_names.group("ercot", name)        # noqa: E731
+    assert {group(x) for x in ("N_TO_H", "260_A_1 JEWET 345 SNG 345", "STPWAP39_1 STP 345 WAP 345", "CKT_3124_1 STP 345 HLJ 345", "DOWOAS18_A DOW 345 OAS 345")} == {"houston"}
+    assert {group(x) for x in ("CKT_943_1 LYTTON_S 138 PILOT 138", "MCN_MCN_1 MCNEIL_ 138 MCNEIL 138", "CKT_1027_1 DUNLAP 138 DECKER 138", "CKT_979_1 MAGPLANT 138 NORTHLAN 138", "1661__A RRNES 138 RNDRK 138")} == {"austin"}
+    assert group("STPELM27_1 STP 345 ELMCREEK 345") is None and group("50__A JEWET 345 BBSES 345") is None
+
+
 def test_every_line_on_texass_page_is_spelled_out_and_placed():
     """A code left on the page would be one no source read here explains, and a reader could not look it up."""
     page = json.loads((config.ROOT / "site" / "data" / "causes" / "ercot.json").read_text(encoding="utf-8"))

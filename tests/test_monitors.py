@@ -112,6 +112,17 @@ def test_passages_about_a_month_keep_to_the_reports_and_out_of_the_key(market):
     assert f"`context_{market}.csv`" in readme and f"{len(table)} for" in readme
 
 
+def test_the_limits_ercots_monthly_reports_name_stay_out_of_the_key():
+    """Looked up after the results, so they are printed and score nothing. No other operator's monthly reports are read."""
+    table = monitors.months("ercot")
+    assert table["month"].str.fullmatch(r"20\d\d-\d\d").all() and not table.duplicated(["month", "line"]).any()
+    assert table.groupby("month")["link"].nunique().eq(1).all() and table["link"].str.startswith("https://www.ercot.com/files/docs/").all()
+    assert table["page"].between(5, 20).all() and set(table["area"]) <= {"Houston", "North", "South", "West", "Cross Zone"}
+    assert monitors.months("nyiso") is None
+    readme = (monitors.DIR / "README.md").read_text(encoding="utf-8")
+    assert "`months_ercot.csv`" in readme and f"{table['month'].nunique()} months" in readme
+
+
 def test_a_report_covers_the_days_its_name_says():
     day = {name: f"{monitors.last_day(name):%Y-%m-%d}" for name in ("NY-2022-Q1", "CA-2026-Q3", "TX-2025-annual", "SPP-2024-Winter", "SPP-2026-Summer", "SPP-2025-Fall")}
     assert day == {"NY-2022-Q1": "2022-03-31", "CA-2026-Q3": "2026-09-30", "TX-2025-annual": "2025-12-31",

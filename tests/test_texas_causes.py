@@ -124,6 +124,17 @@ def test_a_card_in_texas_gives_the_line_by_its_two_ends():
     assert notes["reserves.value"].startswith("price of reserves")
 
 
+def test_two_limits_that_cannot_be_told_apart_are_both_named():
+    e = next(pd.DataFrame([event()]).itertuples())
+    both = LISTED.assign(lines=[["N_TO_H", "STPWAP39_1 STP 345 WAP 345"]])
+    line = cr.card("ercot", e, both, SEEN, (0.9, "local"))[1]["lines"][0]
+    assert line["pair"] and line["label"] == "North to Houston, a limit on a group of lines and South Texas Project to W.A. Parish, 345 kV"
+    assert line["plain"] == "the limit on power flowing into Houston from the north and a line from the South Texas nuclear plant toward Houston"
+    assert "pair" not in cr.card("ercot", e, LISTED, SEEN, (0.9, "local"))[1]["lines"][0]
+    half = cr.card("ercot", e, LISTED.assign(lines=[["N_TO_H", "X_1 NOWHERE 138 NOPLACE 138"]]), SEEN, (0.9, "local"))[1]["lines"][0]
+    assert half["plain"] == ""                                 # one half in plain words would read as if it were the whole answer
+
+
 @pytest.mark.parametrize("zone,where,city", [("HB_WEST", "at the West Hub", None), ("HB_PAN", "at the Panhandle Hub", None), ("LZ_WEST", "in the West zone", None),
                                              ("LZ_HOUSTON", "in the Houston zone", None), ("LZ_AEN", "in Austin Energy's zone", None),
                                              ("LZ_CPS", "in CPS Energy's zone", "San Antonio"), ("LZ_LCRA", "in LCRA's zone", "central Texas"),
@@ -262,6 +273,41 @@ def test_the_storm_is_split_where_the_last_cuts_to_customers_were_called_off():
     assert (got["storm.after.hours"], got["storm.after.size"], got["storm.after.reliability"]) == (4, 1800.0, 180.0)
     assert got["storm.after.share"] == pytest.approx(180 / 210)
     assert (got["storm.cap.during"], got["storm.cap.after"]) == (49.75, 33.0)
+
+
+# --- what ERCOT's own report on a month names ----------------------------------------------------
+
+def in_month(line, at="2023-08-11T20:00Z", kind="both", name="a", verdict="firm"):
+    at = pd.Timestamp(at)
+    return ({"event": name, "kind": kind, "verdict": verdict, "start_utc": at, "end_utc": at + pd.Timedelta(hours=1)},
+            {"event": name, "order": 1, "lines": line if isinstance(line, list) else [line], "rare": False})
+
+
+def test_a_line_is_compared_with_the_ones_ercots_report_for_its_month_names():
+    events, lines = (pd.DataFrame(x) for x in zip(in_month("PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345", name="a"), in_month(["CKT_1 A 138 B 138", "235__A SJNSW 345 JEWET 345"], name="b"),
+                                                  in_month("STPWAP39_1 STP 345 WAP 345", name="c"), in_month("PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345", name="d", kind="market-wide")))
+    got = cr.ercot_months(events, lines)
+    assert {k: v["same"] for k, v in got.items()} == {"a": True, "b": True, "c": False}          # any line of a pair counts, and a market-wide event has no line to compare
+    assert [x["label"] for x in got["c"]["limits"]] == ["Pawnee to Calaveras, 345 kV", "St. Johns Switch to Jewett, 345 kV"]
+    assert got["c"]["page"] == 9 and got["c"]["link"].endswith("August-2023.pdf")
+
+
+def test_an_event_belongs_to_the_month_it_began_in_by_the_clock_in_texas():
+    events, lines = (pd.DataFrame(x) for x in zip(in_month("6437__F SCRCV 138 KNAPP 138", at="2023-07-01T03:00Z"),))       # 10 p.m. on June 30
+    assert cr.ercot_months(events, lines)["a"]["same"] is True
+
+
+def test_a_month_that_was_not_read_is_an_error():
+    events, lines = (pd.DataFrame(x) for x in zip(in_month("N_TO_H", at="2021-07-15T20:00Z"),))
+    with pytest.raises(ValueError, match="2021-07"):
+        cr.ercot_months(events, lines)
+
+
+def test_the_costliest_limit_of_an_event_adds_up_its_cost_over_the_spike_hours():
+    hours = pd.DataFrame({"event": "a", "ts_utc": pd.to_datetime(["2023-08-11T20:00Z", "2023-08-11T22:00Z"])})
+    costs = pd.DataFrame([("2023-08-11T20:05Z", "X 1 | C1", 50.0), ("2023-08-11T20:10Z", "Y 2 | C1", -40.0), ("2023-08-11T22:55Z", "Y 2 | C2", -30.0),
+                          ("2023-08-11T21:00Z", "X 1 | C1", 900.0)], columns=["ts_utc", "constraint", "cost"]).assign(ts_utc=lambda t: pd.to_datetime(t["ts_utc"]))
+    assert cr.costliest(hours, costs) == {"a": "Y 2"}                    # 21:00 isn't a spike hour, and a limit counts under every outage it is set for
 
 
 # --- hours the study holds at the wrong time ----------------------------------------------------

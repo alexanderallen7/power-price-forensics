@@ -203,3 +203,16 @@ it. A market-wide event gets only the first kind.
 
 The search went by the dates of the events on the list and the lines named for them, so the files don't hold
 everything the reports say about those months. "Central Texas" is read as Austin Energy and LCRA.
+
+## ERCOT's own report on a month
+
+The monitor names a line for only one Texas event that had a spike, so its reports can't say much about the
+lines this study names there. ERCOT puts out a Monthly Operational Overview that gives the limits behind most
+of the congestion in the areas where it cost the most. `months_ercot.csv` holds what those reports name, for
+the 17 months that have a Texas event with a local part: the month, the page, ERCOT's area, its name for the
+limit in the file of line costs, and the link. Two of the reports name only the line that would be lost, and
+the note says which limit that is.
+
+They were read after the results and score nothing. ERCOT works these figures out from the same line costs
+this study reads, so a match shows that the line mattered in that month. It doesn't show what the line added
+in the hours of the event.

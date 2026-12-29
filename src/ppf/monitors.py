@@ -72,6 +72,13 @@ def context(market: str) -> pd.DataFrame:
     return _of(_read(DIR / f"context_{market}.csv"), market)
 
 
+def months(market: str) -> pd.DataFrame | None:
+    """The limits that an operator's own report on a month gives as what drove congestion. They were looked up after the
+    results, so they are printed and score nothing. Only ERCOT's are read, for the months of its events with a local part."""
+    path = DIR / f"months_{market}.csv"
+    return pd.read_csv(path, dtype={"month": str}, keep_default_na=False) if path.exists() else None
+
+
 ENDS = {"Q1": 3, "Q2": 6, "Q3": 9, "Q4": 12, "annual": 12, "Winter": 2, "Spring": 5, "Summer": 8, "Fall": 11}
 
 

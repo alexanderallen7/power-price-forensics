@@ -432,6 +432,27 @@ def test_the_events_no_reading_can_name_a_line_for_can_be_counted_from_the_list(
         assert value("iso.second_row") == sum(e["iso"] is not None for e in settled) and value("iso.second_same") == sum(e["second"]["label"] in names(e) for e in settled)
 
 
+def test_the_lines_around_houston_and_austin_can_be_counted_from_the_list(registry):
+    value = lambda name: registry.value(f"causes.ercot.list.{name}")        # noqa: E731
+    leads = [(e["verdict"] != "not explained", e["lines"][0]["name"] if e["lines"] else None) for e in words_of("ercot")["events"] if e["kind"] != "market-wide"]
+    houston, austin = ("N_TO_H", "260_A_1_", "STPWAP39_1_", "DOWOAS18_A_", "CKT_3124_1_"), ("CKT_943_1_", "MCN_MCN_1_", "CKT_1027_1_", "CKT_979_1_", "1661_A_")
+    for name, starts in (("houston", houston), ("austin", austin)):
+        mine = [named for named, line in leads if line and line.startswith(starts)]
+        assert value(f"top.{name}") == len(mine) and value(f"led.{name}") == sum(mine)
+    assert (value("top.houston"), value("led.houston"), value("top.austin"), value("led.austin")) == (7, 5, 7, 3)
+
+
+def test_ercots_monthly_reports_can_be_counted_from_the_list(registry):
+    events = {m: words_of(m)["events"] for m in causes_study.MARKETS}
+    value = lambda name: registry.value(f"causes.ercot.month.{name}")        # noqa: E731
+    told = [e for e in events["ercot"] if "month" in e]
+    assert [e["id"] for e in told] == [e["id"] for e in events["ercot"] if e["kind"] != "market-wide"] and not any("month" in e for m in ("nyiso", "spp", "caiso") for e in events[m])
+    named = [e for e in told if e["verdict"] != "not explained"]
+    assert value("same") == sum(e["month"]["same"] for e in told) and value("named_same") == sum(e["month"]["same"] for e in named)
+    assert value("reports") == len({e["month"]["link"] for e in told}) and 0 <= value("costliest") <= len(told)
+    assert (value("same"), value("named_same"), value("costliest")) == (12, 9, 7)
+
+
 @pytest.mark.parametrize("market,missed", [("nyiso", 2), ("spp", 1), ("caiso", 0), ("ercot", 0)])
 def test_the_named_events_that_would_miss_the_bar_on_their_whole_charge_can_be_counted_from_the_list(registry, market, missed):
     """The bar is held against the intervals with usable line costs, and the methods page says how much rests on that."""

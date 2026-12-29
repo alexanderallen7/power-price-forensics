@@ -103,25 +103,30 @@ STATIONS = {
     "ercot": {
         "ANGSTROM": "Angstrom", "ARGYL": "Argyle", "ASHERTON": "Asherton", "BASTCI": "Bastrop City", "BBSES": "Big Brown", "BELCNTY": "Bell County",
         "BLESSING": "Blessing", "BSPRW": "Big Spring West", "BUDA": "Buda", "CALAVERS": "Calaveras", "CATARINA": "Catarina", "CISTERN": "Cistern",
-        "CMBSW": "Carmichael Bend", "COLETO": "Coleto Creek",
+        "CMBSW": "Carmichael Bend", "COLETO": "Coleto Creek", "CONSW": "Consavvy Switch", "CTFLD": "Cottonfield",
         "DCDAM": "Decordova Dam", "DCSES": "Decordova",             # the plant beside the dam is a station of its own
         "DECKER": "Decker", "DEL_MAR": "Del Mar", "DOW": "Dow Chemical", "DUNLAP": "Dunlap", "ELMCREEK": "Elmcreek",
         "F1": "Stockdale",                                          # "Stckdale" in ERCOT's reports
         "FMRVL": "Farmersville", "FPPYD1": "Fayette Plant", "GARFIELD": "Garfield", "GEORSO": "Georgetown South", "GIDEON": "Sim Gideon",
-        "GILLCR": "Gilleland Creek", "HARGROVE": "Hargrove", "HLJ": "Hillje", "HOLMAN": "Holman", "HUTTO": "Hutto Switch", "JEWET": "Jewett",
-        "KLNSW": "Killeen Switch", "LAREDO": "Laredo Plant", "LASCRUCE": "Las Cruces", "LOLITA": "Lolita", "LOYOLA": "Loyola",
+        "GILLCR": "Gilleland Creek", "HARGROVE": "Hargrove", "HCKSW": "Hicks Switch", "HLJ": "Hillje", "HOLMAN": "Holman", "HUTTO": "Hutto Switch", "JEWET": "Jewett",
+        "KLNSW": "Killeen Switch", "KNAPP": "Knapp", "KOCHTAP": "Koch Tap", "LAREDO": "Laredo Plant", "LASCRUCE": "Las Cruces", "LOLITA": "Lolita", "LOYOLA": "Loyola",
         "LPLMK": "Mackenzie", "LPLNE": "Northeast", "LWSVH": "Highlands", "LYTTON_S": "Lytton Springs", "MAGPLANT": "Magnesium Plant",
+        "LWSVS": "South TNP", "LWVTI": "TI TNP",                    # the utility's letters are part of the names in ERCOT's reports
+        "MAGNO_TN": "Magnolia",
         "MAGRUDER": "Magruder", "MCDLD": "Forest Creek",
         "MCNEIL_": "McNeil", "MCNEIL": "McNeil (Austin Energy)",    # two stations: "Mcneil" and "Mcneil Aen" in ERCOT's reports
         "MDSSW": "Midessa South", "MEDILA": "Medina Lake", "MGSES": "Morgan Creek", "MILO": "Milo", "MSN": "Monsan Cogen", "MV_BURNS": "Burns",
-        "MYRA": "Myra", "NCARBIDE": "North Carbide", "NORTHLAN": "Northland", "OAS": "Oasis", "OB": "Obrien", "ODEHV": "Odessa EHV",
+        "MYRA": "Myra", "NAVIG": "Navigation", "NCARBIDE": "North Carbide", "NORTHLAN": "Northland", "OAS": "Oasis", "OB": "Obrien", "ODEHV": "Odessa EHV",
         "PAWNEE": "Pawnee", "PET": "Petson", "PILOT": "Pilot Knob", "PIPECR": "Pipe Creek", "PT": "Peters", "QALSW": "Quail Switch",
         "RINCON": "Rincon", "RIOHONDO": "Rio Hondo", "RNDRK": "Round Rock", "RNKSW": "Roanoke Switch", "ROSATA": "Rosata Tap",
         "RRNES": "Round Rock Northeast", "RRWES": "Round Rock Westinghouse", "RYSSW": "Royse Switch", "SALSW": "Salado Switch",
-        "SANDCR": "Sandy Creek", "SARGNTS": "Sargent", "SEADRFTC": "Sea Drift Coke", "SNG": "Singleton", "STASW": "Stanton East",
-        "STEWART": "Stewart Road", "STP": "South Texas Project", "SUTHRLND": "Sutherland Springs", "TMPCR": "Temple Pecan Creek",
+        "SANDCR": "Sandy Creek", "SARGNTS": "Sargent", "SCRCV": "Scurry Chevron", "SEADRFTC": "Sea Drift Coke", "SEMINOLE": "Seminole",
+        "SJNSW": "St. Johns Switch", "SMIDLAND": "South Midland", "SNG": "Singleton", "STASW": "Stanton East",
+        "STEWART": "Stewart Road", "STP": "South Texas Project", "SUTHRLND": "Sutherland Springs", "TKWSW": "Tonkawa Switch",
+        "TMPCR": "Temple Pecan Creek",
         "TMPSW": "Temple Switch", "TURNER": "Turnersville", "TWINBU": "Twin Buttes", "TWM": "Twinwood Mobile", "VALYVIEW": "Valley View",
-        "VICTORIA": "Victoria", "WAP": "W.A. Parish", "WHITE_PT": "Whitepoint", "WINCHES": "Winchester", "WIRTZ": "Wirtz",
+        "VEALMOOR": "Vealmoor",
+        "VICTORIA": "Victoria", "WAP": "W.A. Parish", "WHITE_PT": "Whitepoint", "WINCHES": "Winchester", "WIRTZ": "Wirtz", "YARBR": "Yarbrough",
     },
 }
 # SPP's line list carries no voltage. These are the ones its files give when the line is a contingency.
@@ -321,8 +326,14 @@ AFTER = {
 }
 
 # Lines that do one job, counted together: California's three main lines between its north and its south, with the limit set
-# in case two of them trip, and the lines from Oregon.
-GROUPS = {"caiso": {"north_south": ("30060_MIDWAY _500_24156_VINCENT", "30060_MIDWAY _500_29402_WIRLWIND", "6410_CP1_NG"), "oregon": ("6110_COI",)}}
+# in case two of them trip, and the lines from Oregon. In Texas, the lines that carry power toward Houston from the north and
+# from the coast to its south, and those on the edge of Austin.
+GROUPS = {"caiso": {"north_south": ("30060_MIDWAY _500_24156_VINCENT", "30060_MIDWAY _500_29402_WIRLWIND", "6410_CP1_NG"), "oregon": ("6110_COI",)},
+          "ercot": {"houston": ("N_TO_H", "260_A_1 ", "STPWAP39_1 ", "DOWOAS18_A ", "CKT_3124_1 "),
+                    "austin": ("CKT_943_1 ", "MCN_MCN_1 ", "CKT_1027_1 ", "CKT_979_1 ", "1661__A ")}}
+GROUP_IS = {"north_south": "one of the three main lines between northern and southern California or the limit set in case two of them trip",
+            "oregon": "the limit on the lines from Oregon", "houston": "one that carries power toward Houston, from the north or from the coast to the south",
+            "austin": "one on the edge of Austin"}
 
 
 def group(market: str, name: str) -> str | None:

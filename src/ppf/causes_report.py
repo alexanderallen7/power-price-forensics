@@ -183,6 +183,43 @@ def said_by_iso(account: dict | None, lines: pd.DataFrame | None, hours: int) ->
             "reasons": root_causes.sentence(account["reasons"]), "limits": named, "same": same}
 
 
+def ercot_months(events: pd.DataFrame, lines: pd.DataFrame) -> dict[str, dict]:
+    """What ERCOT's own report on the month names for each event with a local part, in words. `same` tells whether the
+    line with the most dollars in this study's fit is one of the limits it names."""
+    table, tz, out = monitors.months("ercot"), markets.MARKETS["ercot"].tz, {}
+    for e in events[events["kind"] != "market-wide"].itertuples():
+        month = f"{e.start_utc.tz_convert(tz):%Y-%m}"
+        named = table[table["month"] == month]
+        if named.empty:
+            raise ValueError(f"ERCOT's report on {month} was not read")
+        mine = lines[(lines["event"] == e.event) & ~lines["rare"].astype(bool)].sort_values("order")
+        ids, top = {x.split()[0] for x in named["line"]}, mine.iloc[0]["lines"] if len(mine) else []
+        out[e.event] = {"same": any(x.split()[0] in ids for x in top), "page": int(named["page"].iloc[0]), "link": named["link"].iloc[0],
+                        "limits": [{"plain": line_names.plain("ercot", x), "label": line_names.label("ercot", x)} for x in named["line"]]}
+    return out
+
+
+def costliest(hours: pd.DataFrame, costs: pd.DataFrame) -> dict[str, str]:
+    """The limit whose cost adds up to the most over each event's spike hours, under any outage it is set for."""
+    spike = set(hours["ts_utc"])
+    near = costs[costs["ts_utc"].dt.floor("h").isin(spike)]
+    name, hour = near["constraint"].astype(str).str.split(" | ", regex=False).str[0], near["ts_utc"].dt.floor("h")
+    by_hour = near["cost"].abs().groupby([hour.rename("ts_utc"), name.rename("name")]).sum().reset_index()
+    total = hours[["event", "ts_utc"]].merge(by_hour, on="ts_utc").groupby(["event", "name"])["cost"].sum()
+    return {event: name for event, name in total.groupby("event").idxmax()}
+
+
+def month_numbers(add, events: pd.DataFrame, told: dict[str, dict], costs: dict[str, str]) -> None:
+    """How this study's answers compare with ERCOT's reports on the months. They were read after the results, so they score nothing."""
+    table, month = monitors.months("ercot"), events.set_index("event")["start_utc"].dt.tz_convert(markets.MARKETS["ercot"].tz).dt.strftime("%Y-%m")
+    named = set(events.loc[events["verdict"] != "not explained", "event"])
+    ids = {m: {x.split()[0] for x in rows} for m, rows in table.groupby("month")["line"]}
+    add("month.reports", len({x["link"] for x in told.values()}), "of ERCOT's reports on a month, the ones that cover the events with a local part")
+    add("month.same", sum(x["same"] for x in told.values()), "events with a local part in which the line with the most dollars, named or not, is one ERCOT's report on that month names")
+    add("month.named_same", sum(x["same"] for e, x in told.items() if e in named), "of the events with a line named here, those where ERCOT's report on that month names it as well")
+    add("month.costliest", sum(costs[e].split()[0] in ids[month[e]] for e in told if e in costs), "events with a local part in which the limit whose cost adds up to the most over the spike hours is one ERCOT's report on that month names")
+
+
 def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple[float, str] | None = None, least: tuple[str, float, float, str] | None = None,
          account: dict | None = None, added: tuple[float, float] | None = None, again=None) -> tuple[list[tuple], dict]:
     """One event as (numbers, words). A number is (name, value, text, note). `typical` is the local share and the kind
@@ -279,7 +316,9 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
             names = " and ".join(line_names.label(market, x) for x in line.lines)
             numbers += [(f"l{n}.dollars", line.dollars, usd(line.dollars), f"{names}: dollars of the congestion charge"),
                         (f"l{n}.range", [line.low, line.high], f"{usd(line.low)} to {usd(line.high)}", "middle 95% over resampled days")]
-            words["lines"].append({"id": f"l{n}", "name": slug(line.lines[0]), "plain": line_names.plain(market, line.lines[0], after=True), "label": names}
+            says = [line_names.plain(market, x, after=True) for x in line.lines]
+            words["lines"].append({"id": f"l{n}", "name": slug(line.lines[0]), "plain": " and ".join(says) if all(says) else "", "label": names}
+                                  | ({"pair": True} if len(line.lines) > 1 else {})
                                   | ({"outage": True} if market == "caiso" and set_for_outage(line.lines[0]) else {})
                                   | ({"unsure": True} if line.low <= 0 <= line.high else {}) | ({"minus": True} if line.dollars < 0 else {}))
         others = len(weighed) - len(listed)
@@ -498,9 +537,11 @@ def lines_named(add, market: str, needs: pd.DataFrame) -> list[str]:
         add(f"list.why.{fail}", int(needs["fails"].str.split(";").map(lambda f: fail in f).sum()), f"events not explained where {why}")
 
     if market in line_names.GROUPS:
-        leads = [line_names.group(market, x["lines"].iloc[0][0]) for _, x in lines[lines["event"].isin(needs["event"])].groupby("event")]
-        for name, what in (("north_south", "one of the three main lines between northern and southern California or the limit set in case two of them trip"), ("oregon", "the limit on the lines from Oregon")):
-            add(f"list.top.{name}", leads.count(name), f"events with a local part in which the line with the most dollars, named or not, is {what}")
+        leads = {e: line_names.group(market, x["lines"].iloc[0][0]) for e, x in lines[lines["event"].isin(needs["event"])].groupby("event")}
+        for name in line_names.GROUPS[market]:
+            what = line_names.GROUP_IS[name]
+            add(f"list.top.{name}", list(leads.values()).count(name), f"events with a local part in which the line with the most dollars, named or not, is {what}")
+            add(f"list.led.{name}", sum(leads.get(e) == name for e in named["event"]), f"named events in which the line that carried the most is {what}")
 
     # which lines come up: the top line of each named event, and every event in which a line is listed with a range clear of zero
     tops, seen_in, dollars, days, tz = {}, {}, {}, {}, markets.MARKETS[market].tz
@@ -776,7 +817,7 @@ def report(res: Results, market: str) -> dict:
     accounts = iso_accounts(events, hours) if market == "caiso" else {}
     if accounts:
         iso_numbers(add, events, lines, accounts, {e: x.lines[0] for e, x in again.items() if x.settled})
-    extra = {}
+    extra, told = {}, {}
     if market == "ercot":
         charges = causes.charges(found, store.read_table("causes_ercot_added"))
         charge_numbers(add, events, charges)
@@ -788,6 +829,9 @@ def report(res: Results, market: str) -> dict:
         storm = hours[hours["headline"] & (hours["event"] == events.loc[events["rank"] == 1, "event"].item())]
         storm_numbers(add, storm, store.read_table("causes_ercot_added"), *(res.value(f"cases.uri.ercot.ref.cap_run_{x}") for x in ("start", "end")))
         misdated_numbers(add, store.read_table("causes_ercot_misdated"), hourly)
+        told = ercot_months(events, lines)
+        local = hours[hours["headline"] & hours["event"].isin(told)]
+        month_numbers(add, events, told, costliest(local, store.read_table("causes_ercot_costs")))
     if "reserves" in set(seen["check"]):
         high = seen[(seen["check"] == "reserves") & (seen["seen"] == True)].merge(events[["event", "peak"]], on="event")        # noqa: E712
         add("checks.reserves.small", int((high["value"] < SMALL * high["peak"]).sum()), "of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak")
@@ -805,7 +849,7 @@ def report(res: Results, market: str) -> dict:
         for name, value, text, note in numbers:
             res.add(f"causes.{market}.{key}.{name}", value, text, SRC, note)
         said = mentions(market, hours[hours["event"] == e.event], settled, reports)
-        words["events"].append({"id": key, **card_words, "monitor": said})
+        words["events"].append({"id": key, **card_words, "monitor": said} | ({"month": told[e.event]} if e.event in told else {}))
         here = hours[hours["headline"] & (hours["event"] == e.event)]
         month = [] if said else passages(market, here, context, reports, e.kind)
         if month:

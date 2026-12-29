@@ -1,0 +1,37 @@
+month,page,area,line,note,link
+2021-04,12,Houston,DOWOAS18_A DOW 345 OAS 345,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2021/05/21/ERCOT_Monthly_Operational_Overview_202104.pdf
+2021-04,12,Cross Zone,N_TO_H,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2021/05/21/ERCOT_Monthly_Operational_Overview_202104.pdf
+2022-04,13,Cross Zone,WESTEX,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2022/05/24/ERCOT_Monthly_Operational_Overview_April_2022.pdf
+2022-04,13,Houston,G138_10B_1 SEMINOLE 138 MAGNO_TN 138,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2022/05/24/ERCOT_Monthly_Operational_Overview_April_2022.pdf
+2022-05,13,Cross Zone,260_A_1 JEWET 345 SNG 345,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2022/06/17/ERCOT%20Monthly%20Operational%20Overview%20May%202022.pdf
+2022-05,13,Cross Zone,N_TO_H,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2022/06/17/ERCOT%20Monthly%20Operational%20Overview%20May%202022.pdf
+2022-05,13,Cross Zone,WESTEX,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2022/06/17/ERCOT%20Monthly%20Operational%20Overview%20May%202022.pdf
+2022-05,13,South,CKT_3124_1 STP 345 HLJ 345,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2022/06/17/ERCOT%20Monthly%20Operational%20Overview%20May%202022.pdf
+2022-05,13,South,NE_LOB,Named by ERCOT's id for it.,https://www.ercot.com/files/docs/2022/06/17/ERCOT%20Monthly%20Operational%20Overview%20May%202022.pdf
+2022-07,13,South,PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345,,https://www.ercot.com/files/docs/2022/08/22/ERCOT-Monthly-Operational-Overview-July-2022.pdf
+2022-12,13,West,15080__Z CONSW 138 CTFLD 138,,https://www.ercot.com/files/docs/2023/01/18/ERCOT-Monthly-Operational-Overview-December-2022.pdf
+2022-12,13,South,PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345,,https://www.ercot.com/files/docs/2023/01/18/ERCOT-Monthly-Operational-Overview-December-2022.pdf
+2023-02,9,West,15081__Z SMIDLAND 138 CONSW 138,,https://www.ercot.com/files/docs/2023/03/20/ERCOT_Monthly_Operational_Overview_February_2023.pdf
+2023-02,9,South,NE_LOB,,https://www.ercot.com/files/docs/2023/03/20/ERCOT_Monthly_Operational_Overview_February_2023.pdf
+2023-03,9,West,MDSSW_MR1L MDSSW 1 MDSSW 138,The report names the substation. This is the transformer there that had the cost for the loss it gives.,https://www.ercot.com/files/docs/2023/04/20/ERCOT-Monthly-Operational-Overview-March-2023.pdf
+2023-03,9,South,NE_LOB,,https://www.ercot.com/files/docs/2023/04/20/ERCOT-Monthly-Operational-Overview-March-2023.pdf
+2023-04,9,West,6471__A MGSES 138 MCDLD 138,,https://www.ercot.com/files/docs/2023/05/17/ERCOT-Monthly-Operational-Overview-April-2023.pdf
+2023-04,9,North,589_E_1 LWVTI 138 LWSVS 138,,https://www.ercot.com/files/docs/2023/05/17/ERCOT-Monthly-Operational-Overview-April-2023.pdf
+2023-06,9,South,PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345,,https://www.ercot.com/files/docs/2023/07/19/ERCOT-Monthly-Operational-Overview-June-2023.pdf
+2023-06,9,West,6437__F SCRCV 138 KNAPP 138,The report calls it a 345 kV line. ERCOT's file of limits has 138 kV.,https://www.ercot.com/files/docs/2023/07/19/ERCOT-Monthly-Operational-Overview-June-2023.pdf
+2023-08,9,South,PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345,,https://www.ercot.com/files/docs/2023/11/17/REVISED-ERCOT-Monthly-Operational-Overview-August-2023.pdf
+2023-08,9,North,235__A SJNSW 345 JEWET 345,,https://www.ercot.com/files/docs/2023/11/17/REVISED-ERCOT-Monthly-Operational-Overview-August-2023.pdf
+2023-09,9,South,PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345,,https://www.ercot.com/files/docs/2023/11/17/REVISED-ERCOT-Monthly-Operational-Overview-September-2023.pdf
+2023-09,9,West,6036__A TKWSW 345 MGSES 345,,https://www.ercot.com/files/docs/2023/11/17/REVISED-ERCOT-Monthly-Operational-Overview-September-2023.pdf
+2024-05,9,South,BURNS_RIOHONDO_1 RIOHONDO 138 MV_BURNS 138,,https://www.ercot.com/files/docs/2024/06/19/ERCOT-Monthly-Operational-Overview-May-2024.pdf
+2024-05,9,West,6471__C MGSES 138 NAVIG 138,,https://www.ercot.com/files/docs/2024/06/19/ERCOT-Monthly-Operational-Overview-May-2024.pdf
+2024-08,9,South,CKT_1027_1 DUNLAP 138 DECKER 138,,https://www.ercot.com/files/docs/2024/09/17/ERCOT-Monthly-Operational-Overview-August-2024.pdf
+2024-08,9,West,6471__C MGSES 138 NAVIG 138,,https://www.ercot.com/files/docs/2024/09/17/ERCOT-Monthly-Operational-Overview-August-2024.pdf
+2025-02,9,West,6520__E ODEHV 138 YARBR 138,,https://www.ercot.com/files/docs/2025/03/19/ERCOT-Monthly-Operational-Overview-February-2025.pdf
+2025-02,9,South,1680__A RRWES 138 GEORSO 138,,https://www.ercot.com/files/docs/2025/03/19/ERCOT-Monthly-Operational-Overview-February-2025.pdf
+2025-09,11,West,15060__B VEALMOOR 138 KOCHTAP 138,,https://www.ercot.com/files/docs/2025/10/17/ERCOT-Monthly-Operational-Overview-September-2025.pdf
+2025-09,11,South,CKT_943_1 LYTTON_S 138 PILOT 138,,https://www.ercot.com/files/docs/2025/10/17/ERCOT-Monthly-Operational-Overview-September-2025.pdf
+2025-12,11,West,LPLMK_LPLNE_1 LPLMK 115 LPLNE 115,,https://www.ercot.com/files/docs/2026/01/15/ERCOT-Monthly-Operational-Overview-December-2025.pdf
+2025-12,11,South,STPELM27_1 STP 345 ELMCREEK 345,"The report names only the line lost, South Texas Project to Elm Creek. This is the one limit that had a cost for that loss in the month.",https://www.ercot.com/files/docs/2026/01/15/ERCOT-Monthly-Operational-Overview-December-2025.pdf
+2026-01,11,West,50__A JEWET 345 BBSES 345,,https://www.ercot.com/files/docs/2026/02/18/ERCOT-Monthly-Operational-Overview-January-2026.pdf
+2026-01,11,South,STPELM27_1 STP 345 ELMCREEK 345,"The report names only the line lost, South Texas Project to Elm Creek. This is the one limit that had a cost for that loss in the month.",https://www.ercot.com/files/docs/2026/02/18/ERCOT-Monthly-Operational-Overview-January-2026.pdf
