@@ -10,9 +10,13 @@ the exception, and it is never scored. The reports are linked in `reports.csv` a
 New York: Potomac Economics' quarterly and annual reports for 2021 on. SPP: its Market Monitoring
 Unit's quarterly and annual reports for 2021 on, and its three reports on single winter events.
 There are no fourth-quarter reports for New York, because the annual report covers that quarter.
+California: the Department of Market Monitoring's 23 quarterly reports for 2021 to the third quarter of
+2026 and its five annual reports for 2021 to 2025.
 
 Every passage that names a day, a named storm, a heat wave or an emergency was read, with the text
-around it, and the full page was opened when a passage was not clear on its own.
+around it, and the full page was opened when a passage was not clear on its own. California's reports
+cite a great many dated documents, so there a passage also had to say something about prices,
+congestion, a shortage, an outage or an emergency, and citations were set aside.
 
 ## What counts as an entry
 
@@ -25,8 +29,8 @@ One mention of one event in one report. All of these must hold:
 3. The report gives at least one reason.
 
 Left out: money paid outside the price (uplift) or shortfalls in congestion revenue with no word on
-prices or congestion, filings and rule changes, months and seasons, capacity prices, and events in
-SPP's western grid.
+prices or congestion, filings and rule changes, months and seasons, capacity prices, events in SPP's
+western grid, and events in the parts of the western real-time market outside California ISO.
 
 ## What is coded
 
@@ -85,6 +89,22 @@ one area, and `both` when there is at least one of each.
 | Nebraska, the Dakotas, Iowa, Minnesota, Montana, Wyoming | north |
 | Oklahoma, Texas, New Mexico, Arkansas, Louisiana | south |
 | Kansas, Missouri | north, south |
+
+| Area in a California report | Hub |
+|---|---|
+| The whole ISO, the system, or no area given | np15, zp26, sp15 |
+| Northern California, Pacific Gas and Electric's area (PG&E) | np15, zp26 |
+| NP15, the Bay Area, Fresno and anywhere north of Path 15 | np15 |
+| ZP26, Kern and anywhere between Path 15 and Path 26 | zp26 |
+| Southern California, the areas of Southern California Edison (SCE) and San Diego Gas & Electric (SDG&E), SP15, Los Angeles, San Diego | sp15 |
+| Path 15 from south to north | np15 |
+| Path 15 from north to south | zp26, sp15 |
+| Path 26 from north to south | sp15 |
+| Path 26 from south to north | np15, zp26 |
+
+When a California report says that congestion raised prices in one area and lowered them in another, the
+area is the one where prices rose. A chart or table on its own is not an entry in a California report. The
+text has to say that something was high or short on the day.
 
 ## Two codings
 

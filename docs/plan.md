@@ -1055,6 +1055,72 @@ New York and SPP first, then Texas, then California. For each: the key, then the
 run, then the scores. The file list for Texas and California, and anything their data force, go in
 the log before either is run.
 
+### California: what its files allow, added 2026-12-29
+
+California is run before Texas. ERCOT's older files need a free account that was not set up when this
+was written, and California ISO's need none. The rules of Q13 to Q16 hold as written. This part
+settles what they left open for California. It was written before any California event was explained
+and before the monitor's reports were coded.
+
+**What had been seen.** The December 2026 fit at SP-15 listed at the top of this section. The line
+cost files for about ten single days and for January 2021: their columns, row counts, names and costs.
+How complete the parts of the hub prices are. How many emergency notices each year had. A few
+sentences of the monitor's reports on how limits are named. No price was set against a cause, and
+nothing was fit.
+
+**Dates.** OASIS, California ISO's data service, drops most files after about three years. It still
+answers for line costs, demand, demand forecasts, reserves and tie flows back to October 2020. So
+California's files run from October 1, 2020 to December 27, 2026, its events come from the same window
+as New York's and SPP's, and its penalty is picked on its own 2021.
+
+**Price parts** come from the files behind the study's hourly prices: EIA's 5-minute copy up to June
+22, 2025, and OASIS after that and for hours EIA lacks. An hour's part is the mean of its 5-minute
+values.
+
+**One constraint** is a name in California ISO's two reports on 5-minute line costs,
+`PRC_RTM_NOMOGRAM` and `PRC_RTM_FLOWGATE`, with the failure it is protected against. The first holds
+single lines, transformers and limits on several lines together. The second gives a direction, into
+an area or out of it, and each direction is its own constraint. A cost keeps the sign it is published
+with.
+
+**Limits on the ties.** The second report also holds limits on how much may be scheduled over a tie to
+a neighbor. California ISO's tariff (Appendix C, parts A.3 and A.8) puts their cost in the price at the
+tie itself. They are listed as at their limit and get no weight at a hub. They are the names ending in
+`_ITC` or `_ISL`, as all 55 names on the service's own lists of tie limits do. Limits inside the
+neighboring areas that share the western real-time market stay in the fit, because the same tariff
+counts every line in that market.
+
+**Limits set for an outage.** Some names begin with `OMS`, for California ISO's outage management
+system, and carry an outage's number. The monitor calls them outage nomograms. When a named line is
+one of these, the page says the limit was set for an outage. It does not say that the outage caused the
+spike.
+
+**Intervals.** The line cost files and OASIS prices are stamped with the start of a 5-minute interval
+and EIA's copy with its end, so the files line up without a pairing rule. An interval is used when all
+three hubs have every price part, and either a limit other than a tie's has a cost or no hub has
+congestion. Any other is a gap in the line files.
+
+**Second counts.** New York got these after its results were seen. California's are set here. The kind is
+also read at the middle hub of those that spiked, and printed next to the planned count. For events
+the monitor describes for the whole market, the comparison is printed with both.
+
+**Checks for Q15:**
+
+| Check | California |
+|---|---|
+| Reserve prices | not checked: OASIS gives them one hour at a time, and only for about three years. In their place, operating reserves held, in percent of demand (`AS_OP_RSRV`), are seen as low when the hour's mean is below the 5th percentile. "Shortage" is not used on the strength of it |
+| Demand against forecast | `SLD_FCST`: the whole ISO, actual over the forecast made the day before |
+| Wind and solar against forecast | `SLD_REN_FCST`: the three hubs' areas added up, from September 2023. Earlier months are no longer posted |
+| Plant capacity on outage | the ISO's daily list of plants on outage, from June 18, 2021: megawatts out halfway through the hour, each plant counted up to its full size |
+| Net imports | `ENE_SLRS`: scheduled imports less exports over every tie. Trades in the western real-time market are not in it |
+| Operator's log | the ISO's history of emergency notices, to October 9, 2026: a Flex Alert, a transmission emergency, or an energy emergency notice (Watch, Alert, Warning or a numbered stage) in effect that day by the end of the peak hour, for the whole grid or the part that holds the headline hub. Notices that only put off maintenance are left out, since they go out ahead of hot days as a precaution |
+| Lines going out | no file for past days: the ISO's public list holds current and coming outages only |
+
+**The monitor (Q16)** is California ISO's Department of Market Monitoring. Its quarterly reports from the
+first quarter of 2021 to the third quarter of 2026 and its annual reports for 2021 to 2025 are read, 28
+in all. What each area in them covers is in `monitors/README.md`. Events in other parts of the western
+real-time market are left out.
+
 ### Limits known in advance
 
 - Dollars by line say how the price was built. They do not say why the line was full. Q15 can only
@@ -1110,3 +1176,5 @@ the log before either is run.
 | 2026-12-28 | Section 10, Texas files | The daily job saves a cut-down copy of ERCOT's reports for each finished day, from December 23, 2026 on: prices at the hubs and zones in every dispatch run, the system price and the adders, the cost of every limit that has one, reserve prices, and each hour's demand, wind, solar, forecasts and plant outages. Rows about days that are not over are dropped when a file is read. | ERCOT's public page keeps the prices of each dispatch run for about five days, and section 10 needs them. | Before any Texas spike was explained. No number uses these files yet. |
 | 2026-12-28 | Q13, a second count | New York's biggest events are also classed at their typical zone. Each zone that spiked is split over its own spike hours, and the median of those local shares is held to the same 25% and 75% lines. The planned count, at the location where prices rose the most, stands and comes first on every page. SPP is studied at two hubs, too few for a median to say much, so it has no second count. | The location where prices rose the most is usually the most congested one too: in 37 of the 42 New York events that hit more than one zone, congestion added the most dollars there. An event can be local there and market-wide for most of the state. By the planned count 23 of the 50 are local, 18 both and 9 market-wide. By the second they are 17, 6 and 27, and 18 of the 41 with a local part become market-wide. | After seeing the planned count. No line, dollar amount or verdict depends on the second one. |
 | 2026-12-28 | Q16, a second comparison | For New York's entries about the whole market, this study's kind is also taken from the second count of Q13. An entry about a smaller area keeps the kind it had. The second total is printed next to the planned one and never in place of it. | In those entries the monitor is writing about the whole state, and the planned comparison sets that against one zone. Of the ten scored ones with a spike, 7 agree this way and 2 did before. The other 13 stay as they were, with 4 agreeing. The total is 11 of 23 against 6. Calling every event market-wide also gets 11, so the match is still weak. | After seeing the planned comparison, which stands as it is. |
+| 2026-12-29 | Section 10, order of work | California is run before Texas. | ERCOT's older files need a free account that is not set up yet. California ISO's files need none, and its line costs reach back to 2020, further than expected. | Before either was run. |
+| 2026-12-29 | Section 10, California's files | The part on California is added: its files and dates, what counts as one constraint, limits on the ties, which intervals are used, the checks of Q15 it can make, the reports of its monitor, and two second counts. | Section 10 asks for the file list and anything the data force to be logged before a market is run. The second counts are set in advance because New York's were added after its results were seen. | Before any California event was explained and before the monitor's reports were coded. |
