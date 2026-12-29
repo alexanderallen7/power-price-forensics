@@ -129,8 +129,10 @@ report. The text has to say that something was high or short on the day.
 Each market's reports were coded twice, by two passes that did not see each other's answers. Both knew
 this project's published numbers on how often prices spike. Neither had seen anything from it on why a
 price spiked in that market, because none of that had been worked out. New York's and SPP's answers were
-already public when California's reports were coded. `coding_1.csv` and `coding_2.csv` hold the passes as
-they were made.
+already public when California's reports were coded, and California's were known when Texas's were. The table
+that splits Texas's prices into parts had been built by the time its key was settled. It had been checked on
+the quarter hours when every location paid the same, and no event had been looked up in it.
+`coding_1.csv` and `coding_2.csv` hold the passes as they were made.
 
 Two mentions count as the same one when they come from the same report and share a day, a location and
 something said to be high or short. Each is used once, starting with the pairs that overlap most.
@@ -140,13 +142,14 @@ something said to be high or short. Each is used once, starting with the pairs t
 | New York | 42 | 45 | 39 | 34 |
 | SPP | 12 | 13 | 11 | 10 |
 | California | 29 | 29 | 29 | 29 |
+| Texas | 15 | 19 | 15 | 15 |
 
 ## How differences were settled
 
-Every difference was settled from the report's page. `settled_nyiso.csv`, `settled_spp.csv` and
-`settled_caiso.csv` list each mention with the decision and the reason for it, including the six that were
-dropped. The rules above left some cases open, and these were added while settling. No event of the market
-had been run through the method.
+Every difference was settled from the report's page. `settled_nyiso.csv`, `settled_spp.csv`,
+`settled_caiso.csv` and `settled_ercot.csv` list each mention with the decision and the reason for it,
+including the eleven that were dropped. The rules above left some cases open, and these were added while
+settling. No event of the market had been run through the method.
 
 - **Charts.** A chart of a named day counts as the report saying so when it shows a statewide reserve
   price of $300 or more, or a cost of $1,000 or more for a named line. Only the days that pass are kept.
@@ -161,12 +164,16 @@ had been run through the method.
   saying that ramping ran short, so `ramp_short` is coded.
 - **Short supply**, added with California. When too little supply is the only thing a report says was wrong
   on a day, `reserves_short` is one of the reasons.
+- **Calls and appeals**, added with Texas. A call on customers to cut use, or an appeal to save power, is not
+  by itself a word on prices or a shortage. The page has to say one of those too.
+- **A date inside a storm**, added with Texas. The day a yearly limit was passed during a storm is not the
+  storm's own date.
 
 ## The key
 
-`key_nyiso.csv`, `key_spp.csv` and `key_caiso.csv` are made from the settled mentions. Mentions of the same locations
-whose dates overlap are one event, with the dates, reasons and lines of all of them. The `use` column says
-what happens to it:
+`key_nyiso.csv`, `key_spp.csv`, `key_caiso.csv` and `key_ercot.csv` are made from the settled mentions. Mentions
+of the same locations whose dates overlap are one event, with the dates, reasons and lines of all of them. The
+`use` column says what happens to it:
 
 - `scored`: compared with this study's answer, if a price spiked there under the study's rule.
 - `day-ahead only`: listed and not scored. The spikes in this study are in real-time prices.

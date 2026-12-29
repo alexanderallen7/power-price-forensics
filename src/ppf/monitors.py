@@ -10,14 +10,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import causes, config
+from . import causes, config, markets
 
 DIR = config.ROOT / "monitors"
 ON_THE_MARKET = {"reserves_short", "ramp_short", "high_demand", "demand_over_forecast", "plant_outages",
                  "fuel_cost", "low_imports", "low_wind", "operator_action"}
 ON_AN_AREA = {"line_limits", "line_outages", "thunderstorm_alert", "local_shortage"}
 LOCATIONS = {"nyiso": {config.zone_letter(z): config.zone_label(z) for z in config.NYISO_ZONE_ORDER},
-             "spp": {"north": "North Hub", "south": "South Hub"}, "caiso": {"np15": "NP-15", "zp26": "ZP-26", "sp15": "SP-15"}}
+             "spp": {"north": "North Hub", "south": "South Hub"}, "caiso": {"np15": "NP-15", "zp26": "ZP-26", "sp15": "SP-15"},
+             "ercot": {x.key: x.key for x in markets.MARKETS["ercot"].locations}}
 LISTS = ("zones", "effect", "reasons", "at_limit", "out", "lines")
 COLUMNS = ["entry", "first_day", "last_day", "zones", "effect", "run", "reasons", "kind", "at_limit", "out", "pages", "use"]
 

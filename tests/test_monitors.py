@@ -4,7 +4,7 @@ import pytest
 
 from ppf import causes, monitors
 
-MARKETS = ("nyiso", "spp", "caiso")
+MARKETS = ("nyiso", "spp", "caiso", "ercot")
 
 
 def mention(first, last, zones="K", reasons="line_limits", run="rt", report="R", page="1", effect="congestion", at_limit="", out=""):
@@ -74,12 +74,14 @@ def test_every_entry_follows_the_rules(market):
 
 def test_the_readme_gives_the_agreement_the_files_give():
     text = (monitors.DIR / "README.md").read_text(encoding="utf-8")
-    for market, name in (("nyiso", "New York"), ("spp", "SPP"), ("caiso", "California")):
+    for market, name in (("nyiso", "New York"), ("spp", "SPP"), ("caiso", "California"), ("ercot", "Texas")):
         a = monitors.agreement(market)
         assert f"| {name} | {a['first']} | {a['second']} | {a['both']} | {a['same_kind']} |" in text
+    dropped = sum((monitors._read(monitors.DIR / f"settled_{m}.csv")["kept"] == "no").sum() for m in MARKETS)
+    assert dropped == 11 and "including the eleven that were dropped" in " ".join(text.split())
 
 
-@pytest.mark.parametrize("market", MARKETS)
+@pytest.mark.parametrize("market", [m for m in MARKETS if m != "ercot"])         # the study has no line costs for Texas to compare
 def test_every_line_named_in_a_scored_entry_has_lines_to_compare(market):
     key = monitors.key(market)
     named = {x for v in key.loc[key["use"] == "scored", "at_limit"] for x in v}
