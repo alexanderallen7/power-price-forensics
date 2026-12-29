@@ -69,6 +69,21 @@ def explained(t, at=AT, **kwargs) -> dict:
 
 # --- the answer -------------------------------------------------------------------------------
 
+def spike_rows(t, *hours, zone="South Hub") -> pd.DataFrame:
+    return pd.DataFrame([{"ts_utc": at, "rt": top(t, at, zone)["top_price"], "baseline": 31.0} for at in hours])
+
+
+def test_hours_taken_together_are_added_up_and_one_hour_is_the_same_as_before():
+    later = AT + pd.Timedelta(hours=2)
+    t = with_hour(with_hour(spp(), AT, line=-900.0), later, line=-700.0)
+    one = cl.explain_hours("spp", t, "South Hub", spike_rows(t, AT), penalty=50, resamples=200)
+    assert one == explained(t)
+    both = cl.explain_hours("spp", t, "South Hub", spike_rows(t, AT, later), penalty=50, resamples=200)
+    assert both["kind"] == "local" and both["named"] and both["congestion"] == pytest.approx(0.4 * 1600, abs=0.01)
+    assert both["lines"][0]["dollars"] == pytest.approx(640, rel=0.03)
+    assert both["predicted"] + both["unexplained"] == pytest.approx(both["congestion"])
+
+
 def test_a_local_spike_names_the_line_that_carried_it_with_its_dollars():
     got = explained(with_hour(spp(), AT, line=-900.0))
     assert got["kind"] == "local" and got["named"]

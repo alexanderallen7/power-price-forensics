@@ -343,6 +343,7 @@ python -m ppf all
 | `python -m ppf causes` | Register the numbers on causes and write the words that go with them |
 | `python -m ppf livebuild` | Build the live store: the study's prices, then every day since from the operators' files, with forecasts |
 | `python -m ppf livecheck` | Compare the operators' files with the study's copy, replay the study's last forecasts through the daily code, and register the numbers |
+| `python -m ppf brief --week 2026-12-28` | Write a one-page fact sheet for a week to `notes/facts`: its three biggest events and what can be said about them |
 | `python -m ppf linestore` | Build what the daily explanations read: SPP's and California's line costs since June 2026 and the Texas days saved with `collect` |
 | `python -m ppf collect` | Save ERCOT's reports on each dispatch run before its public page drops them |
 | `python -m ppf daily` | Fetch the newest days, explain each day's highest hour, store the day's forecast and compute the Yesterday page's numbers |

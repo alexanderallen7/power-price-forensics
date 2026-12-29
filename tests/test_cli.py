@@ -80,6 +80,17 @@ def test_one_markets_store_can_be_seeded_without_the_others(monkeypatch):
     assert did == ["spp", "caiso", "ercot"]
 
 
+def test_the_fact_sheet_takes_a_day_and_refuses_anything_else(monkeypatch, capsys):
+    from datetime import date
+    seen = []
+    monkeypatch.setitem(cli.COMMANDS, "brief", (lambda args: seen.append(args.week), "stub"))
+    cli.main(["brief", "--week", "2026-12-23"])
+    assert seen == [date(2026, 12, 23)]
+    for wrong in (["brief"], ["brief", "--week", "last"]):
+        with pytest.raises(SystemExit):
+            cli.main(wrong)
+
+
 def test_rebuilding_the_study_does_not_touch_the_live_store():
     assert not set(cli.expand("all")) & {"livebuild", "livecheck", "linestore", "collect", "daily"}
 

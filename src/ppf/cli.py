@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import time
+from datetime import date
 
 from . import config
 
@@ -158,6 +159,12 @@ def cmd_daily(args) -> None:
     causes_live.collect_ercot(ercot_reports.PublicPage())       # last, since no page depends on it yet
 
 
+def cmd_brief(args) -> None:
+    from . import brief, sitebuild
+    from .ingest import daily, http
+    brief.write(args.week, daily.Files(http.Cache(config.RAW)), study=sitebuild.load_all())
+
+
 def _causes_markets(args) -> list[str]:
     """The markets a step of the study of causes runs for: the ones asked for, or all of them."""
     from . import causes_study
@@ -263,6 +270,7 @@ COMMANDS = {
     "livecheck": (cmd_livecheck, "check the operators' daily files against the study's copy and register the numbers"),
     "linestore": (cmd_linestore, "build what the daily explanations read: SPP's and California's line costs since June 2026 and the Texas days saved here"),
     "collect": (cmd_collect, "save ERCOT's reports on each dispatch run before its public page drops them"),
+    "brief": (cmd_brief, "write a one-page fact sheet for a week to notes/facts: its three biggest events and what can be said about them"),
     "daily": (cmd_daily, "fetch the newest days, explain the highest hour, store today's forecast and recompute the live numbers"),
     "facts": (cmd_facts, "count the rows, files, tests and plan amendments the home page reports, and register them"),
     "results": (cmd_results, "write RESULTS.md from the registry"),
@@ -314,6 +322,8 @@ def main(argv=None) -> int:
             cmd.add_argument("--force", action="store_true", help="refit even if the stored forecasts are current")
         if name in ("lines", "linefit", "explain", "phase6", "linestore"):
             cmd.add_argument("--market", action="append", help="run only this market and leave the others' tables as they are (may be repeated)")
+        if name == "brief":
+            cmd.add_argument("--week", type=date.fromisoformat, required=True, help="any day of the week, as YYYY-MM-DD")
         if name == "model":
             cmd.add_argument("--variant", choices=["prices", "full"], help="fit only this set of inputs")
     args = parser.parse_args(argv)

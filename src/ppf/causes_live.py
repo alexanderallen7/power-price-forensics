@@ -323,13 +323,22 @@ def explain(market: str, t: Tables, top: dict, penalty: float, names_lines: bool
             resamples: int = weights.RESAMPLES) -> dict:
     """The day's highest hour, by the rules of Q13 to Q15 with the forward fit. `top` is the day's summary
     from ppf.yesterday."""
-    day, zone, at = pd.Timestamp(top["day"]), top["top_zone"], pd.Timestamp(top["top_utc"])
+    row = pd.DataFrame([{"ts_utc": pd.Timestamp(top["top_utc"]), "rt": top["top_price"], "baseline": top["top_usual"]}])
+    return explain_hours(market, t, top["top_zone"], row, penalty, names_lines, resamples)
+
+
+def explain_hours(market: str, t: Tables, zone: str, hours: pd.DataFrame, penalty: float, names_lines: bool = True,
+                  resamples: int = weights.RESAMPLES) -> dict:
+    """One location's spike hours taken together, each from the 90 days before its own day. `hours` has the time, the
+    price and the usual price of each. Reserves are checked at the highest."""
+    tz = markets.MARKETS[market].tz
+    days, at = clean.local_parts(hours["ts_utc"], tz)["local_date"], hours.loc[hours["rt"].idxmax(), "ts_utc"]
+    first, day = days.min(), days.max()
     t = t.between(None, _day_after(market, day))
-    parts = causes.usual_parts(t.parts.assign(shared=t.parts["energy"] + t.parts["losses"]), markets.MARKETS[market].tz)
-    row = pd.DataFrame([{"event": "day", "zone": zone, "ts_utc": at, "rt": top["top_price"], "baseline": top["top_usual"]}])
-    split = causes.split(row, parts).iloc[0]
+    parts = causes.usual_parts(t.parts.assign(shared=t.parts["energy"] + t.parts["losses"]), tz)
+    split = causes.split(hours.assign(event="these", zone=zone)[["event", "zone", "ts_utc", "rt", "baseline"]], parts).iloc[0]
     if split["kind"] == "unknown":
-        raise daily.NotPosted(f"{market} has no price parts for the highest hour of {day:%Y-%m-%d}")
+        raise daily.NotPosted(f"{market} has no price parts for the spike hours of {day:%Y-%m-%d}")
     check = checks.CHECKS[RESERVES[market]]
     conditions = checks.Conditions(market, t.hours[["ts_utc", check.column]])
     reserve, line = conditions.level(check, at)
@@ -339,10 +348,10 @@ def explain(market: str, t: Tables, top: dict, penalty: float, names_lines: bool
     if split["kind"] == "market-wide":
         return out
     p = panel(market, t)
-    before = [day - pd.Timedelta(days=n) for n in (weights.FORWARD, 1)]
+    before = [first - pd.Timedelta(days=weights.FORWARD), day - pd.Timedelta(days=1)]
     fits = causes.Fits(market, p, penalty, {"forward": weights.predictions(p, penalty, "forward", first=before[0], last=before[1])},
                        PER_HOUR[market], names_lines)
-    got = causes.explain_lines(fits, zone, pd.DatetimeIndex([at]), float(split["congestion"]), "forward", resamples)
+    got = causes.explain_lines(fits, zone, pd.DatetimeIndex(hours["ts_utc"]), float(split["congestion"]), "forward", resamples)
     clear = [e for e in got["entries"] if e["clear"] and e["dollars"] > 0 and e["dollars"] >= SHOWN * got["actual_paired"]]
     out |= {"named": got["passes"], "r2": _number(got["r2"]), "predicted": got["predicted"], "unexplained": got["unexplained"],
             "matched": got["share_paired"], "matched_charge": got["actual_paired"], "fails": [k for k, ok in got["checks"].items() if not ok]}
