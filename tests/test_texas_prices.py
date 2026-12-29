@@ -60,6 +60,13 @@ def test_the_price_of_reserves_changes_what_it_is_on_december_5_2025():
     assert got.to_dict() == {utc("2025-12-05 05:00"): 3.0, utc("2025-12-05 06:00"): 25.0}       # midnight in Texas is 06:00 UTC
 
 
+def test_what_ercot_added_is_kept_by_hour_and_its_charge_for_reserves_ends_on_december_5_2025():
+    adders = pd.DataFrame({"ts_utc": quarters("2025-12-05 05:00", 8), "reserve": [2.0, 4.0, 2.0, 4.0, 0, 0, 0, 0], "reliability": [1.0] * 4 + [8.0, 0, 0, 0]})
+    got = causes_data.ercot_added(adders).set_index("ts_utc")
+    assert got["reliability"].tolist() == [1.0, 2.0] and got["reserve"].iloc[0] == 3.0
+    assert np.isnan(got["reserve"].iloc[1])                              # there is no such charge any more, which is not a charge of zero
+
+
 def test_a_level_is_never_set_against_days_on_the_other_side_of_a_change():
     hours = pd.date_range("2025-11-01", "2026-02-01", freq="h", tz="America/Chicago").tz_convert("UTC").as_unit("ns")
     changed = pd.Timestamp("2025-12-05")

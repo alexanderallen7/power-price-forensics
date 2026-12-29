@@ -700,6 +700,14 @@ def ercot_reserve(adders: pd.DataFrame, bought: pd.DataFrame) -> pd.Series:
     return rows["reserve"].groupby(rows["ts_utc"].dt.floor("h")).mean()
 
 
+def ercot_added(adders: pd.DataFrame) -> pd.DataFrame:
+    """What ERCOT added to every price, by hour: its charge for scarce reserves and its reliability adder. The first ended
+    on December 5, 2025, when reserves began to be bought in the same run as energy, so it is empty from then on."""
+    turn = ercot_years.TOGETHER.tz_localize(ercot.TZ).tz_convert("UTC")
+    rows = adders.assign(reserve=adders["reserve"].where(adders["ts_utc"] < turn))
+    return rows.groupby(rows["ts_utc"].dt.floor("h"))[["reserve", "reliability"]].mean().rename_axis("ts_utc").reset_index()
+
+
 def ercot_conditions(workers: int = 6) -> pd.DataFrame:
     """Hourly inputs of the checks in Q15 for Texas."""
     out = ercot_reserve(store.read("ercot", "adders"), store.read("ercot", "reserve_prices")).rename("reserve").to_frame()
@@ -712,7 +720,9 @@ def ercot_conditions(workers: int = 6) -> pd.DataFrame:
 def build_ercot(log=print) -> None:
     """The split of every hour's price and the inputs of the checks. There are no line costs to read here."""
     store.write_table("causes_ercot_conditions", ercot_conditions())
-    prices, shared = ercot_prices(), ercot_shared(store.read("ercot", "system"), store.read("ercot", "adders"))
+    adders = store.read("ercot", "adders")
+    store.write_table("causes_ercot_added", ercot_added(adders))
+    prices, shared = ercot_prices(), ercot_shared(store.read("ercot", "system"), adders)
     parts = ercot_hours(prices, shared)
     store.write_table("causes_ercot_parts", parts)
     store.write_table("causes_ercot_level", level_quarters(prices, shared))

@@ -57,6 +57,10 @@ AREAS = {"SP-15": "Southern California", "NP-15": "Northern California", "ZP-26"
 # Texas's load zones that are named after the utility they serve, and where that is
 UTILITIES = {"LZ_AEN": ("Austin Energy", None), "LZ_CPS": ("CPS Energy", "San Antonio"), "LZ_LCRA": ("LCRA", "central Texas"), "LZ_RAYBN": ("Rayburn", "northeast Texas")}
 CLOSE = 0.02                # dollars the split of a Texas price may leave where nothing is local: the cents of the prices, rounded
+SMALL = 0.05                # a price of reserves below this share of the price of power is counted as small
+# The months for which Texas's monitor puts a cost on ERCOT's new reserve product (2023 report, page 57), and the storm left out of what they are set against.
+NEW_RESERVE = (pd.Timestamp("2023-06-10"), pd.Timestamp("2023-11-30"))
+STORM = (pd.Timestamp("2021-02-10"), pd.Timestamp("2021-02-20"))
 
 
 def days_text(first: pd.Timestamp, last: pd.Timestamp) -> str:
@@ -139,11 +143,12 @@ def said_by_iso(account: dict | None, lines: pd.DataFrame | None, hours: int) ->
 
 
 def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple[float, str] | None = None, least: tuple[str, float] | None = None,
-         account: dict | None = None) -> tuple[list[tuple], dict]:
+         account: dict | None = None, added: tuple[float, float] | None = None) -> tuple[list[tuple], dict]:
     """One event as (numbers, words). A number is (name, value, text, note). `typical` is the local share and the kind
     at the event's typical location, in a market that has the second count. `least` is the location that rose the
-    least over the same hours, and by how much. `account` is what California ISO's own table says. The pages these words
-    go to say which cable from Westchester is meant in their first lines, so a line gets its shorter name here."""
+    least over the same hours, and by how much. `account` is what California ISO's own table says, and `added` is what
+    ERCOT added to every price for scarce reserves and for reliability. The pages these words go to say which cable from
+    Westchester is meant in their first lines, so a line gets its shorter name here."""
     m = markets.MARKETS[market]
     where, hour = place(market, e.zone), pd.Timedelta(hours=1)
     first, last = (t.tz_convert(m.tz).tz_localize(None).normalize() for t in (e.start_utc, e.end_utc - hour))
@@ -176,6 +181,10 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
         side = "above" if least[1] > 0 else "below"
         numbers.append(("least", least[1], usd(abs(least[1])), f"how far the price at {place(market, least[0])}, the location that rose the least, stood {side} its usual price over the same hours, added up"))
         words |= {"least": {"place": place(market, least[0]), "side": side}, "everywhere": side == "above"}
+    if added is not None:
+        for name, dollars, what in (("reserve_charge", added[0], "for scarce reserves"), ("reliability_charge", added[1], "as its reliability adder")):
+            if not pd.isna(dollars):
+                numbers.append((name, dollars, usd(dollars), f"what ERCOT added to every price {what}, added up over the spike hours"))
     if market == "caiso":
         words["iso"] = said_by_iso(account, lines if e.kind != "market-wide" else None, int(e.hours))
         if account is not None:
@@ -304,6 +313,22 @@ def overall(add, market: str, typical: pd.DataFrame | None, least: pd.DataFrame)
         add(f"checks.{c.key}.ordinary_n", int(c.ordinary_n), "ordinary days checked")
     return {"lines": [{"name": slug(n), "plain": line_names.plain(market, n, after=True), "label": line_names.label(market, n)} for n in order],
             "checks": list(checks.PUBLISHED[market])}
+
+
+def charge_numbers(add, events: pd.DataFrame, charges: pd.DataFrame) -> None:
+    """How much of the rise in what every location pays was ERCOT's charge for scarce reserves, in the months of its new
+    reserve product and before them. Added after the results, because the monitor says those months' spikes were mostly
+    not real shortages."""
+    rows = events.merge(charges, on="event")
+    day = pd.to_datetime(rows["event"].str.split("-").str[1])
+    new = (day >= NEW_RESERVE[0]) & (day <= NEW_RESERVE[1])
+    before = (day < NEW_RESERVE[0]) & ~((day >= STORM[0]) & (day <= STORM[1]))
+    first, last = (f"{d:%B} {d.day}, {d.year}" for d in NEW_RESERVE)
+    for name, group, when in (("new", rows[new], f"from {first} to {last}"), ("before", rows[before], f"before {first}, without the February 2021 storm")):
+        add(f"charge.{name}.n", len(group), f"events on the list that began {when}")
+        add(f"charge.{name}.share", group["reserve"].sum() / group["shared_above"].sum(), "ERCOT's charge for scarce reserves as a share of the rise in what every location pays, over those events together",
+            lambda v: fmt_pct(v, 0))
+        add(f"charge.{name}.most", float((group["reserve"] / group["shared_above"]).max()), "the largest such share in any one of them", lambda v: fmt_pct(v, 0))
 
 
 def lines_named(add, market: str, needs: pd.DataFrame) -> list[str]:
@@ -484,17 +509,26 @@ def report(res: Results, market: str) -> dict:
     hours, typical, least = found.hours, causes_study.typical(market, found.hours), causes.least(found, hourly)
     words = overall(add, market, typical, least)
     words["monitor"] = comparison(add, market, typical)
-    events, lines, seen = (store.read_table(f"causes_{market}_{n}") for n in ("events", "lines", "checks"))
+    events, seen = (store.read_table(f"causes_{market}_{n}") for n in ("events", "checks"))
+    lines = store.read_table(f"causes_{market}_lines") if market in causes_study.LINED else pd.DataFrame(columns=["event", "lines"])
     second = {} if typical is None else {t.event: (t.local_share, t.kind) for t in typical.itertuples()}
     low = {x.event: (x.least, x.least_rise) for x in least.itertuples() if x.least is not None}
     accounts = iso_accounts(events, hours) if market == "caiso" else {}
     if accounts:
         iso_numbers(add, events, lines, accounts)
+    extra = {}
+    if market == "ercot":
+        charges = causes.charges(found, store.read_table("causes_ercot_added"))
+        charge_numbers(add, events, charges)
+        extra = {x.event: (x.reserve, x.reliability) for x in charges.itertuples()}
+        high = seen[(seen["check"] == "reserves") & (seen["seen"] == True)].merge(events[["event", "peak"]], on="event")        # noqa: E712
+        add("checks.reserves.small", int((high["value"] < SMALL * high["peak"]).sum()), "of the events in which the price of reserves was high for the month, those where it was under 5% of the price of power at the peak")
     settled, reports = monitors.settled(market), monitors.reports().set_index("report")
     words["events"] = []
     for e in events.itertuples():
         key = f"e{e.rank:02d}"
-        numbers, card_words = card(market, e, lines[lines["event"] == e.event], seen[seen["event"] == e.event], second.get(e.event), low.get(e.event), accounts.get(e.event))
+        numbers, card_words = card(market, e, lines[lines["event"] == e.event], seen[seen["event"] == e.event], second.get(e.event), low.get(e.event), accounts.get(e.event),
+                                   extra.get(e.event))
         for name, value, text, note in numbers:
             res.add(f"causes.{market}.{key}.{name}", value, text, SRC, note)
         said = mentions(market, hours[hours["event"] == e.event], settled, reports)

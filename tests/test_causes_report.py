@@ -222,7 +222,7 @@ def words_of(market):
     return json.loads((config.SITE_SRC / "data" / "causes" / f"{market}.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("market", causes_study.MARKETS)
+@pytest.mark.parametrize("market", causes_study.LINED)
 def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
     checked = 0
     for e in words_of(market)["events"]:
@@ -239,7 +239,7 @@ def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
     assert checked >= 20
 
 
-@pytest.mark.parametrize("market", causes_study.MARKETS)
+@pytest.mark.parametrize("market", causes_study.LINED)
 def test_not_explained_shows_whenever_the_bar_is_not_met_and_only_then(registry, market):
     for e in words_of(market)["events"]:
         if e["kind"] == "market-wide":
@@ -257,6 +257,17 @@ def test_not_explained_shows_whenever_the_bar_is_not_met_and_only_then(registry,
         assert (e["verdict"] == "not explained") == bool(e["fails"]), e["id"]
 
 
+def test_a_texas_event_with_a_local_part_says_its_lines_were_not_checked(registry):
+    """No file with the cost of Texas's lines goes back far enough, which is not the same as public data failing to explain an event."""
+    events = words_of("ercot")["events"]
+    local = [e for e in events if e["kind"] != "market-wide"]
+    assert {e["verdict"] for e in local} == {causes_study.NOT_CHECKED} and {e["verdict"] for e in events if e not in local} == {"no line needed"}
+    assert not any(e["lines"] or e["fails"] for e in events) and not words_of("ercot")["lines"]
+    assert registry.value("causes.ercot.list.needs") == len(local) == 22
+    assert all(f"causes.ercot.{e['id']}.congestion" in registry.entries for e in local)
+    assert not {"causes.ercot.list.unexplained", "causes.ercot.list.named", "causes.ercot.list.firm"} & set(registry.entries)
+
+
 def test_the_record_event_matches_the_figures_checked_by_hand(registry):
     text = lambda name: registry.text(f"causes.nyiso.e03.{name}")        # noqa: E731
     assert text("date") == "June 24, 2025" and text("hours") == "10" and text("size") == "$15,089"
@@ -271,6 +282,8 @@ def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
     kinds = [e["kind"] for e in words["events"]]
     assert len(kinds) == count("list.size") == 50
     assert {k: kinds.count(k) for k in cr.KINDS} == {k: count(f"list.{k}") for k in cr.KINDS}
+    if market not in causes_study.LINED:
+        return
     verdicts = [e["verdict"] for e in words["events"]]
     assert verdicts.count("not explained") == count("list.unexplained") and verdicts.count("firm") == count("list.firm")
     tops = [e["lines"][0]["name"] for e in words["events"] if e["verdict"] in ("firm", "leans on nearby days")]
@@ -288,7 +301,8 @@ def test_the_month_with_the_most_events_can_be_counted_from_the_list(registry, m
 
 
 @pytest.mark.parametrize("market,first,typical,changed,several", [
-    ("nyiso", (23, 18, 9), (17, 6, 27), 18, (42, 37)), ("caiso", (2, 23, 25), (2, 18, 30), 5, (38, 27))])
+    ("nyiso", (23, 18, 9), (17, 6, 27), 18, (42, 37)), ("caiso", (2, 23, 25), (2, 18, 30), 5, (38, 27)),
+    ("ercot", (7, 15, 28), (1, 9, 40), 12, (49, 46))])
 def test_the_second_count_can_be_followed_event_by_event_and_leaves_the_first_alone(registry, market, first, typical, changed, several):
     from ppf import causes
     events, value = words_of(market)["events"], lambda name: registry.value(f"causes.{market}.{name}")
@@ -308,7 +322,7 @@ def test_spp_has_no_second_count(registry):
 
 
 @pytest.mark.parametrize("market,with_spike,agree,typical_agree,whole,whole_agree,whole_typical,rest_agree", [
-    ("nyiso", 23, 6, 11, 10, 2, 7, 4), ("caiso", 5, 2, 3, 5, 2, 3, 0)])
+    ("nyiso", 23, 6, 11, 10, 2, 7, 4), ("caiso", 5, 2, 3, 5, 2, 3, 0), ("ercot", 8, 4, 6, 8, 4, 6, 0)])
 def test_the_second_comparison_moves_only_the_reports_about_the_whole_market(registry, market, with_spike, agree, typical_agree, whole,
                                                                              whole_agree, whole_typical, rest_agree):
     value = lambda name: registry.value(f"causes.{market}.monitor.{name}")        # noqa: E731
@@ -333,7 +347,8 @@ def test_every_mention_links_to_the_page_of_a_listed_report(market):
             assert link in known and int(page) == m["page"]
 
 
-@pytest.mark.parametrize("market,gap,exceptions", [("nyiso", (27, 20, 3), []), ("spp", (19, 12, 19), []), ("caiso", (17, 10, 23), ["e38"])])
+@pytest.mark.parametrize("market,gap,exceptions", [("nyiso", (27, 20, 3), []), ("spp", (19, 12, 19), []), ("caiso", (17, 10, 23), ["e38"]),
+                                                   ("ercot", (16, 19, 15), [])])
 def test_the_count_that_needs_no_reference_point_can_be_followed_event_by_event(registry, market, gap, exceptions):
     from ppf import causes
     value, events = lambda name: registry.value(f"causes.{market}.{name}"), words_of(market)["events"]        # noqa: E731

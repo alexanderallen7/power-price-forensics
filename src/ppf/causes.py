@@ -181,6 +181,13 @@ def typical(hours: pd.DataFrame, parts: pd.DataFrame) -> pd.DataFrame:
                       most_congested=[top[e][0] if len(top.get(e, [])) == 1 else None for e in out["event"]])
 
 
+def charges(events: Events, added: pd.DataFrame) -> pd.DataFrame:
+    """For each event, the dollars of each amount an operator added to every price, over the spike hours of the headline
+    location. An amount that did not exist in all of those hours is left empty. Added after Texas's results."""
+    head = events.hours.loc[events.hours["headline"], ["event", "ts_utc"]].merge(added, on="ts_utc", how="left")
+    return head.groupby("event")[[c for c in added.columns if c != "ts_utc"]].agg(lambda x: x.sum(skipna=False)).reset_index()
+
+
 def least(events: Events, hourly: pd.DataFrame) -> pd.DataFrame:
     """For each event, the other location whose price rose the least over the spike hours of the headline location, and
     by how many dollars. `gap` is the share of the headline's rise that this location was spared. It needs no reference

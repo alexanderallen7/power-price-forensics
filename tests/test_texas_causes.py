@@ -96,6 +96,34 @@ def test_a_texas_location_reads_as_a_place(zone, where, city):
     assert words["where"] == where and words["city"] == city
 
 
+def test_a_card_gives_what_ercot_added_and_leaves_out_a_charge_that_had_ended():
+    e = next(pd.DataFrame([event()]).itertuples())
+    said = lambda added: {name: text for name, _, text, _ in cr.card("ercot", e, pd.DataFrame(), SEEN, (0.9, "local"), added=added)[0]}      # noqa: E731
+    before, after = said((4.36, 92.99)), said((np.nan, 261.0))
+    assert before["reserve_charge"] == "$4" and before["reliability_charge"] == "$93"
+    assert "reserve_charge" not in after and after["reliability_charge"] == "$261"
+    assert not {"reserve_charge", "reliability_charge"} & set(said(None))
+
+
+def test_what_ercot_added_is_summed_over_the_main_locations_spike_hours():
+    s = study(ROWS)
+    added = pd.DataFrame({"ts_utc": [utc("2024-07-15 21:00"), utc("2024-07-15 22:00"), utc("2024-07-16 22:00")], "reserve": [50.0, 7.0, np.nan], "reliability": [1.0, 2.0, 3.0]})
+    got = causes.charges(s.events, added).set_index("event")
+    assert got.loc["ercot-20240715-17"].tolist() == [7.0, 2.0]           # 5 p.m. in Texas is 22:00 UTC, and the hour before had no spike
+    assert np.isnan(got.loc["ercot-20240716-17", "reserve"]) and got.loc["ercot-20240716-17", "reliability"] == 3.0
+
+
+def test_the_months_of_the_new_reserve_product_are_set_against_the_ones_before_without_the_storm():
+    made = [("ercot-20210212-09", 1000.0, 900.0), ("ercot-20220713-11", 1000.0, 300.0), ("ercot-20230609-14", 1000.0, 100.0), ("ercot-20230610-14", 2000.0, 10.0),
+            ("ercot-20231130-14", 1000.0, 50.0), ("ercot-20231201-14", 1000.0, 999.0)]
+    events = pd.DataFrame(made, columns=["event", "shared_above", "reserve"])
+    got = {}
+    cr.charge_numbers(lambda name, value, note, text=None: got.setdefault(name, value), events.drop(columns="reserve"), events[["event", "reserve"]])
+    assert (got["charge.before.n"], got["charge.new.n"]) == (2, 2)
+    assert got["charge.before.share"] == 0.2 and got["charge.before.most"] == 0.3
+    assert got["charge.new.share"] == 0.02 and got["charge.new.most"] == 0.05
+
+
 def stored(monkeypatch):
     """The tables that explaining Texas writes, made up, and nothing else: asking for a fit or a table of lines fails."""
     events = pd.DataFrame([event(), event(event="ercot-20240716-17", rank=5, kind="market-wide", kind_thirds="market-wide", verdict="no line needed", size=900.0)])
@@ -110,7 +138,9 @@ def stored(monkeypatch):
 def test_the_market_registers_no_line_and_no_fit(monkeypatch):
     stored(monkeypatch)
     got = {}
-    words = cr.overall(lambda name, value, note, text=None: got.setdefault(name, value), "ercot", None)
+    least = pd.DataFrame({"event": ["ercot-20240715-17", "ercot-20240716-17"], "gap_kind": ["local", "market-wide"]})
+    words = cr.overall(lambda name, value, note, text=None: got.setdefault(name, value), "ercot", None, least)
+    assert got["list.gap.local"] == 1 and got["list.gap.both"] == 0
     assert got["list.needs"] == 1 and got["list.local"] == 1 and got["events.market-wide"] == 2 and got["checks.log.event_share"] == 0.5
     assert not [k for k in got if k.startswith(("fit.", "line.", "daily.", "shortcut.", "list.why.", "list.named", "list.firm", "list.unexplained"))]
     assert got["split.hours"] == 1 and got["split.level"] == 3 and got["split.level_close"] == 2 / 3 and got["split.level_over"] == 1 and got["split.level_most"] == 3.0
