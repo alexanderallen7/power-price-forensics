@@ -149,7 +149,8 @@ def stored(monkeypatch):
     parts = pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01", "2020-11-01"], utc=True)})
     replayed = pd.DataFrame({"kind": ["market-wide", "local", "market-wide"]})
     saved = pd.DataFrame({"congestion": [5.0, 6.0, 7.0, 8.0], "settled": [5.01, 6.0, 7.5, 8.0]})
-    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "daily": replayed, "saved": saved}
+    added = pd.DataFrame({"ts_utc": pd.to_datetime(["2020-12-31 00:00", "2021-06-01 00:00", "2022-06-01 00:00", "2022-06-02 00:00", "2025-12-05 06:00"], utc=True), "reserve": [5.0, 0.0, 0.009, 0.01, np.nan]})
+    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "daily": replayed, "saved": saved, "added": added}
     monkeypatch.setattr(cr.store, "read_table", lambda name: tables[name.removeprefix("causes_ercot_")])
 
 
@@ -164,6 +165,7 @@ def test_the_market_registers_no_line_and_no_fit(monkeypatch):
     assert (got["daily.days"], got["daily.wide"], got["daily.needs"]) == (3, 2, 1)
     assert (got["daily.compared"], got["daily.close"], got["daily.most"]) == (4, 0.75, 0.5)
     assert got["split.hours"] == 1 and got["split.level"] == 3 and got["split.level_close"] == 2 / 3 and got["split.level_over"] == 1 and got["split.level_most"] == 3.0
+    assert got["charge.hours"] == 3 and got["charge.none"] == 2 / 3       # the hours of the window in which the charge existed, and those with less than a cent of it
     assert words["lines"] == [] and words["checks"] == ["reserves", "demand", "imports", "log"]
 
 

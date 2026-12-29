@@ -26,8 +26,8 @@
  "build.numbers": {
   "note": "study numbers in this registry, not counting the daily ones or these counts",
   "source": "ppf.facts.register",
-  "text": "9,662",
-  "value": 9662
+  "text": "9,664",
+  "value": 9664
  },
  "build.partitions": {
   "note": "monthly Parquet files in the store",
@@ -11672,6 +11672,12 @@
   "text": "2%",
   "value": 0.019804068537158034
  },
+ "causes.ercot.charge.hours": {
+  "note": "hours from January 1, 2021 to December 4, 2025, when ERCOT had a charge for scarce reserves",
+  "source": "ppf.causes_report.register",
+  "text": "43,176",
+  "value": 43176
+ },
  "causes.ercot.charge.later.most": {
   "note": "the largest such share in any one of them",
   "source": "ppf.causes_report.register",
@@ -11707,6 +11713,12 @@
   "source": "ppf.causes_report.register",
   "text": "3%",
   "value": 0.029575155864518567
+ },
+ "causes.ercot.charge.none": {
+  "note": "share of those hours in which the charge was under one cent",
+  "source": "ppf.causes_report.register",
+  "text": "92%",
+  "value": 0.9235454882342042
  },
  "causes.ercot.checks.demand.event": {
   "note": "events on the list in which it was seen",
