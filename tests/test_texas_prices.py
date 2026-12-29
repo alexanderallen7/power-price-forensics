@@ -51,6 +51,16 @@ def test_a_call_on_customers_counts_from_100_megawatts():
     system = pd.DataFrame({"run_utc": quarters("2021-06-14 20:00", 3), "energy": 50.0, "called_mw": [12.2, 99.9, 100.0]})
     steps = causes_data.ercot_steps(system)
     assert steps["ts_utc"].tolist() == [utc("2021-06-14 20:30")] and steps["kind"].tolist() == ["demand response"]
+    assert steps["end_utc"].tolist() == [utc("2021-06-14 20:35")]                      # no later run says when it ended
+
+
+def test_one_call_is_one_entry_until_the_run_that_ends_it():
+    """Each dispatch run has its own row. Runs with no more than an hour between them are the same call."""
+    system = pd.DataFrame({"run_utc": quarters("2021-06-14 20:00", 14), "energy": 50.0,
+                           "called_mw": [0, 300, 250, 0, 0, 900, 0, 0, 0, 0, 0, 0, 150, 0]})
+    steps = causes_data.ercot_steps(system.sample(frac=1, random_state=0))
+    assert list(zip(steps["ts_utc"], steps["end_utc"], steps["message"])) == [
+        (utc("2021-06-14 20:15"), utc("2021-06-14 21:30"), "900 MW at most"), (utc("2021-06-14 23:00"), utc("2021-06-14 23:15"), "150 MW at most")]
 
 
 def test_the_price_of_reserves_changes_what_it_is_on_december_5_2025():

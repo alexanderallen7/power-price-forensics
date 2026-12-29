@@ -685,10 +685,14 @@ def level_quarters(prices: pd.DataFrame, shared: pd.DataFrame, places: int = 13)
 
 
 def ercot_steps(system: pd.DataFrame) -> pd.DataFrame:
-    """Dispatch runs in which ERCOT had called on customers to cut their use, in the shape of an operator's log."""
-    on = system[system["called_mw"] >= CALLED_MW]
-    return pd.DataFrame({"ts_utc": on["run_utc"], "kind": "demand response",
-                         "message": on["called_mw"].map("{:,.0f} MW".format)}).reset_index(drop=True)
+    """ERCOT's calls on customers to cut their use, in the shape of an operator's log. Dispatch runs with a call and no
+    more than an hour between them are one entry, which ends with the next run that has none."""
+    runs = system.sort_values("run_utc", kind="stable")
+    until = runs["run_utc"].shift(-1).fillna(runs["run_utc"] + pd.Timedelta(minutes=5))
+    on = runs.assign(until=until)[runs["called_mw"] >= CALLED_MW]
+    calls = on.groupby((on["run_utc"].diff() > pd.Timedelta(hours=1)).cumsum().to_numpy())
+    return pd.DataFrame({"ts_utc": calls["run_utc"].min(), "end_utc": calls["until"].max(), "kind": "demand response",
+                         "message": calls["called_mw"].max().map("{:,.0f} MW at most".format)}).reset_index(drop=True)
 
 
 def ercot_reserve(adders: pd.DataFrame, bought: pd.DataFrame) -> pd.Series:
@@ -746,7 +750,7 @@ def conditions(market: str):
     if market == "caiso":
         return checks.Conditions(market, hourly, caiso_causes.notices(), by_hour={checks.CHECKS[k].column for k in checks.SAME_HOUR["caiso"]})
     if market == "ercot":
-        return checks.Conditions(market, hourly, ercot_steps(store.read("ercot", "system")), changed={"reserve": ercot_years.TOGETHER})
+        return checks.Conditions(market, hourly, ercot_steps(store.read("ercot", "system")), changed={"reserve": ercot_years.TOGETHER}, carried=False)
     if market != "nyiso":
         return checks.Conditions(market, hourly)
     entries = checks.log_entries(store.read("nyiso", "events_log"), store.read("nyiso", "messages"))

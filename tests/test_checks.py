@@ -57,6 +57,20 @@ def test_the_log_counts_that_day_up_to_the_end_of_the_peak_hour():
     assert m.seen("log", at("2022-08-20 18:00")) and not m.seen("log", at("2022-08-20 08:00"))
 
 
+CALLS = pd.DataFrame({"ts_utc": [at("2022-08-19 19:16")], "end_utc": [at("2022-08-20 00:47")], "kind": ["demand response"], "message": ["2,627 MW at most"]})
+
+
+def test_a_call_left_over_from_the_evening_before_counts_only_while_it_lasts():
+    """As on September 7, 2023, when ERCOT's call on customers of the evening before ran on to 12:50 a.m. The clock here
+    is New York's, like the rest of this file."""
+    m = checks.Conditions("nyiso", month(), CALLS, carried=False)
+    assert m.seen("log", at("2022-08-19 20:00")) and m.seen("log", at("2022-08-20 00:00"), zone="LZ_WEST")
+    assert not m.seen("log", at("2022-08-20 01:00")) and not m.seen("log", PEAK) and not m.seen("log", at("2022-08-19 18:00"))
+    assert checks.Conditions("nyiso", month(), CALLS).seen("log", PEAK)            # a notice that holds for days counts all day
+    long = checks.Conditions("nyiso", month(), CALLS.assign(end_utc=at("2022-08-22 16:20")), carried=False)
+    assert long.seen("log", PEAK) and not long.seen("log", at("2022-08-22 17:00"))
+
+
 def test_only_circuits_of_138_kv_in_the_hour_before_the_top_price_count():
     m = market()
     assert m.went_out(PEAK5)["equipment"].tolist() == ["A"]                 # B is 115 kV, C went out too early

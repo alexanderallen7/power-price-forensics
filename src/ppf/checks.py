@@ -73,11 +73,12 @@ class Conditions:
     """One market's hourly table, log and outages, with the days they fall on worked out once. A log whose
     entries have an end and hold for part of the market carries `end_utc` and `zones`. `changed` gives the day a
     column began to mean something else, and no hour is set against days on the other side of it. `by_hour` names
-    columns that run high or low at the same time every day. Those are set against the same clock hour only."""
+    columns that run high or low at the same time every day. Those are set against the same clock hour only. Without
+    `carried`, an entry from the day before counts only in the hours it was still in effect."""
 
     def __init__(self, market: str, hourly: pd.DataFrame, log: pd.DataFrame | None = None, outages: pd.DataFrame | None = None,
-                 changed: dict[str, pd.Timestamp] | None = None, by_hour: frozenset[str] | set[str] = frozenset()):
-        self.changed, self.by_hour = changed or {}, by_hour
+                 changed: dict[str, pd.Timestamp] | None = None, by_hour: frozenset[str] | set[str] = frozenset(), carried: bool = True):
+        self.changed, self.by_hour, self.carried = changed or {}, by_hour, carried
         self.market, self.tz = market, markets.MARKETS[market].tz
         self.hourly = hourly.set_index("ts_utc").sort_index()
         self.dates = pd.DatetimeIndex(clean.local_parts(self.hourly.index.to_series(), self.tz)["local_date"])
@@ -112,10 +113,11 @@ class Conditions:
         """Log entries of the hour's day, up to the end of the hour. A notice with an end counts when it was in
         effect at any moment of that stretch, and one for part of the market counts only there."""
         start, stop = self.day_of(ts).tz_localize(self.tz).tz_convert("UTC"), ts.floor("h") + HOUR
-        if "end_utc" not in self.log:
-            return self.log[(self.log["ts_utc"] >= start) & (self.log["ts_utc"] < stop)]
-        on = self.log[(self.log["ts_utc"] < stop) & (self.log["end_utc"] > start)]
-        return on if zone is None else on[on["zones"].map(lambda zones: zone in zones).astype(bool)]
+        since = self.log["ts_utc"] >= start
+        if "end_utc" in self.log:
+            since |= self.log["end_utc"] > (start if self.carried else ts.floor("h"))
+        on = self.log[since & (self.log["ts_utc"] < stop)]
+        return on if zone is None or "zones" not in on else on[on["zones"].map(lambda zones: zone in zones).astype(bool)]
 
     def went_out(self, peak: pd.Timestamp) -> pd.DataFrame:
         """Circuits of 138 kV or more that went out in the hour before a moment."""
