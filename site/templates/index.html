@@ -2,7 +2,7 @@
 {% from "_parts.html" import in_short %}
 {% block main %}
 <section class="opening shell">
-  <h1>Day-ahead power prices are right on average and miss most spikes</h1>
+  <h1>Day-ahead power prices in New York are right on average and miss most spikes</h1>
   {% call in_short() %}
   <p>This is a study of U.S. wholesale electricity prices, built from {{ r('build.rows_millions') }} million rows of public data and refreshed every day.</p>
   <p>In New York the day-ahead price averaged {{ r('nyiso.q4.mean_da') }} per megawatt-hour and the real-time price {{ r('nyiso.q4.mean_rt') }}. In {{ r('nyiso.q3.da_miss') }} of the hours when the real-time price spiked, the day-ahead price for that hour was below spike level.</p>
@@ -41,14 +41,14 @@
       <p>Where prices rose the most, {{ r('causes.spp.list.market-wide') }} of SPP's {{ r('causes.spp.list.size') }} biggest were market-wide, {{ r('causes.ercot.list.market-wide') }} of Texas's and {{ r('causes.caiso.list.market-wide') }} of California's, against {{ r('causes.nyiso.list.market-wide') }} in New York. Part of that gap comes from the point each operator measures congestion from. Set against one other place in the market at a time, an average of {{ r('causes.spp.list.one.market-wide') }}, {{ r('causes.ercot.list.one.market-wide') }} and {{ r('causes.caiso.list.one.market-wide') }} are market-wide, against {{ r('causes.nyiso.list.one.market-wide') }}. The line could be named in {{ r('causes.spp.list.named') }} of the {{ r('causes.spp.list.needs') }} with a local part in SPP, {{ r('causes.ercot.list.named') }} of {{ r('causes.ercot.list.needs') }} in Texas and {{ r('causes.caiso.list.named') }} of {{ r('causes.caiso.list.needs') }} in California. The monitors explain few of these events. The answers match on {{ r('causes.spp.monitor.agree') }} of {{ r('causes.spp.monitor.with_spike') }} in SPP, {{ r('causes.ercot.monitor.agree') }} of {{ r('causes.ercot.monitor.with_spike') }} in Texas and {{ r('causes.caiso.monitor.agree') }} of {{ r('causes.caiso.monitor.with_spike') }} in California, where calling every event market-wide would match {{ r('causes.spp.monitor.common') }}, {{ r('causes.ercot.monitor.common') }} and {{ r('causes.caiso.monitor.common') }}. <a href="causes.html#events">See the {{ r('causes.ercot.list.size') }} biggest in each market</a>.</p>
     </li>
     <li>
-      <h3>In most markets the two prices average out the same</h3>
+      <h3>In {{ r('main.q6.markets_without_gap') }} of {{ r('main.q6.markets') }} markets the average gap can't be told apart from zero</h3>
       <p class="when">Four markets, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
-      <p>In {{ r('main.q6.markets_without_gap') }} of {{ r('main.q6.markets') }} markets the average day-ahead price cannot be told apart from the average real-time price. California's day-ahead price ran {{ r('main.q6.caiso.test_all.mean') }} higher.</p>
+      <p>On average the day-ahead price was above the real-time price by {{ r('main.q6.nyiso.test_all.mean') }} in New York, {{ r('main.q6.ercot.test_all.mean') }} in Texas and {{ r('main.q6.spp.test_all.mean') }} in SPP. Each of those gaps varies enough from day to day that chance could explain it. In California it was {{ r('main.q6.caiso.test_all.mean') }}, more than chance would give.</p>
     </li>
     <li>
-      <h3>In a storm the day-ahead price runs a day behind</h3>
-      <p class="when">Winter storms of February 2021 and December 2022. PJM data ends {{ r('model.pjm.last') }}.</p>
-      <p>On December 24, 2022, in Winter Storm Elliott, PJM's day-ahead price at Western Hub was {{ r('cases.elliott.pjm.ref.day_1224.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. The next day it was {{ r('cases.elliott.pjm.ref.day_1225.da') }} against {{ r('cases.elliott.pjm.ref.day_1225.rt') }}. Replay <a href="elliott.html">Elliott</a> or <a href="uri.html">Uri</a> hour by hour.</p>
+      <h3>The day-ahead price ran a day behind in Winter Storm Elliott</h3>
+      <p class="when">PJM, December 2022</p>
+      <p>On December 24, 2022 PJM's day-ahead price at Western Hub was {{ r('cases.elliott.pjm.ref.day_1224.da') }} and real-time averaged {{ r('cases.elliott.pjm.ref.day_1224.rt') }}. The next day it was {{ r('cases.elliott.pjm.ref.day_1225.da') }} against {{ r('cases.elliott.pjm.ref.day_1225.rt') }}. Replay <a href="elliott.html">Elliott</a> hour by hour, or <a href="uri.html">Uri</a>, the Texas storm of February 2021.</p>
     </li>
     <li>
       <h3>A forecasting model added error in every market</h3>

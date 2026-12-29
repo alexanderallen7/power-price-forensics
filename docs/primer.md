@@ -50,7 +50,7 @@ Energy is the same everywhere on the system at a given moment. Congestion and lo
 
 </div>
 
-Splitting a spike into these parts tells you what kind of event it was. If energy carries it, power cost more everywhere at once. If congestion carries it, one area couldn't get at cheaper power. The page on why prices spiked does this for the biggest spikes in New York, SPP, California and Texas. Outside Texas it also names the full line where the evidence allows.
+Splitting a spike into these parts tells you what kind of event it was. If energy carries it, power cost more everywhere at once. If congestion carries it, one area couldn't get at cheaper power. The page on why prices spiked does this for the biggest spikes in New York, SPP, California and Texas. It also names the full line where the evidence allows.
 
 Operators publish prices for thousands of individual points and for larger areas called zones and hubs. This project uses zones and hubs. New York has eleven zones, lettered A through K, from Buffalo in the west to Long Island in the southeast.
 
