@@ -59,9 +59,19 @@ class Panel:
         return [self.where[d] for d in (first + pd.Timedelta(days=i) for i in range(n)) if d in self.where]
 
 
+def one_spelling(names: pd.Series) -> pd.Series:
+    """Constraints whose names differ only in spaces, punctuation or case are one. Each gets the spelling its operator used the most."""
+    spelled = names.value_counts().index.to_series()
+    key = spelled.str.upper().str.replace(r"[^A-Z0-9|]+", "", regex=True)
+    if key.is_unique:
+        return names
+    return names.map(key.map(pd.Series(spelled.to_numpy(), index=key.to_numpy()).groupby(level=0, sort=False).first()))
+
+
 def build_panel(congestion: pd.DataFrame, costs: pd.DataFrame, local_day: pd.Series) -> Panel:
     """`congestion`: interval by location, only intervals that can be used. `costs`: rows of
     (stamp, constraint, cost), nonzero only. `local_day`: the operating day of each interval."""
+    costs = costs.assign(constraint=one_spelling(costs["constraint"]))
     names = pd.Index(sorted(costs["constraint"].unique()))
     pos = congestion.index.get_indexer(costs["stamp"])
     keep = pos >= 0
@@ -80,7 +90,7 @@ def build_panel(congestion: pd.DataFrame, costs: pd.DataFrame, local_day: pd.Ser
         else:
             cols, inverse = np.unique(mine["col"], return_inverse=True)
             X = np.zeros((len(at), len(cols)))
-            X[np.searchsorted(at, mine["row"]), inverse] = mine["cost"]
+            np.add.at(X, (np.searchsorted(at, mine["row"]), inverse), mine["cost"])         # two spellings can share an interval
         days.append(Day(pd.Timestamp(day), congestion.index[at], values[at], cols, X))
     return Panel(list(congestion.columns), names, days)
 

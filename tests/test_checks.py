@@ -80,6 +80,7 @@ def test_only_circuits_of_138_kv_in_the_hour_before_the_top_price_count():
 
 def test_how_common_new_outages_are():
     assert market().outage_hours(PEAK) == pytest.approx(1 / 720)            # two in one hour count once
+    assert market().outage_hours(PEAK, kv=345) == pytest.approx(1 / 720) and market().outage_hours(PEAK, kv=138) == 0
 
 
 def test_ordinary_days_leave_out_days_with_a_spike():

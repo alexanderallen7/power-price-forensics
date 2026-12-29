@@ -303,8 +303,7 @@ def nyiso_tables(files: daily.Files, day: pd.Timestamp, now: pd.Timestamp) -> Ta
     prices = (prices[prices["ts_utc"] < end].drop_duplicates(["zone", "ts_utc", "off_grid"], keep="last")
               .sort_values(["ts_utc", "off_grid", "zone"], kind="stable").reset_index(drop=True))
     congestion, costs, _ = causes_data.pair_nyiso(prices, lines)
-    hourly = reserve.groupby(reserve["run_utc"].dt.floor("h"))["price"].mean().rename("reserve").rename_axis("ts_utc").reset_index()
-    return Tables(causes_data.hourly_parts(prices), costs, hourly, congestion[daily.LOCATIONS["nyiso"]])
+    return Tables(causes_data.hourly_parts(prices), costs, causes_data.hourly_reserve(reserve), congestion[daily.LOCATIONS["nyiso"]])
 
 
 # ---------------------------------------------------------------------------------------------

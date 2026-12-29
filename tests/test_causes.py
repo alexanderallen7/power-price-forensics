@@ -51,6 +51,18 @@ def test_a_location_can_bridge_two_events_of_another():
     assert set(head["zone"]) == {"WEST"} and len(head) == 5
 
 
+def test_a_locations_size_adds_up_all_of_its_spike_hours_in_the_event():
+    """Long Island spiked twice while the west stayed up in between. Neither part is as large as the west's five hours, and both together are."""
+    a = hours("2022-07-01 10:00", [900, 40, 40, 40, 1000])
+    b = hours("2022-07-01 10:00", [290] * 5, zone="WEST")
+    ev = causes.find("nyiso", pd.concat([a, b]))
+    assert ev.table[["zone", "hours", "size", "peak"]].iloc[0].tolist() == ["LONGIL", 2, 1800.0, 1000.0]
+    assert ev.table["event"].iloc[0] == "nyiso-20220701-10"
+    assert ev.table["end_utc"].iloc[0] - ev.table["start_utc"].iloc[0] == pd.Timedelta(hours=5)
+    head = ev.hours[ev.hours["headline"]]
+    assert set(head["zone"]) == {"LONGIL"} and len(head) == 2 and head["run"].nunique() == 2
+
+
 def test_ids_are_unique_and_use_the_market_clock():
     ev = causes.find("nyiso", pd.concat([hours("2022-07-01 22:00", [400]), hours("2022-07-02 22:00", [500])]))
     assert sorted(ev.table["event"]) == ["nyiso-20220701-22", "nyiso-20220702-22"]
@@ -183,6 +195,15 @@ def test_a_location_without_a_price_in_every_hour_is_not_the_least_affected():
     assert causes.least(causes.find("nyiso", rows), rows).iloc[0]["least"] == "NORTH"
 
 
+def test_an_event_is_set_against_one_other_place_at_a_time():
+    """The west was spared a tenth of the rise and the north nine tenths. The capital is missing an hour, so it isn't used."""
+    rows = pd.concat([hours("2022-07-01 10:00", [850, 850]), hours("2022-07-01 10:00", [770, 770], zone="WEST"), hours("2022-07-01 10:00", [130, 130], zone="NORTH"),
+                      hours("2022-07-01 10:00", [60], zone="CAPITL"), hours("2022-07-05 10:00", [850])])
+    got = causes.one_other(causes.find("nyiso", rows), rows).set_index("event")
+    assert got.loc["nyiso-20220701-10"].to_dict() == {"local": 0.5, "both": 0.0, "market-wide": 0.5}
+    assert got.loc["nyiso-20220705-10"].isna().all()                        # nothing to set it against
+
+
 # --- where congestion is measured from ----------------------------------------------------------
 
 def hub_parts(weights, first="2022-01-01", last="2024-12-31 23:00"):
@@ -275,6 +296,37 @@ def test_the_line_that_moved_the_price_is_named_and_not_the_costliest():
     feeder = next(e for e in out["entries"] if e["lines"] == ["FEEDER | 2"])
     assert feeder["dollars"] > 0        # a negative cost times a negative weight raises the price
     assert causes.verdict(out, causes.explain_lines(f, "LONGIL", spike, actual, "week", 200)) == "firm"
+
+
+def late(f, spike, cost):
+    """Another cost for the cable in the second hour of the event. The fit never sees that day."""
+    d = f.panel.days[f.panel.where[pd.Timestamp("2022-06-24")]]
+    at, cable = d.stamps.floor("h") == spike[1], list(f.panel.names[d.cols]).index("CABLE | 1 | BASE CASE")
+    d.Y[at, 0] += (cost - d.X[at, cable]) * 0.9
+    d.X[at, cable] = cost
+
+
+def test_the_line_that_led_the_event_need_not_lead_its_highest_hour():
+    f, spike, actual = fits(noise=2.0)
+    late(f, spike, 10.0)
+    out = causes.explain_lines(f, "LONGIL", spike, actual, resamples=200, peak=spike[1])
+    assert out["top"]["lines"] == ["CABLE | 1"] and out["top"]["peak"] == pytest.approx(9, abs=0.5)
+    first = max(out["entries"], key=lambda e: e["peak"])
+    assert first["lines"] == ["FEEDER | 2"] and first["peak"] == pytest.approx(50, abs=2) and first["peak_low"] < first["peak"] < first["peak_high"]
+    assert out["peak_actual"] == pytest.approx(9 + 50 + 30, abs=5)
+
+
+def test_an_hour_that_could_not_be_paired_has_no_dollars_of_its_own():
+    f, spike, actual = fits(noise=2.0, drop=0.5)                        # the first of the two hours is gone
+    out = causes.explain_lines(f, "LONGIL", spike, actual, resamples=50, peak=spike[0])
+    assert np.isnan(out["peak_actual"]) and all(np.isnan(e["peak"]) for e in out["entries"])
+
+
+def test_how_many_days_a_line_was_seen_on_and_how_often_it_leads_the_redraws():
+    f, spike, actual = fits(noise=2.0)
+    out = causes.explain_lines(f, "LONGIL", spike, actual, resamples=200)
+    assert out["days"] == len(weights.days_used(f.panel, pd.Timestamp("2022-06-24"))) and out["top"]["days"] == out["days"]
+    assert [e["lead"] for e in out["entries"]] == [1.0, 0.0, 0.0]
 
 
 @pytest.mark.parametrize("change,failed", [

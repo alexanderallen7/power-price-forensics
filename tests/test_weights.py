@@ -83,6 +83,17 @@ def test_a_constraint_seen_five_times_is_not_weighed():
     assert "rare" in p.names[weights.fit(p, list(range(len(p.days))), 50).cols]
 
 
+def test_a_constraint_spelled_two_ways_is_one():
+    """New York's file gained a colon in one contingency's name partway through, and once used both spellings in the same interval."""
+    ts = pd.date_range("2022-12-12", periods=6, freq="h", tz="UTC")
+    old, new, other = "GORDONRD | 7 | SCB:G(220)55&31", "GORDONRD | 7 | SCB:G(220):55&31", "GORDONRD | 8 | SCB:G(220):55&31"
+    costs = pd.DataFrame({"stamp": ts[[0, 1, 2, 2, 3]], "constraint": [old, new, old, new, other], "cost": [1.0, 2.0, 3.0, 4.0, 5.0]})
+    costs = pd.concat([costs, pd.DataFrame({"stamp": [ts[4]], "constraint": [new], "cost": [6.0]})])
+    p = weights.build_panel(pd.DataFrame({"X": 0.0}, index=ts), costs, pd.Series(ts.tz_localize(None).normalize(), index=ts))
+    assert list(p.names) == [new, other]                                    # under the commoner spelling
+    assert p.days[0].X.tolist() == [[1, 0], [2, 0], [7, 0], [0, 5], [6, 0], [0, 0]]
+
+
 def test_lines_that_always_move_together_are_one_group():
     y, costs, days = grid(n_days=60)
     twin = costs[costs["constraint"] == "cable"].assign(constraint="twin", cost=lambda d: -2 * d["cost"])

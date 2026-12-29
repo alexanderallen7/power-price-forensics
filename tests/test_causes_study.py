@@ -152,6 +152,17 @@ def test_only_an_entry_about_the_whole_market_is_compared_at_the_typical_locatio
     assert cs.typical_kind(table, typical, {"w1", "w2", "w3", "w4", "w5"}).tolist()[:5] == ["market-wide", "market-wide", "local", "both", "local"]
 
 
+def test_a_step_the_operator_took_in_part_of_the_market_can_count_as_that_areas_own():
+    """The key's rule counts every such step as a cause for the whole market. Changing that after the results would
+    change the score, so the other count is only printed next to it."""
+    rows = [("call", "local", "e1", "scored"), ("call_and_line", "local", "e2", "scored"), ("call_everywhere", "local", "e3", "scored"),
+            ("heat_and_line", "local", "e4", "scored"), ("not_scored", "local", "e5", "day-ahead only"), ("no_spike", None, None, "scored")]
+    table = pd.DataFrame(rows, columns=["entry", "our_kind", "event", "use"])
+    reasons = {"call": ("operator_action",), "call_and_line": ("line_outages", "operator_action"), "call_everywhere": ("operator_action",),
+               "heat_and_line": ("high_demand", "line_outages", "operator_action"), "not_scored": ("operator_action",), "no_spike": ("operator_action",)}
+    assert cs.by_area(table, reasons, {"call_everywhere"}) == 2
+
+
 @pytest.mark.parametrize("reason,seen", [("thunderstorm_alert", False), ("operator_action", True), ("reserves_short", False),
                                          ("high_demand", None), ("plant_outages", None)])
 def test_a_driver_in_the_log_needs_an_entry_of_its_own_kind(reason, seen):
@@ -202,6 +213,44 @@ def test_the_worked_examples_are_marked():
 
 
 # --- limits at California's ties ------------------------------------------------------------
+
+def lined_study(second_zone=None):
+    """One event of two hours on Long Island, with fits made from two months of made-up line costs. In the first hour the cable carries
+    the charge. The second hour has the highest price and nothing local in it."""
+    rng = np.random.default_rng(5)
+    ts = pd.date_range("2024-06-10", periods=60 * 288, freq="5min", tz="America/New_York").tz_convert("UTC")
+    names = ["CABLE | 1 | BASE CASE", "FEEDER | 2 | BASE CASE"]
+    cost = pd.DataFrame(rng.exponential(60, (len(ts), 2)) * (rng.random((len(ts), 2)) < 0.3), index=ts, columns=names)
+    first, second = utc("2024-07-15 17:00"), utc("2024-07-15 18:00")
+    cost.loc[ts.floor("h") == first] = np.column_stack([1000 + 100 * rng.random(12), np.full(12, 100.0)])
+    cost.loc[ts.floor("h") == second] = 0.0
+    y = pd.DataFrame({"LONGIL": cost @ [0.9, 0.5]}, index=ts)
+    long = cost.rename_axis("stamp").reset_index().melt(id_vars="stamp", var_name="constraint", value_name="cost")
+    p = weights.build_panel(y, long[long["cost"] != 0], pd.Series(ts.tz_convert("America/New_York").tz_localize(None).normalize(), index=ts))
+    fits = causes.Fits("nyiso", p, 5, {k: weights.predictions(p, 5, k) for k in ("main", "week")}, per_hour=12)
+    s = study([("2024-07-15 17:00", "LONGIL", 1100), ("2024-07-15 18:00", "LONGIL", 1500)])
+    s.parts["congestion"] = [float(y.loc[ts.floor("h") == first, "LONGIL"].mean()), 0.0]
+    s.parts["shared"] = s.parts["energy"] = [1100 - s.parts["congestion"].iloc[0], 1500.0]
+    return s, fits
+
+
+def test_an_event_keeps_what_its_highest_hour_alone_looked_like():
+    s, fits = lined_study()
+    events, lines, _, _ = cs.listed(s, fits, resamples=100, log=lambda *_: None)
+    e, top = events.iloc[0], lines.iloc[0]
+    assert e["kind"] == "both" and e["peak_utc"] == utc("2024-07-15 18:00")
+    assert e["peak_kind"] == "market-wide" and e["peak_share"] == pytest.approx(0) and e["peak_congestion"] == 0
+    assert top["lines"] == ["CABLE | 1"] and top["peak"] == 0 and top["lead"] == 1 and top["days"] == e["window_days"] > 40
+
+
+def test_the_second_reading_is_kept_for_every_event_with_a_local_part():
+    s, fits = lined_study()
+    second = cs.listed(s, fits, resamples=100, log=lambda *_: None)[3]
+    assert second["event"].tolist() == ["nyiso-20240715-17"] and bool(second["settled"].iloc[0]) and second["lines"].iloc[0] == ["CABLE | 1", "FEEDER | 2"]
+    assert sum(second["dollars"].iloc[0]) == pytest.approx(second["charge"].iloc[0]) and list(second["read"].iloc[0]) == [True, True]
+    s.market = "spp"                                              # hourly costs are too few to read a weight from
+    assert cs.second_reading(s, fits, "LONGIL", pd.DatetimeIndex([utc("2024-07-15 17:00")])) is None
+
 
 def test_limits_at_the_ties_are_listed_for_the_events_own_hours_the_costliest_first():
     five = lambda h, n: utc(f"2022-09-06 {h}:00", "America/Los_Angeles") + n * pd.Timedelta(minutes=5)       # noqa: E731

@@ -5,6 +5,7 @@ each interval a fit may use. The other holds the cost of every line at its limit
 """
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import zipfile
@@ -105,6 +106,38 @@ def nyiso_prices() -> pd.DataFrame:
     return out.sort_values(["ts_utc", "off_grid", "zone"], kind="stable").reset_index(drop=True)
 
 
+def with_start(prices: pd.DataFrame) -> pd.DataFrame:
+    """The on-grid prices with the moment each one began. NYISO stamps a price when its interval ends. An extra dispatch
+    ends the interval before it early, so the next price begins less than five minutes before its own stamp. A price that
+    an extra dispatch had already set began with that dispatch."""
+    rows = prices.assign(zone=prices["zone"].astype(str), end=prices["ts_utc"] + pd.to_timedelta(prices["interval_min"], unit="min"))
+    rows = rows.sort_values(["zone", "end"], kind="stable").reset_index(drop=True)
+    last = lambda values: np.append(values[:1], values[:-1])                # the row before's        # noqa: E731
+    end, zone, price, extra = rows["end"].dt.tz_convert(None).to_numpy(), rows["zone"].to_numpy(), rows["lbmp"].to_numpy(), rows["off_grid"].to_numpy(dtype=bool)
+    follows = (zone == last(zone)) & (np.arange(len(rows)) > 0) & (last(end) > end - np.timedelta64(5, "m"))
+    began = np.where(follows, last(end), end - np.timedelta64(5, "m"))
+    held = follows & last(extra) & (price == last(price))
+    while held.any():                   # one extra dispatch can follow another
+        earlier = np.where(held, last(began), began)
+        if (earlier == began).all():
+            break
+        began = earlier
+    rows["began_utc"] = pd.DatetimeIndex(began).tz_localize("UTC")
+    return rows[~extra].drop(columns="end").sort_values(["ts_utc", "zone"], kind="stable").reset_index(drop=True)
+
+
+def hourly_reserve(rows: pd.DataFrame) -> pd.DataFrame:
+    """New York's reserve price by hour. Its file is stamped like the price file, when each interval ends, so a row counts
+    for the minutes since the row before it, or since the hour began."""
+    rows = rows.sort_values("run_utc", kind="stable")
+    ends = pd.DatetimeIndex(rows["run_utc"])
+    hour = (ends - pd.Timedelta(nanoseconds=1)).floor("h")
+    since = rows["run_utc"].diff().fillna(pd.Timedelta(minutes=5)).dt.total_seconds().to_numpy()
+    held = np.minimum(since, (ends - hour).total_seconds().to_numpy())
+    sums = pd.DataFrame({"ts_utc": hour, "held": held, "worth": held * rows["price"].to_numpy()}).groupby("ts_utc").sum()
+    return (sums["worth"] / sums["held"]).rename("reserve").reset_index()
+
+
 def label(rows: pd.DataFrame) -> pd.Series:
     """One name per constraint: the line, NYISO's number for it and what it is protected against."""
     return rows["line"] + SEP + rows["ptid"].astype(str) + SEP + rows["contingency"]
@@ -168,7 +201,7 @@ def hourly_parts(prices: pd.DataFrame) -> pd.DataFrame:
 def nyiso_conditions() -> pd.DataFrame:
     """Hourly inputs of the checks in Q15 for New York."""
     hourly = lambda df, col: df.groupby(df.iloc[:, 0].dt.floor("h"))[col].mean()
-    out = hourly(store.read("nyiso", "reserve_prices", "run_utc, price"), "price").rename("reserve").to_frame()
+    out = hourly_reserve(store.read("nyiso", "reserve_prices", "run_utc, price")).set_index("ts_utc")
     out = out.join(hourly(store.read("nyiso", "flows", "ts_utc, imports"), "imports"), how="outer")
     load = store.read("nyiso", "load")
     state = load.groupby("ts_utc")["load_mw"].agg(["sum", "size"])
@@ -273,6 +306,37 @@ def parse_spp(workers: int = 2, log=print) -> None:
             held[rel] = now[rel]
             marks.write_text(json.dumps(held, indent=1, sort_keys=True))
             log(f"  {rel}")
+
+
+def _spp_states(path_text: str) -> pd.DataFrame:
+    """One file's line costs in the window the study explains, with SPP's mark on each."""
+    from .causes import FIRST_DAY, LAST_DAY
+    path, need = config.RAW / path_text, {"GMTIntervalEnd", "Constraint Name", "Constraint Type", "State", "Shadow Price", "BAA", "Interconnect"}
+    wanted = {"usecols": lambda c: c.strip() in need, "chunksize": 400_000}
+    pieces = []
+    with contextlib.ExitStack() as stack:
+        source = path
+        if path.suffix == ".zip":
+            z = stack.enter_context(zipfile.ZipFile(path))
+            source = stack.enter_context(z.open(spp_causes.only_file(z)))
+        for piece in pd.read_csv(source, **wanted):
+            piece.columns = [c.strip() for c in piece.columns]
+            pieces.append(spp_causes.by_state(piece))
+    rows = pd.concat(pieces, ignore_index=True)
+    first, after = FIRST_DAY.tz_localize(spp_causes.TZ), (LAST_DAY + pd.Timedelta(days=1)).tz_localize(spp_causes.TZ)
+    return rows[(rows["ts_utc"] >= first) & (rows["ts_utc"] < after)]
+
+
+def spp_states(workers: int = 3, log=print) -> None:
+    """How many of SPP's line costs, and how many dollars of them, fall on lines over their limit. SPP sets such a cost by rule."""
+    folder = config.RAW / "spp" / "lines"
+    files = [p.relative_to(config.RAW).as_posix() for p in sorted(folder.glob("*.zip"))]        # the days not in a zip yet are after the window
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        rows = pd.concat(pool.map(_spp_states, files), ignore_index=True)
+    rows = rows.sort_values(["ts_utc", "name", "cost"], kind="stable").drop_duplicates(["ts_utc", "name"], keep="last")
+    table = rows.groupby(["state", "kind"], as_index=False).agg(rows=("cost", "size"), dollars=("cost", "sum"), most=("cost", "max"))
+    store.write_table("causes_spp_states", table)
+    log(f"spp: {int(table['rows'].sum()):,} line costs added up by state")
 
 
 def _yearly_and_daily(series: str, wanted) -> list[tuple[str, str]]:
@@ -752,6 +816,8 @@ def run(market: str, cache, log=print) -> None:
         log(f"  {market}: not on the operator's site: {name}")
     parse()
     build()
+    if market == "spp":
+        spp_states(log=log)
 
 
 def conditions(market: str):

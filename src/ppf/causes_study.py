@@ -13,11 +13,12 @@ from datetime import date, timedelta
 import numpy as np
 import pandas as pd
 
-from . import causes, causes_data, checks, clean, config, markets, monitors, spikes, store, weights
+from . import causes, causes_data, checks, clean, config, direct, markets, monitors, spikes, store, weights
 
 MARKETS = ("nyiso", "spp", "caiso", "ercot")
 LINED = ("nyiso", "spp", "caiso")           # markets whose line costs the study has read
 TYPICAL = ("nyiso", "caiso", "ercot")       # markets with a second count at the typical location. SPP has two hubs
+SECOND = ("nyiso", "caiso")                 # markets with 5-minute line costs, whose weights can also be read off the prices (ppf.direct)
 NOT_CHECKED = "lines not checked"           # the verdict on a local part in a market without line costs
 # Parts of each market that can spike on their own, for showing where its operator measures congestion from. Texas's are
 # the four areas its monitor writes about, as in monitors/README.md.
@@ -169,10 +170,9 @@ def load(market: str) -> Study:
     days = clean.local_parts(events.hours["ts_utc"], tz)["local_date"]
     five = None
     if market == "nyiso":
-        rows = causes_data.nyiso_prices()
-        five = rows.loc[~rows["off_grid"].astype(bool), ["zone", "ts_utc", "lbmp"]].assign(zone=lambda d: d["zone"].astype(str))
+        five = causes_data.with_start(causes_data.nyiso_prices())[["zone", "ts_utc", "lbmp", "began_utc"]]
     elif market == "caiso":
-        five = store.read_table("causes_caiso_five").assign(zone=lambda d: d["zone"].astype(str))
+        five = store.read_table("causes_caiso_five").assign(zone=lambda d: d["zone"].astype(str), began_utc=lambda d: d["ts_utc"])
     return Study(market, events, parts, causes.split(events.hours, parts, "run").set_index("run"),
                  set(days) | early_spike_days(parts, causes.FIRST_DAY), causes_data.conditions(market), five,
                  store.read_table("causes_caiso_ties") if market == "caiso" else None)
@@ -186,26 +186,29 @@ def highest_five(study: Study, zone: str, hours: pd.DatetimeIndex) -> tuple[floa
     if rows.empty:
         return None, None
     top = rows.loc[rows["lbmp"].idxmax()]
-    return float(top["lbmp"]), top["ts_utc"]
+    return float(top["lbmp"]), top["began_utc"]
 
 
-def explain_run(study: Study, fits: causes.Fits | None, zone: str, run: int, resamples: int = weights.RESAMPLES) -> dict:
-    """The answer for one run of spike hours at one location. Without fits, a local part is left at that: no line was
-    looked for, which is not the same as finding none."""
-    rows = study.events.hours[study.events.hours["run"] == run]
-    hours = pd.DatetimeIndex(rows["ts_utc"])
-    split = study.splits.loc[run]
+def explain_hours(study: Study, fits: causes.Fits | None, rows: pd.DataFrame, split, resamples: int = weights.RESAMPLES) -> dict:
+    """The answer for some spike hours at one location, and their split. Without fits, a local part is left at that: no
+    line was looked for, which is not the same as finding none."""
+    zone, hours = str(rows["zone"].iloc[0]), pd.DatetimeIndex(rows["ts_utc"])
     top = rows.loc[rows["rt"].idxmax()]
     five, five_at = highest_five(study, zone, hours)
-    out = {"zone": zone, "run": run, "hours": hours, "split": split, "peak": float(top["rt"]), "peak_utc": top["ts_utc"],
+    out = {"zone": zone, "hours": hours, "split": split, "peak": float(top["rt"]), "peak_utc": top["ts_utc"],
            "peak5": five, "peak5_utc": five_at, "main": None, "week": None, "verdict": "no line needed"}
     if split["kind"] in ("local", "both") and fits is None:
         out["verdict"] = NOT_CHECKED
     elif split["kind"] in ("local", "both"):
-        out["main"] = causes.explain_lines(fits, zone, hours, float(split["congestion"]), "main", resamples)
+        out["main"] = causes.explain_lines(fits, zone, hours, float(split["congestion"]), "main", resamples, top["ts_utc"])
         out["week"] = causes.explain_lines(fits, zone, hours, float(split["congestion"]), "week", resamples)
         out["verdict"] = causes.verdict(out["main"], out["week"])
     return out
+
+
+def second_reading(study: Study, fits: causes.Fits, zone: str, hours: pd.DatetimeIndex) -> dict | None:
+    """The second way to read the lines' weights, where the market's costs are fine enough for it. Added after the results."""
+    return direct.read(fits, zone, hours) if study.market in SECOND else None
 
 
 def has_ties(market: str) -> bool:
@@ -222,18 +225,24 @@ def at_the_ties(ties: pd.DataFrame | None, hours: pd.DatetimeIndex) -> list[str]
     return inside["cost"].abs().groupby(inside["line"]).sum().sort_values(ascending=False, kind="stable").index.tolist()
 
 
-def listed(study: Study, fits: causes.Fits | None, resamples: int = weights.RESAMPLES, log=print) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
-    """The 50 biggest events: one table of events, one of lines and one of checks."""
-    heads = study.events.hours[study.events.hours["headline"]].drop_duplicates("event").set_index("event")["run"]
-    table, lines, seen = [], [], []
+def listed(study: Study, fits: causes.Fits | None, resamples: int = weights.RESAMPLES,
+           log=print) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """The 50 biggest events: one table of events, one of lines, one of checks and one of the second readings."""
+    mine = study.events.hours[study.events.hours["headline"]]
+    heads, splits = dict(tuple(mine.groupby("event"))), causes.kinds(study.events, study.parts).set_index("event")
+    highest = mine[mine["ts_utc"] == mine["event"].map(study.events.table.set_index("event")["peak_utc"])]
+    peaks = causes.split(highest, study.parts).set_index("event")          # the same split in the hour of the highest price alone
+    table, lines, seen, second = [], [], [], []
     for e in study.events.table.head(causes.LIST_SIZE).itertuples():
-        a = explain_run(study, fits, e.zone, int(heads[e.event]), resamples)
+        a = explain_hours(study, fits, heads[e.event], splits.loc[e.event], resamples)
         s, main, week = a["split"], a["main"], a["week"]
         row = {**{k: getattr(e, k) for k in ("event", "market", "rank", "zone", "size", "hours", "start_utc", "end_utc",
                                              "peak", "peak_utc", "usual", "locations")},
                "peak5": a["peak5"], "peak5_utc": a["peak5_utc"], "kind": s["kind"], "kind_thirds": s["kind_thirds"],
                "q2_class": s["q2_class"], "local_share": s["local_share"], "shared_above": s["shared_above"],
                "congestion_above": s["congestion_above"], "congestion": s["congestion"], "verdict": a["verdict"],
+               "peak_share": peaks.loc[e.event, "local_share"], "peak_kind": peaks.loc[e.event, "kind"], "peak_congestion": peaks.loc[e.event, "congestion"],
+               "peak_paired": np.nan if main is None else main["peak_actual"], "window_days": np.nan if main is None else main["days"],
                "worked": worked(study.market, e.peak_utc)}
         if study.ties is not None:
             row["ties"] = at_the_ties(study.ties, a["hours"])
@@ -244,13 +253,17 @@ def listed(study: Study, fits: causes.Fits | None, resamples: int = weights.RESA
         table.append(row)
         for n, line in enumerate(main["entries"] if main else [], start=1):
             lines.append({"event": e.event, "order": n, "lines": line["lines"], "contingencies": line["contingencies"],
-                          **{k: line[k] for k in ("dollars", "low", "high", "clear")}, "rare": False})
+                          **{k: line[k] for k in ("dollars", "low", "high", "clear", "days", "lead", "peak", "peak_low", "peak_high")}, "rare": False})
         for n, (name, contingency, cost) in enumerate(main["rare"] if main else [], start=1):
             lines.append({"event": e.event, "order": n, "lines": [name], "contingencies": [contingency],
                           "dollars": np.nan, "low": np.nan, "high": np.nan, "clear": False, "rare": True, "cost": cost})
         seen += checked(study.conditions, e.event, a["peak_utc"], a["peak5_utc"], e.zone)
-        log(f"  {e.rank:2d} {e.event} {e.zone:7s} ${e.size:9,.0f} {s['kind']:11s} {a['verdict']}")
-    return pd.DataFrame(table), pd.DataFrame(lines), pd.DataFrame(seen)
+        again = second_reading(study, fits, a["zone"], a["hours"]) if main else None
+        if again:
+            second.append({"event": e.event, **{k: [x[k] for x in again["lines"]] for k in ("dollars", "read")}, "lines": [x["line"] for x in again["lines"]],
+                           **{k: again[k] for k in ("settled", "charge", "held", "r2", "n", "unknown")}, "fails": ";".join(again["fails"])})
+        log(f"  {e.rank:2d} {e.event} {e.zone:7s} ${e.size:9,.0f} {s['kind']:11s} {a['verdict']}{', settled by the second reading' if again and again['settled'] else ''}")
+    return pd.DataFrame(table), pd.DataFrame(lines), pd.DataFrame(seen), pd.DataFrame(second)
 
 
 def worked(market: str, ts: pd.Timestamp) -> bool:
@@ -341,7 +354,8 @@ def against_monitor(study: Study, fits: causes.Fits | None, resamples: int = wei
                "zone": found and found["zone"], "our_kind": None, "verdict": None, "named": [], "path": list(entry.at_limit),
                "on_path": None, "top_on_path": None, "largest": [], "largest_on_path": None, "drivers": [], "seen": [], "not_seen": []}
         if found is not None:
-            a = explain_run(study, fits, found["zone"], found["run"], resamples)
+            hours = study.events.hours
+            a = explain_hours(study, fits, hours[hours["run"] == found["run"]], study.splits.loc[found["run"]], resamples)
             row |= {"our_kind": a["split"]["kind"], "verdict": a["verdict"]}
             theirs = {line for path in entry.at_limit for line in paths.get(path, [])}
             ours = named_lines(study.market, a["main"])
@@ -399,16 +413,27 @@ def tally_typical(table: pd.DataFrame, typical: pd.DataFrame, whole: set[str]) -
             "rest": int((~about).sum()), "rest_agree": int(first[~about].sum()), "typical_agree": int(second.sum())}
 
 
+def by_area(table: pd.DataFrame, reasons: dict[str, tuple[str, ...]], whole: set[str]) -> int:
+    """How often the kinds agree when a step the operator took in part of the market counts as that area's own cause.
+    The key counts every such step as a cause for the whole market, and its scores stay as they are."""
+    met = table[(table["use"] == "scored") & table["event"].notna()]
+    theirs = [monitors.kind_of(r if e in whole else tuple("local_shortage" if x == "operator_action" else x for x in r))
+              for e, r in zip(met["entry"], met["entry"].map(reasons))]
+    return int((met["our_kind"] == theirs).sum())
+
+
 def explain(market: str, resamples: int = weights.RESAMPLES, log=print) -> None:
     """Everything the pages say about a market's events, saved as tables."""
     fits = fitted(market, log) if market in LINED else None
     study = load(market)
     log(f"{market}: {len(study.events.table):,} events")
-    events, lines, seen = listed(study, fits, resamples, log)
+    events, lines, seen, second = listed(study, fits, resamples, log)
     everything = study.events.table.merge(causes.kinds(study.events, study.parts), on="event")
     rates = checks.base_rate(study.conditions, events[["peak_utc", "peak5_utc", "zone"]], study.spike_days)
     made = {"events": events, "checks": seen, "all": everything, "rates": rates, "monitor": against_monitor(study, fits, resamples)}
-    for name, t in (made if fits is None else {**made, "lines": lines}).items():
+    made |= {} if fits is None else {"lines": lines}
+    made |= {"second": second} if market in SECOND else {}
+    for name, t in made.items():
         store.write_table(f"causes_{market}_{name}", t)
     daily(market, resamples, log)
     if market == "ercot":

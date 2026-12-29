@@ -123,11 +123,12 @@ class Conditions:
         """Circuits of 138 kV or more that went out in the hour before a moment."""
         return self.outages[(self.outage_times > peak - BEFORE) & (self.outage_times <= peak)]
 
-    def outage_hours(self, ts: pd.Timestamp) -> float:
-        """The share of the previous 30 days' hours in which a new outage at that voltage showed up."""
+    def outage_hours(self, ts: pd.Timestamp, kv: int | None = None) -> float:
+        """The share of the previous 30 days' hours in which a circuit of 138 kV or more went out, or one of just the voltage given."""
         day = self.day_of(ts)
         start, end = ((day - pd.Timedelta(days=n)).tz_localize(self.tz).tz_convert("UTC") for n in (DAYS, 0))
-        inside = self.outage_times[(self.outage_times >= start) & (self.outage_times < end)]
+        times = self.outage_times if kv is None else self.outage_times[(self.outages["kv"] == kv).to_numpy()]
+        inside = times[(times >= start) & (times < end)]
         return inside.floor("h").nunique() / ((end - start) / HOUR)
 
     def seen(self, key: str, ts: pd.Timestamp, peak: pd.Timestamp | None = None, zone: str | None = None) -> bool | None:

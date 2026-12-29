@@ -95,34 +95,33 @@ def find(market: str, hourly: pd.DataFrame) -> Events:
     tz = markets.MARKETS[market].tz
     hits = location_events(hourly)
     hits["market_event"] = hits["event"].map(_join(hits["event"], hits["ts_utc"]))
-    sizes = (hits.groupby(["market_event", "event"], as_index=False)
-             .agg(zone=("zone", "first"), size=("above", "sum"), hours=("rt", "size"),
-                  start_utc=("ts_utc", "min"), end_utc=("ts_utc", "max")))
-    # one location can have two events inside one market event, when another location bridges them
+    # a location can spike, stop and spike again inside one market event, when another location bridges the gap. All of its hours count
+    sizes = (hits.groupby(["market_event", "zone"], as_index=False, observed=True)
+             .agg(size=("above", "sum"), hours=("rt", "size"), start_utc=("ts_utc", "min"), end_utc=("ts_utc", "max")))
     head = (sizes.sort_values(["size", "zone"], ascending=[False, True], kind="stable")
             .drop_duplicates("market_event").set_index("market_event"))
+    hits["headline"] = hits["zone"].astype(str) == hits["market_event"].map(head["zone"].astype(str))
     rows = []
     for number, h in head.iterrows():
-        mine = hits[hits["event"] == h["event"]]
-        top = mine.loc[mine["rt"].idxmax()]
         everyone = hits[hits["market_event"] == number]
+        mine = everyone[everyone["headline"]]
+        top = mine.loc[mine["rt"].idxmax()]
         start = h["start_utc"].tz_convert(tz)
         rows.append({"event": f"{market}-{start:%Y%m%d}-{start:%H}", "market": market, "zone": h["zone"],
                      "size": float(h["size"]), "hours": int(h["hours"]), "start_utc": h["start_utc"],
                      "end_utc": h["end_utc"] + HOUR, "peak": float(top["rt"]), "peak_utc": top["ts_utc"],
                      "usual": float(top["baseline"]), "locations": int(everyone["zone"].nunique()),
-                     "number": number, "headline": int(h["event"])})
+                     "number": number})
     table = pd.DataFrame(rows).sort_values(["size", "event"], ascending=[False, True], kind="stable")
     twins = table.groupby("event").cumcount()           # two events that start in the same hour in different places
     table["event"] = np.where(twins > 0, table["event"] + "-" + (twins + 1).astype(str), table["event"])
     table = table.reset_index(drop=True)
     table.insert(0, "rank", np.arange(1, len(table) + 1))
     names = table.set_index("number")["event"]
-    hits["headline"] = hits["event"].isin(table["headline"])
     hits = hits.rename(columns={"event": "run", "market_event": "number"})
     hits["event"] = hits["number"].map(names)
     keep = ["event", "run", "zone", "ts_utc", "rt", "baseline", "above", "headline"]
-    return Events(table.drop(columns=["number", "headline"]), hits[keep].reset_index(drop=True))
+    return Events(table.drop(columns="number"), hits[keep].reset_index(drop=True))
 
 
 # ---------------------------------------------------------------------------------------------
@@ -189,23 +188,37 @@ def charges(events: Events, added: pd.DataFrame) -> pd.DataFrame:
     return head.groupby("event")[[c for c in added.columns if c != "ts_utc"]].agg(lambda x: x.sum(skipna=False)).reset_index()
 
 
-def least(events: Events, hourly: pd.DataFrame) -> pd.DataFrame:
-    """For each event, the other location whose price rose the least over the spike hours of the headline location, and
-    by how many dollars. `gap` is the share of the headline's rise that this location was spared. It needs no reference
-    point, so it does not turn on where an operator measures congestion from. Added after the first results. A
-    location without a price in every one of those hours is left out."""
+def spared(events: Events, hourly: pd.DataFrame) -> pd.DataFrame:
+    """How much every other location's price rose over the spike hours of each event's headline location (`rise`), and the
+    share of the headline's rise that it was spared (`gap`). It needs no reference point, so it does not turn on where an
+    operator measures congestion from. A location without a price in every one of those hours is left out."""
     head = events.hours.loc[events.hours["headline"], ["event", "zone", "ts_utc"]]
     rows = head.merge(hourly[["zone", "ts_utc", "rt", "baseline"]], on="ts_utc", suffixes=("_head", ""))
     rows["rise"] = rows["rt"] - rows["baseline"]
-    each = rows.groupby(["event", "zone_head", "zone"])["rise"].agg(["sum", "count"]).reset_index()
+    each = rows.groupby(["event", "zone_head", "zone"])["rise"].agg(["sum", "count"]).reset_index().rename(columns={"sum": "rise"})
     own = each["zone"] == each["zone_head"]
     others = each[~own & (each["count"] == each["event"].map(head.groupby("event").size()))]
-    low, size = others.loc[others.groupby("event")["sum"].idxmin()].set_index("event"), each[own].set_index("event")["sum"]
+    return others.assign(gap=1 - others["rise"] / others["event"].map(each[own].set_index("event")["rise"]))[["event", "zone", "rise", "gap"]]
+
+
+def least(events: Events, hourly: pd.DataFrame) -> pd.DataFrame:
+    """For each event, the other location whose price rose the least, by how many dollars, and the kind that the share it
+    was spared gives. Added after the first results."""
+    others = spared(events, hourly)
+    low = others.loc[others.groupby("event")["rise"].idxmin()].set_index("event")
     out = events.table[["event"]].copy()
     out["least"] = [low["zone"].get(e) for e in out["event"]]
-    out["least_rise"] = out["event"].map(low["sum"]).astype(float)
-    out["gap"] = 1 - out["least_rise"] / out["event"].map(size)
+    out["least_rise"], out["gap"] = (out["event"].map(low[c]).astype(float) for c in ("rise", "gap"))
     return out.assign(gap_kind=[kind_of(s) for s in out["gap"]])
+
+
+def one_other(events: Events, hourly: pd.DataFrame) -> pd.DataFrame:
+    """For each event, the share of the other locations against which its rise would be each kind. A market with many
+    locations is more likely to hold one that was spared, so the count by the least affected one can't be set side by side
+    across markets. This one can. Added after the results."""
+    others = spared(events, hourly)
+    shares = pd.crosstab(others["event"], others["gap"].map(kind_of), normalize="index").reindex(columns=["local", "both", "market-wide"], fill_value=0.0)
+    return shares.reindex(events.table["event"]).reset_index()
 
 
 # ---------------------------------------------------------------------------------------------
@@ -276,12 +289,13 @@ def split_name(constraint: str) -> tuple[str, str]:
 
 
 def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: float,
-                  kind: str = "main", resamples: int = weights.RESAMPLES) -> dict:
+                  kind: str = "main", resamples: int = weights.RESAMPLES, peak: pd.Timestamp | None = None) -> dict:
     """The congestion of one location over an event's spike hours, by line, from one kind of fit.
 
     `hours` are the event's spike hours at the location. `actual_total` is its congestion summed over
     those hours, whether or not every interval could be paired. Dollars are sums over the hours of
-    the average within each hour, so they add up the way the event's size does.
+    the average within each hour, so they add up the way the event's size does. `peak` is the hour with the
+    highest price, for which each line's dollars are given on their own as well.
     """
     panel, z = fits.panel, fits.panel.zones.index(zone)
     tz = markets.MARKETS[fits.market].tz
@@ -292,8 +306,11 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
     windows = {day: weights.days_used(panel, day, kind) for day in local.unique()}
     pool = sorted(set().union(*windows.values()))
     drawn, column = weights.draws(len(pool), resamples), {i: n for n, i in enumerate(pool)}
+    seen_on = {i: panel.days[i].cols for i in pool}
     dollars: dict[int, float] = {}
     draws: dict[int, np.ndarray] = {}
+    highest: dict[int, tuple[float, np.ndarray]] = {}       # the same two in the hour of the highest price
+    peak_actual = np.nan
     rare: dict[int, float] = {}
     links: list[tuple[int, int]] = []
     paired = predicted = 0.0
@@ -311,6 +328,10 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
             continue
         n_paired += int(inside.sum())
         paired += float(d.Y[inside, z].sum())
+        top_hour = inside & np.asarray(d.stamps.floor("h") == peak) if peak is not None else np.zeros(len(inside), dtype=bool)
+        if top_hour.any():
+            peak_actual = float(d.Y[top_hour, z].sum()) / fits.per_hour
+        peak_cost = d.X[top_hour].sum(axis=0)
         fitted = weights.fit(panel, windows[day], fits.penalty)
         cost = d.X[inside].sum(axis=0)              # a line's dollars are its weight times its summed cost
         known = fitted.knows(d)
@@ -324,6 +345,8 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
             k = np.flatnonzero(d.cols == col)[0]
             dollars[col] = dollars.get(col, 0.0) + float(cost[k] * w[k])
             draws[col] = draws.get(col, 0.0) + cost[k] * sample[:, j]
+            if top_hour.any():
+                highest[col] = float(peak_cost[k] * w[k]), peak_cost[k] * sample[:, j]
         for col in d.cols[~known & active]:
             k = np.flatnonzero(d.cols == col)[0]
             rare[col] = rare.get(col, 0.0) + float(np.abs(d.X[inside][:, k]).max())
@@ -331,7 +354,7 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
         for group in weights.together(panel, fitted):
             members = [c for c in fitted.cols[group] if c in present]
             links += list(zip(members, members[1:]))
-    entries = _entries(panel, dollars, draws, links, fits.per_hour)
+    entries = _entries(panel, dollars, draws, links, fits.per_hour, seen_on, None if np.isnan(peak_actual) else highest)
     a, p = (np.concatenate(q) if q else np.empty(0) for q in (quality_a, quality_p))
     r2 = weights.score(a[:, None], p[:, None])["r2"] if len(a) else float("nan")
     paired, predicted = paired / fits.per_hour, predicted / fits.per_hour
@@ -346,13 +369,15 @@ def explain_lines(fits: Fits, zone: str, hours: pd.DatetimeIndex, actual_total: 
     }
     return {"kind": kind, "entries": entries, "top": top, "r2": r2, "actual": float(actual_total),
             "actual_paired": paired, "predicted": predicted, "unexplained": float(actual_total) - predicted,
+            "days": len(pool), "peak_actual": peak_actual,
             "share_paired": n_paired / (len(wanted) * fits.per_hour), "checks": checks, "passes": all(checks.values()),
             "rare": sorted((split_name(panel.names[c]) + (v,) for c, v in rare.items()), key=lambda r: -r[2])}
 
 
-def _entries(panel: weights.Panel, dollars: dict, draws: dict, links: list, per_hour: float) -> list[dict]:
+def _entries(panel: weights.Panel, dollars: dict, draws: dict, links: list, per_hour: float, seen_on: dict, highest: dict | None) -> list[dict]:
     """Constraints added up into what the page shows: a line over all its contingencies, joined with
-    any line a fit cannot tell it from. Largest first by how far each moved the price."""
+    any line a fit cannot tell it from. Largest first by how far each moved the price. `lead` is how often an entry
+    has the most dollars when the days are drawn again, and `days` how many days of the window it had a cost on."""
     if not dollars:
         return []
     cols = sorted(dollars)
@@ -365,14 +390,24 @@ def _entries(panel: weights.Panel, dollars: dict, draws: dict, links: list, per_
         groups += [a, b]
         keys += [f"\0{n}"] * 2
     home = _join(pd.Series(groups), pd.Series(keys, dtype=object))
-    out = []
+    out, again = [], []
     for g in sorted(set(home.values())):
         members = [c for c in cols if home[c] == g]
         total = sum(dollars[c] for c in members) / per_hour
-        lo, hi = np.quantile(sum(draws[c] for c in members) / per_hour, RANGE)
-        out.append({"lines": sorted({line_of[c] for c in members}, key=lambda n: -abs(sum(dollars[c] for c in members if line_of[c] == n))),
-                    "contingencies": [split_name(panel.names[c])[1] for c in members],
-                    "dollars": float(total), "low": float(lo), "high": float(hi), "clear": bool(lo > 0 or hi < 0)})
+        again.append(sum(draws[c] for c in members) / per_hour)
+        lo, hi = np.quantile(again[-1], RANGE)
+        entry = {"lines": sorted({line_of[c] for c in members}, key=lambda n: -abs(sum(dollars[c] for c in members if line_of[c] == n))),
+                 "contingencies": [split_name(panel.names[c])[1] for c in members],
+                 "dollars": float(total), "low": float(lo), "high": float(hi), "clear": bool(lo > 0 or hi < 0),
+                 "days": sum(bool(np.isin(members, on).any()) for on in seen_on.values()), "peak": np.nan, "peak_low": np.nan, "peak_high": np.nan}
+        if highest is not None:
+            there = [highest[c] for c in members if c in highest]
+            low, high = np.quantile(sum(d for _, d in there) / per_hour, RANGE) if there else (0.0, 0.0)
+            entry |= {"peak": sum(v for v, _ in there) / per_hour, "peak_low": float(low), "peak_high": float(high)}
+        out.append(entry)
+    first = np.argmax(np.vstack(again), axis=0)
+    for n, entry in enumerate(out):
+        entry["lead"] = float((first == n).mean())
     return sorted(out, key=lambda e: -e["dollars"] if e["dollars"] > 0 else 1e9 + e["dollars"])
 
 
