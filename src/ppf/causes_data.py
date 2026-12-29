@@ -810,14 +810,26 @@ def in_force(system: pd.DataFrame) -> pd.DataFrame:
     return runs.assign(until_utc=until.where(until < midnight, midnight).astype("datetime64[ns, UTC]"))
 
 
+def renamed(lines: pd.DataFrame) -> pd.Series:
+    """Rows of ERCOT's line file in which the alphabet puts a limit's ends the other way round than it puts the two ends the
+    limit has most often. That happens when one of the stations gets a new name. The one that kept its own says which way is which."""
+    a, b = lines["from_station"], lines["to_station"]
+    ends = pd.DataFrame({"name": lines["name"], "first": a.where(a <= b, b), "last": b.where(a <= b, a)})
+    ends = ends[ends["first"] != ends["last"]]
+    usual = ends.value_counts().reset_index().sort_values(["count", "first", "last"], kind="stable").drop_duplicates("name", keep="last").set_index("name")
+    over = (ends["first"] == ends["name"].map(usual["last"])) | (ends["last"] == ends["name"].map(usual["first"]))
+    return over.reindex(lines.index, fill_value=False)
+
+
 def ercot_costs(lines: pd.DataFrame) -> pd.DataFrame:
     """Rows of (ts_utc, constraint, cost) from ERCOT's line file. A constraint is ERCOT's name for a limit, with the two ends it
     lists most for it, and a contingency. ERCOT writes every cost above zero and lists the ends in the direction the power went.
     The same limit the other way round moves prices the other way, so there its cost gets a minus sign, as in New York's file.
-    The direction with a plus is the one whose ends are in the order of the alphabet or, at a transformer, of voltage."""
-    lines = lines.drop_duplicates(["run_utc", "name", "contingency"], keep="last")
+    The direction with a plus is the one whose ends are in the order of the alphabet or, at a transformer, of voltage. A new name
+    for one of the stations doesn't change it."""
+    lines = lines.drop_duplicates(["run_utc", "name", "contingency"], keep="last").reset_index(drop=True)
     a, b, kv_a, kv_b = lines["from_station"], lines["to_station"], lines["from_kv"].astype(float), lines["to_kv"].astype(float)
-    back = (a > b) | ((a == b) & (kv_a > kv_b))
+    back = ((a > b) | ((a == b) & (kv_a > kv_b))) ^ renamed(lines)
     ends = (a + " " + kv_a.map("{:g}".format) + " " + b + " " + kv_b.map("{:g}".format)).where(a != "", "")
     most = pd.DataFrame({"name": lines["name"], "ends": ends}).value_counts().reset_index().sort_values(["count", "ends"], kind="stable")
     most = most.drop_duplicates("name", keep="last").set_index("name")["ends"]

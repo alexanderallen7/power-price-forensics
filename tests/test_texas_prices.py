@@ -256,6 +256,18 @@ def test_a_transformers_direction_is_told_by_its_voltages_and_a_limit_on_several
     assert got["cost"].tolist() == [5.0, -6.0, -7.0, 8.0, 9.0]
 
 
+def test_a_limit_keeps_its_sign_when_one_of_its_stations_gets_a_new_name():
+    """In August 2026 the line from Gails to Keysb became the one from Mppoi to Keysb. By the alphabet alone the first name
+    has a plus and the second a minus, with the power going the same way."""
+    got = causes_data.ercot_costs(listed((0, "6217__B", "GAILS", 138, "KEYSB", 138, 5.0), (1, "6217__B", "KEYSB", 138, "GAILS", 138, 8.0),
+                                         (2, "6217__B", "MPPOI", 138, "KEYSB", 138, 6.0), (3, "6217__B", "MPPOI", 138, "KEYSB", 138, 7.0), (4, "6217__B", "MPPOI", 138, "KEYSB", 138, 4.0)))
+    assert got["cost"].tolist() == [-5.0, 8.0, -6.0, -7.0, -4.0]
+    same_side = causes_data.ercot_costs(listed((0, "8010__A", "ALPHA", 138, "OSCAR", 138, 5.0), (1, "8010__A", "BRAVO", 138, "OSCAR", 138, 6.0), (2, "8010__A", "BRAVO", 138, "OSCAR", 138, 6.5)))
+    assert same_side["cost"].tolist() == [5.0, 6.0, 6.5]             # the new name leaves the order as it was
+    neither = causes_data.ercot_costs(listed((0, "77_A", "ALPHA", 138, "BRAVO", 138, 5.0), (1, "77_A", "ZULU", 138, "OSCAR", 138, 6.0), (2, "77_A", "ZULU", 138, "OSCAR", 138, 6.0)))
+    assert neither["cost"].tolist() == [5.0, -6.0, -6.0]             # no station in common, so the alphabet is all there is
+
+
 SYSTEM = pd.DataFrame({"run_utc": [utc(r) for r in RUNS], "energy": 30.0})
 
 
