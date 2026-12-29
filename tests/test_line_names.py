@@ -45,6 +45,8 @@ def test_a_limit_at_a_tie_keeps_its_name_and_says_what_is_on_the_other_side(name
 
 def test_a_name_the_table_lacks_is_printed_as_the_operator_writes_it():
     assert line_names.label("nyiso", "SOMETHING ELSE") == "SOMETHING ELSE"
+    # a station of its own that joins Niagara's lines at Packard, so it can't be printed as Niagara
+    assert line_names.label("nyiso", "NIAGB130 115 PACKARD 115 1") == "NIAGB130 to Packard, 115 kV"
     assert line_names.plain("nyiso", "NOWHERE 138 ELSEWHR 138 1") == ""
     assert line_names.full("nyiso", "NOWHERE 138 ELSEWHR 138 1") == "NOWHERE to ELSEWHR, 138 kV"
 
@@ -116,3 +118,22 @@ def test_every_market_whose_lines_are_named_has_its_tables():
 def test_a_circuit_from_the_outage_file_reads_as_its_two_ends_and_number():
     assert line_names.circuit("ASTORIAW-ASTORIAG_138_24124L") == "Astoria West to ASTORIAG, 138 kV, circuit 24124L"
     assert line_names.circuit("no pattern here") == "no pattern here"
+
+
+@pytest.mark.parametrize("name,said", [
+    # the way SPP's market monitor writes the same lines in its reports on fall 2024, on 2024 and on winter 2025
+    ("LN CHAR_CK - WATFORD", "Charlie Creek to Watford City"),
+    ("LN LEEDS2 - PLESNTLK", "Leeds to Pleasant Lake"),
+    ("LN ANITA - ANTA_TP", "Anita to Anita Tap"),
+    ("LN BRADDCTR - MRYVL_SJ", "Braddyville to Maryville, 161 kV"),
+    ("LN MOB - OVER", "Moberly to Overton"),
+    ("LN ANADARKO - SW_STA", "Anadarko to SW Station"),
+])
+def test_spp_lines_are_written_the_way_its_monitor_writes_them(name, said):
+    assert line_names.label("spp", name) == said
+
+
+def test_a_line_that_ends_in_two_places_is_described_by_both():
+    """NYISO's files have called East Garden City's 138 kV side Stewart Avenue since April 2025."""
+    assert line_names.plain("nyiso", "STEWRTAV 138 VALLYSTR 138 2") == "a line from central Nassau County to Valley Stream"
+    assert line_names.plain("spp", "SPSNMTIES (several lines)") == "the lines into southeastern New Mexico"
