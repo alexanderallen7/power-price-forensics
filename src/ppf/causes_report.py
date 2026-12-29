@@ -588,17 +588,20 @@ def burst(days: pd.Series) -> tuple[int, pd.Timestamp, pd.Timestamp]:
     return len(most), most.iloc[0], most.iloc[-1]
 
 
-def ranges_held(needs: pd.DataFrame, lines: pd.DataFrame, again: pd.DataFrame) -> tuple[int, int]:
+def ranges_held(needs: pd.DataFrame, lines: pd.DataFrame, again: pd.DataFrame) -> tuple[int, int, float]:
     """A test of the printed ranges: of the listed lines whose weights could be read directly on other days, how many
-    have the dollars that gives inside their range."""
-    tried = held = 0
+    have the dollars that gives inside their range, and how far past the end of its range the farthest one is, as a
+    share of the event's charge."""
+    tried, held, past = 0, 0, 0.0
     paid = needs.set_index("event")["actual_paired"]
     for event, names, dollars, read in zip(again["event"], again["lines"], again["dollars"], again["read"]):
         direct = {name: d for name, d, r in zip(names, dollars, read) if r}
         for x in shown(lines[lines["event"] == event], paid[event]).itertuples():
             if all(name in direct for name in x.lines):
-                tried, held = tried + 1, held + bool(x.low <= sum(direct[name] for name in x.lines) <= x.high)
-    return tried, held
+                dollars = sum(direct[name] for name in x.lines)
+                tried, held = tried + 1, held + bool(x.low <= dollars <= x.high)
+                past = max(past, (x.low - dollars) / abs(paid[event]), (dollars - x.high) / abs(paid[event]))
+    return tried, held, past
 
 
 def second_numbers(add, market: str, needs: pd.DataFrame, lines: pd.DataFrame) -> None:
@@ -611,9 +614,10 @@ def second_numbers(add, market: str, needs: pd.DataFrame, lines: pd.DataFrame) -
     add("list.second.open", int(was_open.sum()), "events not explained by the planned method in which the second reading settles on a line")
     add("list.second.both", int((~was_open).sum()), "events with a named line in which the second reading settles on one as well")
     add("list.second.same", int(np.sum(np.array(same)[~was_open.to_numpy()])), "of those, events in which it is the same line")
-    tried, held = ranges_held(needs, lines, again)
+    tried, held, past = ranges_held(needs, lines, again)
     add("list.second.ranges", tried, "listed lines, over all events, whose weight could be read directly on other days")
     add("list.second.inside", held, "of those, lines with the dollars from the direct reading inside the printed range")
+    add("list.second.past", past, "how far past the end of its range the farthest of the others lies, as a share of the event's congestion charge", lambda v: fmt_pct(v, 0))
 
 
 def fit_numbers(add, market: str) -> None:

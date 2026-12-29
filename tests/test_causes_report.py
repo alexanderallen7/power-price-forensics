@@ -199,8 +199,9 @@ def test_the_printed_ranges_are_held_against_the_weights_that_can_be_read_direct
     listed = pd.concat([lines().assign(event=e) for e in "abc"])
     again = pd.DataFrame({"event": ["a", "b"], "lines": [[CABLE, SECOND, SMALL, WIDE], [CABLE, SECOND]],
                           "dollars": [[640.0, 125.0, 900.0, 290.0], [660.0, 125.0]], "read": [[True, True, True, True], [True, False]]})
-    assert cr.ranges_held(needs, listed, again) == (4, 3)          # a: 640 is under 650, the small line isn't listed. b: only the first was read
-    assert cr.ranges_held(needs, listed, again.head(0)) == (0, 0)
+    # a: 640 is ten dollars under 650, a hundredth of the charge, and the small line isn't listed. b: only the first was read
+    assert cr.ranges_held(needs, listed, again) == (4, 3, pytest.approx(0.01))
+    assert cr.ranges_held(needs, listed, again.head(0)) == (0, 0, 0.0)
 
 
 def test_the_typical_locations_share_is_registered_next_to_the_headlines():
@@ -418,6 +419,7 @@ def test_the_highest_hour_and_the_second_reading_can_be_counted_from_the_list(re
     assert count("second.open") == len(settled(open_ones)) and count("second.both") == len(settled(named))
     assert count("second.same") == sum(e["second"]["same"] for e in settled(named))
     assert (count("second.ranges"), count("second.inside")) == {"nyiso": (51, 41), "caiso": (21, 18), "ercot": (28, 17)}[market]
+    assert registry.text(f"causes.{market}.list.second.past") == {"nyiso": "3%", "caiso": "16%", "ercot": "1%"}[market]
 
 
 @pytest.mark.parametrize("market", causes_study.MARKETS)
