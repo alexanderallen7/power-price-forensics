@@ -1075,7 +1075,10 @@ as New York's and SPP's, and its penalty is picked on its own 2021.
 
 **Price parts** come from the files behind the study's hourly prices: EIA's 5-minute copy up to June
 22, 2025, and OASIS after that and for hours EIA lacks. An hour's part is the mean of its 5-minute
-values.
+values. An hour needs at least six of its twelve, the study's own rule for hourly prices: EIA's when its
+copy has that many and OASIS's when it does not. Since May 2026 the price has had a fourth part, the cost
+of the power's greenhouse gas emissions, which is the same at all three hubs. It counts with the energy
+part, in what every location pays.
 
 **One constraint** is a name in California ISO's two reports on 5-minute line costs,
 `PRC_RTM_NOMOGRAM` and `PRC_RTM_FLOWGATE`, with the failure it is protected against. The first holds
@@ -1098,7 +1101,7 @@ spike.
 **Intervals.** The line cost files and OASIS prices are stamped with the start of a 5-minute interval
 and EIA's copy with its end, so the files line up without a pairing rule. An interval is used when all
 three hubs have every price part, and either a limit other than a tie's has a cost or no hub has
-congestion. Any other is a gap in the line files.
+congestion of a cent or more. Any other is a gap in the line files.
 
 **Second counts.** New York got these after its results were seen. California's are set here. The kind is
 also read at the middle hub of those that spiked, and printed next to the planned count. For events
@@ -1113,13 +1116,20 @@ the monitor describes for the whole market, the comparison is printed with both.
 | Wind and solar against forecast | `SLD_REN_FCST`: the three hubs' areas added up, from September 2023. Earlier months are no longer posted |
 | Plant capacity on outage | the ISO's daily list of plants on outage, from June 18, 2021: megawatts out halfway through the hour, each plant counted up to its full size |
 | Net imports | `ENE_SLRS`: scheduled imports less exports over every tie. Trades in the western real-time market are not in it |
-| Operator's log | the ISO's history of emergency notices, to October 9, 2026: a Flex Alert, a transmission emergency, or an energy emergency notice (Watch, Alert, Warning or a numbered stage) in effect that day by the end of the peak hour, for the whole grid or the part that holds the headline hub. Notices that only put off maintenance are left out, since they go out ahead of hot days as a precaution |
+| Operator's log | the ISO's history of emergency notices, to October 9, 2026: a Flex Alert, a transmission emergency, or an energy emergency notice (Watch, Alert, Warning or a numbered stage) in effect that day by the end of the peak hour, for the whole grid or the part that holds the headline hub. Northern California is NP-15 and ZP-26 here, and Southern California is SP-15. Notices that only put off maintenance are left out, since they go out ahead of hot days as a precaution |
 | Lines going out | no file for past days: the ISO's public list holds current and coming outages only |
 
 **The monitor (Q16)** is California ISO's Department of Market Monitoring. Its quarterly reports from the
 first quarter of 2021 to the third quarter of 2026 and its annual reports for 2021 to 2025 are read, 28
 in all. What each area in them covers is in `monitors/README.md`. Events in other parts of the western
 real-time market are left out.
+
+**The monitor's reasons.** Short reserves are checked against the reserves held. Short ramping and a
+shortage in one area have no check here, because no file above shows either. A step by the operator is
+checked against the notices that bring one in by the ISO's own definitions: a Warning, an energy
+emergency of level 2 or 3, or a stage 2 emergency. A Flex Alert asks the public to save power and is not
+counted as one. No event is left out of California's score for having been worked out in advance: the
+December 2026 fit is of days after the window.
 
 ### Limits known in advance
 
@@ -1178,3 +1188,4 @@ real-time market are left out.
 | 2026-12-28 | Q16, a second comparison | For New York's entries about the whole market, this study's kind is also taken from the second count of Q13. An entry about a smaller area keeps the kind it had. The second total is printed next to the planned one and never in place of it. | In those entries the monitor is writing about the whole state, and the planned comparison sets that against one zone. Of the ten scored ones with a spike, 7 agree this way and 2 did before. The other 13 stay as they were, with 4 agreeing. The total is 11 of 23 against 6. Calling every event market-wide also gets 11, so the match is still weak. | After seeing the planned comparison, which stands as it is. |
 | 2026-12-29 | Section 10, order of work | California is run before Texas. | ERCOT's older files need a free account that is not set up yet. California ISO's files need none, and its line costs reach back to 2020, further than expected. | Before either was run. |
 | 2026-12-29 | Section 10, California's files | The part on California is added: its files and dates, what counts as one constraint, limits on the ties, which intervals are used, the checks of Q15 it can make, the reports of its monitor, and two second counts. | Section 10 asks for the file list and anything the data force to be logged before a market is run. The second counts are set in advance because New York's were added after its results were seen. | Before any California event was explained and before the monitor's reports were coded. |
+| 2026-12-29 | Section 10, California's details | Five points the part on California left open: the greenhouse gas part of the price counts with energy, how many 5-minute values make an hour, "no congestion" means under a cent, which hubs a notice for the north or the south covers, and which check answers each of the monitor's reasons. | Found while writing the code that reads the files. The greenhouse part was zero until May 2026 and was not in the first files looked at. | Before any California event was explained and before anything was fit. The monitor's reports were being coded, and none of that had been read. |
