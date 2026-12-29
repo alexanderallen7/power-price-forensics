@@ -233,6 +233,15 @@ def test_numbers_about_causes_are_printed_in_a_file_for_each_market(tmp_path):
     assert "## causes.nyiso.e01" in mine and "9.12346 to 20" in mine and "spp" not in mine
 
 
+def test_the_files_on_causes_are_named_as_a_list_a_person_would_write(tmp_path):
+    res = results.Results(tmp_path / "results.json")
+    link = lambda m: f"[results/causes_{m}.md](results/causes_{m}.md)"        # noqa: E731
+    for market, said in (("nyiso", f"they are in {link('nyiso')}."), ("spp", f"they are in {link('nyiso')} and {link('spp')}."),
+                         ("caiso", f"they are in {link('caiso')}, {link('nyiso')} and {link('spp')}.")):
+        res.add(f"causes.{market}.e01.size", 1.0, "$1", source="s")
+        assert said in res.to_markdown()
+
+
 def test_every_printed_results_file_is_small_enough_for_github_to_show():
     from ppf import config
     for path in [config.RESULTS_MD, *(config.ROOT / "results").glob("*.md")]:

@@ -53,6 +53,11 @@ def slug(text: str) -> str:
     return out.replace("=", ".").replace(" ", "_")
 
 
+def in_words(items: list[str]) -> str:
+    """"A", "A and B", or "A, B and C"."""
+    return " and ".join([", ".join(items[:-1])] * (len(items) > 1) + items[-1:])
+
+
 def causes_file(market: str) -> str:
     return f"causes_{market}.md"
 
@@ -122,7 +127,7 @@ class Results:
             "",
         ]
         if self.causes_markets():
-            files = " and ".join(f"[results/{causes_file(m)}](results/{causes_file(m)})" for m in self.causes_markets())
+            files = in_words([f"[results/{causes_file(m)}](results/{causes_file(m)})" for m in self.causes_markets()])
             lines += [f"Keys that start with `causes.` say why prices spiked. There are thousands, so they are in {files}.", ""]
         return "\n".join(lines + self._tables([k for k in self.entries if not k.startswith(CAUSES)], depth=2)) + "\n"
 

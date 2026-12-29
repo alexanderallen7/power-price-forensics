@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block description %}Short notes on what U.S. wholesale electricity prices did in a week, what the study can explain and what it can't.{% endblock %}
+{% block main %}
+<section class="opening shell">
+  <h1>Notes</h1>
+  <p class="lede">What prices did in a week, what this study can explain about it and what it can't. The newest comes first.</p>
+</section>
+{% for n in notes %}
+<section class="shell" id="{{ n.id }}">
+  <h2>{{ n.title }}</h2>
+  <p class="window">{{ n.date }}</p>
+  <div class="prose written">
+{{ n.body }}
+  </div>
+</section>
+{% endfor %}
+<section class="shell">
+  <p class="source">I write these by hand from a fact sheet that the code makes for each week. The sheets are in the <a href="{{ site.repo }}/tree/main/notes/facts">notes folder</a>, and every number in a note is in one of them or in <a href="{{ site.repo }}/blob/main/RESULTS.md">RESULTS.md</a>.</p>
+</section>
+{% endblock %}

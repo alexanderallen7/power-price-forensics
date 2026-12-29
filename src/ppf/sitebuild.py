@@ -6,7 +6,7 @@ Rules enforced on every built page:
   - a name or a note that may hold digits, such as a line's name, must sit in a span produced by
     t(text), and the text must be one that ppf.causes_report wrote to site/data/causes;
   - any other number in visible text must be structural (a year, "5-minute", a clock time) or sit
-    inside an element with class "example";
+    inside an element with class "example", or "written" for a note, which ppf.notes checks itself;
   - no em dashes, and no claim that anything beats the market.
 Charts are drawn in the browser from JSON written by ppf.sitedata, which reads the same tables.
 """
@@ -23,6 +23,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
 
 from . import config, facts
+from . import notes as written
 from .results import Results, load_all
 
 # The menu: a page, or a group of pages under one name.
@@ -37,6 +38,7 @@ NAV = [
     ("About", [("primer.html", "Primer"), ("methods.html", "Methods")]),
 ]
 PAGES = [page for entry in NAV for page in ([entry] if isinstance(entry[1], str) else entry[1])]
+NOTES = ("notes.html", "Notes")         # in the menu after "Yesterday", and only once a note exists
 SITE = {
     "name": "Power Price Forensics",
     "author": "Alex Allen",
@@ -140,7 +142,7 @@ class _Walker(HTMLParser):
         mode = "text"
         if tag in ("script", "style", "svg", "template"):
             mode = "skip"
-        elif "example" in classes:
+        elif "example" in classes or "written" in classes:
             mode = "skip"
         elif tag == "span" and "n" in classes:
             mode = "span"
@@ -273,9 +275,14 @@ def live_context(src: Path | None = None) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def menu(notes: list[dict]) -> list:
+    """The menu, with the page of notes in it once there is a note."""
+    return [*NAV[:2], NOTES, *NAV[2:]] if notes else NAV
+
+
 def default_context() -> dict:
     title, body = split_title(render_markdown(config.ROOT / "docs" / "primer.md"))
-    return {"primer": body, "primer_title": title, "live": live_context(), **causes_context()}
+    return {"primer": body, "primer_title": title, "live": live_context(), "notes": written.read(), **causes_context()}
 
 
 def build(res: Results | None = None, src: Path | None = None, out: Path | None = None,
@@ -284,13 +291,14 @@ def build(res: Results | None = None, src: Path | None = None, out: Path | None 
     src, out = Path(src or config.SITE_SRC), Path(out or config.SITE_OUT)
     if pages is None and context is None:
         context = default_context()
-    pages = pages or PAGES
+    notes = (context or {}).get("notes") or []
+    pages = (pages or PAGES) + [NOTES] * bool(notes)
     env = environment(res, src)
     version = tree_version(src / "assets", src / "data")
     words = words_in((context or {}).get("causes", {})) | words_in([m.get("why") for m in ((context or {}).get("live") or {}).get("markets", [])])
     rendered, problems = {}, []
     for name, title in pages:
-        html = tidy(env.get_template(name).render(title=title, page=name, pages=pages, nav=NAV, v=version, **(context or {})))
+        html = tidy(env.get_template(name).render(title=title, page=name, pages=pages, nav=menu(notes), v=version, **(context or {})))
         rendered[name] = html
         for p in check_html(html, res, words) + style_problems(html):
             problems.append(f"{name}: {p}")

@@ -17,6 +17,7 @@ RESULTS_MD = ROOT / "RESULTS.md"
 SITE_SRC = ROOT / "site"
 SITE_OUT = ROOT / "_site"
 FIGURES = ROOT / "docs" / "figures"
+NOTES = ROOT / "notes"
 
 # Study window. December 2020 is warm-up for trailing baselines and is never reported.
 START = date(2021, 1, 1)
