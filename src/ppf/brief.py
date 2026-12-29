@@ -185,7 +185,7 @@ def _event(n: int, market: str, event, a: dict | None, trouble: str | None, file
             lines.append(f"- Not explained by public data: {_why_not(a)}.")
             left = f"{title}: {_why_not(a)}."
         else:
-            left = f"{title}: most of the rise was in the part of the price every location pays, and these files do not show why power was short or costly."
+            left = f"{title}: congestion was {fmt_pct(causes.SHARED_MAX, 0)} of the rise or less, and these files do not show why power was short or costly."
         lines.append(f"- {_reserves(market, a)}")
     lines.append("- Files: " + ", ".join(f"[{what}]({url})" for what, url in links(market, first.date(), last.date(), files)) + ".")
     return lines + [""], left

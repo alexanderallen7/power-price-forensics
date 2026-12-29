@@ -9,7 +9,7 @@
 {% set window_note = "From ERCOT's own files. The window was fixed before the data was opened." %}
 {% set short %}
 <p>For {{ r('cases.uri.days') }} days in February 2021 the real-time price at ERCOT's North Hub averaged {{ r('cases.uri.ercot.ref.rt_mean') }} per megawatt-hour. The month before, its median was {{ r('cases.uri.ercot.ref.baseline') }}.</p>
-<p>The price sat at the {{ r('cases.uri.offer_cap') }} cap for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours without a break, while ERCOT cut power to customers to keep the grid up.</p>
+<p>The price sat at the {{ r('cases.uri.offer_cap') }} cap for {{ r('cases.uri.ercot.ref.cap_run_hours') }} hours without a break. For about the first {{ r('causes.ercot.storm.cap.during') }} of them ERCOT was cutting power to customers to keep the grid up. Prices stayed at the cap for another {{ r('causes.ercot.storm.cap.after') }} hours after <a href="{{ report_page("TX-2021-annual", 11) }}">the last of those cuts was called off</a>.</p>
 <p>The day-ahead price trailed the real-time price as the storm built and again as it ended.</p>
 {% endset %}
 {% block description %}Winter Storm Uri in the Texas power market, February 2021, replayed hour by hour: prices at every hub and zone, load, temperature, and what the day-ahead market expected.{% endblock %}

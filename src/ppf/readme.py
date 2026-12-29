@@ -28,7 +28,7 @@ def render(res: Results, template: Path | None = None) -> str:
     source = Path(template or TEMPLATE).read_text(encoding="utf-8")
     env = Environment(undefined=StrictUndefined, autoescape=False, keep_trailing_newline=True)
     env.globals.update(r=lambda key: str(res.text(key)), of=lambda key, total: count_text(res, key, total),
-                       site=sitebuild.SITE, sources=facts.SOURCES)
+                       site=sitebuild.SITE, sources=facts.SOURCES, report_page=sitebuild.report_page)
     text = env.from_string(source).render()
     return re.sub(r"(?<=[ap]\.m\.)\.(?=\s|$)", "", text)      # a sentence ending in "a.m." takes no second period
 

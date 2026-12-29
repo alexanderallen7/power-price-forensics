@@ -31,9 +31,9 @@ The main window was added after the seven-market results were known. It uses the
 ## How it's built
 
 - **40.2 million rows** of prices, line costs, load, forecasts and fuel mix from NYISO, ERCOT, SPP, CAISO and EIA, stored as Parquet and queried with DuckDB. The study also reads Open-Meteo's temperatures, which makes 6 public sources of data. A seventh, Potomac Economics, gives facts from its reports as the market monitor of New York and of Texas. Each source's terms of use are listed under [Sources](#sources).
-- **1,358 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
-- **A registry of 9,664 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
-- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 59 changes since, and the 33 made after seeing a result are labeled that way.
+- **1,386 automated tests**, run by GitHub Actions on every push. They cover file layouts, the 23-hour and 25-hour days at the clock changes, and a guard that refuses any model input published after a market's bidding deadline.
+- **A registry of 9,823 numbers.** The analysis code writes every number on the site and in this README to [RESULTS.md](RESULTS.md), or a file it links to, with the function that produced it. The build fails if a page shows a number that is not in the registry.
+- **A plan written first.** [docs/plan.md](docs/plan.md) fixed the questions, thresholds and trading rules before the data was examined. Its log lists all 65 changes since, and the 39 made after seeing a result are labeled that way.
 - **A daily refresh.** A scheduled GitHub Actions job reads the newest price files for four markets, works out what was behind each one's highest hour of the day, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds the site on GitHub Pages.
 - **Stack:** Python, DuckDB, Parquet, LightGBM, statsmodels and D3.
 
@@ -79,15 +79,17 @@ That zone is usually the most congested one too, so a second count was added aft
 
 On June 24, 2025 at 5:45 p.m., power on Long Island cost $7,337.77 per megawatt-hour, the highest 5-minute price in any New York zone since 2021. Congestion was $5,147.04 of it, and the Dunwoodie cable added $3,893. The site replays the evening five minutes at a time.
 
-### Most of SPP's and Texas's were market-wide, and half of California's
+### Outside New York, more of the biggest spikes were market-wide
 
-In 28 of SPP's 50, most of the rise was in the part of the price that both hubs pay. The other 22 had a local part, and 15 of those have a named line. The same 2 pieces of equipment are behind all of them: a transformer just west of Oklahoma City and the line from Nebraska City toward Omaha.
+In SPP 28 of 50 were market-wide. The other 22 had a local part, and 15 of those have a named line. The same 2 pieces of equipment are behind all of them: a transformer just west of Oklahoma City and the line from Nebraska City toward Omaha.
 
 In California 25 of 50 were market-wide where prices rose the most, and 30 at the typical hub. December 2022 alone holds 9 of them, a month when the ISO's monitor says natural gas prices in the West were extraordinarily high. The other 25 had a local part, and the line could be named in 12. The limit on the lines that bring power in from Oregon carried the most in 6 of those. The biggest event was the heat wave of September 2022. At the hub for Northern California it cost $12,635 more than usual to buy one megawatt through 10 spike hours, and that limit added $4,066.
 
-In Texas 28 of 50 were market-wide where prices rose the most, and 40 at the typical location. The biggest was Winter Storm Uri in February 2021. One megawatt in LCRA's zone, around central Texas, cost $1,028,606 more than usual over 168 spike hours. More than half of that, $560,705, was a reliability adder that the state's utility commission had told ERCOT to raise for the customers it had cut off. The second biggest event came to $28,194.
+In Texas 28 of 50 were market-wide where prices rose the most, and 40 at the typical location. The biggest was Winter Storm Uri in February 2021. One megawatt in LCRA's zone, around central Texas, cost $1,028,606 more than usual over 168 spike hours. More than half of that, $560,705, was a reliability adder that the state's utility commission had told ERCOT to raise for the customers it had cut off. Nearly half of the adder came after the last of those cuts had been called off. The second biggest event came to $28,194.
 
-The months from June 10 to November 30, 2023 hold 17 of Texas's 50. ERCOT's monitor says most of the price spikes that June, August and September did not reflect true shortages, and that a new kind of reserve was holding plants back from the real-time market. ERCOT's charge for scarce reserves came to 3% of the rise in what every location pays in those 17. That fits, though the charge was small in most other periods too. It was large only in 2022, at 23%, after ERCOT reset it to start while more power is still in reserve.
+Those counts lean toward market-wide. Each operator measures congestion from a reference point of its own, and in these three markets the shared part of a price behaves like an average over the whole market. When one big area spikes alone, some of its own rise gets counted as shared. So a third count, added once the results for New York, SPP and California were in and before any Texas event was explained, asks how much of the rise the least affected location was spared, with the same cutoffs. It gives 19 market-wide in SPP, 23 in California and 15 in Texas, against 3 in New York. That count leans the other way, because one cheap corner of the market is enough to make a spike look local.
+
+The months from June 10 to November 30, 2023 hold 17 of Texas's 50. ERCOT's monitor says most of the price spikes that June, August and September did not reflect true shortages, and that a new kind of reserve was holding plants back from the real-time market. ERCOT's charge for scarce reserves came to 3% of the rise in the shared part of the price in those 17. That fits, though the charge was small in most other periods too. It was large only in 2022, at 23%, after ERCOT reset it to start while more power is still in reserve.
 
 ### The official monitors often put it differently
 
@@ -198,7 +200,7 @@ A forecast is stored with the time it was made and is never overwritten. Forecas
 
 ### Uri, Texas, February 2021
 
-From February 10, 2021 to February 20, 2021, the real-time price at ERCOT's North Hub averaged $3,868.48 per megawatt-hour. Its median over the month before was $18.51. The price held at or above $8,900 for 82.8 hours without a break, from February 15 at 10:15 p.m. to February 19 at 9:00 a.m.
+From February 10, 2021 to February 20, 2021, the real-time price at ERCOT's North Hub averaged $3,868.48 per megawatt-hour. Its median over the month before was $18.51. The price held at or above $8,900 for 82.8 hours without a break, from February 15 at 10:15 p.m. to February 19 at 9:00 a.m. The last 33 of those came after ERCOT had called off its last order to cut customers, which [ERCOT's market monitor](https://www.potomaceconomics.com/wp-content/uploads/2022/05/2021-State-of-the-Market-Report.pdf#page=11) puts just before midnight on February 17.
 
 Load peaked at 69,692 megawatts on February 14 at 7:00 p.m. The largest fall from one hour to the next, 9,927 megawatts, came on February 15 at 2:00 a.m. The load series is what was served. ERCOT ordered rolling blackouts to keep the grid from collapsing, according to the [joint FERC and NERC report](https://www.ferc.gov/news-events/news/final-report-february-2021-freeze-underscores-winterization-recommendations).
 
@@ -283,7 +285,7 @@ These are associations in five years of data. Cold days are also high-load days 
 - **Trading test.** Entry threshold, cost, Kelly fraction, caps, bankroll and stop were fixed in the plan. The shuffle test keeps each location's signals in whole days and deals them to random days, 1,000 times with a fixed seed. Three days of the result were recomputed by hand outside the trading code.
 - **Data quality.** Missing intervals, duplicates, clock-change days and extreme prices are counted and logged with what was done about each. Nothing was smoothed or clipped, and no price was estimated. The logs are on the site's New York and seven-market pages.
 - **Daily update.** Hourly prices for four markets are kept in `live/` as one small file per market and day. The job fetches every day since the last complete one, so a missed run is made up by the next. The one built series is New York's hourly real-time price on days NYISO's hourly archive lacks, computed from its 5-minute prices. The live numbers have their own registry, and the job stops before publishing if the tally ever shows the model cutting the day-ahead error by more than 10% over a month or more.
-- **Changes after the plan.** The plan's amendment log lists all 59 changes and whether each was made before or after seeing results. 33 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
+- **Changes after the plan.** The plan's amendment log lists all 65 changes and whether each was made before or after seeing results. 39 were made after. Among them are the four-market window, the exploratory model, the second and flat-size trading runs, New York's second count of local and market-wide spikes, and the checks on the daily update. The site's methods page describes each one.
 - **Numbers.** The analysis code writes every number in this README and on the site to a registry, and [RESULTS.md](RESULTS.md) lists each one with the function that produced it. The README and site builds fail if a page shows a number that is not in the registry.
 
 ## Limitations

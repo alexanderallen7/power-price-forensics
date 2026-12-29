@@ -536,7 +536,7 @@ def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages)
             assert ("Not explained by public data" in card) == (e["verdict"] == "not explained" and not by_iso), e["id"]
             assert ("Not settled by this study" in card) == ("by California ISO's account" in card) == by_iso, e["id"]
             assert ("Every location paid more" in card) == (e["kind"] == "market-wide" and e["everywhere"]), e["id"]
-            assert ("The part of the price every location pays" in card) == (e["kind"] == "market-wide" and not e["everywhere"]), e["id"]
+            assert (">The shared part of the price</span>" in card) == (e["kind"] == "market-wide" and not e["everywhere"]), e["id"]
             assert ("is a likely trigger" in card) == e["likely"], e["id"]
             assert ("Lines not checked" in card) == ("keeps what each line's limit cost for seven days" in card) == (e["verdict"] == causes_study.NOT_CHECKED), e["id"]
             assert "What the market monitor said" in card and "How sure this is" in card
@@ -566,11 +566,50 @@ def test_a_card_says_every_location_paid_more_only_when_the_least_affected_one_d
     assert not next(e for e in words["nyiso"]["events"] if res.text(f"causes.nyiso.{e['id']}.date") == "June 8, 2022")["everywhere"]
 
 
+def test_a_card_says_so_when_the_count_by_the_least_affected_location_would_call_it_something_else(causes_pages):
+    import re
+    from ppf import results
+    res, words = results.load_all(), sitebuild.causes_context()["causes"]
+    for market in causes_study.MARKETS:
+        kinds = {"local": 0, "both": 0, "market-wide": 0}
+        for e in words[market]["events"]:
+            card = plain_text(re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group())
+            other = e["against_least"]
+            assert other != e["kind"] and (f"of the rise was local, and that would count as {other}." in card) == ("Why the counts differ" in card) == bool(other), e["id"]
+            kinds[other or e["kind"]] += 1
+        assert kinds == {kind: res.value(f"causes.{market}.list.gap.{kind}") for kind in kinds}
+
+
+def test_a_check_with_too_few_earlier_days_gives_its_value_and_no_verdict(causes_pages):
+    import re
+    from ppf import results
+    res, words = results.load_all(), sitebuild.causes_context()["causes"]
+    few = [(m, e["id"], c["check"]) for m in causes_study.MARKETS for e in words[m]["events"] for c in e["checks"] if c.get("few")]
+    assert few
+    for market, event, check in few:
+        card = re.search(rf'<details class="event" id="{market}-{event}">.*?</details>', causes_pages["causes.html"], re.S).group()
+        row = next(r for r in re.findall(r"<tr>.*?</tr>", card, re.S) if "Too few earlier days to compare" in r)
+        assert res.text(f"causes.{market}.{event}.{check}.value") in plain_text(row) and "Yes" not in plain_text(row) and "No" not in plain_text(row)
+
+
+def test_a_passage_about_a_month_is_printed_with_its_page_and_only_where_there_is_no_dated_cause(causes_pages):
+    import re
+    from ppf import results
+    events = sitebuild.causes_context()["causes"]["ercot"]["events"]
+    assert sum("context" in e for e in events) == results.load_all().value("causes.ercot.context.events")
+    for e in events:
+        card = re.search(rf'<details class="event" id="ercot-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group()
+        shown = "This is what they say about that time:" in card
+        assert shown == ("context" in e and not e["monitor"]), e["id"]
+        assert not shown or all(x["link"] in card for x in e["context"]), e["id"]
+
+
 def test_no_page_defines_market_wide_as_every_location_paying_more(whole_site):
     from ppf import config
     texts = {**{n: plain_text(h) for n, h in whole_site.items()}, "README.md": (config.ROOT / "README.md").read_text(encoding="utf-8")}
     for name, text in texts.items():
         assert "meaning every location paid more" not in text and "every location paying more" not in text, name
+        assert "every location pays" not in text and "both hubs pay" not in text, name          # the shared part moves with an average over the market
 
 
 def test_the_event_the_method_was_built_on_links_to_its_replay_and_counts_in_no_score(causes_pages):
