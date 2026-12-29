@@ -7,6 +7,7 @@ one that sees only the 90 days before an event. Every sentence is a fixed templa
 """
 from __future__ import annotations
 
+import json
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -90,8 +91,17 @@ def explained(market: str, event, hours: pd.DataFrame, files, root, now: pd.Time
 # What the sheet says
 # ---------------------------------------------------------------------------------------------
 
-def links(market: str, first: date, last: date) -> list[tuple[str, str]]:
-    """The operator's own files behind an event."""
+def _posted(files, series: str, folder: str) -> set[str] | None:
+    """Names of the files SPP has in a folder, or None when its list can't be read. The sheet is worth having without it."""
+    try:
+        return {x["name"] for x in json.loads(files.raw(daily.spp_list_url(spp_causes.FOLDER[series], folder)))}
+    except Exception:                       # noqa: BLE001
+        return None
+
+
+def links(market: str, first: date, last: date, files=None) -> list[tuple[str, str]]:
+    """The operator's own files behind an event. SPP posts some daily files days late, and one now and then never. Those
+    are replaced by the page and the folder that hold the day's 5-minute files, since SPP's folders have no address."""
     if market == "nyiso":
         months = sorted({(first.year, first.month), (last.year, last.month)})
         return [(f"{what} for {pd.Timestamp(y, m, 1):%B %Y}", nyiso_causes.month_url(dataset, y, m)) for y, m in months
@@ -100,11 +110,19 @@ def links(market: str, first: date, last: date) -> list[tuple[str, str]]:
         return [(what, caiso_causes.month_url(series, first, last)) for what, series in
                 (("5-minute prices", "prices"), ("costs of limits on groups of lines", "nomograms"), ("costs of other limits", "flowgates"), ("operating reserves", "reserves"))]
     if market == "spp":
-        out = []
+        out, lists = [], {}
         for d in pd.date_range(first, last):
-            stamp, folder = f"{d:%Y%m%d}", f"/{d:%Y}/{d:%m}/By_Day"
-            out += [(f"{what} for {d:%B} {d.day}", spp_causes.file_url(series, f"{folder}/{name}-{stamp}.csv")) for what, series, name in
-                    (("5-minute prices", "prices", "RTBM-LMP-DAILY-SL"), ("line costs", "lines", "RTBM-DAILY-BC"), ("reserve prices", "reserves", "RTBM-MCP-DAILY"))]
+            folder = f"/{d:%Y}/{d:%m}/By_Day"
+            for what, series, stem in (("5-minute prices", "prices", "RTBM-LMP-DAILY-SL"), ("line costs", "lines", "RTBM-DAILY-BC"),
+                                       ("reserve prices", "reserves", "RTBM-MCP-DAILY")):
+                name, what = f"{stem}-{d:%Y%m%d}.csv", f"{what} for {d:%B} {d.day}"
+                if files is not None and (series, folder) not in lists:
+                    lists[series, folder] = _posted(files, series, folder)
+                there = lists.get((series, folder))
+                if there is None or name in there:
+                    out.append((what, spp_causes.file_url(series, f"{folder}/{name}")))
+                else:
+                    out.append((f"{what}, in the folder {d:%Y/%m}/By_Interval/{d:%d}", f"https://portal.spp.org/pages/{spp_causes.FOLDER[series]}"))
         return out
     return [(f"{what} ({code})", f"https://www.ercot.com/mp/data-products/data-product-details?id={code}") for what, code in
             (("prices", "NP6-905-CD"), ("line limits", "NP6-86-CD"))]
@@ -134,7 +152,7 @@ def _why_not(a: dict) -> str:
             "market": "since 2022, fits that see only the days before have explained too little of this market's congestion to name a line"}[reason]
 
 
-def _event(n: int, market: str, event, a: dict | None, trouble: str | None) -> tuple[list[str], str | None]:
+def _event(n: int, market: str, event, a: dict | None, trouble: str | None, files=None) -> tuple[list[str], str | None]:
     """One event's part of the sheet, and its line under what could not be explained."""
     m, spot = markets.MARKETS[market], causes_report.place(market, event.zone)
     first, last = (t.tz_convert(m.tz).tz_localize(None).normalize() for t in (event.start_utc, event.end_utc - HOUR))
@@ -152,7 +170,7 @@ def _event(n: int, market: str, event, a: dict | None, trouble: str | None) -> t
         lines.append(f"- Kind: {KIND[a['kind']]} Congestion was {_gap(a['congestion_above'])}, and the part of the price every location shares was {_gap(a['shared_above'])}.")
         for x in a["lines"]:
             names = " and ".join(line_names.full(market, y) for y in [x["line"], *x["together"]])
-            lines.append(f"- {names}: {usd(x['dollars'])} of the congestion charge, with a range of {usd(x['low'])} to {usd(x['high'])}.")
+            lines.append(f"- {names[0].upper() + names[1:]}: {usd(x['dollars'])} of the congestion charge, with a range of {usd(x['low'])} to {usd(x['high'])}.")
         if a["named"]:
             lines.append(f"- Not accounted for by any line: {usd(a['unexplained'])} of the {usd(a['congestion'])} congestion charge.")
         elif a["kind"] != "market-wide":
@@ -161,7 +179,7 @@ def _event(n: int, market: str, event, a: dict | None, trouble: str | None) -> t
         else:
             left = f"{title}: every location paid more at once, and these files do not show why power was short or costly."
         lines.append(f"- {_reserves(market, a)}")
-    lines.append("- Files: " + ", ".join(f"[{what}]({url})" for what, url in links(market, first.date(), last.date())) + ".")
+    lines.append("- Files: " + ", ".join(f"[{what}]({url})" for what, url in links(market, first.date(), last.date(), files)) + ".")
     return lines + [""], left
 
 
@@ -192,7 +210,7 @@ def make(day: date, files=None, root=None, now: pd.Timestamp | None = None, stud
             except Exception as exc:                # one market's files must not cost the whole sheet
                 log(f"  {market}: {type(exc).__name__}: {exc}")
                 trouble = "No explanation: the line costs for these days are not stored, or could not be read."
-        part, open_ = _event(n, market, e, answer, trouble)
+        part, open_ = _event(n, market, e, answer, trouble, files)
         text += part
         left += [open_] if open_ else []
     text += ["## What it could not explain", ""] + [f"- {x}" for x in left]

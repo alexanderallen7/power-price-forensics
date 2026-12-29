@@ -1,5 +1,7 @@
 """The weekly fact sheet: the three biggest events, what the daily rules say about them, and what they leave open."""
+import json
 from datetime import date
+from types import SimpleNamespace
 
 import pandas as pd
 import pytest
@@ -37,6 +39,44 @@ def test_a_named_line_is_given_with_its_dollars_its_range_and_what_is_left_over(
     dollars = next(x for x in text.splitlines() if "AAA to BBB" in x)
     assert "$36" in dollars and " to $" in dollars
     assert "RTBM-DAILY-BC-20261220.csv" in text and "RTBM-LMP-DAILY-SL-20261220.csv" in text
+
+
+def test_a_line_with_a_plain_name_starts_its_bullet_with_a_capital():
+    event = SimpleNamespace(zone="NP-15", start_utc=utc("2026-11-19 04:00"), end_utc=utc("2026-11-19 05:00"), size=396.0, hours=1, peak=445.0,
+                            peak_utc=utc("2026-11-19 04:00"), usual=50.0, locations=1)
+    line = {"line": "30055_GATES1 _500_30060_MIDWAY _500_BR_1 _1", "together": [], "dollars": 177.0, "low": 159.0, "high": 188.0}
+    answer = {"kind": "both", "congestion_above": 188.0, "shared_above": 208.0, "lines": [line], "named": True, "unexplained": 11.0, "congestion": 188.0, "reserves": None}
+    text, left = brief._event(1, "caiso", event, answer, None)
+    assert "- A line down the San Joaquin Valley (Gates to Midway, 500 kV): $177 of the congestion charge, with a range of $159 to $188." in text and left is None
+
+
+class Folders:
+    """SPP's folder lists for December 2026, with one daily reserve file that was never posted."""
+
+    def __init__(self, broken=False):
+        self.broken, self.asked = broken, []
+
+    def raw(self, url):
+        self.asked.append(url)
+        if self.broken:
+            raise RuntimeError("500 from SPP")
+        name = next(n for f, n in (("rtbm-mcp", "RTBM-MCP-DAILY"), ("rtbm-binding", "RTBM-DAILY-BC"), ("rtbm-lmp", "RTBM-LMP-DAILY-SL")) if f in url)
+        days = [d for d in range(1, 32) if not (name == "RTBM-MCP-DAILY" and d == 10)]
+        return json.dumps([{"name": f"{name}-202612{d:02d}.csv", "type": "file"} for d in days]).encode()
+
+
+def test_a_daily_file_spp_never_posted_is_replaced_by_its_page_and_folder():
+    files = Folders()
+    links = dict(brief.links("spp", date(2026, 12, 10), date(2026, 12, 11), files))
+    assert links["reserve prices for December 10, in the folder 2026/12/By_Interval/10"] == "https://portal.spp.org/pages/rtbm-mcp"
+    assert links["reserve prices for December 11"].endswith("RTBM-MCP-DAILY-20261211.csv") and links["line costs for December 10"].endswith("RTBM-DAILY-BC-20261210.csv")
+    assert len(links) == 6 and len(files.asked) == 3                       # one list a series and month
+
+
+def test_the_files_are_linked_as_named_when_spps_lists_cannot_be_read():
+    plain = brief.links("spp", date(2026, 12, 10), date(2026, 12, 10))
+    assert brief.links("spp", date(2026, 12, 10), date(2026, 12, 10), Folders(broken=True)) == plain
+    assert [url.rsplit("%2F", 1)[-1] for _, url in plain] == ["RTBM-LMP-DAILY-SL-20261210.csv", "RTBM-DAILY-BC-20261210.csv", "RTBM-MCP-DAILY-20261210.csv"]
 
 
 def test_the_three_biggest_are_kept_across_markets_and_the_rest_are_counted(tmp_path):
