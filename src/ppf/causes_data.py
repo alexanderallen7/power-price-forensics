@@ -15,7 +15,7 @@ import numpy as np
 import pandas as pd
 
 from . import clean, config, pairing, store
-from .ingest import nyiso_causes, spp_causes
+from .ingest import caiso_causes, nyiso_causes, spp_causes
 
 FIRST_MONTH = (2020, 10)            # 90 days before the first day explained
 LAST_DATA_DAY = date(2026, 12, 27)  # the last day read, so the study does not move as files grow
@@ -74,7 +74,7 @@ def _parse_nyiso(job: tuple[str, int, int]) -> tuple[tuple[str, int, int], int]:
 
 STORE_NAME = {"lines": "lines", "line_outages": "line_outages", "events_log": "events_log", "messages": "messages",
               "reserve_prices": "reserve_prices", "flows": "flows", "prices": "rt5m_more"}
-STORED = {"nyiso": tuple(STORE_NAME.values()), "spp": ("lines_hourly", "lines_hourly_day")}      # what this module writes to the store
+STORED = {"nyiso": tuple(STORE_NAME.values()), "spp": ("lines_hourly", "lines_hourly_day"), "caiso": ("lines",)}     # what this module writes to the store
 
 
 def parse_nyiso(workers: int = 6, log=print) -> None:
@@ -403,6 +403,103 @@ def build_spp(log=print) -> None:
     store.write_table("causes_spp_paired", paired)
     log(f"spp: {len(paired):,} hours, {len(usable):,} usable, {len(costs):,} line costs, {costs['constraint'].nunique():,} constraints")
     log(paired["how"].value_counts().to_string())
+
+
+# ---------------------------------------------------------------------------------------------
+# California
+# ---------------------------------------------------------------------------------------------
+
+def _caiso_file(series: str, y: int, m: int):
+    return config.RAW / caiso_causes.month_path(series, y, m, _through(y, m))
+
+
+def ingest_caiso(cache, log=print) -> list[str]:
+    """Line costs and conditions for every month, and the hub prices of the days the study has not read yet."""
+    missing = caiso_causes.ingest(cache, months(), LAST_DATA_DAY, tuple(s for s in caiso_causes.SERIES if s != "prices"), log)
+    return missing + caiso_causes.ingest(cache, months()[-1:], LAST_DATA_DAY, ("prices",), log)
+
+
+def _parse_caiso(job: tuple[int, int]) -> tuple[int, int]:
+    """A month of both reports on line costs, as one table."""
+    rows = pd.concat([caiso_causes.parse_lines(_caiso_file(s, *job).read_bytes()) for s in caiso_causes.LINES], ignore_index=True)
+    store.write_partition("caiso", "lines", *job, rows.sort_values(["ts_utc", "line", "contingency"], kind="stable").reset_index(drop=True))
+    return job
+
+
+def parse_caiso(workers: int = 6, log=print) -> None:
+    """Parse the months not in the store yet, or whose files changed."""
+    marks = config.LAKE / "causes_manifest.json"
+    held = json.loads(marks.read_text()) if marks.exists() else {}
+    todo, now = [], {}
+    for y, m in months():
+        key = f"caiso/lines/{y:04d}{m:02d}"
+        now[key] = hashlib.sha256(b"".join(_caiso_file(s, y, m).read_bytes() for s in caiso_causes.LINES)).hexdigest()
+        if held.get(key) != now[key] or not store.partition_path("caiso", "lines", y, m).exists():
+            todo.append((y, m))
+    log(f"caiso: {len(todo)} months of line costs to parse")
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        for _ in pool.map(_parse_caiso, todo):
+            pass
+    marks.write_text(json.dumps({**held, **now}, indent=1, sort_keys=True))
+
+
+CAISO_PARTS = ["energy", "losses", "congestion", "greenhouse"]
+
+
+def caiso_eia() -> pd.DataFrame:
+    """5-minute hub prices with their parts from EIA's copy, through its last day. It has no column for greenhouse
+    costs, which were zero until May 2026."""
+    from . import compare, extend
+    rows = compare.read_ordered("caiso", "eia_rt_5min_zones", "ts_utc, zone, lbmp, energy, losses, congestion")
+    rows = clean.drop_duplicates(rows, ["zone", "ts_utc"]).rename(columns={"lbmp": "price"}).assign(greenhouse=0.0)
+    day = clean.local_parts(rows["ts_utc"], caiso_causes.TZ)["local_date"]
+    return rows[(day <= pd.Timestamp(extend.EIA_LAST_DAY)).to_numpy()].dropna(subset=["price", *CAISO_PARTS]).reset_index(drop=True)
+
+
+def caiso_oasis(workers: int = 6) -> pd.DataFrame:
+    """The same from the OASIS files the study's own prices were read from, and one more for the last days."""
+    files = sorted((config.RAW / "live/caiso/rt").glob("*/*.zip")) + [_caiso_file("prices", LAST_DATA_DAY.year, LAST_DATA_DAY.month)]
+    with ProcessPoolExecutor(max_workers=workers) as pool:
+        rows = pd.concat(list(pool.map(_caiso_prices_of, files)), ignore_index=True)
+    end = pd.Timestamp(LAST_DATA_DAY + timedelta(days=1), tz=caiso_causes.TZ).tz_convert("UTC")
+    return rows[rows["ts_utc"] < end].dropna().drop_duplicates(["zone", "ts_utc"], keep="last").reset_index(drop=True)
+
+
+def _caiso_prices_of(path) -> pd.DataFrame:
+    return caiso_causes.parse_prices(path.read_bytes())
+
+
+def caiso_hours(eia: pd.DataFrame, oasis: pd.DataFrame) -> pd.DataFrame:
+    """Hourly price parts, each the mean of its 5-minute values. An hour comes from EIA's copy when that holds at least
+    half of it, as the study's hourly price does, and from OASIS when it does not. `energy` takes in greenhouse
+    costs, because both are the same at every hub."""
+    def hourly(rows: pd.DataFrame) -> pd.DataFrame:
+        g = rows.groupby([rows["zone"], rows["ts_utc"].dt.floor("h")])
+        return g[["price", *CAISO_PARTS]].mean()[g.size() >= 6]
+    first, second = hourly(eia), hourly(oasis)
+    out = pd.concat([first, second[~second.index.isin(first.index)]]).sort_index().reset_index()
+    out["energy"] += out.pop("greenhouse")
+    out["shared"] = out["energy"] + out["losses"]
+    return out[["zone", "ts_utc", "price", "energy", "losses", "shared", "congestion"]]
+
+
+def pair_caiso(prices: pd.DataFrame, lines: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Returns congestion by interval and hub, line costs by interval, the costs of limits at the ties, and which
+    intervals can be used. Prices and costs carry the same stamp, so nothing has to be matched. A limit at a tie
+    is kept apart: the tariff puts its cost in the price at the tie."""
+    congestion = prices.pivot(index="ts_utc", columns="zone", values="congestion").sort_index()
+    stamps = pd.date_range(congestion.index.min(), congestion.index.max(), freq="5min").as_unit("ns")
+    tie = lines["line"].map({n: caiso_causes.is_tie_limit(n) for n in lines["line"].unique()}).to_numpy(dtype=bool)
+    costs = lines[~tie].assign(constraint=lines["line"] + SEP + lines["contingency"])[["ts_utc", "constraint", "cost"]]
+    whole = congestion.dropna()
+    flat = whole.index[(whole.abs() < pairing.NO_COST).all(axis=1)]
+    paired = pd.DataFrame({"ts_utc": stamps, "how": "no costs listed"})
+    paired.loc[stamps.isin(flat), "how"] = "nothing binding"
+    paired.loc[stamps.isin(costs["ts_utc"]), "how"] = "exact"
+    paired.loc[~stamps.isin(whole.index), "how"] = "no price"
+    usable = pd.DatetimeIndex(paired.loc[paired["how"].isin(pairing.USABLE), "ts_utc"])
+    inside = lambda t: t[t["ts_utc"].isin(usable)].reset_index(drop=True)          # noqa: E731
+    return whole.loc[usable], inside(costs), inside(lines[tie]), paired
 
 
 def conditions(market: str):
