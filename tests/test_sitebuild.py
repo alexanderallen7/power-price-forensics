@@ -851,6 +851,12 @@ def test_a_day_that_misses_the_bar_is_called_not_explained_and_says_why(tmp_path
     assert "accounted for" not in text
 
 
+def test_an_hour_spps_line_file_has_a_gap_in_is_said_to_have_one(tmp_path):
+    """SPP's hours are used whole or not at all, so one missing interval of twelve would read as costs for 0% of the hour."""
+    text = why_text(tmp_path, "spp", {**CABLE, "named": False, "lines": [], "fails": ["close", "top", "paired"], "top_fail": "range", "matched": 0.0}, "South Hub")
+    assert "not explained by public data: SPP's file of line costs leaves out part of that hour." in text and "0%" not in text
+
+
 def test_quiet_days_missing_files_and_markets_not_covered_each_get_their_own_line(tmp_path):
     assert "There was no price spike on December 20, 2026." in why_text(tmp_path, "nyiso", None, spike=False)
     assert "could not be read" in why_text(tmp_path, "nyiso", None)
