@@ -222,9 +222,9 @@ def test_the_least_affected_location_is_given_with_the_side_of_usual_it_was_on(r
 
 def test_a_card_says_when_the_least_affected_location_gives_another_answer():
     """The operator's split leaves out how it was measured, so an event that reads differently without it says so."""
-    numbers, words = cr.card("ercot", event(zone="LZ_HOUSTON", kind="both", verdict="lines not checked"), lines(), seen(), least=("HB_WEST", -205.0, 1.021, "local"))
+    numbers, words = cr.card("ercot", event(zone="LZ_HOUSTON", kind="both"), lines(), seen(), least=("HB_WEST", -205.0, 1.021, "local"))
     assert words["against_least"] == "local" and {n[0]: n[2] for n in numbers}["gap"] == "102%"
-    numbers, words = cr.card("ercot", event(zone="LZ_HOUSTON", kind="both", verdict="lines not checked"), lines(), seen(), least=("HB_WEST", 900.0, 0.55, "both"))
+    numbers, words = cr.card("ercot", event(zone="LZ_HOUSTON", kind="both"), lines(), seen(), least=("HB_WEST", 900.0, 0.55, "both"))
     assert words["against_least"] is None and "gap" not in {n[0] for n in numbers}
 
 
@@ -346,7 +346,7 @@ def words_of(market):
     return json.loads((config.SITE_SRC / "data" / "causes" / f"{market}.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("market", causes_study.LINED)
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
     checked = 0
     for e in words_of(market)["events"]:
@@ -363,7 +363,7 @@ def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
     assert checked >= 20
 
 
-@pytest.mark.parametrize("market", causes_study.LINED)
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_not_explained_shows_whenever_the_bar_is_not_met_and_only_then(registry, market):
     for e in words_of(market)["events"]:
         if e["kind"] == "market-wide":
@@ -383,17 +383,6 @@ def test_not_explained_shows_whenever_the_bar_is_not_met_and_only_then(registry,
         assert (e["verdict"] == "not explained") == bool(e["fails"]), e["id"]
 
 
-def test_a_texas_event_with_a_local_part_says_its_lines_were_not_checked(registry):
-    """No file with the cost of Texas's lines goes back far enough, which is not the same as public data failing to explain an event."""
-    events = words_of("ercot")["events"]
-    local = [e for e in events if e["kind"] != "market-wide"]
-    assert {e["verdict"] for e in local} == {causes_study.NOT_CHECKED} and {e["verdict"] for e in events if e not in local} == {"no line needed"}
-    assert not any(e["lines"] or e["fails"] for e in events) and not words_of("ercot")["lines"]
-    assert registry.value("causes.ercot.list.needs") == len(local) == 22
-    assert all(f"causes.ercot.{e['id']}.congestion" in registry.entries for e in local)
-    assert not {"causes.ercot.list.unexplained", "causes.ercot.list.named", "causes.ercot.list.firm"} & set(registry.entries)
-
-
 def test_the_record_event_matches_the_figures_checked_by_hand(registry):
     text = lambda name: registry.text(f"causes.nyiso.e03.{name}")        # noqa: E731
     assert text("date") == "June 24, 2025" and text("hours") == "10" and text("size") == "$15,089"
@@ -408,8 +397,6 @@ def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
     kinds = [e["kind"] for e in words["events"]]
     assert len(kinds) == count("list.size") == 50
     assert {k: kinds.count(k) for k in cr.KINDS} == {k: count(f"list.{k}") for k in cr.KINDS}
-    if market not in causes_study.LINED:
-        return
     verdicts = [e["verdict"] for e in words["events"]]
     assert verdicts.count("not explained") == count("list.unexplained") and verdicts.count("firm") == count("list.firm")
     tops = [e["lines"][0]["name"] for e in words["events"] if e["verdict"] in ("firm", "leans on nearby days")]
@@ -417,7 +404,7 @@ def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
     assert len(tops) == count("list.named")
 
 
-@pytest.mark.parametrize("market", causes_study.LINED)
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_the_highest_hour_and_the_second_reading_can_be_counted_from_the_list(registry, market):
     events = [e for e in words_of(market)["events"] if e["kind"] != "market-wide"]
     count = lambda name: registry.value(f"causes.{market}.list.{name}")        # noqa: E731
@@ -433,7 +420,7 @@ def test_the_highest_hour_and_the_second_reading_can_be_counted_from_the_list(re
     assert (count("second.ranges"), count("second.inside")) == {"nyiso": (51, 41), "caiso": (21, 18)}[market]
 
 
-@pytest.mark.parametrize("market", causes_study.LINED)
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_the_events_no_reading_can_name_a_line_for_can_be_counted_from_the_list(registry, market):
     left = [e for e in words_of(market)["events"] if e["verdict"] == "not explained" and not (e["second"] or {}).get("settled")]
     value = lambda name: registry.value(f"causes.{market}.{name}")        # noqa: E731

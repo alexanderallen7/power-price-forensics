@@ -37,8 +37,10 @@ KEEP_AS_DAY_FILES = live.LOOK_BACK + 1      # the newest days stay as day files,
 # What the study's tables hold of the days the daily explanation reads, for the markets it reads from the store.
 CAUSES_SEED = {"spp": (date(2026, 6, 1), date(2026, 12, 22)), "caiso": (date(2026, 6, 1), date(2026, 12, 27))}
 # The study's Texas prices end on the second day, and ERCOT's page still had the runs of December 23 when they were first
-# saved. So December 22 is in neither, and the usual level of the 30 days after it is read from 29.
+# saved. So the hours of December 22 are in neither, and the usual level of the 30 days after it is read from 29. The prices
+# and line costs of each run came from ERCOT's archive and have no such gap.
 TEXAS_SEED = (date(2026, 11, 1), date(2026, 12, 21))
+TEXAS_RUNS = (date(2026, 6, 1), date(2026, 12, 22))
 
 
 def agreement(mine: pd.DataFrame, theirs: pd.DataFrame, tolerance: float = TOLERANCE) -> dict:
@@ -124,12 +126,16 @@ def seed_causes(market: str, first: date, last: date, root=None) -> int:
 
 
 def seed_texas(root=None) -> int:
-    """Start Texas's store with hourly parts and reserve prices from the study's tables, for the usual levels of the days
-    since. Returns the location-hours seeded."""
-    from . import causes_live
-    first, last = daily.day_start("ercot", TEXAS_SEED[0]), daily.day_start("ercot", TEXAS_SEED[1] + timedelta(days=1))
-    parts, hours = (t[(t["ts_utc"] >= first) & (t["ts_utc"] < last)] for t in (store.read_table("causes_ercot_parts"), store.read_table("causes_ercot_conditions")))
-    causes_live.write_texas_history(parts, hours.set_index("ts_utc")["reserve"], root)
+    """Start Texas's store from the study's tables: hourly parts and reserve prices for the usual levels of the days since,
+    and the prices and line costs of each dispatch run for their fits. Returns the location-hours seeded."""
+    from . import causes_data, causes_live
+    def inside(t: pd.DataFrame, stamp: str, days: tuple[date, date]) -> pd.DataFrame:
+        return t[(t[stamp] >= daily.day_start("ercot", days[0])) & (t[stamp] < daily.day_start("ercot", days[1] + timedelta(days=1)))]
+
+    parts, hours = (inside(store.read_table(f"causes_ercot_{name}"), "ts_utc", TEXAS_SEED) for name in ("parts", "conditions"))
+    prices = causes_data.ercot_run_prices().reset_index().merge(store.read("ercot", "system", "run_utc, energy"), on="run_utc")
+    causes_live.write_texas_history(parts, hours.set_index("ts_utc")["reserve"], inside(prices, "run_utc", TEXAS_RUNS),
+                                    inside(store.read("ercot", "lines"), "run_utc", TEXAS_RUNS), root)
     return len(parts)
 
 

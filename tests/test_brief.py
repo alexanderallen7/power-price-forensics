@@ -8,7 +8,7 @@ import pytest
 
 from ppf import brief, causes_live as cl, live, notes
 from ppf.results import Results
-from test_causes_live import AT, Study, prices_of, quiet, spp, store_texas, texas_hour, texas_runs, utc, with_hour
+from test_causes_live import AT, Study, prices_of, quiet, spp, store_texas, texas_hour, texas_lines, texas_runs, utc, with_hour
 
 NOW = utc("2026-12-22 15:30")
 WEEK = (date(2026, 12, 14), date(2026, 12, 20))
@@ -90,20 +90,18 @@ def test_the_three_biggest_are_kept_across_markets_and_the_rest_are_counted(tmp_
     assert "SPP had 1 more" in text
 
 
-def test_a_texas_event_gets_its_kind_and_says_that_its_lines_were_not_checked(tmp_path):
+def test_a_texas_event_gets_its_kind_and_its_line(tmp_path):
     store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 14), 7), energy=600.0, west=900.0))
     text = sheet(tmp_path)
     assert "ERCOT, West zone, December 20, 2026" in text and "Both local and market-wide." in text
-    assert "- The line behind it was not checked: ERCOT's open page keeps what each line's limit cost for only seven days." in text
-    assert "Not explained by public data" not in text
-    left = text.split("## What it could not explain")[1]
-    assert "ERCOT, West zone, December 20, 2026: the line behind it was not checked. ERCOT's open page keeps" in left
+    assert "- Pawnee to Calaveras, 345 kV: $90" in text and "not checked" not in text
 
 
 def test_a_texas_event_in_the_hours_kept_from_before_its_runs_is_split_too(tmp_path):
     from ppf import causes_data, live
-    parts, reserve = causes_data.ercot_run_hours(texas_hour(texas_runs(date(2026, 11, 5), 46), energy=600.0, west=900.0))
-    cl.write_texas_history(parts, reserve, tmp_path)
+    runs = texas_hour(texas_runs(date(2026, 11, 5), 46), energy=600.0, west=900.0)
+    parts, reserve = causes_data.ercot_run_hours(runs)
+    cl.write_texas_history(parts, reserve, runs, texas_lines(runs), tmp_path)
     live.write_history("prices", "ercot", parts.assign(da=parts["price"], rt=parts["price"])[["zone", "ts_utc", "da", "rt"]], tmp_path)
     text = sheet(tmp_path)
     assert "ERCOT, West zone, December 20, 2026" in text and "Both local and market-wide." in text and "No explanation" not in text

@@ -111,7 +111,7 @@ def test_the_lines_between_north_and_south_and_the_ones_from_oregon_are_told_apa
 
 def test_every_market_whose_lines_are_named_has_its_tables():
     from ppf import causes_study
-    for market in causes_study.LINED:
+    for market in causes_study.MARKETS:
         assert market in line_names.STATIONS and market in line_names.PLAIN and market in line_names.AFTER
 
 
@@ -137,3 +137,17 @@ def test_a_line_that_ends_in_two_places_is_described_by_both():
     """NYISO's files have called East Garden City's 138 kV side Stewart Avenue since April 2025."""
     assert line_names.plain("nyiso", "STEWRTAV 138 VALLYSTR 138 2") == "a line from central Nassau County to Valley Stream"
     assert line_names.plain("spp", "SPSNMTIES (several lines)") == "the lines into southeastern New Mexico"
+
+
+@pytest.mark.parametrize("name,said", [
+    ("PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345", "Pawnee to Calaveras, 345 kV"),
+    ("PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345 | DELMSAN5", "Pawnee to Calaveras, 345 kV"),
+    ("SANDCR_AT1 SANDCR 138 SANDCR 69", "Sandy Creek transformer, 138 to 69 kV"),
+    ("EXCSW_MR1L EXCSW 1 EXCSW 138", "EXCSW transformer, 138 kV side"),          # one of its three windings: 1 kV is the middle point of the model
+    ("YELWJCKT_PS_1 YELWJCKT 138 YELWJCKT 138", "YELWJCKT, 138 kV"),               # a device at one station
+    ("NODEAL_1 AAA 138 BBB 69", "AAA to BBB, 138 to 69 kV"),
+    ("WESTEX", "West Texas Export"),
+    ("ZAPSTR", "ZAPSTR"),
+])
+def test_a_limit_in_texas_reads_as_its_two_ends(name, said):
+    assert line_names.label("ercot", name) == said

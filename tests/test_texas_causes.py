@@ -1,9 +1,9 @@
-"""An answer for Texas, whose line costs this study has not read: its kinds, its checks and its monitor, and no line."""
+"""An answer for Texas: its kinds, its lines by dispatch run, its checks and its monitor."""
 import numpy as np
 import pandas as pd
 import pytest
 
-from ppf import causes, causes_report as cr, causes_study as cs, checks, clean, compare
+from ppf import causes, causes_report as cr, causes_study as cs, checks, clean, compare, weights
 
 utc = lambda s: pd.Timestamp(s, tz="UTC")
 
@@ -17,58 +17,78 @@ def study(rows):
     parts = pd.DataFrame({"zone": hours["zone"], "ts_utc": hours["ts_utc"], "price": hours["rt"], "losses": 0.0, "congestion": local,
                           "shared": hours["rt"] - local, "energy": hours["rt"] - local, "usual_shared": 30.0, "usual_congestion": 0.0})
     stamps = pd.date_range("2024-05-01", "2024-08-01", freq="h", tz="UTC").as_unit("ns")
-    table = pd.DataFrame({"ts_utc": stamps, "reserve": 5.0, "demand_miss": 0.0, "imports": 100.0})
+    table = pd.DataFrame({"ts_utc": stamps, "reserve": 5.0, "demand_miss": 0.0, "renewable_miss": 0.0, "plants_out": 9000.0, "imports": 100.0})
     steps = pd.DataFrame({"ts_utc": [utc("2024-07-15 20:00")], "kind": ["demand response"], "message": ["900 MW"]})
     return cs.Study("ercot", found, parts, causes.split(found.hours, parts, "run").set_index("run"), set(), checks.Conditions("ercot", table, steps), None)
 
 
 ROWS = [("2024-07-15 17:00", "LZ_WEST", 900, 850), ("2024-07-16 17:00", "LZ_WEST", 800, 10)]
+LINE = "PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345"
 
 
-def test_texas_is_explained_without_a_fit_and_the_other_three_keep_theirs():
-    assert cs.MARKETS == ("nyiso", "spp", "caiso", "ercot") and cs.LINED == ("nyiso", "spp", "caiso")
+def fits(rows, holds: float = 1.0) -> causes.Fits:
+    """Dispatch runs a quarter of an hour apart in which one limit sets what each place pays above the system price: half its
+    cost in the west and a hundredth of it in Houston. In the hours of `rows` it sets `holds` of what the west pays."""
+    at = pd.date_range("2024-05-20", "2024-08-31", freq="15min", tz="America/Chicago", inclusive="left").tz_convert("UTC").as_unit("ns")
+    cost = pd.Series(np.random.default_rng(3).uniform(5, 60, len(at)), at)
+    paid = pd.DataFrame({"LZ_WEST": 0.5 * cost, "LZ_HOUSTON": 0.01 * cost})
+    for t, zone, _, local in rows:
+        if zone == "LZ_WEST":
+            hour = at.floor("h") == pd.Timestamp(t, tz="America/Chicago").tz_convert("UTC")
+            paid.loc[hour, "LZ_WEST"] = local * np.array([0.8, 1.2, 0.9, 1.1])
+            cost[hour] = holds * paid.loc[hour, "LZ_WEST"] / 0.5
+    panel = weights.build_panel(paid.assign(until_utc=at + pd.Timedelta(minutes=15)), pd.DataFrame({"stamp": at, "constraint": f"{LINE} | DELMSAN5", "cost": cost.to_numpy()}),
+                                clean.local_parts(at.to_series(), "America/Chicago")["local_date"])
+    return causes.Fits("ercot", panel, 1.0, {k: weights.predictions(panel, 1.0, k) for k in ("main", "week")}, cs.PER_HOUR["ercot"])
 
 
-def test_a_local_event_says_its_lines_were_not_checked():
-    """That is not the verdict of a test that was run and failed."""
-    events, lines, seen, second = cs.listed(study(ROWS), None, log=lambda *_: None)
-    assert events["kind"].tolist() == ["local", "market-wide"]
-    assert events["verdict"].tolist() == ["lines not checked", "no line needed"]
-    assert (events["fails"] == "").all() and events["r2"].isna().all() and lines.empty
+def test_a_local_event_in_texas_gets_its_line_and_a_market_wide_one_needs_none():
+    events, lines, seen, second = cs.listed(study(ROWS), fits(ROWS), resamples=100, log=lambda *_: None)
+    assert events["kind"].tolist() == ["local", "market-wide"] and events["verdict"].tolist() == ["firm", "no line needed"]
+    line, = lines.itertuples()
+    assert line.lines == [LINE] and line.dollars == pytest.approx(850, rel=0.01) and line.contingencies == ["DELMSAN5"]
+    assert second["settled"].tolist() == [True] and second["lines"].tolist() == [[LINE]]          # with one limit at a time its weight can be read off the prices
     assert seen.loc[seen["check"] == "log", "seen"].tolist() == [True, False]
+
+
+def test_an_event_in_texas_whose_lines_miss_the_charge_is_not_explained():
+    events, _, _, second = cs.listed(study(ROWS), fits(ROWS, holds=0.6), resamples=100, log=lambda *_: None)
+    assert events["verdict"].iloc[0] == "not explained" and events["fails"].iloc[0] == "close"
+    assert events["unexplained"].iloc[0] == pytest.approx(0.4 * 850, rel=0.02) and not second["settled"].iloc[0]
 
 
 def test_an_event_is_explained_over_every_spike_hour_of_its_main_location():
     """The west spikes twice, and Houston keeps the event going in between."""
     rows = [("2024-07-15 12:00", "LZ_WEST", 900, 850)] + [(f"2024-07-15 {h}:00", "LZ_HOUSTON", 210, 5) for h in range(12, 18)] + [("2024-07-15 17:00", "LZ_WEST", 700, 400)]
-    events, _, _, _ = cs.listed(study(rows), None, log=lambda *_: None)
+    events, _, _, _ = cs.listed(study(rows), fits(rows), resamples=100, log=lambda *_: None)
     assert events[["zone", "hours", "size", "peak"]].iloc[0].tolist() == ["LZ_WEST", 2, 1540.0, 900.0]
     assert events["congestion"].item() == 1250.0 and events["local_share"].item() == pytest.approx(1250 / 1540)
 
 
-def test_the_monitors_line_is_listed_and_not_scored(monkeypatch):
+@pytest.mark.parametrize("paths,on", [({"Pawnee to Calaveras 345 kV Line": {"PAWNEE_SPRUCE_1"}}, True), ({"Pawnee to Calaveras 345 kV Line": {"CKT_3132_1"}}, False), ({}, None)])
+def test_the_monitors_line_is_matched_by_ercots_name_for_it(monkeypatch, paths, on):
     key = pd.DataFrame([{"entry": "ercot-20240715-LZ_WEST", "first_day": pd.Timestamp("2024-07-15"), "last_day": pd.Timestamp("2024-07-15"),
                          "zones": ("LZ_WEST",), "reasons": ("line_limits", "operator_action", "ramp_short"), "kind": "both",
-                         "at_limit": ("West Texas Export",), "pages": ("TX-2024-annual p9",), "use": "scored"}])
+                         "at_limit": ("Pawnee to Calaveras 345 kV Line",), "pages": ("TX-2024-annual p9",), "use": "scored"}])
     monkeypatch.setattr(cs.monitors, "key", lambda market: key)
-    monkeypatch.setattr(cs.monitors, "paths", lambda market: {})
-    got = cs.against_monitor(study(ROWS), None).iloc[0]
-    assert got["our_kind"] == "local" and got["verdict"] == "lines not checked"
-    assert got["path"] == ["West Texas Export"] and got["on_path"] is None and got["largest_on_path"] is None and got["named"] == []
+    monkeypatch.setattr(cs.monitors, "paths", lambda market: paths)
+    got = cs.against_monitor(study(ROWS), fits(ROWS), resamples=100).iloc[0]
+    assert got["our_kind"] == "local" and got["verdict"] == "firm" and got["named"] == got["largest"] == ["PAWNEE_SPRUCE_1"]
+    assert got["path"] == ["Pawnee to Calaveras 345 kV Line"] and all((None if got[k] is None else bool(got[k])) is on for k in ("on_path", "largest_on_path"))
     assert got["drivers"] == ["operator_action"] and got["seen"] == ["operator_action"]         # nothing in Texas's files shows short ramping
 
 
-def test_explaining_texas_writes_no_fit(monkeypatch):
+def test_explaining_texas_also_checks_the_runs_the_daily_job_saves(monkeypatch):
     wrote, replayed = {}, []
     monkeypatch.setattr(cs.store, "write_table", lambda name, table: wrote.setdefault(name, len(table)))
-    monkeypatch.setattr(cs, "daily", lambda market, *a: replayed.append(market))
+    monkeypatch.setattr(cs, "daily", lambda got, *a: replayed.append(got.market))
     monkeypatch.setattr(cs, "saved_inputs", lambda: ("the saved days",))
     monkeypatch.setattr(cs, "saved_runs", lambda *a: a)
     monkeypatch.setattr(cs, "load", lambda market: study(ROWS))
-    monkeypatch.setattr(cs, "load_fits", lambda *a: pytest.fail("there are no line costs to fit"))
+    monkeypatch.setattr(cs, "fitted", lambda market, log: fits(ROWS))
     monkeypatch.setattr(cs, "against_monitor", lambda *a, **k: pd.DataFrame({"entry": []}))
-    cs.explain("ercot", log=lambda *_: None)
-    assert set(wrote) == {f"causes_ercot_{n}" for n in ("events", "checks", "all", "rates", "monitor", "saved")} and wrote["causes_ercot_events"] == 2
+    cs.explain("ercot", resamples=100, log=lambda *_: None)
+    assert set(wrote) == {f"causes_ercot_{n}" for n in ("events", "lines", "second", "checks", "all", "rates", "monitor", "saved")} and wrote["causes_ercot_events"] == 2
     assert replayed == ["ercot"]
 
 
@@ -78,8 +98,8 @@ def event(**change):
     at = pd.Timestamp("2024-07-15T22:00Z")
     base = dict(event="ercot-20240715-17", rank=4, zone="LZ_WEST", start_utc=at, end_utc=at + pd.Timedelta(hours=2), size=1700.0, hours=2, peak=900.0,
                 peak_utc=at, usual=30.0, locations=2, local_share=0.95, shared_above=80.0, congestion_above=1620.0, peak5=None, peak5_utc=None,
-                kind="local", kind_thirds="local", q2_class="congestion-led", verdict="lines not checked", worked=False, fails="", week_fails="", congestion=1625.0,
-                predicted=np.nan, unexplained=np.nan, r2=np.nan, share_paired=np.nan, actual_paired=np.nan, week_predicted=np.nan, week_r2=np.nan,
+                kind="local", kind_thirds="local", q2_class="congestion-led", verdict="not explained", worked=False, fails="fit", week_fails="fit", congestion=1625.0,
+                predicted=1500.0, unexplained=125.0, r2=0.31, share_paired=1.0, actual_paired=1625.0, week_predicted=1400.0, week_r2=0.2,
                 peak_share=0.96, peak_kind="local")
     return {**base, **change}
 
@@ -88,13 +108,17 @@ SEEN = pd.DataFrame([("reserves", True, 210.0, 12.0, []), ("log", True, np.nan, 
                     columns=["check", "seen", "value", "line", "detail"])
 
 
-def test_a_card_without_line_costs_gives_the_local_dollars_and_no_verdict_on_lines():
+LISTED = pd.DataFrame([{"event": "ercot-20240715-17", "order": 1, "lines": [LINE], "contingencies": ["DELMSAN5"], "dollars": 1500.0, "low": 1400.0, "high": 1600.0,
+                        "clear": True, "days": 20, "lead": 1.0, "peak": 850.0, "peak_low": 800.0, "peak_high": 900.0, "rare": False}])
+
+
+def test_a_card_in_texas_gives_the_line_by_its_two_ends():
     e = next(pd.DataFrame([event()]).itertuples())
-    numbers, words = cr.card("ercot", e, pd.DataFrame(), SEEN, (0.9, "local"))
+    numbers, words = cr.card("ercot", e, LISTED, SEEN, (0.9, "local"))
     text = {name: said for name, _, said, _ in numbers}
-    assert text["congestion"] == "$1,625" and text["typical_share"] == "90%"
-    assert not {"predicted", "unexplained", "r2", "matched", "others", "rare"} & set(text)
-    assert words["verdict"] == "lines not checked" and words["lines"] == [] and words["fails"] == [] and words["log"] == ["demand response"]
+    assert text["congestion"] == "$1,625" and text["typical_share"] == "90%" and text["l1.dollars"] == "$1,500" and text["r2"] == "0.31"
+    assert words["lines"] == [{"id": "l1", "name": cr.slug(LINE), "plain": "", "label": "Pawnee to Calaveras, 345 kV"}]
+    assert words["verdict"] == "not explained" and words["fails"] == ["fit"] and words["log"] == ["demand response"]
     notes = {name: note for name, _, _, note in numbers}
     assert "ERCOT adds" in notes["shared_above"] and "losses" not in notes["shared_above"]
     assert notes["reserves.value"].startswith("price of reserves")
@@ -112,7 +136,7 @@ def test_a_texas_location_reads_as_a_place(zone, where, city):
 
 def test_a_card_gives_what_ercot_added_and_leaves_out_a_charge_that_had_ended():
     e = next(pd.DataFrame([event()]).itertuples())
-    said = lambda added: {name: text for name, _, text, _ in cr.card("ercot", e, pd.DataFrame(), SEEN, (0.9, "local"), added=added)[0]}      # noqa: E731
+    said = lambda added: {name: text for name, _, text, _ in cr.card("ercot", e, LISTED, SEEN, (0.9, "local"), added=added)[0]}      # noqa: E731
     before, after = said((4.36, 92.99)), said((np.nan, 261.0))
     assert before["reserve_charge"] == "$4" and before["reliability_charge"] == "$93"
     assert "reserve_charge" not in after and after["reliability_charge"] == "$261"
@@ -150,20 +174,21 @@ def test_the_saved_runs_are_set_against_the_settled_price_and_the_yearly_files()
 
 
 def stored(monkeypatch):
-    """The tables that explaining Texas writes, made up, and nothing else: asking for a fit or a table of lines fails."""
+    """The tables on Texas's prices that the other markets don't have, made up. What is registered for its lines is as for them."""
+    monkeypatch.setattr(cr, "lines_named", lambda add, market, needs: [LINE])
+    monkeypatch.setattr(cr, "fit_numbers", lambda add, market: add("fit.penalty", 5, "asked for"))
     events = pd.DataFrame([event(), event(event="ercot-20240716-17", rank=5, kind="market-wide", kind_thirds="market-wide", verdict="no line needed", size=900.0)])
     everything = pd.DataFrame({"event": ["a", "b", "c"], "kind": ["local", "market-wide", "market-wide"]})
     rates = pd.DataFrame([{"key": "log", "event_seen": 1, "event_n": 2, "ordinary_seen": 3, "ordinary_n": 100}])
     level = pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01", "2021-06-02", "2021-06-03", "2026-12-20"], utc=True), "left": [0.0, 0.01, 3.0, 9.0]})
     parts = pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01", "2020-11-01"], utc=True)})
-    replayed = pd.DataFrame({"kind": ["market-wide", "local", "market-wide"]})
     saved = pd.DataFrame({"congestion": [5.0, 6.0, 7.0, 8.0], "settled": [5.01, 6.0, 7.5, 8.0]})
     added = pd.DataFrame({"ts_utc": pd.to_datetime(["2020-12-31 00:00", "2021-06-01 00:00", "2022-06-01 00:00", "2022-06-02 00:00", "2025-12-05 06:00"], utc=True), "reserve": [5.0, 0.0, 0.009, 0.01, np.nan]})
-    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "daily": replayed, "saved": saved, "added": added}
+    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "saved": saved, "added": added}
     monkeypatch.setattr(cr.store, "read_table", lambda name: tables[name.removeprefix("causes_ercot_")])
 
 
-def test_the_market_registers_no_line_and_no_fit(monkeypatch):
+def test_texas_also_registers_how_good_the_split_of_its_prices_is(monkeypatch):
     stored(monkeypatch)
     got = {}
     least = pd.DataFrame({"event": ["ercot-20240715-17", "ercot-20240716-17"], "gap_kind": ["local", "market-wide"]})
@@ -172,19 +197,10 @@ def test_the_market_registers_no_line_and_no_fit(monkeypatch):
     assert got["list.gap.local"] == 1 and got["list.gap.both"] == 0
     assert (got["list.one.local"], got["list.one.both"], got["list.one.market-wide"]) == (0.75, 0.25, 1.0)
     assert got["list.needs"] == 1 and got["list.local"] == 1 and got["events.market-wide"] == 2 and got["checks.log.event_share"] == 0.5
-    assert not [k for k in got if k.startswith(("fit.", "line.", "daily.named", "shortcut.", "list.why.", "list.named", "list.firm", "list.unexplained"))]
-    assert (got["daily.days"], got["daily.wide"], got["daily.needs"]) == (3, 2, 1)
-    assert (got["daily.compared"], got["daily.close"], got["daily.most"]) == (4, 0.75, 0.5)
+    assert (got["saved.compared"], got["saved.close"], got["saved.most"]) == (4, 0.75, 0.5) and got["fit.penalty"] == 5
     assert got["split.hours"] == 1 and got["split.level"] == 3 and got["split.level_close"] == 2 / 3 and got["split.level_over"] == 1 and got["split.level_most"] == 3.0
     assert got["charge.hours"] == 3 and got["charge.none"] == 2 / 3       # the hours of the window in which the charge existed, and those with less than a cent of it
-    assert words["lines"] == [] and words["checks"] == ["reserves", "demand", "imports", "log"]
-
-
-def test_only_markets_with_a_fit_get_a_table_of_scores(monkeypatch, tmp_path):
-    asked = []
-    monkeypatch.setattr(cr, "score_table", lambda market: asked.append(market) or {})
-    cr.write({"nyiso": {}, "ercot": {}}, {}, tmp_path)
-    assert asked == ["nyiso"] and (tmp_path / "causes" / "ercot.json").exists()
+    assert [x["label"] for x in words["lines"]] == ["Pawnee to Calaveras, 345 kV"] and words["checks"] == ["reserves", "demand", "renewables", "plants", "imports", "log"]
 
 
 # --- the monitor on a whole month, and the February 2021 storm ----------------------------------

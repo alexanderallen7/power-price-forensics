@@ -208,8 +208,7 @@ def test_days_already_stored_are_not_asked_for_again(tmp_path):
 
 # --- one run ----------------------------------------------------------------------------------
 
-STUDY = {"causes.spp.fit.penalty": 50.0, "causes.nyiso.fit.penalty": 50.0, "causes.spp.fit.forward.2022_on.all.r2": 0.8,
-         "causes.nyiso.fit.forward.2022_on.all.r2": 0.8}
+STUDY = {f"causes.{m}.fit.{key}": value for m in ("spp", "nyiso", "ercot") for key, value in (("penalty", 50.0), ("forward.2022_on.all.r2", 0.8))}
 
 
 class Study:
@@ -546,24 +545,34 @@ def test_texas_failing_is_noted_and_goes_no_further(tmp_path):
 
 TX_AT = utc("2026-12-20 23:00")         # 5 p.m. Central on December 20
 WEST = "LZ_WEST"
+TX_LINE = "PAWNEE_SPRUCE_1 PAWNEE 345 CALAVERS 345"         # the study's name for the one limit in these tests
 
 
 def texas_runs(first, days: int, **change) -> pd.DataFrame:
-    """A run every five minutes for whole days. Every location pays $25 and the West zone $2 more."""
+    """A run every five minutes for whole days. Every location pays $25 and the West zone $1 to $3 more."""
     start, end = daily.day_start("ercot", first), daily.day_start("ercot", (pd.Timestamp(first) + pd.Timedelta(days=days)).date())
     at = pd.date_range(start, end, freq="5min", inclusive="left").as_unit("ns")
-    return pd.DataFrame({"run_utc": at, "energy": 25.0, "adder": 0.0, "reserve": 3.0, **{z: 25.0 for z in daily.LOCATIONS["ercot"]}, WEST: 27.0, **change})
+    more = 1.0 + 0.5 * (np.arange(len(at)) % 5)
+    return pd.DataFrame({"run_utc": at, "energy": 25.0, "adder": 0.0, "reserve": 3.0, **{z: 25.0 for z in daily.LOCATIONS["ercot"]}, WEST: 25.0 + more, **change})
+
+
+def texas_lines(runs: pd.DataFrame) -> pd.DataFrame:
+    """What ERCOT lists for those runs: one limit, whose weight in the West zone is -0.2 by the direction the study counts as plus."""
+    cost = ((runs[WEST] - runs["energy"]) / 0.2).round(2)
+    return pd.DataFrame({"run_utc": runs["run_utc"], "name": "PAWNEE_SPRUCE_1", "contingency": "DELMSAN5", "from_station": "PAWNEE", "to_station": "CALAVERS",
+                         "from_kv": 345, "to_kv": 345, "cost": cost})
 
 
 def store_texas(root, runs: pd.DataFrame, history_days: int = 40) -> None:
-    """The store as it is after some days of runs: the study's hours before them, then a file a day."""
+    """The store as it is after some days of runs: the study's hours and runs before them, then a file a day."""
     from ppf import causes_data
     first = runs["run_utc"].iloc[0].tz_convert(TZ).date()
     before = texas_runs((pd.Timestamp(first) - pd.Timedelta(days=history_days)).date(), history_days)
     parts, reserve = causes_data.ercot_run_hours(before)
-    cl.write_texas_history(parts, reserve, root)
+    cl.write_texas_history(parts, reserve, before, texas_lines(before), root)
     for day, rows in runs.groupby(runs["run_utc"].dt.tz_convert(TZ).dt.date):
         cl.write_packed("runs", "ercot", day, rows, root)
+        cl.write_packed("lines", "ercot", day, texas_lines(rows), root)
         cl._save(pd.DataFrame({"ts_utc": rows["run_utc"].iloc[:1], "load": 1.0}), live.day_path("hours", "ercot", day, root))
     long = causes_data.ercot_run_hours(pd.concat([before, runs], ignore_index=True))[0]
     live.write_history("prices", "ercot", long.assign(da=long["price"], rt=long["price"])[["zone", "ts_utc", "da", "rt"]], root)
@@ -583,12 +592,34 @@ def texas_run(root, source=None, **kwargs) -> dict:
     return cl.run(None, root, utc("2026-12-21 15:30"), Study, quiet, only=["ercot"], texas=source, **kwargs)["ercot"]
 
 
-def test_the_highest_hour_in_texas_is_classed_from_the_saved_runs_and_no_line_is_named(tmp_path):
+def test_the_highest_hour_in_texas_is_explained_from_the_saved_runs_and_those_kept_from_before_them(tmp_path):
     store_texas(tmp_path, texas_hour(texas_runs(date(2026, 12, 18), 3), energy=5.0, west=900.0))
     got = texas_run(tmp_path, collecting=False)
     assert got["status"] == "explained" and got["day"] == "2026-12-20" and got["kind"] == "local"
     assert round(got["congestion_above"]) == 900 and round(got["shared_above"]) == 5
-    assert got["named"] is False and got["lines"] == [] and got["fails"] == ["files"]
+    assert got["named"] is True and got["fails"] == [] and [x["line"] for x in got["lines"]] == [TX_LINE]
+    assert got["lines"][0]["dollars"] == pytest.approx(got["congestion"], rel=0.02)
+
+
+def test_a_limit_in_texas_is_one_constraint_before_and_after_the_first_saved_day(tmp_path):
+    """ERCOT lists a line's ends in the direction of the power. Here it turned round on the day the store began."""
+    runs = texas_runs(date(2026, 12, 18), 3)
+    store_texas(tmp_path, runs)
+    for day, rows in runs.groupby(runs["run_utc"].dt.tz_convert(TZ).dt.date):
+        turned = texas_lines(rows).rename(columns={"from_station": "to_station", "to_station": "from_station"})[list(texas_lines(rows).columns)]
+        cl.write_packed("lines", "ercot", day, turned, tmp_path)
+    t = cl.texas_tables(tmp_path)
+    late = t.lines["ts_utc"] >= runs["run_utc"].iloc[0]
+    assert t.lines["constraint"].unique().tolist() == [f"{TX_LINE} | DELMSAN5"]
+    assert (t.lines.loc[~late, "cost"] < 0).all() and (t.lines.loc[late, "cost"] > 0).all() and late.sum() == len(runs)
+
+
+def test_a_texas_day_reads_no_more_of_the_store_than_its_fits_need(tmp_path):
+    store_texas(tmp_path, texas_runs(date(2026, 12, 18), 3))
+    t = cl.texas_tables(tmp_path, since=date(2026, 12, 1))
+    first = daily.day_start("ercot", date(2026, 12, 1))
+    assert t.lines["ts_utc"].min() == t.congestion.index.min() == t.parts["ts_utc"].min() == first
+    assert t.congestion["until_utc"].iloc[0] == first + pd.Timedelta(minutes=5)
 
 
 def test_a_market_wide_hour_in_texas_says_whether_reserves_were_dear(tmp_path):
@@ -606,14 +637,14 @@ def test_a_quiet_day_that_stayed_below_its_usual_price_is_no_error(tmp_path):
     assert texas_run(tmp_path, collecting=False) == {"day": "2026-12-20", "status": "quiet"}
     assert live.read_status(tmp_path)["ercot"]["why_error"] is None
     with pytest.raises(daily.NotPosted, match="no price parts"):         # parts that are not there are still one
-        cl.explain("ercot", cl.texas_tables(tmp_path).between(None, TX_AT), {"top_utc": TX_AT, "top_zone": WEST, "top_price": 900.0, "top_usual": 27.0}, None)
+        cl.explain("ercot", cl.texas_tables(tmp_path).between(None, TX_AT), {"top_utc": TX_AT, "top_zone": WEST, "top_price": 900.0, "top_usual": 27.0}, 1.0)
 
 
 def test_the_day_is_collected_before_it_is_explained(tmp_path):
     runs = texas_hour(texas_runs(date(2026, 12, 18), 3), west=900.0)
     last = runs["run_utc"].dt.tz_convert(TZ).dt.date == date(2026, 12, 20)
     store_texas(tmp_path, runs)
-    for table in ("runs", "hours"):
+    for table in ("runs", "lines", "hours"):
         for path in (tmp_path / table / "ercot").glob("*/2026-12-20*"):
             path.unlink()
     asked = []
@@ -622,12 +653,12 @@ def test_the_day_is_collected_before_it_is_explained(tmp_path):
         asked.append(day)
         if day != date(2026, 12, 20):
             raise daily.NotPosted("gone")
-        return {"runs": runs[last], "lines": pd.DataFrame({"run_utc": runs["run_utc"][last][:1], "name": "A", "contingency": "B", "cost": 5.0}),
-                "hours": pd.DataFrame({"ts_utc": runs["run_utc"][last][:1], "load": 1.0})}
+        return {"runs": runs[last], "lines": texas_lines(runs[last]), "hours": pd.DataFrame({"ts_utc": runs["run_utc"][last][:1], "load": 1.0})}
 
     source = type("S", (), {"list": staticmethod(lambda report: [])})
     assert texas_run(tmp_path, collecting=False) == {"day": "2026-12-20", "status": "no files"}
-    assert texas_run(tmp_path, source, read_texas=read_day)["kind"] == "local" and date(2026, 12, 20) in asked
+    got = texas_run(tmp_path, source, read_texas=read_day)
+    assert got["kind"] == "local" and got["named"] and date(2026, 12, 20) in asked
 
 
 def test_an_error_on_ercots_page_stays_in_the_status_when_the_day_was_already_held(tmp_path):
@@ -641,10 +672,9 @@ def test_an_error_on_ercots_page_stays_in_the_status_when_the_day_was_already_he
     assert texas_run(tmp_path, collecting=False)["status"] == "explained"
 
 
-def test_texas_is_told_without_a_line_or_a_verdict_on_one(tmp_path):
-    words, texts = told(tmp_path, {"kind": "both", "shared_above": 300.0, "congestion_above": 280.0, "congestion": 281.0, "reserves": False,
-                                   "named": False, "lines": [], "fails": ["files"], "top_fail": None}, "ercot")
-    assert words["reason"] == "files" and words["named"] is False and set(texts) == {"shared", "congestion"}
+def test_a_line_in_texas_is_told_by_its_two_ends(tmp_path):
+    words, texts = told(tmp_path, {**LOCAL, "lines": [{"line": f"{TX_LINE} | DELMSAN5", "together": [], "dollars": 389.4, "low": 341.8, "high": 431.2}]}, "ercot")
+    assert words["lines"] == [{"id": "l1", "plain": "", "label": "Pawnee to Calaveras, 345 kV"}] and texts["l1.dollars"] == "$389"
 
 
 def test_a_high_price_of_reserves_in_texas_is_given_in_dollars(tmp_path):
@@ -655,8 +685,9 @@ def test_a_high_price_of_reserves_in_texas_is_given_in_dollars(tmp_path):
     assert "reserve" not in told(tmp_path / "c", {**wide, "reserves": True}, "spp")[1]
 
 
-def test_the_rule_is_replayed_in_texas_without_line_costs(tmp_path):
-    runs = texas_hour(texas_runs(date(2026, 12, 18), 3), energy=900.0, reserve=250.0)
-    store_texas(tmp_path, runs)
-    got = cl.replay("ercot", date(2026, 12, 18), date(2026, 12, 20), None, tmp_path, tables=cl.texas_tables(tmp_path))
-    assert got["day"].tolist() == [pd.Timestamp("2026-12-20")] and got["kind"].tolist() == ["market-wide"] and not got["named"].any()
+def test_the_rule_is_replayed_in_texas(tmp_path):
+    for n, (change, kind) in enumerate((({"energy": 900.0, "reserve": 250.0}, "market-wide"), ({"west": 900.0}, "local"))):
+        store_texas(tmp_path / str(n), texas_hour(texas_runs(date(2026, 12, 18), 3), **change))
+        got = cl.replay("ercot", date(2026, 12, 18), date(2026, 12, 20), 1.0, tmp_path / str(n), tables=cl.texas_tables(tmp_path / str(n)), resamples=200)
+        assert got["day"].tolist() == [pd.Timestamp("2026-12-20")] and got["kind"].tolist() == [kind]
+        assert got["line"].tolist() == [TX_LINE if kind == "local" else ""] and got["named"].tolist() == [kind == "local"]

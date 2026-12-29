@@ -240,9 +240,7 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
         words["iso"] = said_by_iso(account, lines if e.kind != "market-wide" else None, int(e.hours))
         if account is not None:
             numbers.append(("iso_hours", account["hours"], fmt_int(account["hours"]), "of the spike hours, those California ISO's own table gives a cause for"))
-    if e.verdict == causes_study.NOT_CHECKED:
-        numbers.append(("congestion", e.congestion, usd(e.congestion), "the part of the price that belongs to the location, added up over the spike hours"))
-    elif e.kind in ("local", "both"):
+    if e.kind in ("local", "both"):
         weighed, rare = lines[~lines["rare"]], lines[lines["rare"]]
         listed = shown(lines, e.actual_paired)
         numbers += [
@@ -372,11 +370,9 @@ def overall(add, market: str, typical: pd.DataFrame | None, least: pd.DataFrame,
         add(f"list.q2.{q2}", int(n), f"events on the list whose spike hours Q2 mostly classes as {q2}")
     needs = events[events["verdict"] != "no line needed"]
     add("list.needs", len(needs), "events on the list with a local part to explain")
-    order = []
-    if market in causes_study.LINED:
-        order = lines_named(add, market, needs)
-        fit_numbers(add, market)
-    else:
+    order = lines_named(add, market, needs)
+    fit_numbers(add, market)
+    if market == "ercot":
         split_numbers(add, market)
 
     for c in store.read_table(f"causes_{market}_rates").itertuples():
@@ -594,7 +590,12 @@ def fit_numbers(add, market: str) -> None:
     ahead, total = causes_study.audit(scores)
     add("fit.audit.ahead", ahead, "location-years in which the forward fit beat the main one")
     add("fit.audit.total", total, "location-years compared")
-    replayed = replay_numbers(add, market)
+    replayed, (_, through) = table("daily"), causes_study.REPLAYED[market]
+    wide = int((replayed["kind"] == "market-wide").sum())
+    add("daily.through", f"{through:%Y-%m-%d}", "last day the daily page's rule was replayed on", lambda _: f"{through:%B} {through.day}, {through.year}")
+    add("daily.days", len(replayed), "days with a spike from January 1, 2026 through that day")
+    add("daily.wide", wide, "of those, days whose highest hour was market-wide")
+    add("daily.needs", len(replayed) - wide, "the other days, which need a line")
     add("daily.named", int(replayed["named"].sum()), "of those, days on which the rule could name one")
     both = replayed.dropna(subset=["predicted", "study"])
     add("daily.compared", len(both), "of the days that need a line, those with a stored forward prediction for the hour")
@@ -614,17 +615,6 @@ def fit_numbers(add, market: str) -> None:
     add("data.used_share", float(used.mean()), "the same as a share", fmt_pct)
 
 
-def replay_numbers(add, market: str) -> pd.DataFrame:
-    """The daily page's rule on every spike day of 2026: how often the highest hour was market-wide."""
-    replayed, (_, through) = store.read_table(f"causes_{market}_daily"), causes_study.REPLAYED[market]
-    wide = int((replayed["kind"] == "market-wide").sum())
-    add("daily.through", f"{through:%Y-%m-%d}", "last day the daily page's rule was replayed on", lambda _: f"{through:%B} {through.day}, {through.year}")
-    add("daily.days", len(replayed), "days with a spike from January 1, 2026 through that day")
-    add("daily.wide", wide, "of those, days whose highest hour was market-wide")
-    add("daily.needs", len(replayed) - wide, "the other days, which need a line")
-    return replayed
-
-
 def split_numbers(add, market: str) -> None:
     """How good the split of a Texas price is, read where every location paid the same and so nothing was local."""
     tz = markets.MARKETS[market].tz
@@ -639,13 +629,12 @@ def split_numbers(add, market: str) -> None:
     charge = added.loc[causes_study.in_window(added["ts_utc"], tz), "reserve"].dropna()
     add("charge.hours", len(charge), "hours from January 1, 2021 to December 4, 2025, when ERCOT had a charge for scarce reserves")
     add("charge.none", float((charge < 0.01).mean()), "share of those hours in which the charge was under one cent", lambda v: fmt_pct(v, 0))
-    replay_numbers(add, market)
     saved = store.read_table(f"causes_{market}_saved")
     gap = (saved["congestion"] - saved["settled"]).abs()
     first, last = (f"{d:%B} {d.day}" for d in causes_study.SAVED)
-    add("daily.compared", len(saved), f"location-hours from {first} to {last}, 2026 with a local part from both the saved dispatch runs and ERCOT's settled prices")
-    add("daily.close", float((gap <= CLOSE).mean()), "share of those in which the two are within two cents", fmt_pct)
-    add("daily.most", float(gap.max()), "the most they differ in any of them", fmt_usd)
+    add("saved.compared", len(saved), f"location-hours from {first} to {last}, 2026 with a local part from both the saved dispatch runs and ERCOT's settled prices")
+    add("saved.close", float((gap <= CLOSE).mean()), "share of those in which the two are within two cents", fmt_pct)
+    add("saved.most", float(gap.max()), "the most they differ in any of them", fmt_usd)
 
 
 def reference_numbers(add, market: str, found: causes.Events) -> None:
@@ -682,8 +671,7 @@ def comparison(add, market: str, typical: pd.DataFrame | None) -> list[dict]:
                        ("on_path", "of those, events where a named line is on the monitor's path"),
                        ("largest_on_path", "events with a path where the line with the most dollars, named or not, is on it"),
                        ("drivers", "drivers the monitor gives that a check here can see"), ("drivers_seen", "of those, drivers the checks saw")):
-        if market in causes_study.LINED or name not in ("answered", "on_path", "largest_on_path"):
-            add(f"monitor.{name}", t[name], note)
+        add(f"monitor.{name}", t[name], note)
     add("monitor.partial", t["with_spike"] - t["agree"] - t["opposite"], "events where one gives both kinds and the other gives only one of them")
     given = {e.entry: e.reasons for e in monitors.key(market).itertuples()}
     if any("operator_action" in r and e not in whole for e, r in given.items()):
@@ -755,7 +743,7 @@ def report(res: Results, market: str) -> dict:
     words = overall(add, market, typical, least, causes.one_other(found, hourly))
     words["monitor"] = comparison(add, market, typical)
     events, seen = (store.read_table(f"causes_{market}_{n}") for n in ("events", "checks"))
-    lines = store.read_table(f"causes_{market}_lines") if market in causes_study.LINED else pd.DataFrame(columns=["event", "lines"])
+    lines = store.read_table(f"causes_{market}_lines")
     second = {} if typical is None else {t.event: (t.local_share, t.kind) for t in typical.itertuples()}
     again = {x.event: x for x in store.read_table(f"causes_{market}_second").itertuples()} if market in causes_study.SECOND else {}
     low = {x.event: (x.least, x.least_rise, x.gap, x.gap_kind) for x in least.itertuples() if x.least is not None}
@@ -798,11 +786,10 @@ def report(res: Results, market: str) -> dict:
             words["events"][-1]["context"] = month
         elif not said and clean.local_parts(here["ts_utc"], markets.MARKETS[market].tz)["local_date"].min() > read_through:
             words["events"][-1]["unread"] = True
-    if market in causes_study.LINED:
-        left = [e for e in words["events"] if e["verdict"] == "not explained" and not (e["second"] or {}).get("settled")]
-        add("list.left", len(left), "events with a local part for which no reading of the files settles on a line")
-        if market == "caiso":
-            add("iso.only", sum(bool((e["iso"] or {}).get("limits")) for e in left), "of those, the ones for which California ISO's own table names a limit")
+    left = [e for e in words["events"] if e["verdict"] == "not explained" and not (e["second"] or {}).get("settled")]
+    add("list.left", len(left), "events with a local part for which no reading of the files settles on a line")
+    if market == "caiso":
+        add("iso.only", sum(bool((e["iso"] or {}).get("limits")) for e in left), "of those, the ones for which California ISO's own table names a limit")
     dated, month, unread = ([bool(e.get(x)) for e in words["events"]] for x in ("monitor", "context", "unread"))
     add("context.dated", sum(dated), "listed events with a dated cause in the monitor's reports")
     add("context.events", sum(month), "listed events with no dated cause for which the reports have a passage about the month, the season or the day")
@@ -867,5 +854,5 @@ def score_table(market: str) -> dict:
 def write(words: dict[str, dict], drawn: dict[str, dict], out: Path | None = None) -> None:
     """The words the pages print next to registered numbers, and what their charts draw."""
     out = Path(out or config.SITE_SRC / "data") / "causes"
-    for name, content in {**words, **drawn, "scores": {m: score_table(m) for m in words if m in causes_study.LINED}}.items():
+    for name, content in {**words, **drawn, "scores": {m: score_table(m) for m in words}}.items():
         sitedata.dump(out / f"{name}.json", content)

@@ -190,8 +190,7 @@ def cmd_lines(args) -> None:
 def cmd_linefit(args) -> None:
     from . import causes_study
     for market in _causes_markets(args):
-        if market in causes_study.LINED:                        # Texas has no line costs to fit
-            causes_study.fit(market)
+        causes_study.fit(market)
 
 
 def cmd_explain(args) -> None:

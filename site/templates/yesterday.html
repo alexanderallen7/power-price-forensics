@@ -38,8 +38,6 @@ There was a price spike on {{ r('live.' ~ m.key ~ '.day') }}. The files that wou
 {% if w.lines | length > 1 %}
 {{ line_name(w.lines[1], True) }} accounted for {{ r(k ~ "l2.dollars") }}.
 {% endif %}
-{% elif w.reason == "files" %}
-This study doesn't name lines in Texas, because ERCOT's open page keeps what their limits cost for only seven days.
 {% elif w.kind != "market-wide" %}
 Which line was behind it is not explained by public data:
 {% if w.reason == "paired" %}usable line costs cover only {{ r(k ~ "matched") }} of that hour.

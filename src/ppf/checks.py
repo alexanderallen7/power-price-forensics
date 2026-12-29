@@ -43,10 +43,10 @@ CHECKS = {c.key: c for c in (
 PUBLISHED = {"nyiso": ("reserves", "demand", "imports", "log", "lines_out"),
              "spp": ("reserves", "demand", "renewables", "plants", "imports"),
              "caiso": ("held", "demand", "renewables", "plants", "imports", "log"),
-             "ercot": ("reserves", "demand", "imports", "log")}
+             "ercot": ("reserves", "demand", "renewables", "plants", "imports", "log")}
 
 # Forecasts that miss the same way at the same hours of every day. These are set against the same clock hour only.
-SAME_HOUR = {"caiso": ("demand", "renewables")}
+SAME_HOUR = {"caiso": ("demand", "renewables"), "ercot": ("renewables",)}
 
 # New York's log. What each kind of entry looks like in the two files.
 LOG = {

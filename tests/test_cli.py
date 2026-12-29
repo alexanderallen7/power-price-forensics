@@ -61,10 +61,7 @@ def test_the_study_of_causes_can_be_run_for_one_market(monkeypatch):
     assert ran == [("lines", "caiso"), ("fit", "caiso"), ("explain", "caiso")]
     ran.clear()
     cli.main(["linefit"])
-    assert ran == [("fit", m) for m in causes_study.LINED]
-    ran.clear()
-    cli.main(["phase6", "--market", "ercot"])
-    assert ran == [("lines", "ercot"), ("explain", "ercot")]            # Texas has no line costs to fit
+    assert ran == [("fit", m) for m in causes_study.MARKETS]
 
 
 def test_one_markets_store_can_be_seeded_without_the_others(monkeypatch):

@@ -102,8 +102,35 @@ def test_federal_interchange_is_power_out_so_imports_are_its_opposite():
     assert got.to_dict() == {utc("2021-07-01 00:00"): 1062.0, utc("2021-07-01 01:00"): 0.0}
 
 
-def test_texas_has_four_checks():
-    assert checks.PUBLISHED["ercot"] == ("reserves", "demand", "imports", "log")
+def test_texas_has_six_checks():
+    assert checks.PUBLISHED["ercot"] == ("reserves", "demand", "renewables", "plants", "imports", "log")
+    assert checks.SAME_HOUR["ercot"] == ("renewables",)
+
+
+def test_wind_and_solar_are_short_when_they_could_have_made_less_than_was_forecast():
+    """What was held back behind a full line does not count as a shortfall, so what ran is not used."""
+    at = pd.date_range("2025-06-01 06:00", periods=3, freq="h", tz="UTC")
+    wind = pd.DataFrame({"ts_utc": at, "wind": [9000.0, 5000.0, 1.0], "wind_could": [10000.0, 5000.0, np.nan], "wind_forecast": [9500.0, 8000.0, 7000.0]})
+    solar = pd.DataFrame({"ts_utc": at, "solar": [100.0, 0.0, 0.0], "solar_could": [100.0, 0.0, 0.0], "solar_forecast": [50.0, 10.0, 0.0]})
+    got = causes_data.ercot_miss(wind, solar)
+    assert got.tolist()[:2] == [550.0, -3010.0] and np.isnan(got.iloc[2])                 # no figure for the hour, so no check
+
+
+def test_an_hours_forecast_and_what_ran_are_put_together_from_two_months_files(tmp_path, monkeypatch):
+    """The forecast for the first of a month was posted the day before, so it is in the file of the month before."""
+    hour = pd.Timestamp("2021-03-01 06:00", tz="UTC")
+    row = lambda **have: pd.DataFrame({"ts_utc": [hour], "wind": [np.nan], "wind_could": [np.nan], "wind_forecast": [np.nan]}).assign(**have)        # noqa: E731
+    files = {"feb.zip": row(wind_forecast=900.0), "mar.zip": row(wind=700.0, wind_could=800.0)}
+    monkeypatch.setattr(causes_data.config, "LAKE", tmp_path / "lake")
+    monkeypatch.setattr(causes_data.config, "RAW", tmp_path / "raw")
+    (tmp_path / "raw").mkdir(), (tmp_path / "lake").mkdir()
+    for name in files:
+        (tmp_path / "raw" / name).write_bytes(name.encode())
+    monkeypatch.setattr(causes_data, "ercot_jobs", lambda: [("wind", tuple(files))])
+    monkeypatch.setattr(causes_data, "_read_ercot", lambda job: files[job[1]])
+    causes_data.parse_ercot_years(workers=1, log=lambda *a: None)
+    got = causes_data.store.read("ercot", "wind")
+    assert got[["wind", "wind_could", "wind_forecast"]].values.tolist() == [[700.0, 800.0, 900.0]]
 
 
 # --- how good the split is --------------------------------------------------------------------
@@ -153,7 +180,7 @@ def test_yearly_files_already_parsed_are_left_alone(tmp_path, monkeypatch):
     (tmp_path / "lake/causes_manifest.json").write_text(json.dumps({"ercot/system": hashlib.sha256(b"as it was").hexdigest()}))
     said = []
     causes_data.parse_ercot_years(workers=1, log=said.append)
-    assert said == ["ercot: 0 yearly files to parse"]
+    assert said == ["ercot: 0 files to parse, yearly or by hour"]
 
 
 def month_file(*rows):

@@ -547,7 +547,7 @@ def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages)
             assert ("Every location paid more" in card) == (e["kind"] == "market-wide" and e["everywhere"]), e["id"]
             assert (">The shared part of the price</span>" in card) == (e["kind"] == "market-wide" and not e["everywhere"]), e["id"]
             assert ("is a likely trigger" in card) == e["likely"], e["id"]
-            assert ("Lines not checked" in card) == ("keeps what each line's limit cost for seven days" in card) == (e["verdict"] == causes_study.NOT_CHECKED), e["id"]
+            assert "not checked" not in card and "for seven days" not in card, e["id"]
             assert "What the market monitor said" in card and "How sure this is" in card
 
 
@@ -600,7 +600,7 @@ def test_a_card_says_so_when_the_highest_hour_alone_was_of_another_kind(causes_p
 def test_a_table_of_lines_says_what_its_ranges_and_signs_mean(causes_pages):
     from ppf import results
     res, seen = results.load_all(), {"unsure": 0, "minus": 0, "empty": 0}
-    for market in causes_study.LINED:
+    for market in causes_study.MARKETS:
         for e, card in cards(causes_pages["causes.html"], market):
             lines, dated = e["lines"], e["kind"] != "market-wide"
             unsure, minus = (any(x.get(k) for x in lines) for k in ("unsure", "minus"))
@@ -615,7 +615,7 @@ def test_a_table_of_lines_says_what_its_ranges_and_signs_mean(causes_pages):
 def test_a_named_line_comes_with_how_sure_the_fit_is_and_who_led_the_highest_hour(causes_pages):
     from ppf import results
     res, others = results.load_all(), 0
-    for market in causes_study.LINED:
+    for market in causes_study.MARKETS:
         for e, card in cards(causes_pages["causes.html"], market):
             named, k = e["verdict"] in ("firm", "leans on nearby days"), f"causes.{market}.{e['id']}."
             assert (f"It had the most dollars in {res.text(k + 'lead')} of them." in card if named else "It had the most dollars in" not in card), (market, e["id"])
@@ -633,7 +633,7 @@ def test_a_named_line_comes_with_how_sure_the_fit_is_and_who_led_the_highest_hou
 def test_the_second_reading_is_told_apart_from_the_planned_answer(causes_pages):
     from ppf import results
     res, told = results.load_all(), set()
-    for market in causes_study.LINED:
+    for market in causes_study.MARKETS:
         for e, card in cards(causes_pages["causes.html"], market):
             second, k = e["second"], f"causes.{market}.{e['id']}."
             assert ("second reading" in card) == (second is not None), (market, e["id"])

@@ -76,7 +76,7 @@ def _parse_nyiso(job: tuple[str, int, int]) -> tuple[tuple[str, int, int], int]:
 STORE_NAME = {"lines": "lines", "line_outages": "line_outages", "events_log": "events_log", "messages": "messages",
               "reserve_prices": "reserve_prices", "flows": "flows", "prices": "rt5m_more"}
 STORED = {"nyiso": tuple(STORE_NAME.values()), "spp": ("lines_hourly", "lines_hourly_day"), "caiso": ("lines",),
-          "ercot": ("rt15_more", *ercot_years.SERIES, "lines", "run_prices")}         # what this module writes to the store
+          "ercot": ("rt15_more", *ercot_years.SERIES, "lines", "run_prices", "wind", "solar", "plants_out")}      # what this module writes to the store
 
 
 def parse_nyiso(workers: int = 6, log=print) -> None:
@@ -649,19 +649,23 @@ def build_caiso(log=print) -> None:
 
 ERCOT_LAST = date(2026, 12, 26)     # the last whole day in the yearly files when they were read
 BY_RUN = {"lines": "limits", "run_prices": "lmp"}       # what the store calls ERCOT's two reports by dispatch run
+BY_HOUR = {"wind": "wind", "solar": "solar", "plants_out": "outages"}       # and its reports by hour
 CALLED_MW = 100                     # megawatts called on in one run before it counts as a step. The file holds many tiny figures
 
 
 def ingest_ercot(cache, log=print) -> None:
-    """The yearly files are open to anyone. The two reports by dispatch run need ERCOT's free account, once."""
+    """The yearly files are open to anyone. The reports by dispatch run, and those on wind, solar and plants out, need ERCOT's
+    free account, once."""
     from .ingest import ercot_archive
     ercot_years.ingest(cache, log)
     ercot_past.ingest(cache, lambda: ercot_archive.Archive(ercot_archive.account()), months(), ERCOT_LAST, log)
 
 
 def ercot_jobs() -> list[tuple[str, tuple[str, ...]]]:
-    """(dataset, its files). A series is parsed as a whole, because December 2025 is in a file of each form."""
+    """(dataset, its files). A series is parsed as a whole, because December 2025 is in a yearly file of each form, and the
+    forecast for the first of a month is in the file of the month before."""
     jobs = [(s, tuple(ercot_years.raw_path(s, n) for n in ercot_years.names(s))) for s in ercot_years.SERIES]
+    jobs += [(s, tuple(ercot_past.raw_path(report, y, m) for y, m in months())) for s, report in BY_HOUR.items()]
     return jobs + [("rt15_more", (f"ercot/rt15/{FIRST_MONTH[0]}.zip",))]
 
 
@@ -670,6 +674,8 @@ def _read_ercot(job: tuple[str, str]) -> pd.DataFrame:
     content = (config.RAW / rel).read_bytes()
     if dataset == "rt15_more":                              # the two months before the study's own prices begin
         return pd.concat(ercot.parse_year(content, "rt15", months=[10, 11]).values(), ignore_index=True)
+    if dataset in BY_HOUR:
+        return ercot_past.read_month(BY_HOUR[dataset], content)
     return ercot_years.PARSE[dataset](content)
 
 
@@ -711,17 +717,20 @@ def ercot_run_prices() -> pd.DataFrame:
 
 
 def parse_ercot_years(workers: int = 8, log=print) -> None:
-    """Parse the yearly files whose contents changed since the store was written, a file to a process."""
+    """Parse the series, yearly or by hour, whose files changed since the store was written, a file to a process."""
     marks = config.LAKE / "causes_manifest.json"
     held = json.loads(marks.read_text()) if marks.exists() else {}
     now = {f"ercot/{d}": hashlib.sha256(b"".join((config.RAW / rel).read_bytes() for rel in files)).hexdigest() for d, files in ercot_jobs()}
     todo = [(d, files) for d, files in ercot_jobs()
             if held.get(f"ercot/{d}") != now[f"ercot/{d}"] or not list((config.LAKE / "ercot" / d).rglob("*.parquet"))]
-    log(f"ercot: {sum(len(f) for _, f in todo)} yearly files to parse")
-    with ProcessPoolExecutor(max_workers=workers) as pool:
-        read = {d: [pool.submit(_read_ercot, (d, rel)) for rel in files] for d, files in todo}
+    log(f"ercot: {sum(len(f) for _, f in todo)} files to parse, yearly or by hour")
+    pool = ProcessPoolExecutor(max_workers=workers) if workers > 1 and todo else None
+    with pool or contextlib.nullcontext():
+        read = {d: [(pool.submit(_read_ercot, (d, rel)).result if pool else lambda job=(d, rel): _read_ercot(job)) for rel in files] for d, files in todo}
         for dataset, parts in read.items():
-            rows = pd.concat([p.result() for p in parts], ignore_index=True)
+            rows = pd.concat([part() for part in parts], ignore_index=True)
+            if dataset in BY_HOUR:                      # what an hour's file leaves empty another month's may hold
+                rows = rows.groupby("ts_utc", as_index=False).first()
             stamp = rows.columns[0]
             day = clean.local_parts(rows[stamp], ercot.TZ)["local_date"]
             keep = ((day >= pd.Timestamp(*FIRST_MONTH, 1)) & (day <= pd.Timestamp(ERCOT_LAST))).to_numpy()
@@ -806,6 +815,7 @@ def ercot_costs(lines: pd.DataFrame) -> pd.DataFrame:
     lists most for it, and a contingency. ERCOT writes every cost above zero and lists the ends in the direction the power went.
     The same limit the other way round moves prices the other way, so there its cost gets a minus sign, as in New York's file.
     The direction with a plus is the one whose ends are in the order of the alphabet or, at a transformer, of voltage."""
+    lines = lines.drop_duplicates(["run_utc", "name", "contingency"], keep="last")
     a, b, kv_a, kv_b = lines["from_station"], lines["to_station"], lines["from_kv"].astype(float), lines["to_kv"].astype(float)
     back = (a > b) | ((a == b) & (kv_a > kv_b))
     ends = (a + " " + kv_a.map("{:g}".format) + " " + b + " " + kv_b.map("{:g}".format)).where(a != "", "")
@@ -871,12 +881,22 @@ def ercot_added(adders: pd.DataFrame) -> pd.DataFrame:
     return rows.groupby(rows["ts_utc"].dt.floor("h"))[["reserve", "reliability"]].mean().rename_axis("ts_utc").reset_index()
 
 
+def ercot_miss(wind: pd.DataFrame, solar: pd.DataFrame) -> pd.Series:
+    """What wind and solar could have produced in each hour less what ERCOT forecast before ten the morning before. ERCOT
+    forecasts what they could produce, so output held back is no shortfall. Older files do not say what they could have
+    produced, and there the figure is empty."""
+    both = wind.set_index("ts_utc").join(solar.set_index("ts_utc"), how="inner")
+    return (both["wind_could"] + both["solar_could"] - both["wind_forecast"] - both["solar_forecast"]).rename("renewable_miss")
+
+
 def ercot_conditions(workers: int = 6) -> pd.DataFrame:
-    """Hourly inputs of the checks in Q15 for Texas."""
+    """Hourly inputs of the checks in Q15 for Texas. Plants out leave aside wind, solar and plants not yet in service."""
     out = ercot_reserve(store.read("ercot", "adders"), store.read("ercot", "reserve_prices")).rename("reserve").to_frame()
     load = store.read("us", "eia930", "ts_utc, demand_mw, forecast_mw", where="ba = 'ERCO'").set_index("ts_utc")
     out = out.join(load.rename(columns={"demand_mw": "load", "forecast_mw": "load_forecast"}), how="outer")
     out["demand_miss"] = 100 * (out["load"] / out["load_forecast"] - 1)
+    out = out.join(ercot_miss(store.read("ercot", "wind"), store.read("ercot", "solar")), how="outer")
+    out = out.join(store.read("ercot", "plants_out").set_index("ts_utc")["out"].rename("plants_out"), how="outer")
     return out.join(federal_imports("ercot", workers), how="outer").rename_axis("ts_utc").reset_index()
 
 
@@ -892,8 +912,7 @@ def build_ercot(log=print) -> None:
     hours = store.read_table("main_hourly")
     store.write_table("causes_ercot_misdated", misdated(prices, hours[hours["market"] == "ercot"].astype({"zone": str})))
     log(f"ercot: {len(parts):,} location-hours of price parts")
-    lines = store.read("ercot", "lines").drop_duplicates(["run_utc", "name", "contingency"], keep="last")
-    congestion, costs, paired = pair_ercot(ercot_run_prices(), ercot_costs(lines), store.read("ercot", "system", "run_utc, energy"))
+    congestion, costs, paired = pair_ercot(ercot_run_prices(), ercot_costs(store.read("ercot", "lines")), store.read("ercot", "system", "run_utc, energy"))
     for name, table in (("congestion", congestion.reset_index()), ("costs", costs), ("paired", paired)):
         store.write_table(f"causes_ercot_{name}", table)
     log(f"ercot: {len(paired):,} dispatch runs, {len(congestion):,} usable, {len(costs):,} line costs, {costs['constraint'].nunique():,} constraints")
@@ -916,10 +935,11 @@ def conditions(market: str):
     """The market's inputs for the checks in Q15."""
     from . import checks
     hourly = store.read_table(f"causes_{market}_conditions")
+    alone = {checks.CHECKS[k].column for k in checks.SAME_HOUR.get(market, ())}
     if market == "caiso":
-        return checks.Conditions(market, hourly, caiso_causes.notices(), by_hour={checks.CHECKS[k].column for k in checks.SAME_HOUR["caiso"]})
+        return checks.Conditions(market, hourly, caiso_causes.notices(), by_hour=alone)
     if market == "ercot":
-        return checks.Conditions(market, hourly, ercot_steps(store.read("ercot", "system")), changed={"reserve": ercot_years.TOGETHER}, carried=False)
+        return checks.Conditions(market, hourly, ercot_steps(store.read("ercot", "system")), changed={"reserve": ercot_years.TOGETHER}, by_hour=alone, carried=False)
     if market != "nyiso":
         return checks.Conditions(market, hourly)
     entries = checks.log_entries(store.read("nyiso", "events_log"), store.read("nyiso", "messages"))

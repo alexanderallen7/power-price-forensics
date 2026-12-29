@@ -60,13 +60,29 @@ def test_predictions_made_from_other_data_are_refused():
         cs.unstack(p, table.assign(ts_utc=table["ts_utc"] + pd.Timedelta(minutes=5)))
 
 
+def forward_only(market, ts, zone, dollars, until=None):
+    """A market whose forward fit predicted these dollars, interval by interval, at its one location."""
+    y = pd.DataFrame({zone: 0.0}, index=ts)
+    p = weights.build_panel(y if until is None else y.assign(until_utc=until), pd.DataFrame({"stamp": ts[:1], "constraint": "x", "cost": 5.0}),
+                            pd.Series(pd.Timestamp("2026-07-01"), index=ts))
+    return causes.Fits(market, p, 1.0, {"forward": [np.array(dollars)[:, None]]}, cs.PER_HOUR[market])
+
+
 def test_a_replayed_day_is_set_against_the_studys_stored_prediction_for_its_hour():
     ts = pd.date_range("2026-07-01 18:00", periods=24, freq="5min", tz="UTC")
-    stored = pd.DataFrame({"LONGIL": [12.0] * 12 + [24.0] * 12, "ts_utc": ts}).iloc[3:]        # three intervals were not paired
-    days = pd.DataFrame({"ts_utc": [ts[0], ts[12], ts[12] + pd.Timedelta(hours=1)], "zone": "LONGIL"})
-    got = cs.stored_prediction(days, stored, 12)
+    fits = forward_only("nyiso", ts[3:], "LONGIL", [12.0] * 9 + [24.0] * 12)                    # three intervals were not paired
+    days = pd.DataFrame({"ts_utc": [ts[0], ts[12], ts[12] + pd.Timedelta(hours=1), ts[0] + pd.Timedelta(days=1)], "zone": "LONGIL"})
+    got = cs.stored_prediction(fits, days)
     assert got.tolist()[:2] == [9.0, 24.0]
-    assert np.isnan(got.iloc[2])
+    assert got.iloc[2:].isna().all()                        # an hour without a paired interval, and a day that is not held
+
+
+def test_a_dispatch_run_of_texas_counts_in_that_figure_by_how_long_it_was_in_force():
+    ts = pd.DatetimeIndex(["2026-07-01 18:00:15", "2026-07-01 18:45:15", "2026-07-01 18:55:15"], tz="UTC")
+    until = pd.DatetimeIndex(["2026-07-01 18:45:15", "2026-07-01 18:55:15", "2026-07-01 19:00:15"], tz="UTC")
+    fits = forward_only("ercot", ts, "LZ_WEST", [10.0, 100.0, 40.0], until)
+    got = cs.stored_prediction(fits, pd.DataFrame({"ts_utc": [pd.Timestamp("2026-07-01 18:00", tz="UTC")], "zone": "LZ_WEST"}))
+    assert got.item() == pytest.approx((10 * 45 * 60 + 100 * 10 * 60 + 40 * 285) / 3600)
 
 
 def test_the_audit_counts_location_years_where_the_forward_fit_wins():

@@ -95,6 +95,11 @@ STATIONS = {
         "VICTOR": "Victor", "VICTORVL": "Victorville", "VILLA PK": "Villa Park", "VINCENT": "Vincent", "WARNERVL": "Warnerville", "WILSON": "Wilson",
         "WINDHUB": "Windhub", "WIRLWIND": "Whirlwind", "WSTLYSMD": "Westley",
     },
+    # The stations of the lines the monitor names in its report on 2021. Its spelling is used.
+    "ercot": {
+        "CALAVERS": "Calaveras", "CMBSW": "Carmichael Bend", "DCSES": "Decordova Dam", "FPPYD1": "Fayette Plant", "PAWNEE": "Pawnee",
+        "SANDCR": "Sandy Creek", "WINCHES": "Winchester",
+    },
 }
 # SPP's line list carries no voltage. These are the ones its files give when the line is a contingency.
 SPP_KV = {
@@ -110,7 +115,8 @@ INTERFACES = {"CENTRAL EAST - VC": "Central East interface", "CONED - LIPA": "Co
               "SPR/DUN-SOUTH": "Sprain Brook and Dunwoodie South interface",
               "NDEX (several lines)": "NDEX, a limit on several lines", "SPSNMTIES (several lines)": "SPSNMTIES, a limit on several lines",
               "6110_COI_N-S": "California-Oregon Intertie, north to south", "6110_COI_S-N": "California-Oregon Intertie, south to north",
-              "7820_TL 230S_OVERLOAD_NG": "Imperial Valley to El Centro, 230 kV, a limit on several lines"}
+              "7820_TL 230S_OVERLOAD_NG": "Imperial Valley to El Centro, 230 kV, a limit on several lines",
+              "WESTEX": "West Texas Export", "PNHNDL": "Panhandle", "NE_LOB": "North Edinburg to Lobo"}
 PATH_26 = re.compile(r"6410_CP(\d+)_NG")
 
 # What is on the other side of a tie into California ISO's market, by the start of the limit's name. The first ones are
@@ -208,6 +214,7 @@ PLAIN = {
         "33932_MELONES _115_33500_MELNS JA_115_BR_1": "a smaller line in the Sierra foothills",
         "7820_TL 230S_OVERLOAD_NG": "a limit near the Mexican border that raises prices in San Diego",
     },
+    "ercot": {},
 }
 FOR_AN_OUTAGE = "a limit set for an outage"         # what is said of one of these when nothing else is known of it
 
@@ -223,6 +230,7 @@ AFTER = {
     },
     "spp": {},
     "caiso": {},
+    "ercot": {},
 }
 
 # Lines that do one job, counted together: California's three main lines between its north and its south, with the limit set
@@ -283,6 +291,8 @@ def label(market: str, name: str) -> str:
         return f"{a} to {b}, {kv_a} kV{again}"
     if market == "caiso":
         return _caiso_label(name)
+    if market == "ercot":
+        return _ercot_label(name)
     found = re.fullmatch(r"(LN|XFMR) (\S+) - (\S+)", name)
     if not found:
         return name
@@ -311,6 +321,22 @@ def _caiso_label(name: str) -> str:
     volts = sorted({float(kv_a), float(kv_b)} - {1.0}, reverse=True)
     high = a if float(kv_a) >= float(kv_b) else b
     return f"{_station('caiso', high)} transformer, {' to '.join(f'{v:g}' for v in volts)} kV{'' if number == '1' else f', bank {number}'}"
+
+
+def _ercot_label(name: str) -> str:
+    """The two ends the study puts after ERCOT's own name for a limit, in words. A limit on several lines has none, and keeps
+    ERCOT's name. A transformer with three windings is modeled with a middle point, which the files write as 1 kV."""
+    found = re.fullmatch(r"\S+ (\S+) ([\d.]+) (\S+) ([\d.]+)", name)
+    if not found:
+        return name
+    a, kv_a, b, kv_b = found.groups()
+    volts = sorted({float(kv_a), float(kv_b)} - {1.0}, reverse=True)
+    kv = f"{' to '.join(f'{v:g}' for v in volts)} kV"
+    if a != b:
+        return f"{_station('ercot', a)} to {_station('ercot', b)}, {kv}"
+    if kv_a == kv_b:
+        return f"{_station('ercot', a)}, {kv}"
+    return f"{_station('ercot', a)} transformer, {kv}{' side' if len(volts) == 1 else ''}"
 
 
 def plain(market: str, name: str, after: bool = False) -> str:
