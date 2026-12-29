@@ -107,7 +107,7 @@ From 2022 on, line costs account for 87% of the congestion dollars in New York, 
 
 The line whose limit cost the most is not a safe one to blame. In New York, when congestion at a zone was at least $200, a different line moved the price more 21% of the time. In California it was 42% of 1,424 intervals, and in SPP 57% of 53 hours. Some of the highest costs come from a rule. New York's tariff sets what a line over its limit costs, up to $4,000, and lines that SPP marks as over their limit hold 53% of its line-cost dollars.
 
-The four conditions leave 12 of New York's events and 13 of California's without a line. A more direct reading of the same files, added after the results, settles on one in 5 and 5 of those. The site marks them, and none of the counts above include them.
+The four conditions leave 12 of New York's events and 13 of California's without a line. A more direct reading of the same files, added after the results, settles on one for 5 of New York's and 5 of California's. The site marks them, and the counts above leave them out.
 
 ## Findings: all seven markets, January 2021 to June 22, 2025
 

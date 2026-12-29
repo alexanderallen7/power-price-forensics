@@ -107,7 +107,7 @@ From 2022 on, line costs account for {{ r('causes.nyiso.fit.main.2022_on.all.sha
 
 The line whose limit cost the most is not a safe one to blame. In New York, when congestion at a zone was at least {{ r('rules.causes.quick_floor') }}, a different line moved the price more {{ r('causes.nyiso.shortcut.all.wrong') }} of the time. In California it was {{ r('causes.caiso.shortcut.all.wrong') }} of {{ r('causes.caiso.shortcut.all.n') }} intervals, and in SPP {{ r('causes.spp.shortcut.all.wrong') }} of {{ r('causes.spp.shortcut.all.n') }} hours. Some of the highest costs come from a rule. New York's tariff sets what a line over its limit costs, up to {{ r('causes.nyiso.cap.most') }}, and lines that SPP marks as over their limit hold {{ r('causes.spp.breached.dollars') }} of its line-cost dollars.
 
-The four conditions leave {{ r('causes.nyiso.list.unexplained') }} of New York's events and {{ r('causes.caiso.list.unexplained') }} of California's without a line. A more direct reading of the same files, added after the results, settles on one in {{ r('causes.nyiso.list.second.open') }} and {{ r('causes.caiso.list.second.open') }} of those. The site marks them, and none of the counts above include them.
+The four conditions leave {{ r('causes.nyiso.list.unexplained') }} of New York's events and {{ r('causes.caiso.list.unexplained') }} of California's without a line. A more direct reading of the same files, added after the results, settles on one for {{ r('causes.nyiso.list.second.open') }} of New York's and {{ r('causes.caiso.list.second.open') }} of California's. The site marks them, and the counts above leave them out.
 
 ## Findings: all seven markets, January 2021 to June 22, 2025
 
