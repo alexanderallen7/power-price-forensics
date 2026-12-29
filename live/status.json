@@ -1,9 +1,8 @@
 {
  "caiso": {
-  "checked_utc": "2026-12-27T19:57:12Z",
+  "checked_utc": "2026-12-29T00:16:33Z",
   "error": null,
   "days": {
-   "2026-12-13": {"da": "first", "rt": "first"},
    "2026-12-14": {"da": "first", "rt": "first"},
    "2026-12-15": {"da": "first", "rt": "first"},
    "2026-12-16": {"da": "first", "rt": "first"},
@@ -17,14 +16,15 @@
    "2026-12-24": {"da": "first", "rt": "first"},
    "2026-12-25": {"da": "first", "rt": "first"},
    "2026-12-26": {"da": "first", "rt": "first"},
-   "2026-12-27": {"da": "first"}
+   "2026-12-27": {"da": "first", "rt": "first"},
+   "2026-12-28": {"da": "first"}
   }
  },
  "ercot": {
-  "checked_utc": "2026-12-27T19:57:12Z",
+  "checked_utc": "2026-12-29T00:16:33Z",
   "error": null,
+  "why_error": null,
   "days": {
-   "2026-12-13": {"da": "first", "rt": "first"},
    "2026-12-14": {"da": "first", "rt": "first"},
    "2026-12-15": {"da": "first", "rt": "first"},
    "2026-12-16": {"da": "first", "rt": "first"},
@@ -38,14 +38,15 @@
    "2026-12-24": {"da": "first", "rt": "first"},
    "2026-12-25": {"da": "first", "rt": "first"},
    "2026-12-26": {"da": "first", "rt": "first"},
-   "2026-12-27": {"da": "first"}
+   "2026-12-27": {"da": "first", "rt": "first"},
+   "2026-12-28": {"da": "first"}
   }
  },
  "nyiso": {
-  "checked_utc": "2026-12-27T19:57:12Z",
+  "checked_utc": "2026-12-29T00:16:33Z",
   "error": null,
+  "why_error": null,
   "days": {
-   "2026-12-13": {"da": "first", "rt": "first"},
    "2026-12-14": {"da": "first", "rt": "first"},
    "2026-12-15": {"da": "first", "rt": "first"},
    "2026-12-16": {"da": "first", "rt": "first"},
@@ -59,14 +60,15 @@
    "2026-12-24": {"da": "first", "rt": "first"},
    "2026-12-25": {"da": "first", "rt": "first"},
    "2026-12-26": {"da": "first", "rt": "first"},
-   "2026-12-27": {"da": "first"}
+   "2026-12-27": {"da": "first", "rt": "first"},
+   "2026-12-28": {"da": "first"}
   }
  },
  "spp": {
-  "checked_utc": "2026-12-27T19:57:12Z",
+  "checked_utc": "2026-12-29T00:16:33Z",
   "error": null,
+  "why_error": null,
   "days": {
-   "2026-12-13": {"da": "first", "rt": "first"},
    "2026-12-14": {"da": "first", "rt": "first"},
    "2026-12-15": {"da": "first", "rt": "first"},
    "2026-12-16": {"da": "first", "rt": "first"},
@@ -80,7 +82,8 @@
    "2026-12-24": {"da": "first", "rt": "first"},
    "2026-12-25": {"da": "first", "rt": "first"},
    "2026-12-26": {"da": "first", "rt": "first"},
-   "2026-12-27": {"da": "first"}
+   "2026-12-27": {"da": "first", "rt": "first"},
+   "2026-12-28": {"da": "first"}
   }
  }
 }
