@@ -32,8 +32,8 @@
     </li>
     <li>
       <h3>Where New York prices rose the most, full power lines usually had a part</h3>
-      <p class="when">New York and SPP, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
-      <p>Of New York's {{ r('causes.nyiso.list.size') }} biggest, {{ r('causes.nyiso.list.needs') }} came at least partly from lines at their limit, measured where prices rose the most, and the line could be named in {{ r('causes.nyiso.list.named') }}. At the typical zone that spiked, {{ r('causes.nyiso.list.typical.market-wide') }} of the {{ r('causes.nyiso.list.size') }} were market-wide. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road). In SPP, {{ r('causes.spp.list.market-wide') }} of {{ r('causes.spp.list.size') }} were market-wide. The match with the official monitors is weak. This study gives the same kind of cause they do for {{ r('causes.nyiso.monitor.agree') }} of {{ r('causes.nyiso.monitor.with_spike') }} events in New York, or {{ r('causes.nyiso.monitor.typical_agree') }} in a second comparison added after seeing the {{ r('causes.nyiso.monitor.agree') }}, and {{ r('causes.spp.monitor.agree') }} of {{ r('causes.spp.monitor.with_spike') }} in SPP. <a href="causes.html">See why prices spiked</a>.</p>
+      <p class="when">New York, SPP and California, {{ r('main.window.start_month') }} to {{ r('main.window.end_month') }}</p>
+      <p>Of New York's {{ r('causes.nyiso.list.size') }} biggest, {{ r('causes.nyiso.list.needs') }} came at least partly from lines at their limit, measured where prices rose the most, and the line could be named in {{ r('causes.nyiso.list.named') }}. At the typical zone that spiked, {{ r('causes.nyiso.list.typical.market-wide') }} of the {{ r('causes.nyiso.list.size') }} were market-wide. The line named most often is one of the two cables from Westchester to Long Island (Dunwoodie to Shore Road). In SPP, {{ r('causes.spp.list.market-wide') }} of {{ r('causes.spp.list.size') }} were market-wide, and in California {{ r('causes.caiso.list.market-wide') }} of {{ r('causes.caiso.list.size') }}. The match with the official monitors is weak. This study gives the same kind of cause they do for {{ r('causes.nyiso.monitor.agree') }} of {{ r('causes.nyiso.monitor.with_spike') }} events in New York, or {{ r('causes.nyiso.monitor.typical_agree') }} in a second comparison added after seeing the {{ r('causes.nyiso.monitor.agree') }}. It does for {{ r('causes.spp.monitor.agree') }} of {{ r('causes.spp.monitor.with_spike') }} in SPP and {{ r('causes.caiso.monitor.agree') }} of {{ r('causes.caiso.monitor.with_spike') }} in California. <a href="causes.html">See why prices spiked</a>.</p>
     </li>
     <li>
       <h3>In most markets the two prices average out the same</h3>
@@ -58,7 +58,7 @@
     <li>
       <h3>The numbers keep being checked every day</h3>
       <p class="when">Four markets, every day from December 1, 2026</p>
-      <p>A scheduled job fetches each day's prices from NYISO, ERCOT, SPP and CAISO and stores a forecast that uses only data public before the day-ahead bidding deadline. <a href="yesterday.html">Yesterday on the grid</a> shows the latest day, says why its highest hour spiked in New York and SPP, and keeps a running score of the model on days the study never saw.</p>
+      <p>A scheduled job fetches each day's prices from NYISO, ERCOT, SPP and CAISO and stores a forecast that uses only data public before the day-ahead bidding deadline. <a href="yesterday.html">Yesterday on the grid</a> shows the latest day, says why its highest hour spiked in New York, SPP and California, and keeps a running score of the model on days the study never saw.</p>
     </li>
   </ul>
 </section>
@@ -75,7 +75,7 @@
     <li><b>{{ r('build.numbers') }}</b> numbers in a registry that every page is checked against</li>
   </ul>
   <div class="prose">
-    <p>A scheduled GitHub Actions job fetches each day's prices, works out what was behind the highest hour in New York and SPP, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds this site. The build stops if a number on any page is missing from the registry, so no figure can be typed in by hand.</p>
+    <p>A scheduled GitHub Actions job fetches each day's prices, works out what was behind the highest hour in New York, SPP and California, stores a forecast that uses only data public before the day-ahead bidding deadline, and rebuilds this site. The build stops if a number on any page is missing from the registry, so no figure can be typed in by hand.</p>
     <p>The analysis plan was written before the data was examined. Its log records all {{ r('build.amendments') }} changes since, and the {{ r('build.amendments_after') }} made after seeing a result are labeled that way.</p>
   </div>
   <p class="stack"><b>Stack:</b> Python, DuckDB, Parquet, LightGBM, statsmodels and D3. GitHub Actions runs the tests and the daily refresh, and GitHub Pages hosts the site.</p>

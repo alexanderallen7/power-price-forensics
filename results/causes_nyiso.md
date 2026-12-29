@@ -1923,6 +1923,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.nyiso.fit.week.2021.all.share` | 84% | 0.83704 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, the same with the days next to it hidden as well |
 | `causes.nyiso.fit.week.2022_on.all.r2` | 0.85 | 0.853139 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, the same with the days next to it hidden as well |
 | `causes.nyiso.fit.week.2022_on.all.share` | 81% | 0.807838 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, the same with the days next to it hidden as well |
+| `causes.nyiso.fit.worst_day.date` | July 1, 2025 | 2025-07-01 | `ppf.causes_report.register` | the day from 2022 on that holds the most of the main fit's squared error |
+| `causes.nyiso.fit.worst_day.r2` | 0.90 | 0.901438 | `ppf.causes_report.register` | R-squared of the main fit from 2022 on, all locations, without that day |
+| `causes.nyiso.fit.worst_day.share` | 12% | 0.119827 | `ppf.causes_report.register` | share of the main fit's squared error from 2022 on that is on that day |
 
 ## causes.nyiso.line
 
@@ -1968,6 +1971,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.nyiso.list.both` | 18 | 18 | `ppf.causes_report.register` | events on the list that were both |
+| `causes.nyiso.list.busiest.market-wide` | 1 | 1 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.nyiso.list.busiest.month` | July 2025 | 202507 | `ppf.causes_report.register` | the month in which the most events on the list began |
+| `causes.nyiso.list.busiest.n` | 6 | 6 | `ppf.causes_report.register` | events on the list that began in July 2025 |
 | `causes.nyiso.list.firm` | 24 | 24 | `ppf.causes_report.register` | of those, firm |
 | `causes.nyiso.list.leans` | 4 | 4 | `ppf.causes_report.register` | of those, leans on nearby days |
 | `causes.nyiso.list.local` | 23 | 23 | `ppf.causes_report.register` | events on the list that were local |

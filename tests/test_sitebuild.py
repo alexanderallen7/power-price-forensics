@@ -3,7 +3,7 @@ import hashlib
 
 import pytest
 
-from ppf import sitebuild
+from ppf import causes_study, sitebuild
 from ppf.results import Results
 
 
@@ -52,6 +52,15 @@ def test_span_whose_text_was_edited_by_hand_fails(res):
 def test_span_with_an_unknown_key_fails(res):
     problems = sitebuild.check_html(page('<p><span class="n" data-k="nope">5</span></p>'), res)
     assert len(problems) == 1 and "nope" in problems[0]
+
+
+def test_a_link_to_a_monitors_report_comes_from_the_list_and_stays_inside_it():
+    link = sitebuild.report_page("CA-2022-Q4", 5)
+    assert link.startswith("https://www.caiso.com/documents/2022-fourth-quarter-report") and link.endswith(".pdf#page=5")
+    with pytest.raises(sitebuild.SiteError):
+        sitebuild.report_page("CA-2022-Q9", 5)          # no such report
+    with pytest.raises(sitebuild.SiteError):
+        sitebuild.report_page("CA-2022-Q4", 500)        # it has 109 pages
 
 
 def test_registered_note_can_be_quoted_whole(res):
@@ -503,23 +512,24 @@ def test_an_events_card_gives_its_typical_zone_when_more_than_one_spiked(causes_
     import re
     from ppf import results
     res, words = results.load_all(), sitebuild.causes_context()["causes"]
-    told = 0
-    for market in ("nyiso", "spp"):
+    place = {"nyiso": "zone", "caiso": "hub"}
+    for market in causes_study.MARKETS:
+        told = 0
         for e in words[market]["events"]:
             card = plain_text(re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group())
-            several = market == "nyiso" and res.value(f"causes.nyiso.{e['id']}.locations") > 1
-            assert ("At the typical zone of the" in card) == several, e["id"]
+            several = market in causes_study.TYPICAL and res.value(f"causes.{market}.{e['id']}.locations") > 1
+            assert (f"At the typical {place.get(market)} of the" in card) == several, e["id"]
             if several:
                 told += 1
                 says = "gives the same answer" if e["typical"] == e["kind"] else f"counts as {e['typical']}"
                 assert says in card, e["id"]
-    assert told == res.value("causes.nyiso.list.several")
+        assert told == (res.value(f"causes.{market}.list.several") if market in causes_study.TYPICAL else 0)
 
 
 def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages):
     import re
     html = causes_pages["causes.html"]
-    for market, words in ((m, sitebuild.causes_context()["causes"][m]) for m in ("nyiso", "spp")):
+    for market, words in ((m, sitebuild.causes_context()["causes"][m]) for m in causes_study.MARKETS):
         for e in words["events"]:
             card = re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', html, re.S).group()
             assert ("Not explained by public data" in card) == (e["verdict"] == "not explained"), e["id"]
@@ -530,7 +540,7 @@ def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages)
 
 def test_the_event_the_method_was_built_on_links_to_its_replay_and_counts_in_no_score(causes_pages):
     html, words = causes_pages["causes.html"], sitebuild.causes_context()["causes"]
-    worked = [e["id"] for m in ("nyiso", "spp") for e in words[m]["events"] if e["worked"]]
+    worked = [e["id"] for m in causes_study.MARKETS for e in words[m]["events"] if e["worked"]]
     assert len(worked) == 3 and html.count("counts in no score") == len(worked)                # June 23, 24 and 25, 2025
     assert html.count('<a href="longisland.html">See this one minute by minute</a>') == 1
     assert "left out of every score" in causes_pages["longisland.html"] and "left out of every score" in causes_pages["sppspike.html"]
@@ -611,7 +621,8 @@ def test_a_limit_set_for_an_outage_is_named_as_one_on_the_daily_page(tmp_path):
     (["paired"], None, "usable line costs cover only 50% of that hour"),
     (["fit"], None, "R-squared 0.45"),
     (["top"], "share", "no single line carried a third of the charge"),
-    (["top"], "range", "the range on the leading line reaches zero")])
+    (["top"], "range", "the range on the leading line reaches zero"),
+    (["market"], None, "fits that see only the days before have explained too little of this market's congestion to name a line")])
 def test_a_day_that_misses_the_bar_is_called_not_explained_and_says_why(tmp_path, fails, top_fail, said):
     text = why_text(tmp_path, "nyiso", {**CABLE, "named": False, "lines": [], "fails": fails, "top_fail": top_fail, "predicted": 81.0, "r2": 0.45,
                                         "matched": 0.5 if fails == ["paired"] else 1.0})

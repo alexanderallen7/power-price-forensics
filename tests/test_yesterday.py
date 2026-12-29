@@ -264,9 +264,9 @@ def store(tmp_path):
     return tmp_path
 
 
-def run(root, **kwargs):
+def run(root, markets=("spp", "caiso"), **kwargs):
     res = Results(root / "live.json")
-    out = yesterday.run(res, root=root, out=root / "site", now=NOW, markets=["spp", "caiso"], log=lambda _: None, **kwargs)
+    out = yesterday.run(res, root=root, out=root / "site", now=NOW, markets=list(markets), log=lambda _: None, **kwargs)
     return res, out
 
 
@@ -334,17 +334,17 @@ def test_the_run_names_the_highest_price_across_the_markets(tmp_path):
 
 
 def test_each_market_carries_what_is_known_about_its_highest_hour(tmp_path):
-    for market in ("spp", "caiso"):
+    for market in ("spp", "caiso", "ercot"):
         frame = synth.hourly(market, "2022-01-01", 60, zones=tuple(daily.LOCATIONS[market]))[["zone", "ts_utc", "da", "rt"]]
         frame = frame.sort_values(["zone", "ts_utc"], kind="stable").reset_index(drop=True)
         frame.loc[np.flatnonzero((yesterday.table(market, frame)["local_date"] == LAST).to_numpy())[5], "rt"] = 900.0
         live.write_history("prices", market, frame, tmp_path)
     split = {"kind": "market-wide", "shared_above": 860.0, "congestion_above": 2.0, "congestion": 2.5, "reserves": True, "named": False,
              "lines": [], "fails": [], "top_fail": None}
-    res, out = run(tmp_path, why={"spp": {"day": "2022-03-01", "status": "explained", **split}})
+    res, out = run(tmp_path, markets=("spp", "caiso", "ercot"), why={"spp": {"day": "2022-03-01", "status": "explained", **split}})
     found = {m["key"]: m["why"] for m in out["markets"]}
     assert found["spp"]["status"] == "explained" and res.text("live.spp.why.shared") == "$860"
-    assert found["caiso"] == {"status": "not covered"}
+    assert found["caiso"] == {"status": "no files"} and found["ercot"] == {"status": "not covered"}        # Texas has no study of its spikes yet
     _, out = run(tmp_path, why={"spp": {"day": "2022-02-28", "status": "explained", **split}})     # an answer about another day
     assert {m["key"]: m["why"] for m in out["markets"]}["spp"] == {"status": "no files"}
 

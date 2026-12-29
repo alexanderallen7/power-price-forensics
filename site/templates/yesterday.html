@@ -42,6 +42,7 @@ Which line was behind it is not explained by public data:
 {% if w.reason == "paired" %}usable line costs cover only {{ r(k ~ "matched") }} of that hour.
 {% elif w.reason == "close" %}the lines at their limit add up to {{ r(k ~ "predicted") }} against a congestion charge of {{ r(k ~ "matched_charge") }}{% if w.partly %} in the part of the hour they cover{% endif %}.
 {% elif w.reason == "fit" %}over the {{ r("rules.causes.forward_days") }} days before, line costs explained too little of the congestion at this location (R-squared {{ r(k ~ "r2") }}, and the rule needs {{ r("rules.causes.r2") }}).
+{% elif w.reason == "market" %}since 2022, fits that see only the days before have explained too little of this market's congestion to name a line (R-squared {{ r("causes." ~ m.key ~ ".fit.forward.2022_on.all.r2") }}, and the rule needs {{ r("rules.causes.r2") }}).
 {% elif w.top_fail == "share" %}no single line carried a third of the charge.
 {% else %}the range on the leading line reaches zero.
 {% endif %}

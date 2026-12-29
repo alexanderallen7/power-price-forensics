@@ -1752,6 +1752,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | `causes.spp.fit.week.2021.all.share` | 67% | 0.666736 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2021, the same with the days next to it hidden as well |
 | `causes.spp.fit.week.2022_on.all.r2` | 0.87 | 0.866717 | `ppf.causes_report.register` | R-squared, all locations, 2022 on, the same with the days next to it hidden as well |
 | `causes.spp.fit.week.2022_on.all.share` | 67% | 0.671805 | `ppf.causes_report.register` | share of congestion dollars accounted for, all locations, 2022 on, the same with the days next to it hidden as well |
+| `causes.spp.fit.worst_day.date` | June 22, 2023 | 2023-06-22 | `ppf.causes_report.register` | the day from 2022 on that holds the most of the main fit's squared error |
+| `causes.spp.fit.worst_day.r2` | 0.92 | 0.915872 | `ppf.causes_report.register` | R-squared of the main fit from 2022 on, all locations, without that day |
+| `causes.spp.fit.worst_day.share` | 2% | 0.024148 | `ppf.causes_report.register` | share of the main fit's squared error from 2022 on that is on that day |
 
 ## causes.spp.line
 
@@ -1770,6 +1773,9 @@ Sections `e01` to `e50` are the events on the list, the largest first. Sections 
 | Key | Shown as | Exact value | Produced by | Note |
 |---|---|---|---|---|
 | `causes.spp.list.both` | 20 | 20 | `ppf.causes_report.register` | events on the list that were both |
+| `causes.spp.list.busiest.market-wide` | 4 | 4 | `ppf.causes_report.register` | of those, events that were market-wide |
+| `causes.spp.list.busiest.month` | January 2026 | 202601 | `ppf.causes_report.register` | the month in which the most events on the list began |
+| `causes.spp.list.busiest.n` | 6 | 6 | `ppf.causes_report.register` | events on the list that began in January 2026 |
 | `causes.spp.list.firm` | 14 | 14 | `ppf.causes_report.register` | of those, firm |
 | `causes.spp.list.leans` | 1 | 1 | `ppf.causes_report.register` | of those, leans on nearby days |
 | `causes.spp.list.local` | 2 | 2 | `ppf.causes_report.register` | events on the list that were local |

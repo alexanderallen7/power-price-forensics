@@ -45,6 +45,10 @@ MEANS = {"reserves": "highest price of any reserve or regulation product, mean o
          "plants": "plant capacity on outage", "imports": "scheduled flow in, net",
          "held": "operating reserves held, in percent of demand, mean over the hour"}
 OWN_MEANS = {"caiso": {"demand": "demand above the forecast made the day before", "imports": "imports less exports scheduled over every tie"}}
+# California's alerts from the mildest to the most serious. Notices use one set of names through 2021 and another from 2022 on.
+ALERTS = {"Flex Alert": "Flex Alert", "transmission emergency": "transmission emergency", "Alert": "grid alert", "EEA Watch": "energy emergency watch",
+          "Warning": "grid warning", "EEA 1": "energy emergency alert 1", "EEA 2": "energy emergency alert 2",
+          "Stage 2 emergency": "stage 2 emergency", "EEA 3": "energy emergency alert 3"}
 AREAS = {"SP-15": "Southern California", "NP-15": "Northern California", "ZP-26": "central California"}      # what each hub is the price for
 
 
@@ -187,7 +191,8 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
             numbers += [(f"{c.check}.value", c.value, text(c.value), f"{OWN_MEANS.get(market, MEANS).get(c.check, MEANS[c.check])}, in the peak hour"),
                         (f"{c.check}.line", c.line, text(c.line), f"{'5th' if checks.CHECKS[c.check].side == 'low' else '95th'} percentile of the 30 days before")]
         elif c.check == "log":
-            words["log"] = list(dict.fromkeys(d.split(" ", 1)[1] for d in c.detail))
+            kinds = dict.fromkeys(d.split(" ", 1)[1] for d in c.detail)
+            words["log"] = [ALERTS.get(k, k) for k in sorted(kinds, key=lambda k: list(ALERTS).index(k) if k in ALERTS else 0)]
         elif c.seen:
             words["out"] = [line_names.circuit(d.split(" ", 1)[1]) for d in c.detail]
             at = pd.Timestamp(c.detail[0].split(" ", 1)[0])
@@ -235,6 +240,12 @@ def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
         add("list.several", int(several.sum()), "events on the list in which more than one location spiked")
         add("list.several_congested", int((several & (again["zone"].astype(str) == again["most_congested"].astype(str))).sum()),
             "of those, events where congestion added the most dollars at the main location too")
+    month = events["event"].str.extract(r"-(\d{6})", expand=False)
+    busiest = month.value_counts().sort_index().idxmax()
+    words = f"{pd.Timestamp(busiest + '01'):%B %Y}"
+    add("list.busiest.month", busiest, "the month in which the most events on the list began", lambda _: words)
+    add("list.busiest.n", int((month == busiest).sum()), f"events on the list that began in {words}")
+    add("list.busiest.market-wide", int(((month == busiest) & (events["kind"] == "market-wide")).sum()), "of those, events that were market-wide")
     for q2, n in events["q2_class"].value_counts().items():
         add(f"list.q2.{q2}", int(n), f"events on the list whose spike hours Q2 mostly classes as {q2}")
     needs = events[events["verdict"] != "no line needed"]

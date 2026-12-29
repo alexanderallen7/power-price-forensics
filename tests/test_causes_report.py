@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ppf import causes_report as cr, config, results
+from ppf import causes_report as cr, causes_study, config, results
 
 
 @pytest.mark.parametrize("first,last,said", [
@@ -144,11 +144,23 @@ def test_a_check_the_files_do_not_reach_says_so_and_registers_nothing():
 
 def test_limits_at_the_ties_are_named_and_carry_no_dollars():
     text, words = california(ties=np.array(["NOB_ITC import", "MALIN500_ISL import", "X_ITC export", "Y_ITC export"], dtype=object))
-    assert text["ties"] == "4" and words["ties"] == ["NOB_ITC import", "MALIN500_ISL import", "X_ITC export"]
+    assert text["ties"] == "4" and words["ties"] == [
+        "NOB_ITC import (Nevada-Oregon border)", "MALIN500_ISL import (Malin, at the Oregon border)", "X_ITC export"]
     assert not [k for k in text if k.startswith("ties.")]
     text, words = california(ties=np.array([], dtype=object))
     assert "ties" not in text and words["ties"] == []
     assert "ties" not in made(event())[2]                      # New York's and SPP's words stay as they were
+
+
+def test_californias_alerts_are_spelled_out_from_the_mildest_to_the_most_serious():
+    detail = [f"2022-09-06T2{n}:00:00Z {kind}" for n, kind in enumerate(["EEA 3", "transmission emergency", "EEA 1", "Flex Alert", "EEA Watch", "EEA 1"])]
+    words = california([("log", True, None, None, detail)])[1]
+    assert words["log"] == ["Flex Alert", "transmission emergency", "energy emergency watch", "energy emergency alert 1", "energy emergency alert 3"]
+
+
+def test_every_alert_in_the_file_has_its_place_in_the_order():
+    from ppf.ingest import caiso_causes
+    assert set(caiso_causes.notices()["kind"]) <= set(cr.ALERTS)
 
 
 def test_a_limit_set_for_an_outage_is_marked():
@@ -176,7 +188,7 @@ def words_of(market):
     return json.loads((config.SITE_SRC / "data" / "causes" / f"{market}.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("market", ["nyiso", "spp"])
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
     checked = 0
     for e in words_of(market)["events"]:
@@ -193,7 +205,7 @@ def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
     assert checked >= 20
 
 
-@pytest.mark.parametrize("market", ["nyiso", "spp"])
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_not_explained_shows_whenever_the_bar_is_not_met_and_only_then(registry, market):
     for e in words_of(market)["events"]:
         if e["kind"] == "market-wide":
@@ -218,7 +230,7 @@ def test_the_record_event_matches_the_figures_checked_by_hand(registry):
     assert text("l1.dollars") == "$4,520" and text("l1.range") == "$4,240 to $4,702"
 
 
-@pytest.mark.parametrize("market", ["nyiso", "spp"])
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
     words = words_of(market)
     count = lambda name: registry.value(f"causes.{market}.{name}")        # noqa: E731
@@ -232,35 +244,52 @@ def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
     assert len(tops) == count("list.named")
 
 
-def test_the_second_count_can_be_followed_event_by_event_and_leaves_the_first_alone(registry):
+@pytest.mark.parametrize("market", causes_study.MARKETS)
+def test_the_month_with_the_most_events_can_be_counted_from_the_list(registry, market):
+    count = lambda name: registry.value(f"causes.{market}.list.busiest.{name}")        # noqa: E731
+    began = [(e["event"].split("-")[1][:6], e["kind"]) for e in words_of(market)["events"]]
+    months = [m for m, _ in began]
+    assert count("n") == months.count(count("month")) == max(months.count(m) for m in months)
+    assert count("market-wide") == began.count((count("month"), "market-wide"))
+
+
+@pytest.mark.parametrize("market,first,typical,changed,several", [
+    ("nyiso", (23, 18, 9), (17, 6, 27), 18, (42, 37)), ("caiso", (2, 23, 25), (2, 18, 30), 5, (38, 27))])
+def test_the_second_count_can_be_followed_event_by_event_and_leaves_the_first_alone(registry, market, first, typical, changed, several):
     from ppf import causes
-    events, value = words_of("nyiso")["events"], lambda name: registry.value(f"causes.nyiso.{name}")
+    events, value = words_of(market)["events"], lambda name: registry.value(f"causes.{market}.{name}")
     second = [causes.kind_of(value(f"{e['id']}.typical_share")) for e in events]
     assert [e["typical"] for e in events] == second
-    assert {k: value(f"list.typical.{k}") for k in cr.KINDS} == {k: second.count(k) for k in cr.KINDS} == {"local": 17, "both": 6, "market-wide": 27}
-    assert {k: value(f"list.{k}") for k in cr.KINDS} == {"local": 23, "both": 18, "market-wide": 9}
+    assert {k: value(f"list.typical.{k}") for k in cr.KINDS} == {k: second.count(k) for k in cr.KINDS} == dict(zip(cr.KINDS, typical))
+    assert {k: value(f"list.{k}") for k in cr.KINDS} == dict(zip(cr.KINDS, first))
     moved = [e["id"] for e in events if e["kind"] != "market-wide" and e["typical"] == "market-wide"]
-    assert value("list.typical.changed") == len(moved) == 18
+    assert value("list.typical.changed") == len(moved) == changed
     assert not any(e["kind"] == "market-wide" and e["typical"] != "market-wide" for e in events)
     assert all(value(f"{e['id']}.typical_share") == value(f"{e['id']}.local_share") for e in events if value(f"{e['id']}.locations") == 1)
-    assert (value("list.several"), value("list.several_congested")) == (sum(value(f"{e['id']}.locations") > 1 for e in events), 37) == (42, 37)
+    assert (value("list.several"), value("list.several_congested")) == (sum(value(f"{e['id']}.locations") > 1 for e in events), several[1]) == several
+
+
+def test_spp_has_no_second_count(registry):
     assert not [k for k in registry.entries if k.startswith("causes.spp.") and ("typical" in k or ".list.several" in k)]
 
 
-def test_the_second_comparison_moves_only_the_reports_about_the_whole_market(registry):
-    value = lambda name: registry.value(f"causes.nyiso.monitor.{name}")        # noqa: E731
-    assert value("whole") + value("rest") == value("with_spike") == 23
-    assert value("whole_agree") + value("rest_agree") == value("agree") == 6
-    assert value("whole_typical") + value("rest_agree") == value("typical_agree") == 11
+@pytest.mark.parametrize("market,with_spike,agree,typical_agree,whole,whole_agree,whole_typical,rest_agree", [
+    ("nyiso", 23, 6, 11, 10, 2, 7, 4), ("caiso", 5, 2, 3, 5, 2, 3, 0)])
+def test_the_second_comparison_moves_only_the_reports_about_the_whole_market(registry, market, with_spike, agree, typical_agree, whole,
+                                                                             whole_agree, whole_typical, rest_agree):
+    value = lambda name: registry.value(f"causes.{market}.monitor.{name}")        # noqa: E731
+    assert value("whole") + value("rest") == value("with_spike") == with_spike
+    assert value("whole_agree") + value("rest_agree") == value("agree") == agree
+    assert value("whole_typical") + value("rest_agree") == value("typical_agree") == typical_agree
     assert value("typical_agree") == value("common")                    # no better than calling every event market-wide
-    assert (value("whole"), value("whole_agree"), value("whole_typical"), value("rest_agree")) == (10, 2, 7, 4)
-    shown = [r for r in words_of("nyiso")["monitor"] if r["use"] == "scored" and r["typical"]]
-    assert len(shown) == 10 and {r["area"] for r in shown} == {"Whole market"}
-    assert sum(r["typical"] == r["theirs"] for r in shown) == 7 and sum(r["ours"] == r["theirs"] for r in shown) == 2
+    assert (value("whole"), value("whole_agree"), value("whole_typical"), value("rest_agree")) == (whole, whole_agree, whole_typical, rest_agree)
+    shown = [r for r in words_of(market)["monitor"] if r["use"] == "scored" and r["typical"]]
+    assert len(shown) == whole and {r["area"] for r in shown} == {"Whole market"}
+    assert sum(r["typical"] == r["theirs"] for r in shown) == whole_typical and sum(r["ours"] == r["theirs"] for r in shown) == whole_agree
     assert not any(r["typical"] for r in words_of("spp")["monitor"])
 
 
-@pytest.mark.parametrize("market", ["nyiso", "spp"])
+@pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_every_mention_links_to_the_page_of_a_listed_report(market):
     from ppf import monitors
     known = set(monitors.reports()["link"])
@@ -268,3 +297,33 @@ def test_every_mention_links_to_the_page_of_a_listed_report(market):
         for m in e["monitor"]:
             link, page = m["link"].split("#page=")
             assert link in known and int(page) == m["page"]
+
+
+# --- what the pages say about California in words -------------------------------------------
+
+def test_every_california_event_of_december_2022_was_market_wide(registry):
+    assert registry.text("causes.caiso.list.busiest.month") == "December 2022"
+    assert registry.value("causes.caiso.list.busiest.market-wide") == registry.value("causes.caiso.list.busiest.n") == 9
+
+
+def test_california_events_that_fail_on_the_fit_are_all_near_the_one_bad_day(registry):
+    bad = pd.Timestamp(registry.value("causes.caiso.fit.worst_day.date"))
+    fails = [pd.Timestamp(e["event"].split("-")[1]) for e in words_of("caiso")["events"] if "fit" in e["fails"]]
+    assert len(fails) == registry.value("causes.caiso.list.why.fit") and all(abs((day - bad).days) <= 45 for day in fails)
+
+
+def test_the_two_california_events_the_monitor_section_links_to(registry):
+    events = {e["id"]: e for e in words_of("caiso")["events"]}
+    rows = {r["event"]: r for r in words_of("caiso")["monitor"] if r["use"] == "scored" and r["event"] in ("e01", "e10")}
+    heat, fire = rows["e01"], rows["e10"]
+    assert (heat["theirs"], heat["ours"], heat["largest_on_path"]) == ("both", "both", True) and registry.text("causes.caiso.e01.date") == "September 6, 2022"
+    assert (fire["theirs"], fire["ours"]) == ("both", "market-wide") and registry.text("causes.caiso.e10.date") == "July 9, 2021"
+    assert next(c for c in events["e10"]["checks"] if c["check"] == "imports")["seen"] and {"MALIN500", "NOB"} <= {x.split("_")[0] for x in events["e10"]["ties"]}
+    assert events["e01"]["lines"][0]["name"] == "6110_COI_N_S"
+
+
+def test_the_lines_named_in_california_are_the_oregon_limit_and_the_north_south_lines():
+    names = {x["name"] for x in words_of("caiso")["lines"]}
+    assert len(names) == 5 and {n for n in names if "COI" in n} == {"6110_COI_N_S"}
+    plain = {x["plain"] for x in words_of("caiso")["lines"] if "COI" not in x["name"]}
+    assert all("northern to southern California" in p or "San Joaquin Valley" in p for p in plain), plain

@@ -78,7 +78,7 @@
       <tr><td>{{ own.get(c.check, CHECKS[c.check][0]) }}</td>
         {% if c.get("missing") %}<td colspan="2">Not published for this date</td>
         {% elif c.level %}<td class="num">{{ r(k ~ c.check ~ ".value") }}</td><td class="num">{{ CHECKS[c.check][1] }} {{ r(k ~ c.check ~ ".line") }}</td>
-        {% elif c.check == "log" %}<td colspan="2">{% if e.log %}{{ e.log | join(", ") | cap }}{% else %}None{% endif %}</td>
+        {% elif c.check == "log" %}<td colspan="2">{% if e.log %}{% for x in e.log %}{{ t(x | cap) if loop.first else t(x) }}{{ ", " if not loop.last }}{% endfor %}{% else %}None{% endif %}</td>
         {% else %}<td colspan="2">{% if e.out %}{% for x in e.out %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}, {{ r(k ~ "out_at") }}{% else %}None{% endif %}</td>{% endif %}
         <td class="seen">{% if not c.get("missing") %}{{ "Yes" if c.seen else "No" }}{% endif %}</td></tr>
       {% endfor %}

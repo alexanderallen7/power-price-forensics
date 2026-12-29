@@ -22,7 +22,7 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from markupsafe import Markup, escape
 
-from . import config, facts
+from . import config, facts, monitors
 from . import notes as written
 from .results import Results, load_all
 
@@ -225,6 +225,14 @@ def causes_context(src: Path | None = None) -> dict:
     return {"causes": found, "causes_places": {m: len(s["zones"]) - 1 for m, s in found.get("scores", {}).items()}}
 
 
+def report_page(report: str, page: int) -> str:
+    """The address of a page of a monitor's report, from the project's own list of them."""
+    listed = monitors.reports().set_index("report")
+    if report not in listed.index or not 1 <= page <= int(listed.loc[report, "pages"]):
+        raise SiteError(f"no page {page} of a report called {report!r}")
+    return f"{listed.loc[report, 'link']}#page={page}"
+
+
 def environment(res: Results, src: Path) -> Environment:
     env = Environment(loader=FileSystemLoader(str(src / "templates")), undefined=StrictUndefined,
                       autoescape=True, trim_blocks=True, lstrip_blocks=True, keep_trailing_newline=True)
@@ -234,7 +242,7 @@ def environment(res: Results, src: Path) -> Environment:
                        terms_read_again=facts.TERMS_READ_AGAIN,
                        keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
                        ordered=lambda prefix, first: ordered_keys(res, prefix, first),
-                       r_value=res.value, t=term_span)
+                       r_value=res.value, t=term_span, report_page=report_page)
     env.filters["cap"] = lambda text: Markup(capital(text)) if isinstance(text, Markup) else capital(text)
     return env
 
