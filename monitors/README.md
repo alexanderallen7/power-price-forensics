@@ -68,6 +68,11 @@ western grid, and events in the parts of the western real-time market outside Ca
 `kind` is `market-wide` when every reason acts on the whole market, `local` when every reason acts on
 one area, and `both` when there is at least one of each.
 
+A step the operator took counts as a reason for the whole market even in a row about one or two zones. Two
+New York rows turn on that. Both are about steps taken for part of the state, and both would be scored as
+matches if the step counted as that area's own reason. The rule was set before any event was explained, so
+the score keeps it, and the site gives the other count next to it.
+
 | Area in a New York report | Zones |
 |---|---|
 | Statewide, NYCA, or no area given | all |
@@ -183,12 +188,18 @@ One entry in Texas's key is thinner than the rest. For January 16, 2024 the 2024
 one dispatch run in which the charge for scarce reserves reached $88. Without that entry the two answers would
 agree on 3 of 7 Texas events, and on 5 of 7 at the typical location.
 
-## Passages about a month
+## Passages about a month or a season
 
-`context_ercot.csv` was added after Texas's results. The monitor's yearly reports give dates for few events
-with a local part, but they do say what drove congestion in some months. A separate review pointed out that a
-card saying the reports give no dated cause leaves this out. So the file holds passages about a whole month or
-two, and one about a day for which the report gives prices and no cause. Each is in our own words, with its page.
-They are printed on the events with a local part whose dates and main location they cover. They are not in the
-key and score nothing. "Central Texas" is read as Austin Energy and LCRA. No such file was made for the other
-markets.
+`context_nyiso.csv`, `context_spp.csv`, `context_caiso.csv` and `context_ercot.csv` hold what the reports say
+about a month, a season or a long outage that covers one of the 50 biggest events. The key only takes mentions
+of ten days or less, so a cable that was out for eight months isn't in it, and neither is a month of expensive
+gas. The cards used to say that the reports give no dated cause and stop there. Separate reviews, of Texas's
+results and then of New York's, pointed out how much that leaves out.
+
+There are 17 for New York, 10 for SPP, 15 for California and 10 for Texas, each in our own words with its page.
+They were looked up after the results. They're printed on events that have no entry in the key, and they score
+nothing. The `about` column says whether a passage is about the whole `market` or about an `area` or a line in
+it. A market-wide event gets only the first kind.
+
+The search went by the dates of the events on the list and the lines named for them, so the files don't hold
+everything the reports say about those months. "Central Texas" is read as Austin Energy and LCRA.

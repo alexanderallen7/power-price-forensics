@@ -99,14 +99,25 @@ def test_a_market_without_a_worked_example_sets_nothing_aside():
     assert got["use"].tolist() == ["scored", "scored"] and got["entry"].tolist() == ["caiso-20220906-all", "caiso-20261213-sp15"]
 
 
-def test_passages_about_a_month_keep_to_the_reports_and_out_of_the_key():
-    """Added after Texas's results, so they are printed and score nothing. No other market has any."""
-    table, pages = monitors.context("ercot"), monitors.reports().set_index("report")["pages"].astype(int)
-    assert len(table) == 8 and all(1 <= int(p) <= pages[r] for r, p in zip(table["report"], table["page"]))
-    assert all(set(z) <= set(monitors.LOCATIONS["ercot"]) for z in table["zones"]) and (table["last_day"] >= table["first_day"]).all()
-    assert (table["note"].str.split().str.len() <= 40).all()
-    assert monitors.context("nyiso").empty and monitors.context("spp").empty and monitors.context("caiso").empty
-    assert "`context_ercot.csv`" in (monitors.DIR / "README.md").read_text(encoding="utf-8")
+@pytest.mark.parametrize("market", MARKETS)
+def test_passages_about_a_month_keep_to_the_reports_and_out_of_the_key(market):
+    """Looked up after the results, so they are printed and score nothing."""
+    table, pages = monitors.context(market), monitors.reports().set_index("report")["pages"].astype(int)
+    assert len(table) >= 8 and all(1 <= int(p) <= pages[r] for r, p in zip(table["report"], table["page"]))
+    assert all(z and set(z) <= set(monitors.LOCATIONS[market]) for z in table["zones"]) and (table["last_day"] >= table["first_day"]).all()
+    assert set(table["about"]) <= {"market", "area"} and (table["note"].str.split().str.len() <= 40).all() and table["note"].is_unique
+    assert all(z == tuple(monitors.LOCATIONS[market]) for z, about in zip(table["zones"], table["about"]) if about == "market")
+    assert all(first <= (monitors.last_day(r) or first) for r, first in zip(table["report"], table["first_day"]))
+    readme = (monitors.DIR / "README.md").read_text(encoding="utf-8")
+    assert f"`context_{market}.csv`" in readme and f"{len(table)} for" in readme
+
+
+def test_a_report_covers_the_days_its_name_says():
+    day = {name: f"{monitors.last_day(name):%Y-%m-%d}" for name in ("NY-2022-Q1", "CA-2026-Q3", "TX-2025-annual", "SPP-2024-Winter", "SPP-2026-Summer", "SPP-2025-Fall")}
+    assert day == {"NY-2022-Q1": "2022-03-31", "CA-2026-Q3": "2026-09-30", "TX-2025-annual": "2025-12-31",
+                   "SPP-2024-Winter": "2024-02-29", "SPP-2026-Summer": "2026-08-31", "SPP-2025-Fall": "2025-11-30"}
+    assert monitors.last_day("SPP-event-2026-winter") is None                # a report on one storm covers no season
+    assert {m: f"{monitors.read_through(m):%Y-%m-%d}" for m in MARKETS} == {"nyiso": "2026-09-30", "spp": "2026-08-31", "caiso": "2026-09-30", "ercot": "2025-12-31"}
 
 
 def test_reports_are_linked_and_not_copied():

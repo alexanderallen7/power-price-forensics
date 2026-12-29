@@ -66,10 +66,24 @@ def settled(market: str) -> pd.DataFrame:
 
 
 def context(market: str) -> pd.DataFrame:
-    """Passages about a whole month, or about a day the report gives no cause for. They are printed and are not in the key.
-    Texas's were added after its results, and no other market has any."""
-    path = DIR / f"context_{market}.csv"
-    return _of(_read(path), market) if path.exists() else pd.DataFrame(columns=["report", "page", "first_day", "last_day", "zones", "note"])
+    """Passages about a month, a season or a long outage, or about a day the report gives no cause for. They were looked
+    up after the results, so they are printed and are not in the key. `about` tells one about the whole market from one
+    about an area or a line."""
+    return _of(_read(DIR / f"context_{market}.csv"), market)
+
+
+ENDS = {"Q1": 3, "Q2": 6, "Q3": 9, "Q4": 12, "annual": 12, "Winter": 2, "Spring": 5, "Summer": 8, "Fall": 11}
+
+
+def last_day(report: str) -> pd.Timestamp | None:
+    """The last day of the quarter, season or year a report is about, from its name. None for a report on one storm."""
+    market, year, part = report.split("-", 2)
+    return None if not year.isdigit() else pd.Timestamp(int(year), ENDS[part], 1) + pd.offsets.MonthEnd(0)
+
+
+def read_through(market: str) -> pd.Timestamp:
+    """The last day that any of a market's reports covers."""
+    return max(day for day in reports().query("market == @market")["report"].map(last_day) if pd.notna(day))
 
 
 def _overlap(a, b) -> float:
