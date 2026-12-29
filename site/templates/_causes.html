@@ -20,14 +20,16 @@
 {% if x.plain %}{{ t(x.plain | cap) }}<span class="under">{{ t(x.label) }}</span>{% else %}{{ t(x.label | cap) }}{% endif %}
 {% endmacro %}
 
-{# California ISO names a limit for some events that this study can't settle. Those say whose answer it is. #}
-{% macro iso_only(e) %}{% if e.verdict == "not explained" and e.get("iso") and e.iso.limits %}yes{% endif %}{% endmacro %}
+{# The second reading was added after the results, so an event that only it settles says so. #}
+{% macro by_second(e) %}{% if e.verdict == "not explained" and e.second and e.second.settled %}yes{% endif %}{% endmacro %}
+{# California ISO names a limit for some events that neither reading settles. Those say whose answer it is. #}
+{% macro iso_only(e) %}{% if e.verdict == "not explained" and not by_second(e) | trim and e.get("iso") and e.iso.limits %}yes{% endif %}{% endmacro %}
 {% macro answer(e) %}
-{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The shared part of the price{% endif %}{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% elif e.verdict == "lines not checked" %}Lines not checked{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
+{% if e.kind == "market-wide" %}{% if e.everywhere %}Every location paid more{% else %}The shared part of the price{% endif %}{% elif by_second(e) | trim %}{{ t((e.second.plain or e.second.label) | cap) }}, by a second reading{% elif iso_only(e) | trim %}{{ t((e.iso.limits[0].plain or e.iso.limits[0].label) | cap) }}{{ " and others" if e.iso.limits | length > 1 }}, by California ISO's account{% elif e.verdict == "not explained" %}Not explained by public data{% elif e.verdict == "lines not checked" %}Lines not checked{% else %}{{ t((e.lines[0].plain or e.lines[0].label) | cap) }}{% endif %}
 {% endmacro %}
 
 {% macro sureness(e) %}
-{% if e.kind == "market-wide" %}none{% elif iso_only(e) | trim %}iso{% elif e.verdict == "not explained" %}no{% elif e.verdict == "lines not checked" %}unchecked{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
+{% if e.kind == "market-wide" %}none{% elif by_second(e) | trim %}second{% elif iso_only(e) | trim %}iso{% elif e.verdict == "not explained" %}no{% elif e.verdict == "lines not checked" %}unchecked{% elif e.verdict == "firm" %}firm{% else %}leans{% endif %}
 {% endmacro %}
 
 {# What each line added to the event's congestion charge, and what is left over. #}
@@ -39,14 +41,18 @@
       <tr><td>{{ line_cell(x) }}</td><td class="num">{{ r(k ~ x.id ~ ".dollars") }}</td><td class="num">{{ r(k ~ x.id ~ ".range") }}</td></tr>
       {% endfor %}
       {% if e.others %}
-      <tr><td>{% if r_value(k ~ "others") == 1 %}{{ r(k ~ "others") }} other line{% else %}{{ r(k ~ "others") }} other lines{% endif %}, small or uncertain</td><td class="num">{{ r(k ~ "other_dollars") }}</td><td></td></tr>
+      <tr><td>{% if r_value(k ~ "others") == 1 %}{{ r(k ~ "others") }} other line{% else %}{{ r(k ~ "others") }} other lines{% endif %}, {{ "" if r_value(k ~ "others") == 1 else "each " }}under {{ r("rules.causes.unsure") }} of the charge</td><td class="num">{{ r(k ~ "other_dollars") }}</td><td></td></tr>
       {% endif %}
       <tr><td>Not accounted for{% if r_value(k ~ "unexplained") < 0 %}<span class="under">The lines add up to more than the charge.</span>{% endif %}</td><td class="num">{{ r(k ~ "unexplained") }}</td><td></td></tr>
       <tr class="total"><td>Congestion charge through those hours</td><td class="num">{{ r(k ~ "congestion") }}</td><td></td></tr>
     </tbody>
   </table>
   {% if not e.lines %}
-  <p>No single line has a range clear of zero, so none is named.</p>
+  <p>No line it could weigh added as much as {{ r("rules.causes.unsure") }} of the charge.</p>
+  {% endif %}
+  {% set unsure, minus = e.lines | selectattr("unsure", "defined") | list, e.lines | selectattr("minus", "defined") | list %}
+  {% if unsure or minus %}
+  <p>{% if unsure %}A range that reaches zero means the line may have added nothing.{{ " " }}{% endif %}{% if minus %}A minus sign means the limit on that line held the price here down.{% endif %}</p>
   {% endif %}
   {% if e.rare %}
   <p>{% if r_value(k ~ "rare") == 1 %}One more line was at its limit on too few days to weigh: {{ t(e.rare[0]) }}.{% else %}{{ r(k ~ "rare") }} more lines were at their limit on too few days to weigh. The costliest: {% for x in e.rare %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}.{% endif %}</p>
@@ -62,16 +68,25 @@
     {% if "close" in e.week_fails %}With the week around each day hidden, the lines add up to {{ r(k ~ "week_predicted") }}, more than {{ r("rules.causes.miss") }} off the charge. {% endif %}
     {% if "fit" in e.week_fails %}With the week around each day hidden, the fit's R-squared here drops to {{ r(k ~ "week_r2") }}, below the {{ r("rules.causes.r2") }} it needs. {% endif %}
     {% if "top" in e.week_fails %}With the week around each day hidden, no line is large enough and clear enough of zero to be named. {% endif %}
-  {% else %}<b>{% if iso_only(e) | trim %}Not settled by this study.{% else %}Not explained by public data.{% endif %}</b>{{ " " }}
+  {% else %}<b>{% if by_second(e) | trim %}Not settled by the main method.{% elif iso_only(e) | trim %}Not settled by this study.{% else %}Not explained by public data.{% endif %}</b>{{ " " }}
     {% if "fit" in e.fails %}The fit's R-squared at this location is {{ r(k ~ "r2") }}, below the {{ r("rules.causes.r2") }} it needs. {% endif %}
     {% if "paired" in e.fails %}Only {{ r(k ~ "matched") }} of the event's intervals have usable line costs. {% endif %}
     {% if "close" in e.fails %}The lines add up to {{ r(k ~ "predicted") }}, more than {{ r("rules.causes.miss") }} off the charge{% if r(k ~ "matched_charge") != r(k ~ "congestion") %} of {{ r(k ~ "matched_charge") }} in the intervals with usable line costs{% endif %}. {% endif %}
-    {% if "top" in e.fails %}{% if e.top_fail == "share" %}The line with the most dollars carries less than a third of the charge. {% else %}The line with the most dollars has a range that reaches zero. {% endif %}{% endif %}
+    {% if "top" in e.fails %}{% if e.top_fail == "range" %}The line with the most dollars has a range that reaches zero. It had a cost on {{ r(k ~ "top_days") }} of the {{ r(k ~ "window_days") }} other days the fit reads. {% else %}The line with the most dollars carries less than a third of the charge. {% endif %}{% endif %}
     The table shows the numbers anyway{% if iso_only(e) | trim %}, and California ISO's own answer is below{% endif %}.{{ " " }}
   {% endif %}
+  {% if e.verdict != "not explained" %}The days of the fit were drawn again {{ r("rules.causes.resamples") }} times. It had the most dollars in {{ r(k ~ "lead") }} of them. {% endif %}
+  {% if e.peak_line %}In the highest hour itself another line led. Of that hour's {{ r(k ~ "peak_charge") }} of congestion, the fit puts {{ r(k ~ "peak_first") }} on {{ t(e.peak_line.plain or e.peak_line.label) }} and {{ r(k ~ "peak_named") }} on the line named here. {% if e.peak_line.unsure %}The first of those has a range that reaches zero there. {% endif %}{% endif %}
   {% if "fit" not in e.fails %}On the other days around it, the fit's R-squared here is {{ r(k ~ "r2") }}. {% endif %}
   {% if r_value(k ~ "matched") < 0.995 and "paired" not in e.fails %}Line costs could be matched to {{ r(k ~ "matched") }} of its intervals, and the rest count as not accounted for.{% endif %}
   {% endif %}</p>
+  {% if e.second %}
+  <p>A <a href="methods.html#second">second reading</a> of the same files, added after the results,{{ " " }}
+    {%- if not e.second.settled %}{% if e.verdict == "not explained" %}settles on no line either.{% else %}couldn't settle on a line here.{% endif %}
+    {%- elif e.verdict == "not explained" %}does settle on one: {{ t(e.second.plain or e.second.label) }}. It puts {{ r(k ~ "second.dollars") }} on that line, against a charge of {{ r(k ~ "second.charge") }}.
+    {%- elif e.second.same %}puts the same line first, at {{ r(k ~ "second.dollars") }} against a charge of {{ r(k ~ "second.charge") }}.
+    {%- else %}puts another line first: {{ t(e.second.plain or e.second.label) }}, at {{ r(k ~ "second.dollars") }} against a charge of {{ r(k ~ "second.charge") }}.{% endif %}</p>
+  {% endif %}
 {% endmacro %}
 
 {# The checks of the peak hour. #}
@@ -92,7 +107,7 @@
     </tbody>
   </table>
   {% if e.out and outage %}
-  <p>{% if e.likely %}That outage is a likely trigger. A new outage at that voltage shows up in only {{ r(k ~ "out_share") }} of the hours of the month before.{% else %}A new outage at that voltage shows up in {{ r(k ~ "out_share") }} of the hours of the month before{% if e.kind == "market-wide" %}. This event was market-wide, so the study lists the outage and doesn't call it a trigger.{% else %}. The study calls an outage likely only at {{ r("rules.causes.rare") }} or less, so this one is listed and not called a trigger.{% endif %}{% endif %}</p>
+  <p>{% if e.likely %}That outage is a likely trigger. In the month before, a circuit of {{ r("rules.causes.kv") }} kV or more went out in {{ r(k ~ "out_share") }} of the hours, and the study uses that word at {{ r("rules.causes.rare") }} or less.{% else %}In the month before, a circuit of {{ r("rules.causes.kv") }} kV or more went out in {{ r(k ~ "out_share") }} of the hours{% if e.kind == "market-wide" %}. This event was market-wide, so the study lists the outage and doesn't call it a trigger.{% else %}. The study calls an outage likely only at {{ r("rules.causes.rare") }} or less, so this one is listed and not called a trigger.{% endif %}{% endif %}</p>
   {% endif %}
 {% endmacro %}
 
@@ -111,14 +126,16 @@
     {% endfor %}
   </ul>
   {% elif e.get("context") %}
-  <p>Its reports give no dated cause for this one. This is what they say about that time:</p>
+  <p>This study found no cause for these hours in its reports. This is what they say about that month or season:</p>
   <ul class="ev-notes">
     {% for x in e.context %}
     <li>{{ t(x.note) }} <a href="{{ x.link }}">{{ t(x.source) }}, page {{ x.page }}</a></li>
     {% endfor %}
   </ul>
+  {% elif e.get("unread") %}
+  <p>No report on those days was out when these were read.</p>
   {% else %}
-  <p>Its reports give no dated cause for this one.</p>
+  <p>This study found nothing about these hours in its reports.</p>
   {% endif %}
 {% endmacro %}
 
@@ -166,9 +183,12 @@
       <tr><td>Congestion {{ e.where }}, above its usual level</td><td class="num">{{ r(k ~ "congestion_above") }}</td></tr>
     </tbody>
   </table>
-  <p>{% if r_value(k ~ "shared_above") < 0 %}The shared part was below its usual level, so all of the rise was congestion.{% elif r_value(k ~ "congestion_above") < 0 %}Congestion was below its usual level, so all of the rise was the shared part.{% else %}Congestion was {{ r(k ~ "local_share") }} of the rise.{% endif %}{{ " " }}{% if e.kind == "both" %}This study counts that as both local and market-wide.{% else %}This study counts that as {{ e.kind }}.{% endif %}</p>
+  <p>{% if r_value(k ~ "shared_above") < 0 %}The shared part was below its usual level, so all of the rise was congestion.{% elif r_value(k ~ "congestion_above") < 0 %}Congestion was below its usual level, so all of the rise was the shared part.{% else %}Congestion was {{ r(k ~ "local_share") }} of the rise.{% endif %}{{ " " }}{% if e.kind == "both" %}This study counts that as both local and market-wide.{% else %}This study counts that as {{ e.kind }}.{% endif %}{% if e.parts_off %} The two parts add up to {{ r(k ~ "parts") }} and the whole rise is {{ r(k ~ "size") }}, because each part is measured from its own usual level.{% endif %}</p>
   {% if e.typical and r_value(k ~ "locations") > 1 %}
   <p>That is measured {{ e.where }}, where prices rose the most. At the typical {{ spot }} of the {{ r(k ~ "locations") }} that spiked, {% if r_value(k ~ "typical_share") < 0 %}congestion was below its usual level{% elif r_value(k ~ "typical_share") > 1 %}the shared part was below its usual level{% else %}congestion was {{ r(k ~ "typical_share") }} of the rise{% endif %}, which {% if e.typical == e.kind %}gives the same answer{% elif e.typical == "both" %}counts as both{% else %}counts as {{ e.typical }}{% endif %}.</p>
+  {% endif %}
+  {% if e.peak_kind %}
+  <p>In the highest hour alone, {% if r_value(k ~ "peak_share") < 0 %}congestion was below its usual level{% elif r_value(k ~ "peak_share") > 1 %}the shared part was below its usual level{% else %}congestion was {{ r(k ~ "peak_share") }} of the rise{% endif %}, which would count as {{ e.peak_kind }}.</p>
   {% endif %}
   {% if e.against_least %}
   <p>Measured against {{ e.least.place }}, the {{ "other" if total == 2 else "least affected" }} {{ spot }}, {% if r_value(k ~ "gap") > 1 %}all{% else %}{{ r(k ~ "gap") }}{% endif %} of the rise was local, and that would count as {{ e.against_least }}. <a href="#kinds">Why the counts differ</a></p>

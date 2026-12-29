@@ -526,15 +526,24 @@ def test_an_events_card_gives_its_typical_zone_when_more_than_one_spiked(causes_
         assert told == (res.value(f"causes.{market}.list.several") if market in causes_study.TYPICAL else 0)
 
 
+def cards(html: str, market: str):
+    """Each event of a market's list with the text of its card."""
+    import re
+    for e in sitebuild.causes_context()["causes"][market]["events"]:
+        yield e, plain_text(re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', html, re.S).group())
+
+
 def test_every_big_event_has_a_card_and_an_unexplained_one_says_so(causes_pages):
     import re
     html = causes_pages["causes.html"]
     for market, words in ((m, sitebuild.causes_context()["causes"][m]) for m in causes_study.MARKETS):
         for e in words["events"]:
             card = re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', html, re.S).group()
-            by_iso = e["verdict"] == "not explained" and bool((e.get("iso") or {}).get("limits"))
-            assert ("Not explained by public data" in card) == (e["verdict"] == "not explained" and not by_iso), e["id"]
+            by_second = e["verdict"] == "not explained" and bool((e["second"] or {}).get("settled"))
+            by_iso = e["verdict"] == "not explained" and not by_second and bool((e.get("iso") or {}).get("limits"))
+            assert ("Not explained by public data" in card) == (e["verdict"] == "not explained" and not by_iso and not by_second), e["id"]
             assert ("Not settled by this study" in card) == ("by California ISO's account" in card) == by_iso, e["id"]
+            assert ("Not settled by the main method" in card) == (", by a second reading" in card) == by_second, e["id"]
             assert ("Every location paid more" in card) == (e["kind"] == "market-wide" and e["everywhere"]), e["id"]
             assert (">The shared part of the price</span>" in card) == (e["kind"] == "market-wide" and not e["everywhere"]), e["id"]
             assert ("is a likely trigger" in card) == e["likely"], e["id"]
@@ -580,6 +589,97 @@ def test_a_card_says_so_when_the_count_by_the_least_affected_location_would_call
         assert kinds == {kind: res.value(f"causes.{market}.list.gap.{kind}") for kind in kinds}
 
 
+def test_a_card_says_so_when_the_highest_hour_alone_was_of_another_kind(causes_pages):
+    for market in causes_study.MARKETS:
+        for e, card in cards(causes_pages["causes.html"], market):
+            other = e["peak_kind"]
+            assert other != e["kind"] and ("In the highest hour alone," in card) == bool(other), (market, e["id"])
+            assert not other or (f"which would count as {other}." in card), (market, e["id"])
+
+
+def test_a_table_of_lines_says_what_its_ranges_and_signs_mean(causes_pages):
+    from ppf import results
+    res, seen = results.load_all(), {"unsure": 0, "minus": 0, "empty": 0}
+    for market in causes_study.LINED:
+        for e, card in cards(causes_pages["causes.html"], market):
+            lines, dated = e["lines"], e["kind"] != "market-wide"
+            unsure, minus = (any(x.get(k) for x in lines) for k in ("unsure", "minus"))
+            assert ("A range that reaches zero means the line may have added nothing." in card) == unsure, (market, e["id"])
+            assert ("A minus sign means the limit on that line held the price here down." in card) == minus, (market, e["id"])
+            assert (f"No line it could weigh added as much as {res.text('rules.causes.unsure')} of the charge." in card) == (dated and not lines), (market, e["id"])
+            assert (f"each under {res.text('rules.causes.unsure')} of the charge" in card) == e["others"] and "small or uncertain" not in card, (market, e["id"])
+            seen = {"unsure": seen["unsure"] + unsure, "minus": seen["minus"] + minus, "empty": seen["empty"] + (dated and not lines)}
+    assert all(seen.values())
+
+
+def test_a_named_line_comes_with_how_sure_the_fit_is_and_who_led_the_highest_hour(causes_pages):
+    from ppf import results
+    res, others = results.load_all(), 0
+    for market in causes_study.LINED:
+        for e, card in cards(causes_pages["causes.html"], market):
+            named, k = e["verdict"] in ("firm", "leans on nearby days"), f"causes.{market}.{e['id']}."
+            assert (f"It had the most dollars in {res.text(k + 'lead')} of them." in card if named else "It had the most dollars in" not in card), (market, e["id"])
+            assert ("In the highest hour itself another line led." in card) == bool(e["peak_line"]), (market, e["id"])
+            others += bool(e["peak_line"])
+            if e["peak_line"]:
+                assert res.text(k + "peak_first") in card and res.text(k + "peak_charge") in card
+                assert ("has a range that reaches zero there" in card) == e["peak_line"]["unsure"], (market, e["id"])
+            if "top_fail" in e:
+                assert ("has a range that reaches zero. It had a cost on" in card) == (e["top_fail"] == "range"), (market, e["id"])
+                assert ("carries less than a third of the charge" in card) == (e["top_fail"] in ("share", "none")), (market, e["id"])
+    assert others
+
+
+def test_the_second_reading_is_told_apart_from_the_planned_answer(causes_pages):
+    from ppf import results
+    res, told = results.load_all(), set()
+    for market in causes_study.LINED:
+        for e, card in cards(causes_pages["causes.html"], market):
+            second, k = e["second"], f"causes.{market}.{e['id']}."
+            assert ("second reading" in card) == (second is not None), (market, e["id"])
+            if second is None:
+                continue
+            if not second["settled"]:
+                said = "settles on no line either." if e["verdict"] == "not explained" else "couldn't settle on a line here."
+            elif e["verdict"] == "not explained":
+                said = f"It puts {res.text(k + 'second.dollars')} on that line, against a charge of {res.text(k + 'second.charge')}."
+            else:
+                assert second["same"], (market, e["id"])
+                said = f"puts the same line first, at {res.text(k + 'second.dollars')} against a charge of {res.text(k + 'second.charge')}."
+            assert said in card and "added after the results" in card, (market, e["id"])
+            told.add((second["settled"], e["verdict"] == "not explained"))
+    assert len(told) == 4                                    # every way of putting it is on the page somewhere
+
+
+def test_a_card_whose_parts_dont_add_up_to_the_rise_says_so(causes_pages):
+    from ppf import results
+    res, n = results.load_all(), 0
+    for market in causes_study.MARKETS:
+        for e, card in cards(causes_pages["causes.html"], market):
+            k = f"causes.{market}.{e['id']}."
+            off = abs(res.value(k + "shared_above") + res.value(k + "congestion_above") - res.value(k + "size")) >= 0.01 * res.value(k + "size")
+            assert ("each part is measured from its own usual level" in card) == off, (market, e["id"])
+            n += off
+    assert n == 31
+
+
+def test_the_filter_on_the_list_has_an_option_for_every_kind_of_answer(causes_pages):
+    import re
+    html = causes_pages["causes.html"]
+    options = set(re.findall(r'<option value="(\w+)">', re.search(r'<select id="f-sure">.*?</select>', html, re.S).group()))
+    assert options == set(re.findall(r'data-sure="(\w*)"', html)) and "second" in options
+
+
+def test_a_new_outage_is_called_likely_by_the_voltages_the_check_counts(causes_pages):
+    """The check counts any circuit of 138 kV or more, and the page once said "at that voltage"."""
+    from ppf import results
+    res, listed = results.load_all(), 0
+    for e, card in cards(causes_pages["causes.html"], "nyiso"):
+        listed += bool(e["out"])
+        assert (f"a circuit of {res.text('rules.causes.kv')} kV or more went out in" in card) == bool(e["out"]) and "at that voltage" not in card, e["id"]
+    assert listed
+
+
 def test_a_check_with_too_few_earlier_days_gives_its_value_and_no_verdict(causes_pages):
     import re
     from ppf import results
@@ -592,16 +692,24 @@ def test_a_check_with_too_few_earlier_days_gives_its_value_and_no_verdict(causes
         assert res.text(f"causes.{market}.{event}.{check}.value") in plain_text(row) and "Yes" not in plain_text(row) and "No" not in plain_text(row)
 
 
-def test_a_passage_about_a_month_is_printed_with_its_page_and_only_where_there_is_no_dated_cause(causes_pages):
+@pytest.mark.parametrize("market", ["nyiso", "spp", "caiso", "ercot"])
+def test_a_passage_about_a_month_is_printed_with_its_page_and_only_where_there_is_no_dated_cause(causes_pages, market):
     import re
     from ppf import results
-    events = sitebuild.causes_context()["causes"]["ercot"]["events"]
-    assert sum("context" in e for e in events) == results.load_all().value("causes.ercot.context.events")
+    events, value = sitebuild.causes_context()["causes"][market]["events"], lambda x: results.load_all().value(f"causes.{market}.context.{x}")
+    kinds = {"dated": 0, "events": 0, "unread": 0, "none": 0}
     for e in events:
-        card = re.search(rf'<details class="event" id="ercot-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group()
-        shown = "This is what they say about that time:" in card
-        assert shown == ("context" in e and not e["monitor"]), e["id"]
-        assert not shown or all(x["link"] in card for x in e["context"]), e["id"]
+        card = re.search(rf'<details class="event" id="{market}-{e["id"]}">.*?</details>', causes_pages["causes.html"], re.S).group()
+        said = "dated" if e["monitor"] else "events" if "context" in e else "unread" if e.get("unread") else "none"
+        kinds[said] += 1
+        assert not ("context" in e and (e["monitor"] or e.get("unread"))), e["id"]
+        assert ("This is what they say about that month or season:" in card) == (said == "events"), e["id"]
+        assert ("was out when these were read" in card) == (said == "unread"), e["id"]
+        assert ("This study found nothing about these hours in its reports." in card) == (said == "none"), e["id"]
+        assert all(x["link"] in card for x in [*e["monitor"], *e.get("context", [])]), e["id"]
+        assert "give no dated cause for this one" not in card
+    assert kinds == {k: value(k) for k in kinds} and sum(kinds.values()) == 50
+    assert value("local") == sum("context" in e and e["kind"] != "market-wide" for e in events)
 
 
 def test_no_page_defines_market_wide_as_every_location_paying_more(whole_site):

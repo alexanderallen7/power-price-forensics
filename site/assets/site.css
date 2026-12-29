@@ -329,7 +329,7 @@ footer p { margin: 0 0 0.35rem; max-width: 52rem; }
 }
 @container (max-width: 46rem) {
   .ev-head { display: none; }
-  .event > summary { grid-template-columns: minmax(0, 1fr) auto; padding-left: 2.2rem; }
+  .event > summary { grid-template-columns: minmax(0, 1fr) auto; padding-left: 2.2rem; padding-right: 0.7rem; }
   .ev-date { grid-column: 1; }
   .ev-size { grid-column: 2; grid-row: 1; }
   .ev-place { grid-column: 1; }

@@ -67,9 +67,10 @@
       <div class="chart" id="p-reserve"></div>
     </figure>
   </div>
-  <p class="source">Sources: NYISO 5-minute prices, line costs, reserve prices and day-ahead prices. A gap in the second chart is a time whose line costs couldn't be matched to a price. State outlines: U.S. Census Bureau, via us-atlas.</p>
+  <p class="source">Each step shows the prices New York posted for the end of those five minutes. It set prices two extra times that evening, at {{ r(c ~ "log.pickup") }} and {{ r(c ~ "log.pickup_end") }}, so the record began late in the first step that shows it. Sources: NYISO 5-minute prices, line costs, reserve prices and day-ahead prices. A gap in the second chart is a time whose line costs couldn't be matched to a price. State outlines: U.S. Census Bureau, via us-atlas.</p>
   <div class="prose">
-    <p>Prices were high everywhere. As the record began, the next highest zone was {{ r(c ~ "record.next_zone") }} at {{ r(c ~ "record.next") }}, and the lowest was {{ r(c ~ "record.lowest_zone") }} at {{ r(c ~ "record.lowest") }}. Reserves are plants paid to stand by. The highest reserve price in the state went from {{ r(c ~ "reserve.before") }} to {{ r(c ~ "reserve.during") }} in the same five minutes.</p>
+    <p>Prices were high everywhere. As the record began, the next highest zone was {{ r(c ~ "record.next_zone") }} at {{ r(c ~ "record.next") }}, and the lowest was {{ r(c ~ "record.lowest_zone") }} at {{ r(c ~ "record.lowest") }}.</p>
+    <p>Reserves are plants paid to stand by. When the operator called on them at {{ r(c ~ "jump.at") }}, the highest reserve price in the state went from {{ r(c ~ "jump.reserve_before") }} to {{ r(c ~ "jump.reserve") }}, and Long Island's price reached {{ r(c ~ "jump.price") }}. The record came as that call ended. The reserve price was {{ r(c ~ "reserve.during") }} by then.</p>
     <p>Long Island paid far more than its neighbors mostly because the Dunwoodie cable was full. The second chart shows it carrying most of the congestion, and it was already near the top before the record. New York's files for that day don't list the other cable, Sprain Brook to East Garden City, at its limit or out of service.</p>
   </div>
 </section>
@@ -81,22 +82,22 @@
     <li data-key="out"><b>{{ r(c ~ "log.out") }}</b> Two circuits at Astoria, in Queens, go out.</li>
     <li data-key="pickup"><b>{{ r(c ~ "log.pickup") }}</b> The operator starts a reserve pickup, which tells plants on standby to raise output.</li>
     <li data-key="purchase"><b>{{ r(c ~ "log.purchase") }}</b> It logs an emergency purchase of {{ r(c ~ "log.purchase_mw") }} megawatts, the first of {{ r(c ~ "log.purchases") }} by the end of the evening.</li>
-    <li data-key="record"><b>{{ r(c ~ "log.record") }}</b> The record price begins. It holds until {{ r(c ~ "record.until") }}.</li>
     <li data-key="pickup_end"><b>{{ r(c ~ "log.pickup_end") }}</b> The reserve pickup ends.</li>
+    <li data-key="record"><b>{{ r(c ~ "log.record") }}</b> The record price begins. It holds until {{ r(c ~ "record.until") }}.</li>
     <li data-key="emergency"><b>{{ r(c ~ "log.emergency") }}</b> The operator declares a major emergency state.</li>
     <li data-key="alert"><b>{{ r(c ~ "log.alert") }}</b> It steps down to an alert.</li>
     <li data-key="normal"><b>{{ r(c ~ "log.normal") }}</b> It returns to normal.</li>
   </ol>
   <p class="source">Source: NYISO's real-time events, operational announcements and line outage files. The two circuits are listed as {{ t(e.out[0]) }} and {{ t(e.out[1]) }}.</p>
   <div class="prose">
-    <p>The circuits went out {{ r(c ~ "log.gap") }} minutes before the record, and the timing fits a trigger. This study still stops short of calling it a likely one. The plan allows that word when a new outage at the same voltage turns up in {{ r("rules.causes.rare") }} or less of the hours of the month before, and here it was {{ r(k ~ "out_share") }}. The outage may have mattered. The public files can't settle it.</p>
+    <p>The circuits went out {{ r(c ~ "log.jump_gap") }} minutes before reserve prices jumped and {{ r(c ~ "log.gap") }} before the record, and the timing fits a trigger. This study still stops short of calling it a likely one. It uses that word when a circuit of {{ r("rules.causes.kv") }} kV or more goes out in {{ r("rules.causes.rare") }} or less of the hours of the month before, and here it was {{ r(k ~ "out_share") }}. That was a close call. Counting only circuits of {{ r("rules.causes.kv") }} kV, like these two, it was {{ r(c ~ "out_share_same") }}, and the study would have used the word. The outage may have mattered, and the public files can't settle it.</p>
   </div>
 </section>
 
 <section class="shell" id="record">
   <h2>The highest price, line by line</h2>
   <div class="prose">
-    <p>As the record began, {{ r(c ~ "record.lines") }} lines were at their limit. Of those, {{ r(c ~ "record.tied") }} cost {{ r(c ~ "ceiling") }}, the highest cost any line in New York has reached since 2021. A line's cost doesn't tell you what it did to Long Island. The Dunwoodie cable added {{ r(cable ~ "dollars") }} and a line in the western Adirondacks at the same cost added {{ r(c ~ "record.line.ADIRNDCK_230_PORTER_230_1.dollars") }}.</p>
+    <p>As the record began, {{ r(c ~ "record.lines") }} lines were at their limit. Of those, {{ r(c ~ "record.tied") }} cost {{ r(c ~ "ceiling") }}. That figure is a cap. Once a line carries more than its limit, <a href="{{ tariff }}">New York's tariff</a> sets what it costs, in steps that end at {{ r(c ~ "ceiling") }}. So the cost doesn't tell you how far over the line was, or what it did to Long Island. The Dunwoodie cable added {{ r(cable ~ "dollars") }} and a line in the western Adirondacks at the same cost added {{ r(c ~ "record.line.ADIRNDCK_230_PORTER_230_1.dollars") }}.</p>
     <p>With June 24 hidden from the fit, the lines add up to {{ r(c ~ "record.predicted") }}. That leaves {{ r(c ~ "record.unexplained") }} of the {{ r(c ~ "record.congestion") }} not accounted for. The <a href="causes.html#method">main page</a> has this as a chart.</p>
   </div>
   <div class="table-wrap"><table class="stacked">

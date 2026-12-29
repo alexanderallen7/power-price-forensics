@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ppf import causes_report as cr, causes_study, config, results
+from ppf import causes_report as cr, causes_study, config, direct, results
 
 
 @pytest.mark.parametrize("first,last,said", [
@@ -39,7 +39,8 @@ def lines():
     rows = [([CABLE], 700.0, 650.0, 760.0, False), ([SECOND], 200.0, 120.0, 260.0, False), ([SMALL], 20.0, 5.0, 30.0, False),
             ([WIDE], 150.0, -10.0, 300.0, False), ([RARE], np.nan, np.nan, np.nan, True)]
     t = pd.DataFrame(rows, columns=["lines", "dollars", "low", "high", "rare"])
-    return t.assign(cost=100.0, clear=t["low"] > 0)
+    return t.assign(order=range(1, 6), cost=100.0, clear=t["low"] > 0, days=[40, 30, 12, 3, 1], lead=[0.98, 0.02, 0.0, 0.0, np.nan],
+                    peak=[400.0, 90.0, 5.0, 10.0, np.nan], peak_low=[350.0, 60.0, 1.0, -20.0, np.nan], peak_high=[450.0, 120.0, 9.0, 40.0, np.nan])
 
 
 def event(**change):
@@ -47,7 +48,8 @@ def event(**change):
     base = dict(event="x", rank=3, zone="LONGIL", start_utc=at - pd.Timedelta(hours=2), end_utc=at + pd.Timedelta(hours=1), size=2000.0, hours=3,
                 peak=900.0, peak_utc=at, usual=40.0, locations=11, local_share=0.5, shared_above=1000.0, congestion_above=1100.0,
                 peak5=1200.0, peak5_utc=at, kind="both", verdict="firm", worked=False, fails="", congestion=1000.0, predicted=1070.0,
-                unexplained=-70.0, r2=0.9, share_paired=1.0, actual_paired=1000.0, week_predicted=1100.0, week_r2=0.81, week_fails="")
+                unexplained=-70.0, r2=0.9, share_paired=1.0, actual_paired=1000.0, week_predicted=1100.0, week_r2=0.81, week_fails="",
+                peak_share=0.5, peak_kind="both", peak_congestion=505.0, peak_paired=505.0, window_days=90)
     return SimpleNamespace(**{**base, **change})
 
 
@@ -55,21 +57,35 @@ def seen(rows=()):
     return pd.DataFrame(rows, columns=["check", "seen", "value", "line", "detail"])
 
 
-def made(e, checks=(), listed=None):
-    numbers, words = cr.card("nyiso", e, lines() if listed is None else listed, seen(checks))
+def made(e, checks=(), listed=None, again=None):
+    numbers, words = cr.card("nyiso", e, lines() if listed is None else listed, seen(checks), again=again)
     return {name: value for name, value, _, _ in numbers}, {name: text for name, _, text, _ in numbers}, words
 
 
-def test_only_lines_with_a_clear_range_and_a_real_share_are_listed():
-    assert [x[0] for x in cr.shown(lines(), 1000.0)["lines"]] == [CABLE, SECOND]
+def test_a_line_needs_a_real_share_to_be_listed_and_a_larger_one_when_its_range_reaches_zero():
+    """The wide one has 15% of the charge. Leaving it out hid the line a card's own words were about."""
+    assert [x[0] for x in cr.shown(lines(), 1000.0)["lines"]] == [CABLE, SECOND, WIDE]
+    assert [x[0] for x in cr.shown(lines(), 1600.0)["lines"]] == [CABLE, SECOND]
+
+
+def test_a_line_that_held_the_price_down_is_listed_when_it_took_enough_off():
+    t = lines().drop(index=3)
+    t.loc[2, ["dollars", "low", "high", "clear"]] = [-150.0, -190.0, -20.0, False]
+    words = made(event(), listed=t)[2]
+    assert [x["id"] for x in words["lines"]] == ["l1", "l2", "l3"] and words["lines"][2]["minus"] and "unsure" not in words["lines"][2]
+    t.loc[2, "high"] = 5.0
+    assert made(event(), listed=t)[2]["lines"][2]["unsure"]
+    t.loc[2, "dollars"] = -90.0
+    assert len(made(event(), listed=t)[2]["lines"]) == 2
+    assert [x["id"] for x in made(event(actual_paired=-1000.0), listed=t)[2]["lines"]] == ["l1", "l2"]          # a charge below zero is measured without its sign
 
 
 def test_listed_lines_the_others_and_the_rest_add_up_to_the_charge():
     value, text, words = made(event())
-    assert [x["id"] for x in words["lines"]] == ["l1", "l2"] and words["others"]
-    assert value["l1.dollars"] + value["l2.dollars"] + value["other_dollars"] + value["unexplained"] == pytest.approx(value["congestion"])
-    assert value["others"] == 2                                # the wide one and the small one
-    assert text["l1.range"] == "$650 to $760"
+    assert [(x["id"], x.get("unsure", False)) for x in words["lines"]] == [("l1", False), ("l2", False), ("l3", True)] and words["others"]
+    assert sum(value[f"l{n}.dollars"] for n in (1, 2, 3)) + value["other_dollars"] + value["unexplained"] == pytest.approx(value["congestion"])
+    assert value["others"] == 1                                # the small one
+    assert text["l1.range"] == "$650 to $760" and text["l3.range"] == "-$10 to $300"
     assert value["rare"] == 1 and words["rare"] == ["Stewart Avenue to Valley Stream, 138 kV, circuit 2"]
 
 
@@ -98,7 +114,93 @@ def test_a_check_is_registered_with_its_level_and_what_counts_as_unusual():
 def test_when_the_largest_line_fails_the_bar_the_reason_is_kept(clear, why):
     t = lines()
     t.loc[0, "clear"] = clear
-    assert made(event(verdict="not explained", fails="top"), listed=t)[2]["top_fail"] == why
+    value, _, words = made(event(verdict="not explained", fails="top"), listed=t)
+    assert words["top_fail"] == why and words["lines"][0]["label"].startswith("Dunwoodie")
+    assert (value.get("top_days"), value.get("window_days")) == ((None, None) if clear else (40, 90))        # how often the fit could see it
+
+
+def test_how_much_of_the_line_costs_is_set_by_a_rule():
+    got = {}
+    add = lambda name, value, note, text=None: got.setdefault(name, value)        # noqa: E731
+    utc = lambda s: pd.Timestamp(s, tz="UTC")        # noqa: E731
+    lines = pd.DataFrame([("2022-01-01 00:00", 350.0), ("2024-01-01 00:00", 350.0), ("2024-01-01 00:05", 4000.0), ("2024-01-01 00:10", -4000.0),
+                          ("2024-01-01 00:15", 412.5), ("2024-01-01 00:20", 199.0), ("2020-12-01 00:00", 4000.0), ("2026-12-05 00:00", 4000.0)],
+                         columns=["ts_utc", "cost"]).assign(ts_utc=lambda t: t["ts_utc"].map(utc))
+    cr.step_numbers(add, lines)
+    assert got == {"cap.most": 4000.0, "cap.most_rows": 2, "cap.first": 200.0, "cap.on_step": 0.75, "cap.on_step_dollars": pytest.approx(8350 / 8961.5)}
+
+    got.clear()
+    states = pd.DataFrame([("BINDING", "FG", 60, 300.0, 1500.0), ("BREACHED", "FG", 20, 500.0, 1500.0), ("BREACHED", "M2M", 5, 200.0, 4991.43)],
+                          columns=["state", "kind", "rows", "dollars", "most"])
+    cr.breach_numbers(add, states)
+    assert got == {"breached.dollars": 0.7, "breached.rows": pytest.approx(25 / 85), "breached.cap": 1500.0, "breached.shared_most": 4991.43}
+
+
+def test_when_no_line_is_large_enough_to_list_the_card_says_that_and_not_that_a_range_reaches_zero():
+    """The costliest line of August 6, 2026 had no cost on any other day, so the fit gives the charge to nobody."""
+    value, _, words = made(event(verdict="not explained", fails="close;top", actual_paired=30000.0))
+    assert words["top_fail"] == "none" and not words["lines"] and "top_days" not in value and value["others"] == 4
+
+
+def test_a_named_line_comes_with_how_often_it_led_when_the_days_were_drawn_again():
+    assert made(event())[1]["lead"] == "98%" and "lead" not in made(event(verdict="not explained", fails="close"))[0]
+
+
+def test_a_card_says_when_its_two_parts_dont_add_up_to_the_rise():
+    """The usual shared part and the usual congestion are two medians, and they needn't add up to the usual price."""
+    value, text, words = made(event())
+    assert words["parts_off"] and text["parts"] == "$2,100" and text["size"] == "$2,000"
+    value, _, words = made(event(congestion_above=1015.0))
+    assert not words["parts_off"] and "parts" not in value
+
+
+def test_a_card_says_when_the_highest_hour_alone_was_another_kind():
+    value, text, words = made(event(peak_share=0.02, peak_kind="market-wide", peak_paired=9.0))
+    assert words["peak_kind"] == "market-wide" and text["peak_share"] == "2%" and words["peak_line"] is None
+    for same in (event(), event(peak_share=np.nan, peak_kind="unknown")):
+        value, _, words = made(same)
+        assert words["peak_kind"] is None and "peak_share" not in value
+
+
+def test_a_card_says_when_another_line_led_the_highest_hour():
+    t = lines()
+    t.loc[1, ["peak", "peak_low"]] = [420.0, 300.0]
+    value, _, words = made(event(), listed=t)
+    assert words["peak_line"]["label"].startswith("Van Wagner to Leeds") and (value["peak_first"], value["peak_named"], value["peak_charge"]) == (420, 400, 505)
+    assert not words["peak_line"]["unsure"] and made(event())[2]["peak_line"] is None
+    assert made(event(verdict="not explained", fails="close"), listed=t)[2]["peak_line"] is None                # there is no named line to set it against
+    assert made(event(peak_share=0.02, peak_kind="market-wide"), listed=t)[2]["peak_line"] is None              # in a market-wide hour no line matters much
+    t.loc[1, "peak_low"] = -5.0
+    assert made(event(), listed=t)[2]["peak_line"]["unsure"]
+
+
+def reading(line=CABLE, settled=True, **change):
+    return SimpleNamespace(**{**dict(settled=settled, lines=[line, SMALL], dollars=[650.0, 300.0], read=[True, False], charge=1000.0, held=990.0, fails=""), **change})
+
+
+def test_the_second_reading_stands_next_to_the_first_and_changes_none_of_it():
+    value, text, words = made(event(), again=reading())
+    assert words["second"] == {"settled": True, "plain": "the Dunwoodie cable", "label": "Dunwoodie to Shore Road, 345 kV", "same": True}
+    assert text["second.dollars"] == "$650" and text["second.charge"] == "$1,000" and words["verdict"] == "firm" and value["l1.dollars"] == 700
+    other = made(event(verdict="not explained", fails="close"), again=reading(SECOND, dollars=[1300.0, -300.0]))[2]
+    assert other["verdict"] == "not explained" and other["second"]["same"] is False
+
+
+def test_a_second_reading_that_settles_nothing_gives_no_number():
+    value, _, words = made(event(), again=reading(settled=False))
+    assert words["second"] == {"settled": False} and not [k for k in value if k.startswith("second")]
+    assert made(event())[2]["second"] is None                  # SPP's costs are hourly, too few to read a weight from
+
+
+def test_the_printed_ranges_are_held_against_the_weights_that_can_be_read_directly():
+    """A line counts when its page lists it and every one of its limits could be read on other days. The rest have no answer to
+    hold a range against."""
+    needs = pd.DataFrame({"event": ["a", "b", "c"], "actual_paired": [1000.0, 1000.0, 1000.0]})
+    listed = pd.concat([lines().assign(event=e) for e in "abc"])
+    again = pd.DataFrame({"event": ["a", "b"], "lines": [[CABLE, SECOND, SMALL, WIDE], [CABLE, SECOND]],
+                          "dollars": [[640.0, 125.0, 900.0, 290.0], [660.0, 125.0]], "read": [[True, True, True, True], [True, False]]})
+    assert cr.ranges_held(needs, listed, again) == (4, 3)          # a: 640 is under 650, the small line isn't listed. b: only the first was read
+    assert cr.ranges_held(needs, listed, again.head(0)) == (0, 0)
 
 
 def test_the_typical_locations_share_is_registered_next_to_the_headlines():
@@ -219,7 +321,7 @@ def test_every_alert_in_the_file_has_its_place_in_the_order():
 
 def test_a_limit_set_for_an_outage_is_marked():
     words = california()[1]
-    assert [x.get("outage", False) for x in words["lines"]] == [False, True] and words["lines"][1]["plain"] == "a limit set for an outage"
+    assert [x.get("outage", False) for x in words["lines"]] == [False, True, False] and words["lines"][1]["plain"] == "a limit set for an outage"
 
 
 def test_the_pages_state_the_settings_the_code_runs_on(tmp_path):
@@ -228,6 +330,8 @@ def test_the_pages_state_the_settings_the_code_runs_on(tmp_path):
     cr.rules(res)
     assert res.value("rules.causes.days") == weights.WINDOW and res.value("rules.causes.rare") == checks.RARE
     assert res.value("rules.causes.r2") == causes.MIN_R2 and res.text("rules.causes.miss") == "20%"
+    assert res.value("rules.causes.shown") == cr.SHOWN and res.text("rules.causes.unsure") == "10%"
+    assert (res.value("rules.causes.alone_days"), res.value("rules.causes.alone_cost"), res.value("rules.causes.alone_per")) == (direct.ON_DAYS, direct.SMALL, direct.PER_WEIGHT)
     assert res.text("rules.causes.local_high") == "75%" and res.text("rules.causes.local_low") == "25%"
 
 
@@ -254,7 +358,7 @@ def test_every_event_with_a_local_part_adds_up_to_its_charge(registry, market):
         assert sum(parts) == pytest.approx(v("congestion"), abs=0.01), e["id"]
         for x in e["lines"]:
             low, high = v(f"{x['id']}.range")
-            assert 0 < low <= v(f"{x['id']}.dollars") <= high, (e["id"], x["name"])
+            assert low <= v(f"{x['id']}.dollars") <= high and (low <= 0 <= high) == x.get("unsure", False), (e["id"], x["name"])
         checked += 1
     assert checked >= 20
 
@@ -274,6 +378,8 @@ def test_not_explained_shows_whenever_the_bar_is_not_met_and_only_then(registry,
         if "top" in e["fails"] and e["top_fail"] == "share" and e["lines"]:
             assert v("l1.dollars") < charge / 3, e["id"]
         assert ("top_fail" in e) == ("top" in e["fails"]), e["id"]
+        first = e["lines"][0] if e["lines"] else {}
+        assert bool(first.get("unsure")) == (e.get("top_fail") == "range") and (not first) == (e.get("top_fail") == "none"), e["id"]        # the line the words are about is in the table
         assert (e["verdict"] == "not explained") == bool(e["fails"]), e["id"]
 
 
@@ -291,7 +397,7 @@ def test_a_texas_event_with_a_local_part_says_its_lines_were_not_checked(registr
 def test_the_record_event_matches_the_figures_checked_by_hand(registry):
     text = lambda name: registry.text(f"causes.nyiso.e03.{name}")        # noqa: E731
     assert text("date") == "June 24, 2025" and text("hours") == "10" and text("size") == "$15,089"
-    assert text("peak5") == "$7,337.77" and text("peak5_at") == "June 24 at 5:45 p.m."
+    assert text("peak5") == "$7,337.77" and text("peak5_at") == "June 24 at 5:49 p.m."
     assert text("l1.dollars") == "$4,520" and text("l1.range") == "$4,240 to $4,702"
 
 
@@ -311,6 +417,78 @@ def test_lists_and_counts_agree_with_the_events_themselves(registry, market):
     assert len(tops) == count("list.named")
 
 
+@pytest.mark.parametrize("market", causes_study.LINED)
+def test_the_highest_hour_and_the_second_reading_can_be_counted_from_the_list(registry, market):
+    events = [e for e in words_of(market)["events"] if e["kind"] != "market-wide"]
+    count = lambda name: registry.value(f"causes.{market}.list.{name}")        # noqa: E731
+    named, open_ones = ([e for e in events if (e["verdict"] != "not explained") == yes] for yes in (True, False))
+    assert count("peak.wide") == sum(e["peak_kind"] == "market-wide" for e in named) and count("peak.other") == sum(e["peak_line"] is not None for e in named)
+    assert count("peak.same") + count("peak.wide") + count("peak.other") == len(named)
+    if market not in causes_study.SECOND:
+        assert not any(e["second"] for e in events) and f"causes.{market}.list.second.open" not in registry.entries
+        return
+    settled = lambda some: [e for e in some if e["second"] and e["second"]["settled"]]        # noqa: E731
+    assert count("second.open") == len(settled(open_ones)) and count("second.both") == len(settled(named))
+    assert count("second.same") == sum(e["second"]["same"] for e in settled(named))
+    assert (count("second.ranges"), count("second.inside")) == {"nyiso": (51, 41), "caiso": (21, 18)}[market]
+
+
+@pytest.mark.parametrize("market", causes_study.LINED)
+def test_the_events_no_reading_can_name_a_line_for_can_be_counted_from_the_list(registry, market):
+    left = [e for e in words_of(market)["events"] if e["verdict"] == "not explained" and not (e["second"] or {}).get("settled")]
+    value = lambda name: registry.value(f"causes.{market}.{name}")        # noqa: E731
+    assert value("list.left") == len(left) and value("list.left") + (value("list.second.open") if market in causes_study.SECOND else 0) == value("list.unexplained")
+    if market == "caiso":
+        assert value("iso.only") == sum(bool((e["iso"] or {}).get("limits")) for e in left)
+        settled = [e for e in words_of(market)["events"] if (e["second"] or {}).get("settled")]
+        names = lambda e: [x["label"] for x in (e["iso"] or {}).get("limits", [])]        # noqa: E731
+        assert value("iso.second_row") == sum(e["iso"] is not None for e in settled) and value("iso.second_same") == sum(e["second"]["label"] in names(e) for e in settled)
+
+
+@pytest.mark.parametrize("market,missed", [("nyiso", 2), ("spp", 1), ("caiso", 0)])
+def test_the_named_events_that_would_miss_the_bar_on_their_whole_charge_can_be_counted_from_the_list(registry, market, missed):
+    """The bar is held against the intervals with usable line costs, and the methods page says how much rests on that."""
+    from ppf import causes
+    value = lambda e, name: registry.value(f"causes.{market}.{e['id']}.{name}")        # noqa: E731
+    named = [e for e in words_of(market)["events"] if e["verdict"] in ("firm", "leans on nearby days")]
+    late = [e for e in named if abs(value(e, "unexplained")) > causes.WITHIN * abs(value(e, "congestion")) or value(e, "l1.dollars") < causes.TOP_SHARE * value(e, "congestion")]
+    assert len(late) == registry.value(f"causes.{market}.list.full_charge") == missed
+    assert registry.value(f"causes.{market}.list.fewest_days") == 4
+
+
+def test_outages_that_are_rare_only_at_their_own_voltage_are_counted():
+    """The plan's rule says "at that voltage", which can mean 138 kV or more or the voltage of the circuit that went out."""
+    out, got = {"a": [138], "b": [345], "c": [138, 345], "d": [], "e": [138], "f": [138]}, {}
+    share = {("a", None): 0.3, ("a", 138): 0.1, ("b", None): 0.3, ("b", 345): 0.25, ("c", None): 0.3, ("c", 138): 0.25, ("c", 345): 0.1,
+             ("e", None): 0.1, ("e", 138): 0.05, ("f", None): 0.3, ("f", 138): 0.1}
+    seen = SimpleNamespace(went_out=lambda ts: pd.DataFrame({"kv": out[ts]}), outage_hours=lambda ts, kv=None: share[ts, kv])
+    events = pd.DataFrame({"peak_utc": list("abcdef"), "peak5_utc": list("abcdef"), "kind": ["local"] * 5 + ["market-wide"]})
+    cr.outage_numbers(lambda name, value, note, text=None: got.update({name: value}), seen, events)
+    assert got == {"checks.lines_out.own_voltage": 2}              # a and c. e is rare either way, and f has no local part
+
+
+def test_the_spp_miss_the_page_explains_is_the_one_at_the_north_hub(registry):
+    row = next(x for x in words_of("spp")["monitor"] if x["id"] == "m07")
+    assert (registry.text("causes.spp.monitor.m07.date"), row["area"], row["theirs"], row["ours"]) == ("January 27 to 29, 2026", "North Hub", "market-wide", "both")
+
+
+def test_two_new_york_outages_would_be_called_likely_at_their_own_voltage(registry):
+    assert registry.value("causes.nyiso.checks.lines_out.own_voltage") == 2
+
+
+def test_the_line_that_was_renamed_leads_no_named_event():
+    """The line under the table says that Van Wagner to Leeds has no row."""
+    assert "VNWAGNER_345_LEEDS_345_1" not in {x["name"] for x in words_of("nyiso")["lines"]}
+    assert "PLSNTVLY_345_LEEDS_345_1" in {x["name"] for x in words_of("nyiso")["lines"]}
+
+
+def test_the_most_events_that_came_close_together():
+    """One line can carry many events that were really one stretch of trouble."""
+    days = pd.to_datetime(pd.Series(["2024-10-24", "2022-07-06", "2024-08-18", "2024-09-20", "2024-11-16", "2026-01-01"]))
+    assert cr.burst(days) == (3, pd.Timestamp("2024-08-18"), pd.Timestamp("2024-10-24"))          # November 16 is the 91st day
+    assert cr.burst(days.iloc[[1, 5]]) == (1, pd.Timestamp("2022-07-06"), pd.Timestamp("2022-07-06"))
+
+
 @pytest.mark.parametrize("market", causes_study.MARKETS)
 def test_the_month_with_the_most_events_can_be_counted_from_the_list(registry, market):
     count = lambda name: registry.value(f"causes.{market}.list.busiest.{name}")        # noqa: E731
@@ -321,7 +499,7 @@ def test_the_month_with_the_most_events_can_be_counted_from_the_list(registry, m
 
 
 @pytest.mark.parametrize("market,first,typical,changed,several", [
-    ("nyiso", (23, 18, 9), (17, 6, 27), 18, (42, 37)), ("caiso", (2, 23, 25), (2, 18, 30), 5, (38, 27)),
+    ("nyiso", (23, 18, 9), (17, 6, 27), 18, (42, 37)), ("caiso", (2, 23, 25), (2, 18, 30), 5, (38, 26)),
     ("ercot", (7, 15, 28), (1, 9, 40), 12, (49, 46))])
 def test_the_second_count_can_be_followed_event_by_event_and_leaves_the_first_alone(registry, market, first, typical, changed, several):
     from ppf import causes

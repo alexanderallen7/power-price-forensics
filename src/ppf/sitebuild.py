@@ -225,6 +225,10 @@ def causes_context(src: Path | None = None) -> dict:
     return {"causes": found}
 
 
+# New York's rules for its markets. Section 2.18 names the reference point of its prices and 17.1.4 sets what a line over its limit costs.
+NY_TARIFF = "https://nyisoviewer.etariff.biz/ViewerDocLibrary/MasterTariffs/9FullTariffNYISOMST.pdf"
+
+
 def report_page(report: str, page: int) -> str:
     """The address of a page of a monitor's report, from the project's own list of them."""
     listed = monitors.reports().set_index("report")
@@ -242,7 +246,7 @@ def environment(res: Results, src: Path) -> Environment:
                        terms_read_again=facts.TERMS_READ_AGAIN,
                        keys=lambda prefix: [k for k in res.entries if k.startswith(prefix)],
                        ordered=lambda prefix, first: ordered_keys(res, prefix, first),
-                       r_value=res.value, t=term_span, report_page=report_page)
+                       r_value=res.value, t=term_span, report_page=report_page, tariff=NY_TARIFF)
     env.filters["cap"] = lambda text: Markup(capital(text)) if isinstance(text, Markup) else capital(text)
     return env
 

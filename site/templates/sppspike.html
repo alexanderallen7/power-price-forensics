@@ -10,10 +10,10 @@
   {% call in_short() %}
   <p>At {{ r(c ~ "at") }} SPP's North Hub went from {{ r(c ~ "north.before") }} to {{ r(c ~ "north.price") }} per megawatt-hour and its South Hub from {{ r(c ~ "south.before") }} to {{ r(c ~ "south.price") }}. Five minutes later they were at {{ r(c ~ "north.after") }} and {{ r(c ~ "south.after") }}.</p>
   <p>The part of the price that every location shares was {{ r(c ~ "north.energy") }}. Congestion, the part that comes from full lines, was {{ r(c ~ "north.congestion") }} at one hub and {{ r(c ~ "south.congestion") }} at the other.</p>
-  <p>The public files show the market was short of fast reserves for a few minutes. They don't show why.</p>
+  <p>The public files show the market was short of fast reserves for a few minutes. That explains less than half of the jump. They don't show what the rest was, or why reserves ran short.</p>
   {% endcall %}
   <p class="window">From SPP's own price, line, reserve and output files. Times are Central. This day is after the study's window, so it isn't among the {{ r("rules.causes.list") }} biggest events.</p>
-  <p class="lede">SPP runs the grid for the central states from North Dakota to Oklahoma. That evening some of its lines were costly for hours while prices at the hubs hardly moved. Then both hubs jumped in the same five minutes, with almost no congestion in either price.</p>
+  <p class="lede">SPP runs the grid for the central states from North Dakota to the Texas Panhandle. That evening some of its lines were costly for hours while prices at the hubs hardly moved. Then both hubs jumped in the same five minutes, with almost no congestion in either price.</p>
   <nav class="onward" aria-label="Sections" style="margin-top:1.75rem">
     <a href="#replay">Replay</a>
     <a href="#lines">The costly lines</a>
@@ -73,15 +73,17 @@
   <div class="prose">
     <p>From 5 p.m. to 10 p.m. there were {{ r(c ~ "lines.intervals") }} five-minute intervals, and in {{ r(c ~ "lines.costly") }} of them some line's limit in SPP cost {{ r(c ~ "lines.level") }} or more. In those intervals congestion at either hub never passed {{ r(c ~ "lines.congestion") }}.</p>
     <p>The costliest of the evening was {{ t(causes.spp1213.named.top.plain) }}, at {{ r(c ~ "lines.top") }} from {{ r(c ~ "lines.top_at") }}. The hubs were at {{ r(c ~ "lines.top_north") }} and {{ r(c ~ "lines.top_south") }} at the time. As the hubs peaked, the highest cost was on {{ t(causes.spp1213.named.at_peak.plain) }}, at {{ r(c ~ "lines.at_peak") }}.</p>
-    <p>Naming the costliest line at the peak would have blamed that one. Its limit was costly where it stands. It had almost nothing to do with what the hubs paid.</p>
+    <p>Those costs come from a rule. Of the {{ r(c ~ "lines.high") }} costs of {{ r(c ~ "lines.level") }} or more that evening, {{ r(c ~ "lines.high_over") }} are on lines SPP marks as over their limit. A rule sets what such a line costs, and the most it gives for a limit of SPP's own is {{ r("causes.spp.breached.cap") }}.</p>
+    <p>Naming the costliest line at the peak would have blamed the wrong thing. That limit was costly where it stands. It had almost nothing to do with what the hubs paid.</p>
   </div>
 </section>
 
 <section class="shell" id="short">
   <h2>A few minutes short</h2>
   <div class="prose">
-    <p>The price of fast reserves jumped in the same five minutes, from {{ r(c ~ "regulation.before") }} to {{ r(c ~ "regulation.during") }}. At {{ r(c ~ "second.at") }} the hubs jumped again, to {{ r(c ~ "second.north") }} and {{ r(c ~ "second.south") }}. By {{ r(c ~ "regulation.calm_at") }} fast reserves cost {{ r(c ~ "regulation.calm") }}. The two went up together and came back within minutes, which is what a short-lived shortage looks like.</p>
-    <p>Wind had been falling and gas and coal plants had been rising to cover it. None of that was unusual for the month, as the checks below show.</p>
+    <p>The price of fast reserves jumped in the same five minutes, from {{ r(c ~ "regulation.before") }} to {{ r(c ~ "regulation.during") }}. That is exactly {{ r(c ~ "regulation.over_spin") }} above the price of a slower kind, and {{ r(c ~ "regulation.cap") }} is <a href="{{ report_page("SPP-2025-annual", 106) }}">the most SPP charges for a shortage of them</a>. At {{ r(c ~ "second.at") }} the hubs jumped again, to {{ r(c ~ "second.north") }} and {{ r(c ~ "second.south") }}. By {{ r(c ~ "regulation.calm_at") }} fast reserves cost {{ r(c ~ "regulation.calm") }}. The two went up together and came back within minutes, which is what a short-lived shortage looks like.</p>
+    <p>The shortage can't be the whole story. Being short of reserves raises the price of energy by about what the reserves cost, and that is less than half of the {{ r(c ~ "north.energy") }}. The public files don't show what made up the rest.</p>
+    <p>They do show plants moving fast. In the five minutes to the peak, coal and gas output rose by {{ r(c ~ "step.plants") }} megawatts and hydro fell by {{ r(c ~ "step.hydro") }}. Steps that big are rare. In the month before, coal and gas rose that much in {{ r(c ~ "step.plants_share") }} of five-minute steps, and hydro fell that much in {{ r(c ~ "step.hydro_share") }}. Wind had been falling too, by {{ r(c ~ "step.wind") }} megawatts over the hour. That is less unusual, since it fell at least that far in {{ r(c ~ "step.wind_share") }} of hours.</p>
   </div>
   <div class="table-wrap"><table class="fit">
     <thead><tr><th>Output in megawatts</th><th class="num">An hour before</th><th class="num">Five minutes before</th><th class="num">At the peak</th></tr></thead>
@@ -136,7 +138,7 @@
   <div class="prose">
     <ul>
       <li>The split into energy, congestion and losses is SPP's own. Nothing on this page had to be estimated.</li>
-      <li>The market was short for a few minutes. Which plant, forecast or schedule left it short isn't in the public files, and nothing here says anyone did anything wrong.</li>
+      <li>The market was short of fast reserves for a few minutes. Which plant, forecast or schedule left it short isn't in the public files. Neither is the reason energy cost so much more than those reserves, and nothing here says anyone did anything wrong.</li>
       <li>This day was studied before the rules were fixed, so it's left out of every score.</li>
     </ul>
   </div>

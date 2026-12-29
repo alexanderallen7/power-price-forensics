@@ -31,11 +31,19 @@ def test_texas_is_explained_without_a_fit_and_the_other_three_keep_theirs():
 
 def test_a_local_event_says_its_lines_were_not_checked():
     """That is not the verdict of a test that was run and failed."""
-    events, lines, seen = cs.listed(study(ROWS), None, log=lambda *_: None)
+    events, lines, seen, second = cs.listed(study(ROWS), None, log=lambda *_: None)
     assert events["kind"].tolist() == ["local", "market-wide"]
     assert events["verdict"].tolist() == ["lines not checked", "no line needed"]
     assert (events["fails"] == "").all() and events["r2"].isna().all() and lines.empty
     assert seen.loc[seen["check"] == "log", "seen"].tolist() == [True, False]
+
+
+def test_an_event_is_explained_over_every_spike_hour_of_its_main_location():
+    """The west spikes twice, and Houston keeps the event going in between."""
+    rows = [("2024-07-15 12:00", "LZ_WEST", 900, 850)] + [(f"2024-07-15 {h}:00", "LZ_HOUSTON", 210, 5) for h in range(12, 18)] + [("2024-07-15 17:00", "LZ_WEST", 700, 400)]
+    events, _, _, _ = cs.listed(study(rows), None, log=lambda *_: None)
+    assert events[["zone", "hours", "size", "peak"]].iloc[0].tolist() == ["LZ_WEST", 2, 1540.0, 900.0]
+    assert events["congestion"].item() == 1250.0 and events["local_share"].item() == pytest.approx(1250 / 1540)
 
 
 def test_the_monitors_line_is_listed_and_not_scored(monkeypatch):
@@ -71,7 +79,8 @@ def event(**change):
     base = dict(event="ercot-20240715-17", rank=4, zone="LZ_WEST", start_utc=at, end_utc=at + pd.Timedelta(hours=2), size=1700.0, hours=2, peak=900.0,
                 peak_utc=at, usual=30.0, locations=2, local_share=0.95, shared_above=80.0, congestion_above=1620.0, peak5=None, peak5_utc=None,
                 kind="local", kind_thirds="local", q2_class="congestion-led", verdict="lines not checked", worked=False, fails="", week_fails="", congestion=1625.0,
-                predicted=np.nan, unexplained=np.nan, r2=np.nan, share_paired=np.nan, actual_paired=np.nan, week_predicted=np.nan, week_r2=np.nan)
+                predicted=np.nan, unexplained=np.nan, r2=np.nan, share_paired=np.nan, actual_paired=np.nan, week_predicted=np.nan, week_r2=np.nan,
+                peak_share=0.96, peak_kind="local")
     return {**base, **change}
 
 
@@ -158,8 +167,10 @@ def test_the_market_registers_no_line_and_no_fit(monkeypatch):
     stored(monkeypatch)
     got = {}
     least = pd.DataFrame({"event": ["ercot-20240715-17", "ercot-20240716-17"], "gap_kind": ["local", "market-wide"]})
-    words = cr.overall(lambda name, value, note, text=None: got.setdefault(name, value), "ercot", None, least)
+    one = pd.DataFrame({"event": ["ercot-20240715-17", "ercot-20240716-17"], "local": [0.75, 0.0], "both": [0.25, 0.0], "market-wide": [0.0, 1.0]})
+    words = cr.overall(lambda name, value, note, text=None: got.setdefault(name, value), "ercot", None, least, one)
     assert got["list.gap.local"] == 1 and got["list.gap.both"] == 0
+    assert (got["list.one.local"], got["list.one.both"], got["list.one.market-wide"]) == (0.75, 0.25, 1.0)
     assert got["list.needs"] == 1 and got["list.local"] == 1 and got["events.market-wide"] == 2 and got["checks.log.event_share"] == 0.5
     assert not [k for k in got if k.startswith(("fit.", "line.", "daily.named", "shortcut.", "list.why.", "list.named", "list.firm", "list.unexplained"))]
     assert (got["daily.days"], got["daily.wide"], got["daily.needs"]) == (3, 2, 1)
@@ -180,14 +191,17 @@ def test_only_markets_with_a_fit_get_a_table_of_scores(monkeypatch, tmp_path):
 
 def test_a_passage_about_a_month_goes_to_the_events_in_its_area_and_month():
     table = pd.DataFrame([{"report": "TX-2022-annual", "page": "85", "first_day": pd.Timestamp("2024-07-01"), "last_day": pd.Timestamp("2024-07-31"),
-                           "zones": ("HB_WEST", "LZ_WEST"), "note": "Outages in the west."}])
+                           "zones": ("HB_WEST", "LZ_WEST"), "about": "area", "note": "Outages in the west."}])
     reports = pd.DataFrame({"report": ["TX-2022-annual"], "monitor": ["Potomac Economics"], "title": ["2022 State of the Market Report"], "link": ["https://x/y.pdf"]}).set_index("report")
     hours = lambda day, zone: pd.DataFrame({"zone": [zone], "ts_utc": [utc(day)]})        # noqa: E731
-    got = cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports)
+    got = cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports, "both")
     assert got == [{"note": "Outages in the west.", "source": "Potomac Economics, 2022 State of the Market Report", "page": 85, "link": "https://x/y.pdf#page=85"}]
-    assert not cr.passages("ercot", hours("2024-07-15 22:00", "LZ_HOUSTON"), table, reports)
-    assert cr.passages("ercot", hours("2024-08-01 04:00", "LZ_WEST"), table, reports) == got           # still July in Texas
-    assert not cr.passages("ercot", hours("2024-08-01 05:00", "LZ_WEST"), table, reports)
+    assert not cr.passages("ercot", hours("2024-07-15 22:00", "LZ_HOUSTON"), table, reports, "both")
+    assert cr.passages("ercot", hours("2024-08-01 04:00", "LZ_WEST"), table, reports, "local") == got  # still July in Texas
+    assert not cr.passages("ercot", hours("2024-08-01 05:00", "LZ_WEST"), table, reports, "both")
+    assert not cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports, "market-wide")                 # about an area, so not for an event every location shares
+    table["about"] = "market"
+    assert cr.passages("ercot", hours("2024-07-15 22:00", "LZ_WEST"), table, reports, "market-wide") == got
 
 
 def test_the_reserve_charge_is_read_where_the_price_of_power_is_at_its_cap():
