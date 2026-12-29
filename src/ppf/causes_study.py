@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from . import causes, causes_data, checks, clean, config, direct, markets, monitors, spikes, store, weights
+from .ingest import ercot_years
 
 MARKETS = ("nyiso", "spp", "caiso", "ercot")
 TYPICAL = ("nyiso", "caiso", "ercot")       # markets with a second count at the typical location. SPP has two hubs
@@ -468,6 +469,15 @@ def saved_inputs() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     runs = causes_live.read_ercot(None, ("runs",))["runs"]
     return (inside(causes_data.ercot_run_hours(runs)[0]), inside(live.read("prices", "ercot")),
             inside(causes_data.ercot_shared(store.read("ercot", "system"), store.read("ercot", "adders"))))
+
+
+def runs_and_settled(congestion: pd.DataFrame, parts: pd.DataFrame) -> pd.DataFrame:
+    """The local part of each location-hour in Texas from the dispatch runs its lines are fit on (`runs`), next to the one from
+    the settled price, which is what an event is made of. An hour needs all four of its quarters."""
+    quarters = ercot_years.quarter_hours(congestion.drop(columns="until_utc").rename(columns={"ts_utc": "run_utc"}))
+    by_hour = quarters.drop(columns="ts_utc").groupby(quarters["ts_utc"].dt.floor("h"))
+    whole = by_hour.mean()[by_hour.size() == 4].reset_index().melt("ts_utc", var_name="zone", value_name="runs")
+    return whole.merge(parts[["zone", "ts_utc", "congestion"]], on=["zone", "ts_utc"])
 
 
 def saved_runs(parts: pd.DataFrame, prices: pd.DataFrame, shared: pd.DataFrame) -> pd.DataFrame:

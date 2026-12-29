@@ -625,6 +625,12 @@ def split_numbers(add, market: str) -> None:
     add("split.level_close", float((left <= CLOSE).mean()), "share of those in which the split leaves at most two cents at every location", fmt_pct)
     add("split.level_over", int((left > 1).sum()), "of those, quarter hours in which it leaves more than a dollar somewhere")
     add("split.level_most", float(left.max()), "the most it leaves in any of them, dollars per megawatt-hour", fmt_usd)
+    both = causes_study.runs_and_settled(store.read_table(f"causes_{market}_congestion"), parts)
+    both = both[causes_study.in_window(both["ts_utc"], tz)]
+    apart = (both["runs"] - both["congestion"]).abs()
+    add("split.runs", len(both), "location-hours with a local part from both the dispatch runs the lines are fit on and ERCOT's settled prices")
+    add("split.runs_close", float((apart <= CLOSE).mean()), "share of those in which the two are within two cents", fmt_pct)
+    add("split.runs_missed", float(apart.sum() / both["congestion"].abs().sum()), "the differences added up, as a share of the congestion dollars", fmt_pct)
     added = store.read_table(f"causes_{market}_added")
     charge = added.loc[causes_study.in_window(added["ts_utc"], tz), "reserve"].dropna()
     add("charge.hours", len(charge), "hours from January 1, 2021 to December 4, 2025, when ERCOT had a charge for scarce reserves")

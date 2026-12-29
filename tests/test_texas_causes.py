@@ -163,6 +163,16 @@ def test_the_reserve_charge_is_counted_by_period_and_the_storm_and_the_new_marke
     assert got["charge.new.most"] == 0.05 and got["charge.2022.most"] == 0.3
 
 
+def test_the_charge_from_the_runs_is_set_against_the_settled_one_hour_by_hour():
+    """A run counts for as long as it was in force. The archive holds a run every five minutes or less, and the settled price is by the quarter hour."""
+    at = pd.DatetimeIndex([utc("2024-07-15 22:00"), utc("2024-07-15 22:30"), utc("2024-07-15 23:00"), utc("2024-07-15 23:15")])
+    runs = pd.DataFrame({"ts_utc": at, "LZ_WEST": [10.0, 30.0, 5.0, 5.0], "LZ_HOUSTON": 0.0, "until_utc": at + pd.Timedelta(minutes=5)})
+    parts = pd.DataFrame({"zone": ["LZ_WEST", "LZ_HOUSTON", "LZ_WEST", "LZ_WEST"], "ts_utc": [at[0], at[0], at[2], utc("2024-07-16 05:00")], "congestion": [20.01, 0.0, 5.0, 1.0]})
+    got = cs.runs_and_settled(runs, parts).sort_values("zone")
+    assert got["zone"].tolist() == ["LZ_HOUSTON", "LZ_WEST"] and (got["ts_utc"] == at[0]).all()          # the next hour is short of quarters, and the last has no run
+    assert got["runs"].tolist() == [0.0, 20.0] and got["congestion"].tolist() == [0.0, 20.01]
+
+
 def test_the_saved_runs_are_set_against_the_settled_price_and_the_yearly_files():
     ts = [utc("2026-12-23 06:00"), utc("2026-12-23 07:00")]
     runs = pd.DataFrame({"zone": "LZ_WEST", "ts_utc": ts, "energy": 20.0, "congestion": [5.0, 7.0]})
@@ -182,9 +192,11 @@ def stored(monkeypatch):
     rates = pd.DataFrame([{"key": "log", "event_seen": 1, "event_n": 2, "ordinary_seen": 3, "ordinary_n": 100}])
     level = pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01", "2021-06-02", "2021-06-03", "2026-12-20"], utc=True), "left": [0.0, 0.01, 3.0, 9.0]})
     parts = pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01", "2020-11-01"], utc=True)})
+    monkeypatch.setattr(cs, "runs_and_settled", lambda runs, settled: pd.DataFrame({"ts_utc": pd.to_datetime(["2021-06-01"] * 4 + ["2020-11-01"], utc=True),
+                                                                                    "runs": [1.0, 2.0, 3.0, 4.0, 5.0], "congestion": [1.0, 2.01, 3.0, 9.0, 9.0]}))
     saved = pd.DataFrame({"congestion": [5.0, 6.0, 7.0, 8.0], "settled": [5.01, 6.0, 7.5, 8.0]})
     added = pd.DataFrame({"ts_utc": pd.to_datetime(["2020-12-31 00:00", "2021-06-01 00:00", "2022-06-01 00:00", "2022-06-02 00:00", "2025-12-05 06:00"], utc=True), "reserve": [5.0, 0.0, 0.009, 0.01, np.nan]})
-    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "saved": saved, "added": added}
+    tables = {"events": events, "all": everything, "rates": rates, "level": level, "parts": parts, "saved": saved, "added": added, "congestion": None}
     monkeypatch.setattr(cr.store, "read_table", lambda name: tables[name.removeprefix("causes_ercot_")])
 
 
@@ -199,6 +211,7 @@ def test_texas_also_registers_how_good_the_split_of_its_prices_is(monkeypatch):
     assert got["list.needs"] == 1 and got["list.local"] == 1 and got["events.market-wide"] == 2 and got["checks.log.event_share"] == 0.5
     assert (got["saved.compared"], got["saved.close"], got["saved.most"]) == (4, 0.75, 0.5) and got["fit.penalty"] == 5
     assert got["split.hours"] == 1 and got["split.level"] == 3 and got["split.level_close"] == 2 / 3 and got["split.level_over"] == 1 and got["split.level_most"] == 3.0
+    assert got["split.runs"] == 4 and got["split.runs_close"] == 0.75 and got["split.runs_missed"] == pytest.approx(5.01 / 15.01)
     assert got["charge.hours"] == 3 and got["charge.none"] == 2 / 3       # the hours of the window in which the charge existed, and those with less than a cent of it
     assert [x["label"] for x in words["lines"]] == ["Pawnee to Calaveras, 345 kV"] and words["checks"] == ["reserves", "demand", "renewables", "plants", "imports", "log"]
 
