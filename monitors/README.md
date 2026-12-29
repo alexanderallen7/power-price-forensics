@@ -16,8 +16,8 @@ Market reports for 2021 to 2025. Its monthly and quarterly reports on Texas are 
 give no causes, so they were left out.
 
 Every passage that names a day, a named storm, a heat wave or an emergency was read, with the text
-around it, and the full page was opened when a passage was not clear on its own. California's reports
-cite a great many dated documents, so there a passage also had to say something about prices,
+around it, and the full page was opened when a passage was not clear on its own. The reports on California
+and Texas cite a great many dated documents, so there a passage also had to say something about prices,
 congestion, a shortage, an outage or an emergency, and citations were set aside.
 
 ## What counts as an entry
@@ -121,8 +121,8 @@ this table does too. When a Texas report names a limit on power leaving one area
 the one the power was going to.
 
 When a California report says that congestion raised prices in one area and lowered them in another, the
-area is the one where prices rose. A chart or table on its own is not an entry in a California report. The
-text has to say that something was high or short on the day.
+area is the one where prices rose. A chart or table on its own is not an entry in a California or a Texas
+report. The text has to say that something was high or short on the day.
 
 ## Two codings
 
