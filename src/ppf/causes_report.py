@@ -14,6 +14,7 @@ import pandas as pd
 
 from . import (cases, causes, causes_study, checks, clean, config, line_names, markets, monitors, pairing, sitedata, store,
                weights)
+from .ingest.caiso_causes import set_for_outage
 from .results import Results, fmt_int, fmt_num, fmt_pct, fmt_usd
 
 SRC = "ppf.causes_report.register"
@@ -37,11 +38,14 @@ def megawatts(value: float) -> str:
     return f"{fmt_int(value)} MW"
 
 
-UNITS = {"reserves": fmt_usd, "demand": lambda v: f"{fmt_num(v)}%", "renewables": megawatts, "plants": megawatts, "imports": megawatts}
+UNITS = {"reserves": fmt_usd, "held": lambda v: f"{fmt_num(v)}%", "demand": lambda v: f"{fmt_num(v)}%", "renewables": megawatts, "plants": megawatts, "imports": megawatts}
 MEANS = {"reserves": "highest price of any reserve or regulation product, mean over the hour",
          "demand": "demand above the forecast posted the morning before",
          "renewables": "wind and solar output less the forecast",
-         "plants": "plant capacity on outage", "imports": "scheduled flow in, net"}
+         "plants": "plant capacity on outage", "imports": "scheduled flow in, net",
+         "held": "operating reserves held, in percent of demand, mean over the hour"}
+OWN_MEANS = {"caiso": {"demand": "demand above the forecast made the day before", "imports": "imports less exports scheduled over every tie"}}
+AREAS = {"SP-15": "Southern California", "NP-15": "Northern California", "ZP-26": "central California"}      # what each hub is the price for
 
 
 def days_text(first: pd.Timestamp, last: pd.Timestamp) -> str:
@@ -59,8 +63,11 @@ def place(market: str, zone: str) -> str:
 
 
 def whereabouts(market: str, zone: str) -> dict:
-    """A location for a sentence: its name, the words that put something there, and the city it is around."""
+    """A location for a sentence: its name, the words that put something there, and the city it is around. For
+    one of California's hubs it is the part of the state."""
     name = place(market, zone)
+    if market == "caiso":
+        return {"place": name, "where": f"at {name}", "city": AREAS[zone]}
     if market != "nyiso":
         return {"place": name, "where": f"at the {name}", "city": None}
     city = config.NYISO_ZONES[zone][2]
@@ -131,6 +138,9 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
     words = {"event": e.event, "year": int(first.year), **whereabouts(market, e.zone), "kind": e.kind, "verdict": e.verdict, "worked": bool(e.worked),
              "fails": [f for f in e.fails.split(";") if f] if isinstance(e.fails, str) else [],
              "typical": None, "lines": [], "others": False, "rare": [], "checks": [], "log": [], "out": [], "likely": False}
+    if causes_study.has_ties(market):
+        numbers += [("ties", len(e.ties), fmt_int(len(e.ties)), "limits on schedules over a tie that had a cost in the spike hours. The tariff puts none of it in a hub's price")] if len(e.ties) else []
+        words["ties"] = [line_names.label(market, x) for x in e.ties[:RARE_NAMED]]
     if typical is not None:
         numbers.append(("typical_share", typical[0], fmt_pct(typical[0], 0), "the same share at the typical location: the median across the locations that spiked, each over its own spike hours"))
         words["typical"] = typical[1]
@@ -156,7 +166,8 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
             names = " and ".join(line_names.label(market, x) for x in line.lines)
             numbers += [(f"l{n}.dollars", line.dollars, usd(line.dollars), f"{names}: dollars of the congestion charge"),
                         (f"l{n}.range", [line.low, line.high], f"{usd(line.low)} to {usd(line.high)}", "middle 95% over resampled days")]
-            words["lines"].append({"id": f"l{n}", "name": slug(line.lines[0]), "plain": line_names.plain(market, line.lines[0], after=True), "label": names})
+            words["lines"].append({"id": f"l{n}", "name": slug(line.lines[0]), "plain": line_names.plain(market, line.lines[0], after=True), "label": names}
+                                  | ({"outage": True} if market == "caiso" and set_for_outage(line.lines[0]) else {}))
         others = len(weighed) - len(listed)
         if others:
             left = e.predicted - listed["dollars"].sum()
@@ -169,9 +180,11 @@ def card(market: str, e, lines: pd.DataFrame, seen: pd.DataFrame, typical: tuple
             words["rare"] = list(dict.fromkeys(top))[:RARE_NAMED]
     for c in seen.itertuples():
         row = {"check": c.check, "seen": None if c.seen is None else bool(c.seen), "level": c.check in UNITS}
-        if c.check in UNITS:
+        if c.check in UNITS and (pd.isna(c.value) or pd.isna(c.line)):
+            row |= {"level": False, "missing": True}            # the operator's files do not reach that date
+        elif c.check in UNITS:
             text = UNITS[c.check]
-            numbers += [(f"{c.check}.value", c.value, text(c.value), f"{MEANS[c.check]}, in the peak hour"),
+            numbers += [(f"{c.check}.value", c.value, text(c.value), f"{OWN_MEANS.get(market, MEANS).get(c.check, MEANS[c.check])}, in the peak hour"),
                         (f"{c.check}.line", c.line, text(c.line), f"{'5th' if checks.CHECKS[c.check].side == 'low' else '95th'} percentile of the 30 days before")]
         elif c.check == "log":
             words["log"] = list(dict.fromkeys(d.split(" ", 1)[1] for d in c.detail))
@@ -294,6 +307,8 @@ def overall(add, market: str, typical: pd.DataFrame | None) -> dict:
 
     for c in table("rates").itertuples():
         add(f"checks.{c.key}.event", int(c.event_seen), "events on the list in which it was seen")
+        if c.event_n < len(events):
+            add(f"checks.{c.key}.event_n", int(c.event_n), "events on the list the operator's files reach")
         add(f"checks.{c.key}.event_share", c.event_seen / c.event_n, "the same as a share", lambda v: fmt_pct(v, 0))
         add(f"checks.{c.key}.ordinary_share", c.ordinary_seen / c.ordinary_n, "share of ordinary days on which it was seen at the same hour", lambda v: fmt_pct(v, 0))
         add(f"checks.{c.key}.ordinary_n", int(c.ordinary_n), "ordinary days checked")

@@ -120,10 +120,40 @@ def test_the_cable_goes_by_its_short_name_on_pages_that_introduce_it():
     ("nyiso", "N.Y.C.", "in New York City", None),
     ("nyiso", "CAPITL", "in the Capital zone", "Albany"),
     ("spp", "North Hub", "at the North Hub", None),
+    ("caiso", "SP-15", "at SP-15", "Southern California"),
+    ("caiso", "NP-15", "at NP-15", "Northern California"),
 ])
 def test_a_location_reads_as_a_place(market, zone, said, city):
     words = cr.whereabouts(market, zone)
     assert words["where"] == said and words["city"] == city
+
+
+def california(checks=(), ties=(), **change):
+    numbers, words = cr.card("caiso", event(zone="SP-15", locations=3, ties=ties, **change), lines().assign(lines=[["6110_COI_N-S"], ["OMS_19695948_DEV_RDB_ALIS"], ["A"], ["B"], ["C"]]),
+                             seen(checks), typical=(0.4, "both"))
+    return {name: text for name, _, text, _ in numbers}, words
+
+
+def test_a_check_the_files_do_not_reach_says_so_and_registers_nothing():
+    text, words = california([("held", True, 6.14, 8.02, None), ("renewables", None, np.nan, np.nan, None), ("plants", None, 4000.0, np.nan, None)])
+    assert text["held.value"] == "6.1%" and text["held.line"] == "8.0%"
+    assert words["checks"][0] == {"check": "held", "seen": True, "level": True}
+    assert [c for c in words["checks"] if c.get("missing")] == [{"check": k, "seen": None, "level": False, "missing": True} for k in ("renewables", "plants")]
+    assert not [k for k in text if k.startswith(("renewables", "plants"))]
+
+
+def test_limits_at_the_ties_are_named_and_carry_no_dollars():
+    text, words = california(ties=np.array(["NOB_ITC import", "MALIN500_ISL import", "X_ITC export", "Y_ITC export"], dtype=object))
+    assert text["ties"] == "4" and words["ties"] == ["NOB_ITC import", "MALIN500_ISL import", "X_ITC export"]
+    assert not [k for k in text if k.startswith("ties.")]
+    text, words = california(ties=np.array([], dtype=object))
+    assert "ties" not in text and words["ties"] == []
+    assert "ties" not in made(event())[2]                      # New York's and SPP's words stay as they were
+
+
+def test_a_limit_set_for_an_outage_is_marked():
+    words = california()[1]
+    assert [x.get("outage", False) for x in words["lines"]] == [False, True] and words["lines"][1]["plain"] == "a limit set for an outage"
 
 
 def test_the_pages_state_the_settings_the_code_runs_on(tmp_path):

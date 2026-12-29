@@ -2,7 +2,7 @@
 (function () {
   const { C, fmt, frame, responsive, hover } = PPF;
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const NAMES = { nyiso: "New York", spp: "SPP" };
+  const NAMES = { nyiso: "New York", spp: "SPP", caiso: "California" };
 
   /* ------------------------------------------------------------------ one interval, line by line */
   const NAMED = 7;                    // lines with a bar of their own, the rest are added up
@@ -102,7 +102,7 @@
     filter();
   }
   function openLinked() {               // a link to one event, from another page or from the table of the monitors
-    const box = /^#(nyiso|spp)-e\d\d$/.test(location.hash) && document.querySelector(location.hash);
+    const box = /^#(nyiso|spp|caiso)-e\d\d$/.test(location.hash) && document.querySelector(location.hash);
     if (!box) return;
     kind.value = sure.value = text.value = "";
     show(location.hash.slice(1).split("-")[0]);

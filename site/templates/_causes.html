@@ -2,6 +2,7 @@
    Every sentence is fixed, and every number in it is registered. #}
 {% set CHECKS = {
   "reserves": ("Reserve prices", "above"),
+  "held": ("Operating reserves held, in percent of demand", "below"),
   "demand": ("Demand over the forecast from the morning before", "above"),
   "renewables": ("Wind and solar output, minus the forecast", "below"),
   "plants": ("Power plant capacity out of service", "above"),
@@ -9,6 +10,9 @@
   "log": ("Steps in the operator's log by then", None),
   "lines_out": ("Lines that went out in the hour before", None),
 } %}
+{# What the same check is called where a market's files show something a little different. #}
+{% set OWN = {"caiso": {"demand": "Demand over the forecast from the day before", "log": "Emergency notices by then"}} %}
+{% macro hub_or_zone(m) %}{{ "zone" if m == "nyiso" else "hub" }}{% endmacro %}
 {% macro line_cell(x) %}
 {% if x.plain %}{{ t(x.plain | cap) }}<span class="under">{{ t(x.label) }}</span>{% else %}{{ t(x.label | cap) }}{% endif %}
 {% endmacro %}
@@ -66,20 +70,29 @@
 
 {# The checks of the peak hour. #}
 {% macro checked(k, e, outage=True) %}
+  {% set own = OWN.get(k.split(".")[1], {}) %}
   <table class="ev-table checks-table">
     <thead><tr><th>Check</th><th class="num">In the peak hour</th><th class="num">Unusual</th><th class="seen">Seen</th></tr></thead>
     <tbody>
       {% for c in e.checks %}
-      <tr><td>{{ CHECKS[c.check][0] }}</td>
-        {% if c.level %}<td class="num">{{ r(k ~ c.check ~ ".value") }}</td><td class="num">{{ CHECKS[c.check][1] }} {{ r(k ~ c.check ~ ".line") }}</td>
+      <tr><td>{{ own.get(c.check, CHECKS[c.check][0]) }}</td>
+        {% if c.get("missing") %}<td colspan="2">Not published for this date</td>
+        {% elif c.level %}<td class="num">{{ r(k ~ c.check ~ ".value") }}</td><td class="num">{{ CHECKS[c.check][1] }} {{ r(k ~ c.check ~ ".line") }}</td>
         {% elif c.check == "log" %}<td colspan="2">{% if e.log %}{{ e.log | join(", ") | cap }}{% else %}None{% endif %}</td>
         {% else %}<td colspan="2">{% if e.out %}{% for x in e.out %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}, {{ r(k ~ "out_at") }}{% else %}None{% endif %}</td>{% endif %}
-        <td class="seen">{{ "Yes" if c.seen else "No" }}</td></tr>
+        <td class="seen">{% if not c.get("missing") %}{{ "Yes" if c.seen else "No" }}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
   {% if e.out and outage %}
   <p>{% if e.likely %}That outage is a likely trigger. A new outage at that voltage shows up in only {{ r(k ~ "out_share") }} of the hours of the month before.{% else %}A new outage at that voltage shows up in {{ r(k ~ "out_share") }} of the hours of the month before{% if e.kind == "market-wide" %}, and an outage in one place can't raise the part of the price every location shares, so it is listed and not called a trigger.{% else %}. The study calls an outage likely only at {{ r("rules.causes.rare") }} or less, so this one is listed and not called a trigger.{% endif %}{% endif %}</p>
+  {% endif %}
+{% endmacro %}
+
+{# Limits that had a cost and that can't be in this location's price. Only California has them. #}
+{% macro tie_limits(k, e) %}
+  {% if e.get("ties") %}
+  <p>{% if r_value(k ~ "ties") == 1 %}One limit on power scheduled over a tie to a neighboring grid also had a cost in those hours: {{ t(e.ties[0]) }}. That cost goes into the price at the tie{% else %}{{ r(k ~ "ties") }} limits on power scheduled over ties to neighboring grids also had a cost in those hours. The costliest: {% for x in e.ties %}{{ t(x) }}{{ "; " if not loop.last }}{% endfor %}. That cost goes into the prices at the ties{% endif %}, so none of it is in the price {{ e.where }}.</p>
   {% endif %}
 {% endmacro %}
 
@@ -97,6 +110,7 @@
 
 {% macro event(m, e, total, case_page=None) %}
 {% set k = "causes." ~ m ~ "." ~ e.id ~ "." %}
+{% set spot = hub_or_zone(m) %}
 <li data-rank="{{ e.id[1:] | int }}" data-kind="{{ e.kind }}" data-sure="{{ sureness(e) | trim }}">
 <details class="event" id="{{ m }}-{{ e.id }}">
 <summary>
@@ -108,8 +122,8 @@
 </summary>
 <div class="ev-body">
   <h4>What happened</h4>
-  <p>Buying one megawatt {{ e.where }}{% if e.city %}, around {{ e.city }},{% endif %} {% if r_value(k ~ "hours") == 1 %}in its {{ r(k ~ "hours") }} spike hour{% else %}through its {{ r(k ~ "hours") }} spike hours{% endif %} cost {{ r(k ~ "size") }} more than usual. The highest hour averaged {{ r(k ~ "peak") }} and began {{ r(k ~ "peak_at") }}. The usual price was {{ r(k ~ "usual") }}. {% if has(k ~ "peak5") %}The highest 5-minute price was {{ r(k ~ "peak5") }}, beginning {{ r(k ~ "peak5_at") }}. {% endif %}
-  {% if r_value(k ~ "locations") == total %}{% if total == 2 %}Both hubs spiked.{% else %}All {{ r("causes." ~ m ~ ".places") }} zones spiked.{% endif %}{% elif r_value(k ~ "locations") == 1 %}No other {{ "hub" if total == 2 else "zone" }} spiked.{% else %}In all, {{ r(k ~ "locations") }} of the {{ r("causes." ~ m ~ ".places") }} zones spiked.{% endif %}</p>
+  <p>Buying one megawatt {{ e.where }}{% if e.city %}, {{ "the hub for" if m == "caiso" else "around" }} {{ e.city }},{% endif %} {% if r_value(k ~ "hours") == 1 %}in its {{ r(k ~ "hours") }} spike hour{% else %}through its {{ r(k ~ "hours") }} spike hours{% endif %} cost {{ r(k ~ "size") }} more than usual. The highest hour averaged {{ r(k ~ "peak") }} and began {{ r(k ~ "peak_at") }}. The usual price was {{ r(k ~ "usual") }}. {% if has(k ~ "peak5") %}The highest 5-minute price was {{ r(k ~ "peak5") }}, beginning {{ r(k ~ "peak5_at") }}. {% endif %}
+  {% if r_value(k ~ "locations") == total %}{% if total == 2 %}Both hubs spiked.{% else %}All {{ r("causes." ~ m ~ ".places") }} {{ spot }}s spiked.{% endif %}{% elif r_value(k ~ "locations") == 1 %}No other {{ spot }} spiked.{% else %}In all, {{ r(k ~ "locations") }} of the {{ r("causes." ~ m ~ ".places") }} {{ spot }}s spiked.{% endif %}</p>
   {% if case_page %}
   <p><a href="{{ case_page }}">See this one minute by minute</a>. It was studied before the rules were fixed, so it counts in no score.</p>
   {% elif e.worked %}
@@ -119,19 +133,23 @@
   <h4>What kind of spike</h4>
   <table class="ev-table">
     <tbody>
-      <tr><td>The part every location shares (energy and losses), above its usual level</td><td class="num">{{ r(k ~ "shared_above") }}</td></tr>
+      <tr><td>The part every location shares ({% if m == "caiso" %}energy, losses and, since May 2026, greenhouse gas costs{% else %}energy and losses{% endif %}), above its usual level</td><td class="num">{{ r(k ~ "shared_above") }}</td></tr>
       <tr><td>Congestion {{ e.where }}, above its usual level</td><td class="num">{{ r(k ~ "congestion_above") }}</td></tr>
     </tbody>
   </table>
   <p>{% if r_value(k ~ "shared_above") < 0 %}The shared part was below its usual level, so all of the rise was congestion.{% elif r_value(k ~ "congestion_above") < 0 %}Congestion was below its usual level, so all of the rise was the shared part.{% else %}Congestion was {{ r(k ~ "local_share") }} of the rise.{% endif %}{{ " " }}{% if e.kind == "both" %}This study counts that as both local and market-wide.{% else %}This study counts that as {{ e.kind }}.{% endif %}</p>
   {% if e.typical and r_value(k ~ "locations") > 1 %}
-  <p>That is measured {{ e.where }}, where prices rose the most. At the typical zone of the {{ r(k ~ "locations") }} that spiked, {% if r_value(k ~ "typical_share") < 0 %}congestion was below its usual level{% elif r_value(k ~ "typical_share") > 1 %}the shared part was below its usual level{% else %}congestion was {{ r(k ~ "typical_share") }} of the rise{% endif %}, which {% if e.typical == e.kind %}gives the same answer{% elif e.typical == "both" %}counts as both{% else %}counts as {{ e.typical }}{% endif %}.</p>
+  <p>That is measured {{ e.where }}, where prices rose the most. At the typical {{ spot }} of the {{ r(k ~ "locations") }} that spiked, {% if r_value(k ~ "typical_share") < 0 %}congestion was below its usual level{% elif r_value(k ~ "typical_share") > 1 %}the shared part was below its usual level{% else %}congestion was {{ r(k ~ "typical_share") }} of the rise{% endif %}, which {% if e.typical == e.kind %}gives the same answer{% elif e.typical == "both" %}counts as both{% else %}counts as {{ e.typical }}{% endif %}.</p>
   {% endif %}
 
   {% if e.kind != "market-wide" %}
   <h4>Which lines, in dollars</h4>
   {{ dollars(k, e) }}
+  {% if e.lines | selectattr("outage", "defined") | list %}
+  <p>A limit set for an outage is one California ISO put in place because other equipment was out. That does not mean the outage caused the spike.</p>
   {% endif %}
+  {% endif %}
+  {{ tie_limits(k, e) }}
 
   <h4>How sure this is</h4>
   {{ how_sure(k, e) }}

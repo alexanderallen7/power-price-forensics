@@ -41,9 +41,10 @@ SOURCES = [
            "forecast, outage and flow files, and its market monitor's reports.",
            "Copying and distribution are allowed with a citation, for non-commercial use.",
            "https://www.spp.org/terms-conditions/"),
-    Source("CAISO", "Its own price files after June 22, 2025, and hours EIA's copy lacks before then.",
+    Source("CAISO", "Its own price files after June 22, 2025, and hours EIA's copy lacks before then. Its line cost, reserve, demand, wind and solar, "
+           "tie flow and plant outage files, its emergency notices, and its market monitor's reports.",
            "Material may be used if CAISO is credited and its notices are kept.",
-           "https://www.caiso.com/privacy-terms-of-use", gives="data"),
+           "https://www.caiso.com/privacy-terms-of-use"),
     Source("EIA", "PJM, MISO, SPP, CAISO and ISO-NE prices to June 22, 2025, and hourly demand and demand forecasts.",
            "Public domain. It asks for a source line with a date.",
            "https://www.eia.gov/about/copyrights_reuse.php"),
@@ -74,8 +75,7 @@ def source_of(dataset: str) -> str:
 
 def store_counts(manifest: Path | None = None) -> dict:
     """Rows, monthly files, datasets and sources in the Parquet store, from its manifest. The temperatures and the
-    daily price files read since the archives end, CAISO's own among them, are kept outside that manifest and
-    have never been in this count."""
+    daily price files read since the archives end are kept outside that manifest and have never been in this count."""
     listed = json.loads(Path(manifest or config.LAKE / "manifest.json").read_text(encoding="utf-8"))
     entries = {name: e for name, e in listed.items() if "rows" in e}       # the rest are notes on source files
     datasets = {"/".join(name.split("/")[:2]) for name in entries}

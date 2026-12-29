@@ -146,6 +146,8 @@ def load(market: str) -> Study:
     if market == "nyiso":
         rows = causes_data.nyiso_prices()
         five = rows.loc[~rows["off_grid"].astype(bool), ["zone", "ts_utc", "lbmp"]].assign(zone=lambda d: d["zone"].astype(str))
+    elif market == "caiso":
+        five = store.read_table("causes_caiso_five").assign(zone=lambda d: d["zone"].astype(str))
     return Study(market, events, parts, causes.split(events.hours, parts, "run").set_index("run"),
                  set(days) | early_spike_days(parts, causes.FIRST_DAY), causes_data.conditions(market), five,
                  store.read_table("causes_caiso_ties") if market == "caiso" else None)
@@ -176,6 +178,11 @@ def explain_run(study: Study, fits: causes.Fits, zone: str, run: int, resamples:
         out["week"] = causes.explain_lines(fits, zone, hours, float(split["congestion"]), "week", resamples)
         out["verdict"] = causes.verdict(out["main"], out["week"])
     return out
+
+
+def has_ties(market: str) -> bool:
+    """Whether the market's line reports also hold limits on schedules over a tie, which get no weight."""
+    return market == "caiso"
 
 
 def at_the_ties(ties: pd.DataFrame | None, hours: pd.DatetimeIndex) -> list[str]:

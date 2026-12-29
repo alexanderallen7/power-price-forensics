@@ -26,14 +26,14 @@ def test_operators_whose_terms_bar_republishing_are_marked_not_read():
 def test_the_readme_names_the_sources_the_counted_rows_come_from():
     from ppf import config
     line = next(x for x in (config.ROOT / "README.md").read_text(encoding="utf-8").splitlines() if " million rows** of prices" in x)
-    assert "fuel mix from NYISO, ERCOT, SPP and EIA, stored" in line and "which makes 6 public sources of data" in line
+    assert "fuel mix from NYISO, ERCOT, SPP, CAISO and EIA, stored" in line and "which makes 6 public sources of data" in line
 
 
 def test_each_source_that_is_read_gives_rows_or_other_data_or_reports():
-    """The row count has never held CAISO's own files or the temperatures, so it can't be said to come from them."""
+    """The row count has never held the temperatures, so it can't be said to come from Open-Meteo."""
     gives = lambda what: [s.name for s in facts.SOURCES if s.gives == what]        # noqa: E731
-    assert gives("rows") == ["NYISO", "ERCOT", "SPP", "EIA"]
-    assert gives("data") == ["CAISO", "Open-Meteo"]
+    assert gives("rows") == ["NYISO", "ERCOT", "SPP", "CAISO", "EIA"]
+    assert gives("data") == ["Open-Meteo"]
     assert gives("reports") == ["Potomac Economics"]
 
 
@@ -69,19 +69,19 @@ def test_tests_are_counted_by_asking_pytest_what_it_would_run(tmp_path):
 def test_register_writes_the_counts_the_home_page_shows(tmp_path):
     res = Results(tmp_path / "results.json")
     res.add("nyiso.q1.spikes", 5, "5", "s")
-    facts.register(res, counts={"rows": 33_377_222, "partitions": 900, "datasets": 44, "sources": {"NYISO", "ERCOT", "SPP", "EIA"}}, raw_files=8812, tests=700,
+    facts.register(res, counts={"rows": 33_377_222, "partitions": 900, "datasets": 44, "sources": {"NYISO", "ERCOT", "SPP", "CAISO", "EIA"}}, raw_files=8812, tests=700,
                    plan={"total": 27, "after": 14, "before": 13})
     assert res.text("build.rows") == "33,377,222" and res.text("build.rows_millions") == "33.4"
     assert res.text("build.tests") == "700" and res.text("build.raw_files") == "8,812"
     assert res.value("build.sources") == len(facts.SOURCES) and res.value("build.sources_read") == 7
-    assert res.value("build.sources_data") == 6 and res.value("build.sources_rows") == 4       # the seventh gives reports
+    assert res.value("build.sources_data") == 6 and res.value("build.sources_rows") == 5       # the seventh gives reports
     assert res.text("build.amendments") == "27" and res.text("build.amendments_after") == "14"
     assert res.value("build.numbers") == 1                # the study's numbers, not counting these
 
 
 def test_a_row_count_from_a_source_not_listed_for_it_stops_the_build(tmp_path):
-    counts = {"rows": 1, "partitions": 1, "datasets": 1, "sources": {"NYISO", "ERCOT", "SPP", "EIA", "CAISO"}}
-    with pytest.raises(ValueError, match="CAISO"):
+    counts = {"rows": 1, "partitions": 1, "datasets": 1, "sources": {"NYISO", "ERCOT", "SPP", "EIA", "CAISO", "Open-Meteo"}}
+    with pytest.raises(ValueError, match="Open-Meteo"):
         facts.register(Results(tmp_path / "results.json"), counts=counts, raw_files=1, tests=1, plan={"total": 1, "after": 0, "before": 1})
 
 
@@ -89,7 +89,7 @@ def test_registered_number_count_leaves_out_the_daily_numbers_and_itself(tmp_pat
     res = Results(tmp_path / "results.json")
     for key in ("nyiso.a", "markets.b", "live.c", "build.old"):
         res.add(key, 1, "1", "s")
-    facts.register(res, counts={"rows": 1, "partitions": 1, "datasets": 1, "sources": {"NYISO", "ERCOT", "SPP", "EIA"}}, raw_files=1, tests=1,
+    facts.register(res, counts={"rows": 1, "partitions": 1, "datasets": 1, "sources": {"NYISO", "ERCOT", "SPP", "CAISO", "EIA"}}, raw_files=1, tests=1,
                    plan={"total": 1, "after": 0, "before": 1})
     assert res.value("build.numbers") == 2
     assert "build.old" not in res.entries

@@ -553,6 +553,7 @@ def build_caiso(log=print) -> None:
     prices = pd.concat([eia, oasis]).drop_duplicates(["zone", "ts_utc"], keep="first")
     congestion, costs, ties, paired = pair_caiso(prices, store.read("caiso", "lines"))
     store.write_table("causes_caiso_congestion", congestion.rename_axis(columns=None).reset_index())
+    store.write_table("causes_caiso_five", prices[["zone", "ts_utc", "price"]].rename(columns={"price": "lbmp"}))
     for name, table in (("costs", costs), ("ties", ties), ("paired", paired)):
         store.write_table(f"causes_caiso_{name}", table)
     log(f"caiso: {len(paired):,} intervals, {len(congestion):,} usable, {len(costs):,} line costs, {costs['constraint'].nunique():,} constraints, "
