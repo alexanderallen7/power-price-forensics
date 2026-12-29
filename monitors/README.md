@@ -11,7 +11,9 @@ New York: Potomac Economics' quarterly and annual reports for 2021 on. SPP: its 
 Unit's quarterly and annual reports for 2021 on, and its three reports on single winter events.
 There are no fourth-quarter reports for New York, because the annual report covers that quarter.
 California: the Department of Market Monitoring's 23 quarterly reports for 2021 to the third quarter of
-2026 and its five annual reports for 2021 to 2025.
+2026 and its five annual reports for 2021 to 2025. Texas: Potomac Economics' five yearly State of the
+Market reports for 2021 to 2025. Its monthly and quarterly reports on Texas are charts and tables and
+give no causes, so they were left out.
 
 Every passage that names a day, a named storm, a heat wave or an emergency was read, with the text
 around it, and the full page was opened when a passage was not clear on its own. California's reports
@@ -101,6 +103,22 @@ one area, and `both` when there is at least one of each.
 | Path 15 from north to south | zp26, sp15 |
 | Path 26 from north to south | sp15 |
 | Path 26 from south to north | np15, zp26 |
+
+| Area in a Texas report | Locations |
+|---|---|
+| All of ERCOT, the system, or no area given | all 13 |
+| West zone, West Texas, Far West, the Permian Basin | the West hub and zone |
+| Panhandle | the Panhandle hub |
+| North zone, Dallas-Fort Worth | the North hub, the North zone and Rayburn |
+| Houston, the Houston zone | the Houston hub and zone |
+| South zone, South Texas | the South hub and zone, Austin Energy, CPS Energy (San Antonio) and LCRA |
+| Rio Grande Valley, Corpus Christi, Laredo, the Gulf Coast south of Houston | the South hub and zone |
+| Austin | Austin Energy |
+| San Antonio | CPS Energy (San Antonio) |
+
+The monitor counts Austin Energy, CPS Energy and LCRA in the South zone and Rayburn in the North zone, so
+this table does too. When a Texas report names a limit on power leaving one area for another, the area is
+the one the power was going to.
 
 When a California report says that congestion raised prices in one area and lowered them in another, the
 area is the one where prices rose. A chart or table on its own is not an entry in a California report. The

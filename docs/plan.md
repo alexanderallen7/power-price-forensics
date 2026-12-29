@@ -1131,6 +1131,83 @@ emergency of level 2 or 3, or a stage 2 emergency. A Flex Alert asks the public 
 counted as one. No event is left out of California's score for having been worked out in advance: the
 December 2026 fit is of days after the window.
 
+### Texas: what its files allow, added 2026-12-29
+
+ERCOT's account was still not set up when this was written. Its open page turned out to hold more
+than this section expected: files by year, back to 2014, with the price every location shares and the
+amounts ERCOT added to it. So a Texas price can be split into its shared and local parts for the
+whole window. Its line costs cannot be had that way. The open page keeps them for seven days, and
+older ones need the account. The rules of Q13, Q15 and Q16 hold as written. This part settles what they left
+open for Texas. It was written before any price in the window was split and before the monitor's
+reports were read.
+
+**What had been seen.**
+
+- Prices by zone for the evening of December 18, 2026, listed at the top of this section, and the
+  files of December 23 to 27, 2026, which the daily job saves. All of these days are after the window.
+- The case study of Winter Storm Uri (Q7): prices, demand and temperature hour by hour, and that ERCOT
+  cut power to customers. The storm's causes are widely known, so a match there says little.
+- The columns of the yearly files, their first two rows, how many days they cover, and how many
+  dispatch runs a year have each kind of emergency step in them.
+- A test of the split on days outside the window. Every location had the same price in 7,597 quarter
+  hours of January to September 2020, so nothing local was in it. The split left at most five cents
+  there. On December 23 to 26, 2026 it was set against the price of every dispatch run saved from
+  ERCOT's page: 99% of 1,248 location-hours agreed to within 1.3 cents, and the largest gap was $0.56.
+- Three of the monitor's monthly reports and one quarterly, which hold charts and tables and no words
+  on causes, and the titles and lengths of its yearly ones.
+
+**What is run.** Q13, Q15 and Q16 over the whole window. Q14 is not run, so no line is named in Texas.
+The pages say that this is for want of the files. They do not call those events "not explained by
+public data," which is the verdict of a test that was run and failed.
+
+**Price parts.** ERCOT settles every 15 minutes. By its protocols (6.6.1.2 and the definition of System
+Lambda) a settled price is the location's price in each dispatch run, averaged by how long the run was in
+force, plus what ERCOT adds at every location. The shared part is the system price (`System Lambda`),
+averaged the same way, plus those additions. The local part is the rest of the settled price. Texas
+prices carry no charge for losses. An hour's part is the mean of its 15-minute values, and an hour
+needs at least two of its four.
+
+- Through December 4, 2025 ERCOT added two amounts: the price of reserves (`RTRSVPOR`), which rises as
+  spare capacity runs down, and the reliability adder (`RTRDP`), an estimate of what its own steps to
+  keep the grid safe had taken off the price.
+- Since December 5, 2025 reserves are bought in the same run as energy, so the system price carries the
+  value of scarce reserves itself. Only the reliability adder is left.
+
+Either way the shared part is what every location pays, and the kinds of Q13 mean the same thing on both
+sides of that date.
+
+**Second counts.** Set in advance, as in California. The kind is also read at the middle location of those
+that spiked, and the monitor's entries about the whole market are compared both ways.
+
+**Checks for Q15:**
+
+| Check | Texas |
+|---|---|
+| Reserve prices | through December 4, 2025 the price of reserves in the hour (`RTRSVPOR`), and from December 5, 2025 the highest price of any reserve or regulation product. The two are different things, so an hour is never set against days on the other side of that date |
+| Demand against forecast | actual over the forecast made the day before, for all of ERCOT, from Form EIA-930 |
+| Wind and solar against forecast | not checked: ERCOT's page keeps these for seven days |
+| Plant capacity on outage | not checked: ERCOT's page keeps these for 31 days |
+| Net imports | power scheduled in less power out over ERCOT's ties, from Form EIA-930. The ties are small next to its demand |
+| Operator's log | the emergency steps in the yearly file: customers paid to cut their use were called on (`RTDNCLR`, `RTDERS`), or emergency power came in from a neighbor (`RTDCTIEIMPORT`, `RTBLTIMPORT`), in any dispatch run that day by the end of the peak hour. Plants ordered to run are left out, because ERCOT does that in one run out of ten or more |
+| Lines going out | no file for past days was found |
+
+**The monitor (Q16)** is Potomac Economics. Its yearly State of the Market reports for 2021 to 2025 are read,
+five in all. Its monthly and quarterly reports are not, because they give no causes. What each area in the
+reports covers is in `monitors/README.md`.
+
+**The monitor's reasons.** Short reserves are checked against the price of reserves, and a step by the operator
+against the emergency steps. Short ramping, a shortage in one area, plant outages, low wind and line outages
+have no check here.
+
+**The daily page** gives the kind of Texas's highest hour, from the dispatch runs saved for that day, and names
+no line.
+
+**If the older line costs are fetched later,** Q14 is run by its own rules with these choices, and the change goes in
+the log. A constraint is a name and a contingency in `NP6-86-CD`. The interval is the dispatch run. A location's
+congestion is its price in the run (`NP6-788-CD`) less the system price. A run is used when all 13 locations
+and the system price are there, and either a limit has a cost or no location has congestion of a cent or more. Each
+run counts toward an hour by how long it was in force.
+
 ### Limits known in advance
 
 - Dollars by line say how the price was built. They do not say why the line was full. Q15 can only
@@ -1192,3 +1269,4 @@ December 2026 fit is of days after the window.
 | 2026-12-29 | Section 10, California's answer key | The 28 reports of California's monitor were read and coded twice. Both passes found the same 29 mentions and gave each the same kind. Six differences in a reason or in how a line is named were settled from the pages, and the two rules that took are in `monitors/README.md`. Two mentions are of August 2020, before this study's window, and were dropped. The rest make 15 events: 8 that involve the real-time market and 7 about the day-ahead market only. With 8 at most to score, California's comparison is listed without a percentage. | Q16 asks for the key before the method is run. | Before any California event was explained and before anything was fit. |
 | 2026-12-29 | Q15, California | Wind and solar are added over the rows for the three hubs only. OASIS has listed wind at ZP-26 since February 2024 and a neighboring utility's solar in the forecast since September 2026. Wind at ZP-26 counts when it has a row, and an hour is complete without it. The neighbor's row is left out. The day-ahead forecast is asked for in two parts in March, because OASIS has none for the day before the spring clock change and answers any request that takes in that day with nothing. | The section was written from the files of 2023, which hold five rows an hour. The first build of the table was empty from February 2024 on, because it accepted only hours with exactly five. Wind at ZP-26 has never reached 100 MW. | Before. The gap was found by looking at what each column covers. California's fits had been run, and none of its events had been explained or looked at. |
 | 2026-12-29 | Section 10, how good a fit is | For each market, the day from 2022 on that holds the most of the main fit's squared error is printed, with the R-squared without it. It changes no rule and no result. | California's R-squared from 2022 on is 0.58, and one day, May 12, 2022, holds 72% of its squared error: a line with a cost in 14 other intervals of the window got a weight no line can have, and on that day the estimate was up to $5,463 off. Without that day it is 0.88. New York's goes from 0.89 to 0.90 and SPP's from 0.91 to 0.92. The bar for naming a line stays where it was, so events near that day that fail on the fit stay unexplained. | After seeing California's results. |
+| 2026-12-29 | Section 10, Texas's files | The part on Texas is added. Its spikes are split into shared and local, checked and compared with the monitor from ERCOT's open files by year. No line is named, because older line costs need the account. The part lists the price parts, the checks of Q15 it can make, the monitor's reports, the second counts, and the choices for Q14 if the files are fetched later. | ERCOT's open page holds the system price and the adders for every dispatch run since 2014. That was found while looking for files that do not need the account. | Before any price in the window was split, before any Texas event was explained and before the monitor's reports were read. |
