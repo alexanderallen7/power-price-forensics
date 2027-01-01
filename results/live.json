@@ -2,32 +2,32 @@
  "live.caiso.avg_da": {
   "note": "CAISO: mean day-ahead price that day at SP-15",
   "source": "ppf.yesterday.day_summary",
-  "text": "$37.99",
-  "value": 37.98716125
+  "text": "$39.35",
+  "value": 39.34693416666667
  },
  "live.caiso.avg_rt": {
   "note": "CAISO: mean real-time price that day at SP-15",
   "source": "ppf.yesterday.day_summary",
-  "text": "$37.99",
-  "value": 37.989128055555554
+  "text": "$32.43",
+  "value": 32.42880625
  },
  "live.caiso.day": {
   "note": "CAISO: latest operating day with both prices at the reference location",
   "source": "ppf.yesterday.latest_day",
-  "text": "December 30, 2026",
-  "value": "2026-12-30"
+  "text": "December 31, 2026",
+  "value": "2026-12-31"
  },
  "live.caiso.day_change": {
   "note": "CAISO: model error relative to day-ahead error that day, negative is better",
   "source": "ppf.yesterday.day_scores",
-  "text": "+3.5%",
-  "value": 0.035470128577951066
+  "text": "-6.1%",
+  "value": -0.06072126390367427
  },
  "live.caiso.day_direction": {
   "note": "CAISO: share of hours that day with the model's direction call right",
   "source": "ppf.yesterday.day_scores",
-  "text": "31.9%",
-  "value": 0.3194444444444444
+  "text": "91.7%",
+  "value": 0.9166666666666666
  },
  "live.caiso.day_hours": {
   "note": "CAISO: location-hours scored that day",
@@ -38,14 +38,14 @@
  "live.caiso.day_mae_da": {
   "note": "CAISO: mean absolute error of the day-ahead price that day, all locations",
   "source": "ppf.yesterday.day_scores",
-  "text": "$3.82",
-  "value": 3.8157288425925935
+  "text": "$6.69",
+  "value": 6.689594652777777
  },
  "live.caiso.day_mae_model": {
   "note": "CAISO: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.day_scores",
-  "text": "$3.95",
-  "value": 3.951073235257949
+  "text": "$6.28",
+  "value": 6.283394010457849
  },
  "live.caiso.n_spikes": {
   "note": "CAISO: location-hours that day at or above the spike level (rule H1)",
@@ -56,32 +56,32 @@
  "live.caiso.tally_bss": {
   "note": "CAISO: Brier skill of the direction probability against the trailing-year base rate",
   "source": "ppf.yesterday.tally",
-  "text": "-3.1%",
-  "value": -0.03101552446790179
+  "text": "-2.9%",
+  "value": -0.028588141980873782
  },
  "live.caiso.tally_change": {
   "note": "CAISO: model error relative to day-ahead error over the tally, negative is better",
   "source": "ppf.yesterday.tally",
-  "text": "+2.3%",
-  "value": 0.023414536113177675
+  "text": "+2.1%",
+  "value": 0.020974189591118853
  },
  "live.caiso.tally_cover90": {
   "note": "CAISO: share of outcomes inside the model's 5% to 95% range",
   "source": "ppf.yesterday.tally",
-  "text": "74.2%",
-  "value": 0.7416666666666667
+  "text": "74.4%",
+  "value": 0.7437275985663082
  },
  "live.caiso.tally_days": {
   "note": "CAISO: operating days scored since the test period",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.caiso.tally_days_lower": {
   "note": "CAISO: days on which the model's error was the lower one",
   "source": "ppf.yesterday.tally",
-  "text": "12",
-  "value": 12
+  "text": "13",
+  "value": 13
  },
  "live.caiso.tally_first": {
   "note": "CAISO: first day of the tally",
@@ -92,80 +92,80 @@
  "live.caiso.tally_hours": {
   "note": "CAISO: location-hours in the tally",
   "source": "ppf.yesterday.tally",
-  "text": "2,160",
-  "value": 2160
+  "text": "2,232",
+  "value": 2232
  },
  "live.caiso.tally_mae_da": {
   "note": "CAISO: mean absolute error of the day-ahead price over the tally",
   "source": "ppf.yesterday.tally",
-  "text": "$7.46",
-  "value": 7.464916203703704
+  "text": "$7.44",
+  "value": 7.439905831093191
  },
  "live.caiso.tally_mae_model": {
   "note": "CAISO: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.tally",
-  "text": "$7.64",
-  "value": 7.63970375373717
+  "text": "$7.60",
+  "value": 7.595951826534611
  },
  "live.caiso.tally_on_the_day": {
   "note": "CAISO: scored days whose forecast was made before the day ended",
   "source": "ppf.yesterday.tally",
-  "text": "9",
-  "value": 9
+  "text": "10",
+  "value": 10
  },
  "live.caiso.tally_span": {
   "note": "CAISO: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.caiso.top_hour": {
   "note": "CAISO: start of the hour of that price, market clock",
   "source": "ppf.yesterday.day_summary",
-  "text": "10:00 p.m.",
-  "value": 22
+  "text": "6:00 p.m.",
+  "value": 18
  },
  "live.caiso.top_price": {
   "note": "CAISO: highest hourly real-time price (no spike) that day",
   "source": "ppf.yesterday.day_summary",
-  "text": "$53.41",
-  "value": 53.40674083333334
+  "text": "$50.44",
+  "value": 50.44094333333334
  },
  "live.caiso.top_where": {
   "note": "CAISO: where that price was",
   "source": "ppf.yesterday.day_summary",
-  "text": "ZP-26",
-  "value": "ZP-26"
+  "text": "NP-15",
+  "value": "NP-15"
  },
  "live.ercot.avg_da": {
   "note": "ERCOT: mean day-ahead price that day at North Hub",
   "source": "ppf.yesterday.day_summary",
-  "text": "$15.95",
-  "value": 15.945416666666668
+  "text": "$13.22",
+  "value": 13.21583333333333
  },
  "live.ercot.avg_rt": {
   "note": "ERCOT: mean real-time price that day at North Hub",
   "source": "ppf.yesterday.day_summary",
-  "text": "$17.06",
-  "value": 17.06052083333333
+  "text": "$12.40",
+  "value": 12.404583333333335
  },
  "live.ercot.day": {
   "note": "ERCOT: latest operating day with both prices at the reference location",
   "source": "ppf.yesterday.latest_day",
-  "text": "December 30, 2026",
-  "value": "2026-12-30"
+  "text": "December 31, 2026",
+  "value": "2026-12-31"
  },
  "live.ercot.day_change": {
   "note": "ERCOT: model error relative to day-ahead error that day, negative is better",
   "source": "ppf.yesterday.day_scores",
-  "text": "-1.8%",
-  "value": -0.01765876783136111
+  "text": "+10.8%",
+  "value": 0.10823947227868014
  },
  "live.ercot.day_direction": {
   "note": "ERCOT: share of hours that day with the model's direction call right",
   "source": "ppf.yesterday.day_scores",
-  "text": "31.1%",
-  "value": 0.3108974358974359
+  "text": "48.4%",
+  "value": 0.483974358974359
  },
  "live.ercot.day_hours": {
   "note": "ERCOT: location-hours scored that day",
@@ -176,14 +176,14 @@
  "live.ercot.day_mae_da": {
   "note": "ERCOT: mean absolute error of the day-ahead price that day, all locations",
   "source": "ppf.yesterday.day_scores",
-  "text": "$3.49",
-  "value": 3.486786858974359
+  "text": "$2.54",
+  "value": 2.541698717948718
  },
  "live.ercot.day_mae_model": {
   "note": "ERCOT: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.day_scores",
-  "text": "$3.43",
-  "value": 3.42521449935429
+  "text": "$2.82",
+  "value": 2.816810845870885
  },
  "live.ercot.n_spikes": {
   "note": "ERCOT: location-hours that day at or above the spike level (rule H1)",
@@ -194,26 +194,26 @@
  "live.ercot.tally_bss": {
   "note": "ERCOT: Brier skill of the direction probability against the trailing-year base rate",
   "source": "ppf.yesterday.tally",
-  "text": "-2.5%",
-  "value": -0.02517521201657069
+  "text": "-2.8%",
+  "value": -0.027518072457862752
  },
  "live.ercot.tally_change": {
   "note": "ERCOT: model error relative to day-ahead error over the tally, negative is better",
   "source": "ppf.yesterday.tally",
-  "text": "+7.8%",
-  "value": 0.07841947340247812
+  "text": "+7.9%",
+  "value": 0.07884473667363756
  },
  "live.ercot.tally_cover90": {
   "note": "ERCOT: share of outcomes inside the model's 5% to 95% range",
   "source": "ppf.yesterday.tally",
-  "text": "89.6%",
-  "value": 0.8963675213675214
+  "text": "90.0%",
+  "value": 0.8997105045492142
  },
  "live.ercot.tally_days": {
   "note": "ERCOT: operating days scored since the test period",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.ercot.tally_days_lower": {
   "note": "ERCOT: days on which the model's error was the lower one",
@@ -230,50 +230,50 @@
  "live.ercot.tally_hours": {
   "note": "ERCOT: location-hours in the tally",
   "source": "ppf.yesterday.tally",
-  "text": "9,360",
-  "value": 9360
+  "text": "9,672",
+  "value": 9672
  },
  "live.ercot.tally_mae_da": {
   "note": "ERCOT: mean absolute error of the day-ahead price over the tally",
   "source": "ppf.yesterday.tally",
-  "text": "$5.86",
-  "value": 5.85618108974359
+  "text": "$5.75",
+  "value": 5.749262303556658
  },
  "live.ercot.tally_mae_model": {
   "note": "ERCOT: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.tally",
-  "text": "$6.32",
-  "value": 6.315419726950832
+  "text": "$6.20",
+  "value": 6.202561375948253
  },
  "live.ercot.tally_on_the_day": {
   "note": "ERCOT: scored days whose forecast was made before the day ended",
   "source": "ppf.yesterday.tally",
-  "text": "9",
-  "value": 9
+  "text": "10",
+  "value": 10
  },
  "live.ercot.tally_span": {
   "note": "ERCOT: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.ercot.top_hour": {
   "note": "ERCOT: start of the hour of that price, market clock",
   "source": "ppf.yesterday.day_summary",
-  "text": "7:00 a.m.",
-  "value": 7
+  "text": "6:00 a.m.",
+  "value": 6
  },
  "live.ercot.top_price": {
   "note": "ERCOT: highest hourly real-time price (no spike) that day",
   "source": "ppf.yesterday.day_summary",
-  "text": "$35.05",
-  "value": 35.0475
+  "text": "$23.08",
+  "value": 23.08
  },
  "live.ercot.top_where": {
   "note": "ERCOT: where that price was",
   "source": "ppf.yesterday.day_summary",
-  "text": "West zone",
-  "value": "LZ_WEST"
+  "text": "South zone",
+  "value": "LZ_SOUTH"
  },
  "live.markets_updated": {
   "note": "markets with a complete day in the live store",
@@ -284,32 +284,32 @@
  "live.nyiso.avg_da": {
   "note": "NYISO: mean day-ahead price that day at Hudson Valley",
   "source": "ppf.yesterday.day_summary",
-  "text": "$33.26",
-  "value": 33.25666666666667
+  "text": "$35.15",
+  "value": 35.15416666666666
  },
  "live.nyiso.avg_rt": {
   "note": "NYISO: mean real-time price that day at Hudson Valley",
   "source": "ppf.yesterday.day_summary",
-  "text": "$34.42",
-  "value": 34.42083333333333
+  "text": "$36.65",
+  "value": 36.64875
  },
  "live.nyiso.day": {
   "note": "NYISO: latest operating day with both prices at the reference location",
   "source": "ppf.yesterday.latest_day",
-  "text": "December 30, 2026",
-  "value": "2026-12-30"
+  "text": "December 31, 2026",
+  "value": "2026-12-31"
  },
  "live.nyiso.day_change": {
   "note": "NYISO: model error relative to day-ahead error that day, negative is better",
   "source": "ppf.yesterday.day_scores",
-  "text": "-9.6%",
-  "value": -0.09575803901187119
+  "text": "+3.4%",
+  "value": 0.03447081225938953
  },
  "live.nyiso.day_direction": {
   "note": "NYISO: share of hours that day with the model's direction call right",
   "source": "ppf.yesterday.day_scores",
-  "text": "38.3%",
-  "value": 0.38257575757575757
+  "text": "64.8%",
+  "value": 0.6477272727272727
  },
  "live.nyiso.day_hours": {
   "note": "NYISO: location-hours scored that day",
@@ -320,14 +320,14 @@
  "live.nyiso.day_mae_da": {
   "note": "NYISO: mean absolute error of the day-ahead price that day, all locations",
   "source": "ppf.yesterday.day_scores",
-  "text": "$3.19",
-  "value": 3.185265151515151
+  "text": "$4.18",
+  "value": 4.179810606060606
  },
  "live.nyiso.day_mae_model": {
   "note": "NYISO: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.day_scores",
-  "text": "$2.88",
-  "value": 2.880250406873209
+  "text": "$4.32",
+  "value": 4.323892072741926
  },
  "live.nyiso.n_spikes": {
   "note": "NYISO: location-hours that day at or above the spike level (rule H1)",
@@ -338,26 +338,26 @@
  "live.nyiso.tally_bss": {
   "note": "NYISO: Brier skill of the direction probability against the trailing-year base rate",
   "source": "ppf.yesterday.tally",
-  "text": "+2.4%",
-  "value": 0.02357722614855373
+  "text": "+2.8%",
+  "value": 0.027533907744189512
  },
  "live.nyiso.tally_change": {
   "note": "NYISO: model error relative to day-ahead error over the tally, negative is better",
   "source": "ppf.yesterday.tally",
-  "text": "-0.5%",
-  "value": -0.005205798943975659
+  "text": "-0.4%",
+  "value": -0.004320904475480725
  },
  "live.nyiso.tally_cover90": {
   "note": "NYISO: share of outcomes inside the model's 5% to 95% range",
   "source": "ppf.yesterday.tally",
-  "text": "90.8%",
-  "value": 0.9084595959595959
+  "text": "91.1%",
+  "value": 0.9106793743890518
  },
  "live.nyiso.tally_days": {
   "note": "NYISO: operating days scored since the test period",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.nyiso.tally_days_lower": {
   "note": "NYISO: days on which the model's error was the lower one",
@@ -374,32 +374,32 @@
  "live.nyiso.tally_hours": {
   "note": "NYISO: location-hours in the tally",
   "source": "ppf.yesterday.tally",
-  "text": "7,920",
-  "value": 7920
+  "text": "8,184",
+  "value": 8184
  },
  "live.nyiso.tally_mae_da": {
   "note": "NYISO: mean absolute error of the day-ahead price over the tally",
   "source": "ppf.yesterday.tally",
-  "text": "$6.11",
-  "value": 6.107772727272727
+  "text": "$6.05",
+  "value": 6.045580400782014
  },
  "live.nyiso.tally_mae_model": {
   "note": "NYISO: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.tally",
-  "text": "$6.08",
-  "value": 6.075976890459048
+  "text": "$6.02",
+  "value": 6.019458025371397
  },
  "live.nyiso.tally_on_the_day": {
   "note": "NYISO: scored days whose forecast was made before the day ended",
   "source": "ppf.yesterday.tally",
-  "text": "9",
-  "value": 9
+  "text": "10",
+  "value": 10
  },
  "live.nyiso.tally_span": {
   "note": "NYISO: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.nyiso.top_hour": {
   "note": "NYISO: start of the hour of that price, market clock",
@@ -410,8 +410,8 @@
  "live.nyiso.top_price": {
   "note": "NYISO: highest hourly real-time price (no spike) that day",
   "source": "ppf.yesterday.day_summary",
-  "text": "$49.62",
-  "value": 49.62
+  "text": "$90.88",
+  "value": 90.88
  },
  "live.nyiso.top_where": {
   "note": "NYISO: where that price was",
@@ -422,32 +422,32 @@
  "live.spp.avg_da": {
   "note": "SPP: mean day-ahead price that day at South Hub",
   "source": "ppf.yesterday.day_summary",
-  "text": "$1.58",
-  "value": 1.582258333333333
+  "text": "$14.72",
+  "value": 14.718408333333334
  },
  "live.spp.avg_rt": {
   "note": "SPP: mean real-time price that day at South Hub",
   "source": "ppf.yesterday.day_summary",
-  "text": "$3.77",
-  "value": 3.772793055555556
+  "text": "$14.62",
+  "value": 14.618673263888889
  },
  "live.spp.day": {
   "note": "SPP: latest operating day with both prices at the reference location",
   "source": "ppf.yesterday.latest_day",
-  "text": "December 30, 2026",
-  "value": "2026-12-30"
+  "text": "December 31, 2026",
+  "value": "2026-12-31"
  },
  "live.spp.day_change": {
   "note": "SPP: model error relative to day-ahead error that day, negative is better",
   "source": "ppf.yesterday.day_scores",
-  "text": "+2.3%",
-  "value": 0.022791369930722505
+  "text": "+21.1%",
+  "value": 0.21055558860511425
  },
  "live.spp.day_direction": {
   "note": "SPP: share of hours that day with the model's direction call right",
   "source": "ppf.yesterday.day_scores",
-  "text": "50.0%",
-  "value": 0.5
+  "text": "68.8%",
+  "value": 0.6875
  },
  "live.spp.day_hours": {
   "note": "SPP: location-hours scored that day",
@@ -458,14 +458,14 @@
  "live.spp.day_mae_da": {
   "note": "SPP: mean absolute error of the day-ahead price that day, all locations",
   "source": "ppf.yesterday.day_scores",
-  "text": "$7.37",
-  "value": 7.3719270833333335
+  "text": "$2.39",
+  "value": 2.3916335069444443
  },
  "live.spp.day_mae_model": {
   "note": "SPP: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.day_scores",
-  "text": "$7.54",
-  "value": 7.539943400591896
+  "text": "$2.90",
+  "value": 2.895205307726845
  },
  "live.spp.n_spikes": {
   "note": "SPP: location-hours that day at or above the spike level (rule H1)",
@@ -476,26 +476,26 @@
  "live.spp.tally_bss": {
   "note": "SPP: Brier skill of the direction probability against the trailing-year base rate",
   "source": "ppf.yesterday.tally",
-  "text": "-1.3%",
-  "value": -0.012682782867903919
+  "text": "-1.0%",
+  "value": -0.009918552655376223
  },
  "live.spp.tally_change": {
   "note": "SPP: model error relative to day-ahead error over the tally, negative is better",
   "source": "ppf.yesterday.tally",
-  "text": "+2.4%",
-  "value": 0.024150193550348087
+  "text": "+2.6%",
+  "value": 0.025696140705951498
  },
  "live.spp.tally_cover90": {
   "note": "SPP: share of outcomes inside the model's 5% to 95% range",
   "source": "ppf.yesterday.tally",
-  "text": "93.4%",
-  "value": 0.9340277777777778
+  "text": "93.6%",
+  "value": 0.9361559139784946
  },
  "live.spp.tally_days": {
   "note": "SPP: operating days scored since the test period",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.spp.tally_days_lower": {
   "note": "SPP: days on which the model's error was the lower one",
@@ -512,44 +512,44 @@
  "live.spp.tally_hours": {
   "note": "SPP: location-hours in the tally",
   "source": "ppf.yesterday.tally",
-  "text": "1,440",
-  "value": 1440
+  "text": "1,488",
+  "value": 1488
  },
  "live.spp.tally_mae_da": {
   "note": "SPP: mean absolute error of the day-ahead price over the tally",
   "source": "ppf.yesterday.tally",
-  "text": "$9.53",
-  "value": 9.532797807659932
+  "text": "$9.30",
+  "value": 9.302437668927176
  },
  "live.spp.tally_mae_model": {
   "note": "SPP: the same for day-ahead plus the model's mean premium",
   "source": "ppf.yesterday.tally",
-  "text": "$9.76",
-  "value": 9.763016719791253
+  "text": "$9.54",
+  "value": 9.541474416176273
  },
  "live.spp.tally_on_the_day": {
   "note": "SPP: scored days whose forecast was made before the day ended",
   "source": "ppf.yesterday.tally",
-  "text": "9",
-  "value": 9
+  "text": "10",
+  "value": 10
  },
  "live.spp.tally_span": {
   "note": "SPP: calendar days from the first scored day to the last; the gap to the days scored is days with no forecast or no prices",
   "source": "ppf.yesterday.tally",
-  "text": "30",
-  "value": 30
+  "text": "31",
+  "value": 31
  },
  "live.spp.top_hour": {
   "note": "SPP: start of the hour of that price, market clock",
   "source": "ppf.yesterday.day_summary",
-  "text": "5:00 a.m.",
-  "value": 5
+  "text": "4:00 p.m.",
+  "value": 16
  },
  "live.spp.top_price": {
   "note": "SPP: highest hourly real-time price (no spike) that day",
   "source": "ppf.yesterday.day_summary",
-  "text": "$26.24",
-  "value": 26.237191666666664
+  "text": "$28.42",
+  "value": 28.417541666666665
  },
  "live.spp.top_where": {
   "note": "SPP: where that price was",
@@ -566,25 +566,25 @@
  "live.summary.top_market": {
   "note": "the market that price was in",
   "source": "ppf.yesterday.run",
-  "text": "CAISO",
-  "value": "caiso"
+  "text": "NYISO",
+  "value": "nyiso"
  },
  "live.summary.top_price": {
   "note": "highest hourly real-time price in any market's latest day",
   "source": "ppf.yesterday.run",
-  "text": "$53.41",
-  "value": 53.40674083333334
+  "text": "$90.88",
+  "value": 90.88
  },
  "live.summary.top_where": {
   "note": "the location that price was at",
   "source": "ppf.yesterday.run",
-  "text": "ZP-26",
-  "value": "ZP-26"
+  "text": "Long Island",
+  "value": "LONGIL"
  },
  "live.updated": {
   "note": "when the live numbers were last computed",
   "source": "ppf.yesterday.run",
-  "text": "December 31, 2026 at 21:32 UTC",
-  "value": "2026-12-31T21:32:48Z"
+  "text": "January 1, 2027 at 22:00 UTC",
+  "value": "2027-01-01T22:00:49Z"
  }
 }

@@ -1,10 +1,9 @@
 {
  "caiso": {
-  "checked_utc": "2026-12-31T21:30:24Z",
+  "checked_utc": "2027-01-01T21:47:41Z",
   "error": null,
   "why_error": null,
   "days": {
-   "2026-12-17": {"da": "first", "rt": "first"},
    "2026-12-18": {"da": "first", "rt": "first"},
    "2026-12-19": {"da": "first", "rt": "first"},
    "2026-12-20": {"da": "first", "rt": "first"},
@@ -18,15 +17,15 @@
    "2026-12-28": {"da": "first", "rt": "first"},
    "2026-12-29": {"da": "first", "rt": "first"},
    "2026-12-30": {"da": "first", "rt": "first"},
-   "2026-12-31": {"da": "first"}
+   "2026-12-31": {"da": "first", "rt": "first"},
+   "2027-01-01": {"da": "first"}
   }
  },
  "ercot": {
-  "checked_utc": "2026-12-31T21:30:24Z",
+  "checked_utc": "2027-01-01T21:47:41Z",
   "error": null,
   "why_error": null,
   "days": {
-   "2026-12-17": {"da": "first", "rt": "first"},
    "2026-12-18": {"da": "first", "rt": "first"},
    "2026-12-19": {"da": "first", "rt": "first"},
    "2026-12-20": {"da": "first", "rt": "first"},
@@ -40,15 +39,15 @@
    "2026-12-28": {"da": "first", "rt": "first"},
    "2026-12-29": {"da": "first", "rt": "first"},
    "2026-12-30": {"da": "first", "rt": "first"},
-   "2026-12-31": {"da": "first"}
+   "2026-12-31": {"da": "first", "rt": "first"},
+   "2027-01-01": {"da": "first"}
   }
  },
  "nyiso": {
-  "checked_utc": "2026-12-31T21:30:24Z",
+  "checked_utc": "2027-01-01T21:47:41Z",
   "error": null,
   "why_error": null,
   "days": {
-   "2026-12-17": {"da": "first", "rt": "first"},
    "2026-12-18": {"da": "first", "rt": "first"},
    "2026-12-19": {"da": "first", "rt": "first"},
    "2026-12-20": {"da": "first", "rt": "first"},
@@ -62,15 +61,15 @@
    "2026-12-28": {"da": "first", "rt": "first"},
    "2026-12-29": {"da": "first", "rt": "first"},
    "2026-12-30": {"da": "first", "rt": "first"},
-   "2026-12-31": {"da": "first"}
+   "2026-12-31": {"da": "first", "rt": "first"},
+   "2027-01-01": {"da": "first"}
   }
  },
  "spp": {
-  "checked_utc": "2026-12-31T21:30:24Z",
+  "checked_utc": "2027-01-01T21:47:41Z",
   "error": null,
   "why_error": null,
   "days": {
-   "2026-12-17": {"da": "first", "rt": "first"},
    "2026-12-18": {"da": "first", "rt": "first"},
    "2026-12-19": {"da": "first", "rt": "first"},
    "2026-12-20": {"da": "first", "rt": "first"},
@@ -84,7 +83,8 @@
    "2026-12-28": {"da": "first", "rt": "first"},
    "2026-12-29": {"da": "first", "rt": "first"},
    "2026-12-30": {"da": "first", "rt": "first"},
-   "2026-12-31": {"da": "first"}
+   "2026-12-31": {"da": "first", "rt": "first"},
+   "2027-01-01": {"da": "first"}
   }
  }
 }
